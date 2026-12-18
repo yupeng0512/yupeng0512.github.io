@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**Scaling Law 把模型能力推上去，Scaling Pain 则把 Infra 中所有被短上下文、低并发掩盖的状态一致性债务暴露出来。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/glm5-coding-agent-serving-scaling-pain/"><!-- Open Graph --><meta property="og:title" content="GLM-5 Coding Agent Serving Scaling Pain：高并发长上下文推理的状态一致性复盘 - Peng Yu（于鹏）"><meta property="og:description" content="**Scaling Law 把模型能力推上去，Scaling Pain 则把 Infra 中所有被短上下文、低并发掩盖的状态一致性债务暴露出来。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/glm5-coding-agent-serving-scaling-pain/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GLM-5 Coding Agent Serving Scaling Pain：高并发长上下文推理的状态一致性复盘 - Peng Yu（于鹏）"><meta name="twitter:description" content="**Scaling Law 把模型能力推上去，Scaling Pain 则把 Infra 中所有被短上下文、低并发掩盖的状态一致性债务暴露出来。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>GLM-5 Coding Agent Serving Scaling Pain：高并发长上下文推理的状态一致性复盘 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-08</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> GLM-5 Coding Agent Serving Scaling Pain：高并发长上下文推理的状态一致性复盘 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **Scaling Law 把模型能力推上去，Scaling Pain 则把 Infra 中所有被短上下文、低并发掩盖的状态一致性债务暴露出来。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> GLM-5 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Coding Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 推理基础设施 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> KV Cache </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> PD 分离 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> HiCache </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Speculative Decoding </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LayerSplit </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么文章先强调没有上线降低精度的优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么文章先强调“没有上线降低精度的优化”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么投机采样指标能发现异常" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么投机采样指标能发现异常？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3pd-分离为什么会引入-kv-cache-生命周期竞态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：PD 分离为什么会引入 KV Cache 生命周期竞态？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-abort-信号不能只在-decode-侧生效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 Abort 信号不能只在 Decode 侧生效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5hicache-的-read-before-ready-与第一个-bug-有什么共同点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：HiCache 的 read-before-ready 与第一个 Bug 有什么共同点？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么异常修复后还要做-layersplit" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么异常修复后还要做 LayerSplit？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7layersplit-为什么能在长上下文高命中率下有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：LayerSplit 为什么能在长上下文高命中率下有效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-8这篇文章对-agent-基础设施的最大启发是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 8：这篇文章对 Agent 基础设施的最大启发是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-1模型降智可能是显存里的错误记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 1：模型“降智”可能是显存里的错误记忆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-2性能优化指标可以变成质量监控指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 2：性能优化指标可以变成质量监控指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-3取消请求比执行请求更难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 3：取消请求比执行请求更难</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-4overlap-是性能优化也是正确性风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 4：Overlap 是性能优化，也是正确性风险</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-5长上下文把-prefill-从前置步骤变成主战场" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 5：长上下文把 Prefill 从前置步骤变成主战场</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-6correctness-和吞吐不是两个阶段而是一组反馈循环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 6：Correctness 和吞吐不是两个阶段，而是一组反馈循环</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构流程图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构流程图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#异常定位链路" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>异常定位链路</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#两个-bug-的共同抽象" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>两个 Bug 的共同抽象</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>来源：<a href="https://z.ai/blog/scaling-pain">https://z.ai/blog/scaling-pain</a>
+学习日期：2026-05-08
+分类：AI 工具 / Agent 架构
+学习模式：深度精读</p>
+</blockquote>
+<hr>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>内容类型</td><td>生产事故复盘 / 推理基础设施技术博客 / Coding Agent serving 架构案例</td></tr><tr><td>核心对象</td><td>GLM-5 系列模型在高并发、长上下文 Coding Agent 任务中的异常输出与推理系统修复</td></tr><tr><td>主要异常</td><td>乱码、复读、生僻字</td></tr><tr><td>关键定位</td><td>异常不来自模型权重或精度降低，而来自高负载下推理状态管理中的 KV Cache 竞态与加载时序问题</td></tr><tr><td>两个 BugFix</td><td>PD 分离下的 KV Cache 回收复用竞态；HiCache 异步加载路径中的 read-before-ready</td></tr><tr><td>一个优化</td><td>LayerSplit：按层分片存储 KV Cache，降低 Prefill 侧显存压力并提升吞吐</td></tr><tr><td>最强启发</td><td>Coding Agent serving 的质量问题不能只看模型能力，还必须把推理链路中的状态生命周期、跨节点传输、异步流水线和缓存复用当成一等公民治理</td></tr></tbody></table>
+<p>这篇文章的价值不只是“GLM-5 修了几个 Bug”，而是给出了一个大规模 Agent 推理系统的诊断范式：当输出异常只在高并发、长上下文、Prefill 堆积、Decode KV 压力下出现时，问题很可能不在模型本身，而在推理状态的时序一致性。</p>
+<p>文章最关键的转折点，是把投机采样指标从性能优化指标扩展为输出质量的异常探针：<code>spec_accept_length</code> 过低暴露目标模型和草稿模型看到的 KV 状态偏离；<code>spec_accept_rate</code> 过高则可能暴露注意力模式退化为高置信重复循环。这让原本难以稳定复现的异常，有了低成本在线检测信号。</p>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>高并发长上下文 Coding Agent serving 的核心风险，不是模型突然“降智”，而是推理状态在异步、分布式、缓存复用链路中失去时序一致性。</strong></p>
+</blockquote>
+<p>一句话概括：<strong>Scaling Law 把模型能力推上去，Scaling Pain 则把 Infra 中所有被短上下文、低并发掩盖的状态一致性债务暴露出来。</strong></p>
+<p>可写成一个工程公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Serving Output Quality</span></span>
+<span class="line"><span>= Model Capability</span></span>
+<span class="line"><span>+ Runtime State Correctness</span></span>
+<span class="line"><span>+ KV Cache Lifecycle Safety</span></span>
+<span class="line"><span>+ Async Pipeline Synchronization</span></span>
+<span class="line"><span>+ Load-aware Anomaly Detection</span></span>
+<span class="line"><span>+ Bottleneck-aware Memory/Compute Optimization</span></span></code></pre>
+<p>这篇文章的第一性原理是：对自回归 LLM 来说，生成质量不仅由权重决定，也由每一步 attention 可见的 KV Cache 状态决定。只要 KV Cache 被跨请求覆盖、未加载完成就被读取，或生命周期早于异步写入完成而被复用，模型就会在“错误记忆”上继续生成。表面看是乱码、复读、生僻字，本质是 runtime state corruption。</p>
+<hr>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，可以把所有内容压缩到 6 个维度：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th>文中现象/方案</th><th>泛化含义</th></tr></thead><tbody><tr><td>异常归因</td><td>是模型问题还是推理链路问题？</td><td>本地重复回放数百次不复现，高负载压测才复现</td><td>先区分 input-deterministic bug 与 load-dependent bug</td></tr><tr><td>检测信号</td><td>如何低成本识别异常输出？</td><td>用投机采样的 <code>spec_accept_length</code> / <code>spec_accept_rate</code> 作为异常探针</td><td>性能指标可以反向变成质量健康指标</td></tr><tr><td>生命周期一致性</td><td>资源什么时候可以安全回收？</td><td>Decode Abort 后必须等 Prefill 确认 RDMA 写入未开始或已完成</td><td>分布式资源复用要有显式释放协议</td></tr><tr><td>流水线同步</td><td>异步加载和计算如何建立依赖？</td><td>Indexer 启动前等待 Load Indexer Cache 完成</td><td>重叠优化必须表达 read-after-load 依赖</td></tr><tr><td>系统瓶颈</td><td>长上下文 Agent serving 卡在哪里？</td><td>平均输入超过 70K tokens，Prefill 主导性能与显存压力</td><td>Agent workload 会把瓶颈从 decode 体验扩展到 prefill 资源治理</td></tr><tr><td>结构优化</td><td>如何在修复 correctness 后提升吞吐？</td><td>LayerSplit 按层分片 KV Cache，广播与 indexer 计算重叠</td><td>先保正确性，再做局部通信换显存的吞吐优化</td></tr></tbody></table>
+<hr>
+<h2 id="推论展开">推论展开</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>根节点：输出质量是模型能力与推理状态一致性的乘积</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>├─ 推论 1：复现失败本身就是诊断信号</span></span>
+<span class="line"><span>│   ├─ 同一 bad case 本地重复推理数百次不复现</span></span>
+<span class="line"><span>│   ├─ 标准推理环境不存在异常</span></span>
+<span class="line"><span>│   ├─ 提高 PD 压力、Prefill 堆积、Decode KV 压力后才出现 3-5/万次</span></span>
+<span class="line"><span>│   └─ 结论：问题更像负载相关的系统状态 Bug，而不是模型对特定输入的稳定行为</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 2：异常检测必须进入推理系统闭环</span></span>
+<span class="line"><span>│   ├─ 复读容易检测，乱码和生僻字难以用正则稳定识别</span></span>
+<span class="line"><span>│   ├─ 模型判别成本太高，不适合大规模消融</span></span>
+<span class="line"><span>│   ├─ 投机采样指标能低成本暴露目标模型与草稿模型的状态偏离</span></span>
+<span class="line"><span>│   └─ 结论：线上质量监控要优先寻找 runtime-native signals</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 3：PD 分离提高资源效率，也引入跨阶段生命周期风险</span></span>
+<span class="line"><span>│   ├─ Decode 为控制尾延迟会 Abort 并回收 KV Cache</span></span>
+<span class="line"><span>│   ├─ Prefill 侧可能仍在计算或 RDMA 写入</span></span>
+<span class="line"><span>│   ├─ 新请求复用同一 KV 地址后，被旧请求写入覆盖</span></span>
+<span class="line"><span>│   └─ 结论：跨节点传输和显存复用之间必须建立“可释放”握手协议</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 4：HiCache 的性能收益依赖更严格的同步语义</span></span>
+<span class="line"><span>│   ├─ 长上下文和高前缀复用让多级 KV Cache 成为关键优化</span></span>
+<span class="line"><span>│   ├─ CPU 到 GPU 的异步换入与 Forward Stream 重叠可以提升吞吐</span></span>
+<span class="line"><span>│   ├─ 但 Indexer 在 Indexer Cache 未加载完成时启动会产生 read-before-ready</span></span>
+<span class="line"><span>│   └─ 结论：任何 overlap 优化都不能省略数据就绪依赖</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 5：Correctness 修复之后，真正瓶颈才清晰暴露</span></span>
+<span class="line"><span>│   ├─ Abort 是为控制 Prefill 排队导致的 TTFT</span></span>
+<span class="line"><span>│   ├─ HiCache 是为缓解 Prefill 侧 KV 显存压力</span></span>
+<span class="line"><span>│   ├─ 两个 Bug 都指向同一个事实：Coding Agent serving 中 Prefill 已成为主导瓶颈</span></span>
+<span class="line"><span>│   └─ 结论：不要只修事故表面，要回到触发事故的系统压力源</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└─ 推论 6：LayerSplit 是用通信换容量的局部重构</span></span>
+<span class="line"><span>    ├─ 现有 CP 下每卡保存全层 KV Cache，导致冗余显存占用</span></span>
+<span class="line"><span>    ├─ LayerSplit 让每张 GPU 只保存部分层 KV Cache</span></span>
+<span class="line"><span>    ├─ 计算前由持有该层 KV 的 rank 广播给其他 rank，并与 indexer 计算重叠</span></span>
+<span class="line"><span>    └─ 结论：长上下文高命中率场景下，减少 KV 冗余比追求零通信更重要</span></span></code></pre>
+<hr>
+<h2 id="泛化模式">泛化模式</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原场景</th><th>可迁移场景</th><th>泛化模式</th></tr></thead><tbody><tr><td>GLM-5 乱码/复读只在高负载出现</td><td>任意线上 AI 系统的“离线不可复现”问题</td><td>先做负载形态复刻，再做输入复刻</td></tr><tr><td>投机采样指标识别异常输出</td><td>RAG、Agent、工具调用系统监控</td><td>把内部优化指标升级为健康探针</td></tr><tr><td>Decode Abort 后 KV 被旧 Prefill 覆盖</td><td>分布式任务取消 / 缓存复用 / 连接池复用</td><td>取消不等于完成，复用前必须有所有生产者的释放确认</td></tr><tr><td>HiCache read-before-ready</td><td>异步 I/O + GPU kernel / 数据流水线</td><td>所有 overlap 优化都要显式表达 happens-before</td></tr><tr><td>LayerSplit 分层 KV 存储</td><td>多 GPU 训练/推理、向量索引分片、缓存分片</td><td>用按层/按段分片降低冗余，再用重叠通信隐藏开销</td></tr><tr><td>异常中止后负载均衡器重试</td><td>高可靠 Agent Serving</td><td>在线质量 guardrail 应该能触发 retry，而不是只报警</td></tr><tr><td>Prefill 成为 Agent serving 瓶颈</td><td>长文档、多工具、多轮 Agent 任务</td><td>Agent workload 设计必须把 prefill 成本和 prefix reuse 当成核心容量模型</td></tr></tbody></table>
+<hr>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>本文中的作用</th></tr></thead><tbody><tr><td>Scaling Pain</td><td>模型与数据规模扩大后，Infra 工程被推到极限时暴露的系统阵痛</td><td>统摄全文：能力扩展带来推理系统的新 failure modes</td></tr><tr><td>Coding Agent Serving</td><td>面向复杂编码任务、长上下文、多轮工具链的大规模推理服务</td><td>触发高并发、长上下文、Prefill 堆积和 KV 压力</td></tr><tr><td>Garbled Output</td><td>输出乱码或不可读 token 序列</td><td>表层异常之一，常对应 KV 状态显著偏离</td></tr><tr><td>Repetition</td><td>模型进入复读循环</td><td>表层异常之一，可能对应注意力模式退化</td></tr><tr><td>Rare Character</td><td>偶现生僻字或异常字符</td><td>表层异常之一，和乱码一样难以用简单规则稳定检测</td></tr><tr><td>Speculative Decoding</td><td>草稿模型生成候选 token，目标模型校验接受前缀以加速 decode</td><td>原本是性能优化，本文用作异常检测信号</td></tr><tr><td><code>spec_accept_length</code></td><td>目标模型连续接受 draft token 的前缀长度</td><td>极低时提示目标模型看到的状态与草稿预期偏离</td></tr><tr><td><code>spec_accept_rate</code></td><td>draft token 被目标模型接受的比例</td><td>过高时可能提示退化为高置信重复</td></tr><tr><td>PD Disaggregation</td><td>将 Prefill 与 Decode 拆分到不同实例或节点执行</td><td>提升调度效率，但引入跨阶段生命周期一致性问题</td></tr><tr><td>Prefill</td><td>处理输入序列并生成初始 KV Cache 的阶段</td><td>长上下文 Coding Agent 中的主要瓶颈</td></tr><tr><td>Decode</td><td>自回归生成后续 token 的阶段</td><td>依赖 Prefill 产生且持续增长的 KV Cache</td></tr><tr><td>KV Cache</td><td>attention 中 key/value 状态缓存</td><td>输出质量的 runtime memory；一旦污染就会污染后续生成</td></tr><tr><td>RDMA</td><td>远程直接内存访问，用于跨节点高速传输</td><td>PD 分离中 KV 写入可能异步跨越显存复用边界</td></tr><tr><td>Abort</td><td>因超时或尾延迟控制中止请求</td><td>必须传播到所有生产者，否则会造成旧写入污染新请求</td></tr><tr><td>HiCache</td><td>多级 KV Cache，将缓存扩展到 GPU/CPU/外部存储等层级</td><td>长上下文高前缀复用下的关键优化</td></tr><tr><td>Read-before-Ready</td><td>数据尚未加载完成就被计算读取</td><td>HiCache 第二个 Bug 的本质</td></tr><tr><td>Context Parallel</td><td>长上下文 Prefill 的并行策略</td><td>文章中 LayerSplit 的背景</td></tr><tr><td>LayerSplit</td><td>每张 GPU 只保存部分层 KV Cache，并在计算前按层广播</td><td>用较小通信换取更大 KV 容量和更高吞吐</td></tr><tr><td>TTFT</td><td>Time To First Token，首 token 延迟</td><td>Prefill 排队直接影响用户体验</td></tr></tbody></table>
+<hr>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么文章先强调没有上线降低精度的优化">问题 1：为什么文章先强调“没有上线降低精度的优化”？</h3>
+<p>因为这决定了排障方向。乱码、复读、生僻字很容易被直觉归因成“模型降智”“量化损伤”“精度优化出错”。但如果线上没有变更模型精度，且标准推理环境不存在异常，那么最先应该怀疑的是推理链路的状态管理。</p>
+<p>这里的诊断分水岭是：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>现象</th><th>更可能的根因</th></tr></thead><tbody><tr><td>同一输入稳定复现</td><td>模型行为、prompt、数据分布、解码参数</td></tr><tr><td>同一输入本地不复现，只在高负载复现</td><td>并发、缓存、调度、异步时序、资源复用</td></tr></tbody></table>
+<p>这也是生产 LLM 系统的基本判断力：模型输出异常不一定是模型问题，尤其当异常与系统压力强相关时。</p>
+<h3 id="问题-2为什么投机采样指标能发现异常">问题 2：为什么投机采样指标能发现异常？</h3>
+<p>投机采样依赖一个假设：草稿模型生成的候选 token 与目标模型的真实分布足够接近。正常情况下，目标模型会接受一部分 draft token。若 <code>spec_accept_length</code> 长期极低，说明目标模型看到的上下文状态和草稿模型预期严重不一致；如果没有输入差异，就应怀疑 runtime state 被污染。</p>
+<p>复读的信号则相反：<code>spec_accept_rate</code> 过高，可能表示损坏的 KV Cache 让注意力进入低熵、高置信的重复路径。它不是“模型很自信”，而可能是“模型被错误状态锁进循环”。</p>
+<h3 id="问题-3pd-分离为什么会引入-kv-cache-生命周期竞态">问题 3：PD 分离为什么会引入 KV Cache 生命周期竞态？</h3>
+<p>PD 分离把 Prefill 和 Decode 拆到不同执行侧。这样可以分别优化计算密集的 Prefill 与内存密集的 Decode，但它也让一个请求的生命周期分布在多个组件里。</p>
+<p>Bug 的本质是 Decode 侧以为请求已经结束，于是回收并复用 KV Cache；但 Prefill 侧仍在为旧请求计算或 RDMA 写入。于是旧请求的晚到写入覆盖了新请求的 KV Cache。这个问题不是“谁算错了”，而是“谁有权宣布这块显存可以复用”没有被协议化。</p>
+<h3 id="问题-4为什么-abort-信号不能只在-decode-侧生效">问题 4：为什么 Abort 信号不能只在 Decode 侧生效？</h3>
+<p>Abort 是一个分布式取消动作，不是本地标记。只要还有生产者可能写入该资源，消费者侧就不能单方面释放资源。在这篇文章里，Prefill 和 RDMA 写入就是未被同步取消的生产者。</p>
+<p>正确修复不是“Abort 更快”，而是“释放更晚、更有证据”：Decode 必须等 Prefill 确认 RDMA 未开始或已全部完成，才可以复用 KV Cache 槽位。</p>
+<h3 id="问题-5hicache-的-read-before-ready-与第一个-bug-有什么共同点">问题 5：HiCache 的 read-before-ready 与第一个 Bug 有什么共同点？</h3>
+<p>两个 Bug 都不是算法错误，而是 happens-before 缺失。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>BugFix #1:</span></span>
+<span class="line"><span>旧请求写入完成  happens-before  KV 槽位复用</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>BugFix #2:</span></span>
+<span class="line"><span>Indexer Cache 加载完成  happens-before  Indexer 计算启动</span></span></code></pre>
+<p>第一个发生在跨请求资源生命周期，第二个发生在同一请求的异步流水线。它们暴露的是同一个系统原则：只要依赖关系没有被显式表达，性能优化就可能把正确性前提打穿。</p>
+<h3 id="问题-6为什么异常修复后还要做-layersplit">问题 6：为什么异常修复后还要做 LayerSplit？</h3>
+<p>因为 Bug 的出现是症状，Prefill 压力才是病灶。为了控制 Prefill 排队带来的 TTFT，系统引入了超时 Abort；为了缓解 Prefill 侧 KV 显存压力，系统引入了 HiCache。两个机制都合理，但都在高压下暴露一致性风险。</p>
+<p>修复竞态之后，系统要继续问：为什么 Prefill 压力这么大？答案是 Coding Agent 负载长上下文、高前缀复用、KV Cache 容量紧张。LayerSplit 就是对这个瓶颈的结构性回应。</p>
+<h3 id="问题-7layersplit-为什么能在长上下文高命中率下有效">问题 7：LayerSplit 为什么能在长上下文高命中率下有效？</h3>
+<p>Context Parallel 下，如果每张 GPU 都保存全部层 KV Cache，显存冗余会限制并发与吞吐。LayerSplit 改为每张 GPU 只保存部分层 KV Cache，减少单卡容量压力；计算某层时，再由持有该层 KV 的 rank 广播给需要的 rank。</p>
+<p>这看似增加通信，但文章指出额外主要是 Indexer Cache 广播，规模约为 KV Cache 的 1/8，并且可以和 indexer 计算重叠。因此在 90% Cache 命中、40K 到 120K 长度区间内，收益随上下文长度增加而更明显。</p>
+<h3 id="问题-8这篇文章对-agent-基础设施的最大启发是什么">问题 8：这篇文章对 Agent 基础设施的最大启发是什么？</h3>
+<p>Agent serving 不是普通 chat completion 的线性放大。Coding Agent 会把输入拉长、把状态保留变重、把 prefix reuse 变成常态、把异常输出的影响放大到长任务链路里。此时，输出质量不再只是模型评测问题，而是推理系统的端到端 correctness 问题。</p>
+<p>所以高可靠 Agent Infra 的验收标准应包括：负载形态复现、状态一致性、资源生命周期、异步流水线依赖、在线质量 guardrail、可重试策略和瓶颈导向优化。</p>
+<hr>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<h3 id="洞见-1模型降智可能是显存里的错误记忆">洞见 1：模型“降智”可能是显存里的错误记忆</h3>
+<p>乱码、复读、生僻字看起来像模型能力退化，但自回归生成依赖 KV Cache。只要缓存状态错了，模型就在错误上下文上继续推理。问题表面是语言质量，底层是内存状态。</p>
+<h3 id="洞见-2性能优化指标可以变成质量监控指标">洞见 2：性能优化指标可以变成质量监控指标</h3>
+<p>投机采样本来用于提升 decode 效率，但 acceptance 指标恰好能反映目标模型与草稿模型所见状态是否一致。这说明 Infra 中很多“内部指标”都可能是质量问题的早期探针。</p>
+<h3 id="洞见-3取消请求比执行请求更难">洞见 3：取消请求比执行请求更难</h3>
+<p>执行请求只要安排工作；取消请求要知道所有工作是否真的停止，所有写入是否真的结束，所有资源是否真的可以复用。分布式系统里，Abort 是协议，不是按钮。</p>
+<h3 id="洞见-4overlap-是性能优化也是正确性风险">洞见 4：Overlap 是性能优化，也是正确性风险</h3>
+<p>Load Stream 与 Forward Stream 重叠可以提高吞吐，但只要依赖没表达清楚，就会产生 read-before-ready。越是高级的异步流水线，越需要严格的同步边界。</p>
+<h3 id="洞见-5长上下文把-prefill-从前置步骤变成主战场">洞见 5：长上下文把 Prefill 从前置步骤变成主战场</h3>
+<p>传统推理体验常关注 decode TPS，但 Coding Agent 的平均输入超过 70K tokens，Prefill 排队、KV 容量和 prefix cache 命中率变成系统容量的核心变量。</p>
+<h3 id="洞见-6correctness-和吞吐不是两个阶段而是一组反馈循环">洞见 6：Correctness 和吞吐不是两个阶段，而是一组反馈循环</h3>
+<p>文章先修竞态，再优化 LayerSplit，看似是“先稳定再提速”。更深层是：Bug 反过来暴露了真正瓶颈，瓶颈优化又必须带着新的同步协议重新设计。</p>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<p>面向正在做大模型 / Agent Serving 的团队，按优先级排序：</p>
+<ul class="contains-task-list">
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>1. 为异常输出建立归因矩阵</strong>
+把异常分成 input-deterministic、load-dependent、version-dependent、runtime-state-dependent，避免一上来就归因模型。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>2. 复刻线上负载形态，而不是只回放 bad case</strong>
+对长上下文、Prefill 排队、Decode KV 压力、PD 比例、prefix cache 命中率做压测组合。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>3. 把内部性能指标改造成质量探针</strong>
+检查 speculative decoding、cache hit、swap latency、queue wait、kernel retry 等指标是否能预测异常。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>4. 为 Abort 设计端到端取消协议</strong>
+Abort 必须传播到所有生产者；资源复用前要有“所有异步写入已完成或未开始”的确认。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>5. 审计所有 KV Cache 生命周期边界</strong>
+覆盖分配、写入、传输、加载、读取、回收、复用、重试、迁移，每个边界都要有 owner 和 happens-before。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>6. 审计所有异步 overlap 的依赖表达</strong>
+对 Load Stream、Forward Stream、通信 stream、kernel launch 做依赖图，找 read-before-ready 和 write-after-free。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>7. 在线异常要能触发中止与重试</strong>
+只报警不够；当质量探针进入高风险区间时，应能中止当前生成并交由负载均衡器重试。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>8. 将 Prefill 作为 Coding Agent 容量模型核心</strong>
+统计平均输入长度、P95/P99 输入长度、TTFT、prefix reuse、KV 显存占用，而不是只盯 decode TPS。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>9. 在 correctness 修复后再做容量优化</strong>
+先让状态边界正确，再考虑 LayerSplit、HiCache、CP、spec decode 等吞吐优化，否则优化会扩大故障面。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>10. 建立故障复盘模板</strong>
+固化“现象 -> 复现 -> 检测信号 -> 生命周期图 -> happens-before 缺失 -> 修复协议 -> 压测结果 -> 回归监控”的结构。</p>
+</li>
+</ul>
+<hr>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/anthropic-long-running-agents-harness">Anthropic：长时间运行 Agent 的有效基础设施</a></td><td>深化</td><td>那篇关注 long-running agents 的 harness；本文补上长上下文推理服务本身如何保证 runtime correctness。</td></tr><tr><td><a href="/blog/anthropic-effective-context-engineering">Anthropic：有效的上下文工程实践</a></td><td>底层补充</td><td>上下文工程通常讨论 token/context 组织；本文说明 context 的物理承载 KV Cache 也会成为 correctness 风险。</td></tr><tr><td><a href="/blog/manus-context-engineering-for-ai-agents">Manus 上下文工程：AI Agent 的六大实战原则</a></td><td>对照</td><td>Manus 强调 KV-cache 友好的上下文设计；本文进一步展示 KV-cache 在 serving 层被污染会如何直接破坏输出。</td></tr><tr><td><a href="/blog/harness-engineering-practice-autonomous-repair-pipeline">Harness Engineering 一线落地：从验证脚本到无人值守修复 MR</a></td><td>同构</td><td>那篇讲代码修复的 done 判定；本文讲推理系统输出质量的 runtime 判定。两者都把“是否正确”交给可观测信号与自动化闭环。</td></tr><tr><td><a href="/blog/octocodingbench-process-evaluation">OctoCodingBench - Coding Agent 过程合规评测新标准</a></td><td>互补</td><td>OctoCodingBench 关注 Coding Agent 的过程评估；本文说明底层 serving 异常会污染整个过程轨迹。</td></tr><tr><td><a href="/blog/anthropic-harnessing-claudes-intelligence">Anthropic：构建 Claude 应用的 3 个减法原则</a></td><td>互补</td><td>那篇强调 harness/context/subagents；本文从推理运行时角度补充 agent harness 的基础设施约束。</td></tr><tr><td>（内部案例已省略）</td><td>应用</td><td>VibeFlow 治理研发流水线；本文提醒流水线里的模型服务也需要质量 guardrail 和 retry 机制。</td></tr><tr><td><a href="/blog/claude-usage-limit-token-governance-habits">Claude 使用限额：真正限制你的不是消息数，而是无效上下文重读</a></td><td>系统成本视角</td><td>那篇从用户侧看上下文重读的成本；本文从服务侧看长上下文对 Prefill、KV Cache 和显存容量的压力。</td></tr></tbody></table>
+<hr>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>以下以原意压缩为主，避免大段摘录。</p>
+</blockquote>
+<ol>
+<li>Scaling Law 推高模型能力，也会把 Infra 推到 Scaling Pain。</li>
+<li>线上异常如果与请求内容无关、与系统压力相关，就要优先怀疑推理状态管理。</li>
+<li>输出乱码不一定是模型“降智”，也可能是 KV Cache 被污染。</li>
+<li>投机采样不只是性能优化，也可以是输出质量的实时监控信号。</li>
+<li>Abort 不能只在 Decode 侧生效，取消必须贯穿所有仍可能写入资源的生产者。</li>
+<li>KV Cache 的释放不是内存管理细节，而是分布式一致性协议。</li>
+<li>重叠执行能提升吞吐，也会放大未声明依赖带来的 correctness 风险。</li>
+<li>长上下文 Coding Agent serving 中，Prefill 不是前奏，而是主瓶颈。</li>
+<li>LayerSplit 的本质是用可隐藏的小通信换取更大的 KV 容量。</li>
+<li>AGI 未来需要的不只是更强模型，还需要能承载输出质量的推理基础设施。</li>
+</ol>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://z.ai/blog/scaling-pain">Z.ai 原文：Scaling Pain</a></li>
+<li><a href="https://docs.sglang.io/advanced_features/pd_disaggregation.html">SGLang：PD Disaggregation 文档</a></li>
+<li><a href="https://docs.sglang.io/advanced_features/hicache.html">SGLang：HiCache 文档</a></li>
+<li><a href="https://github.com/sgl-project/sglang/pull/22811">SGLang PR #22811</a>：文章提到的 HiCache 相关修复提交。</li>
+<li><a href="https://arxiv.org/abs/2211.17192">Speculative Decoding 经典论文：Fast Inference from Transformers via Speculative Decoding</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180">vLLM PagedAttention 论文</a>：理解 KV Cache 管理在 serving 系统中的基础价值。</li>
+<li><a href="https://github.com/sgl-project/sglang">SGLang 项目</a>：开源 LLM serving 框架，本文多个概念与 SGLang 生态相关。</li>
+</ul>
+<hr>
+<h2 id="架构流程图">架构流程图</h2>
+<h3 id="异常定位链路">异常定位链路</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["线上反馈&#x3C;br/>乱码 / 复读 / 生僻字"] --> B{"本地 bad case&#x3C;br/>重复回放可复现？"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    B -- "是" --> C["优先排查模型行为&#x3C;br/>prompt / 权重 / 解码参数"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B -- "否" --> D["复刻线上负载&#x3C;br/>高并发 + 长上下文 + PD 压力"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["约 3-5/万次复现异常"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["分析推理日志"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["投机采样异常信号"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H{"异常类型"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    H -- "乱码 / 生僻字" --> I["spec_accept_length 极低&#x3C;br/>目标模型与草稿预期偏离"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H -- "复读" --> J["spec_accept_rate 过高&#x3C;br/>高置信重复循环"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I --> K["排查 KV Cache 状态污染"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    J --> K</span></span>
+<span class="line"><span style="color:#E1E4E8">    K --> L["BugFix #1&#x3C;br/>PD 分离 KV 生命周期竞态"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    K --> M["BugFix #2&#x3C;br/>HiCache read-before-ready"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    L --> N["状态一致性修复"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    M --> N</span></span>
+<span class="line"><span style="color:#E1E4E8">    N --> O["回到系统瓶颈&#x3C;br/>Prefill 吞吐与 KV 显存压力"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    O --> P["LayerSplit&#x3C;br/>分层 KV Cache 存储"]</span></span></code></pre>
+<h3 id="两个-bug-的共同抽象">两个 Bug 的共同抽象</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">    subgraph Bug1["PD 分离竞态"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        A1["Req1 Prefill / RDMA 写入"] -->|缺少释放确认| B1["Decode 复用 KV 槽位"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        B1 --> C1["Req2 KV 被旧写入覆盖"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    subgraph Bug2["HiCache 时序缺失"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        A2["Load Indexer Cache"] -->|缺少同步点| B2["Indexer 提前计算"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        B2 --> C2["Sparse Attention 使用不完整状态"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    C1 --> D["输出异常"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C2 --> D</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["修复原则&#x3C;br/>显式 happens-before"]</span></span></code></pre>
+<hr>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>补充说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>✅ 已覆盖</td><td>已压缩为“输出质量 = 模型能力 × 推理状态一致性”。</td></tr><tr><td>精彩类比</td><td>✅ 已覆盖</td><td>将 KV Cache 称为模型生成时的 runtime memory / 错误记忆，解释为什么乱码像模型问题但根因是状态污染。</td></tr><tr><td>关键数据</td><td>✅ 已覆盖</td><td>已记录数亿次调用、平均输入超过 70K、3-5/万次线下复现、阈值 1.4/128/0.96、异常率降至万分之三以下、90% cache 命中、40K-120K、10%-132% 吞吐提升、Indexer Cache 约 KV Cache 1/8。</td></tr><tr><td>金句原意</td><td>✅ 已覆盖</td><td>已用 10 条高信号表达沉淀核心判断，避免长段摘录。</td></tr><tr><td>架构/流程图</td><td>✅ 已补充</td><td>已补充异常定位链路与两个 Bug 的共同 happens-before 抽象。</td></tr></tbody></table>
+<p>最终判断：这篇文章最值得学习的不是某个单点 Bug，而是一套生产级 LLM serving 排障方法论：<strong>先用负载形态复现证明系统相关性，再用 runtime-native signals 做低成本异常检测，然后沿 KV Cache 生命周期和异步流水线找 happens-before 缺口，最后回到触发事故的系统瓶颈做结构优化。</strong></p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-08 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/hatch-pet-skill-engineering" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</div> </a> <a href="/blog/mirage-unified-vfs-agent-data-plane" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Mirage：把 Agent 工具集收敛成统一虚拟文件系统</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么文章先强调没有上线降低精度的优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么文章先强调“没有上线降低精度的优化”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么投机采样指标能发现异常" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么投机采样指标能发现异常？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3pd-分离为什么会引入-kv-cache-生命周期竞态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：PD 分离为什么会引入 KV Cache 生命周期竞态？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-abort-信号不能只在-decode-侧生效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 Abort 信号不能只在 Decode 侧生效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5hicache-的-read-before-ready-与第一个-bug-有什么共同点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：HiCache 的 read-before-ready 与第一个 Bug 有什么共同点？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么异常修复后还要做-layersplit" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么异常修复后还要做 LayerSplit？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7layersplit-为什么能在长上下文高命中率下有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：LayerSplit 为什么能在长上下文高命中率下有效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-8这篇文章对-agent-基础设施的最大启发是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 8：这篇文章对 Agent 基础设施的最大启发是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-1模型降智可能是显存里的错误记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 1：模型“降智”可能是显存里的错误记忆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-2性能优化指标可以变成质量监控指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 2：性能优化指标可以变成质量监控指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-3取消请求比执行请求更难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 3：取消请求比执行请求更难</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-4overlap-是性能优化也是正确性风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 4：Overlap 是性能优化，也是正确性风险</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-5长上下文把-prefill-从前置步骤变成主战场" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 5：长上下文把 Prefill 从前置步骤变成主战场</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-6correctness-和吞吐不是两个阶段而是一组反馈循环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 6：Correctness 和吞吐不是两个阶段，而是一组反馈循环</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构流程图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构流程图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#异常定位链路" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>异常定位链路</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#两个-bug-的共同抽象" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>两个 Bug 的共同抽象</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

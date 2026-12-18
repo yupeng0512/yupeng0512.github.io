@@ -12,10 +12,30 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from portfolio_publication import (
+    EXCLUDED_NOTE_SLUGS,
+    HIDDEN_PROJECT_SLUGS,
+    unpublished_route,
+)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
-EXPECTED_PORTFOLIO_SOURCE_COMMIT = "10c0ea912ec964cc50af26706571ed2ece88edd8"
+EXPECTED_PORTFOLIO_SOURCE_COMMIT = "84d55f2cba55952f86128054b3cba921e44a55ac"
+REQUIRED_PUBLIC_PATHS = (
+    "index.html",
+    "about/index.html",
+    "projects/index.html",
+    "research/index.html",
+    "blog/index.html",
+    "skills/index.html",
+    "legacy-blog.html",
+    "og-image.png",
+)
 EXPECTED_PROVENANCE_MAPPINGS = {
     (
         "b9d651c79c857a1d86ca2c107198d95745af0804",
@@ -152,21 +172,40 @@ def validate_build_provenance(files: set[str], failures: list[str]) -> None:
         failures.append(
             "portfolio source_commit must remain the rebuilt source snapshot"
         )
-    if portfolio.get("verified_runtime") != {"node": "20.19.4", "npm": "10.8.2"}:
+    if portfolio.get("verified_runtime") != {"node": "22.24.0", "npm": "10.9.9"}:
         failures.append("portfolio verified runtime must remain explicit")
     if portfolio.get("install_command") != "npm ci --no-audit --no-fund":
         failures.append("portfolio install must use the reviewed lockfile command")
-    if portfolio.get("expected_output_files") != 124:
-        failures.append("portfolio expected_output_files must remain the verified 124")
+    if portfolio.get("expected_output_files") != 365:
+        failures.append("portfolio expected_output_files must remain the verified 365")
+    if portfolio.get("astro_pages") != 297:
+        failures.append("portfolio astro_pages must remain the verified 297")
+    if portfolio.get("public_notes") != 240:
+        failures.append("portfolio public_notes must remain the verified 240")
+    if portfolio.get("public_projects") != 6:
+        failures.append("portfolio public_projects must remain the verified 6")
+    if portfolio.get("public_skills") != 45:
+        failures.append("portfolio public_skills must remain the verified 45")
     if portfolio.get("build_command") != "./node_modules/.bin/astro build":
         failures.append(
             "portfolio cold build must not rescan the surrounding workspace"
         )
-    if portfolio.get("frozen_input") != "src/data/workspace-data.json":
+    if portfolio.get("frozen_input") != {
+        "directory": "src/data",
+        "file": "workspace-data.json",
+    }:
         failures.append("portfolio frozen input snapshot must remain explicit")
+    omitted = portfolio.get("omitted_output_files")
+    if not isinstance(omitted, list) or sorted(omitted) != sorted(
+        [
+            "notes-assets/ai-tools/case-study/2026-07-03-rock-kingdom-world-ai-efficiency-knowledge-tools-eval.assets/mindmap.png",
+            "notes-assets/ai-tools/case-study/2026-07-15-agent-skill-eval-tperf-practice.assets/mindmap.png",
+        ]
+    ):
+        failures.append("portfolio omitted unpublished note assets must remain explicit")
     if portfolio.get("comparison") != {
-        "exact_bytes": "all non-HTML files",
-        "html_normalization": "only the non-semantic astro-island uid attribute",
+        "exact_bytes": "all non-HTML files except omitted unpublished note assets",
+        "html_normalization": "astro-island uid, plus unresolved note markdown links and local skill-directory links",
         "deployed_extra_files_allowed": True,
     }:
         failures.append("portfolio comparison boundary must remain fail closed")
@@ -192,6 +231,22 @@ def validate_build_provenance(files: set[str], failures: list[str]) -> None:
         failures.append(
             "source-to-deployment provenance must contain five reviewed mappings"
         )
+
+
+def validate_publication_paths(files: set[str], failures: list[str]) -> None:
+    for path in REQUIRED_PUBLIC_PATHS:
+        if path not in files:
+            failures.append(f"missing required public path: {path}")
+
+    if len(HIDDEN_PROJECT_SLUGS) != 33:
+        failures.append("hidden project denylist must contain 33 slugs")
+    if len(EXCLUDED_NOTE_SLUGS) != 6:
+        failures.append("excluded note denylist must contain 6 slugs")
+
+    for path in sorted(files):
+        reason = unpublished_route(path)
+        if reason:
+            failures.append(f"unpublished route remains: {path}: {reason}")
 
 
 def validate_gitalk(failures: list[str]) -> None:
@@ -242,6 +297,7 @@ def main() -> int:
     html_paths = sorted(path for path in files if path.endswith(".html"))
     validate_json(json_paths, failures)
     validate_build_provenance(files, failures)
+    validate_publication_paths(files, failures)
     validate_gitalk(failures)
     reference_count = validate_html(html_paths, files, failures)
 

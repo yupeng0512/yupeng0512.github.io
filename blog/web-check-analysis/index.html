@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**精读时间**：2026-01-17"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/web-check-analysis/"><!-- Open Graph --><meta property="og:title" content="Web-Check 一站式 OSINT 网站分析工具精读 - Peng Yu（于鹏）"><meta property="og:description" content="**精读时间**：2026-01-17"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/web-check-analysis/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Web-Check 一站式 OSINT 网站分析工具精读 - Peng Yu（于鹏）"><meta name="twitter:description" content="**精读时间**：2026-01-17"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Web-Check 一站式 OSINT 网站分析工具精读 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-17</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>OSINT</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Web-Check 一站式 OSINT 网站分析工具精读 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **精读时间**：2026-01-17 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> osint </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> security </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> web-analysis </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> dns </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ssl </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> reconnaissance </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-这个项目解决什么问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 这个项目解决什么问题？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#痛点场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>痛点场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#web-check-的解决方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Web-Check 的解决方案</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-核心架构解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🏗️ 核心架构解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术栈全景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈全景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#架构设计亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构设计亮点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-30-检查项深度解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔬 30+ 检查项深度解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#检查项分类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>检查项分类</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#重点检查项详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>重点检查项详解</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-为什么这个项目值得学习" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 为什么这个项目值得学习？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-osint-方法论的最佳教材" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. OSINT 方法论的最佳教材</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-全栈工程的优秀范例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 全栈工程的优秀范例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-开源运营的标杆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 开源运营的标杆</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-实战本地部署体验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 实战：本地部署体验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方式一docker推荐" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方式一：Docker（推荐）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方式二源码运行" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方式二：源码运行</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#可选-api-keys解锁更多功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可选 API Keys（解锁更多功能）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-相关资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔗 相关资源</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h1 id="web-check-项目精读笔记">Web-Check 项目精读笔记</h1>
+<blockquote>
+<p><strong>精读时间</strong>：2026-01-17
+<strong>项目地址</strong>：<a href="https://github.com/Lissy93/web-check">https://github.com/Lissy93/web-check</a>
+<strong>在线演示</strong>：<a href="https://web-check.xyz">https://web-check.xyz</a></p>
+</blockquote>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>名称</strong></td><td>Web-Check</td></tr><tr><td><strong>作者</strong></td><td>Lissy93 (Alicia Sykes)</td></tr><tr><td><strong>类型</strong></td><td>开源工具（MIT License）</td></tr><tr><td><strong>核心定位</strong></td><td>一站式 OSINT 网站分析工具</td></tr><tr><td><strong>目标用户</strong></td><td>安全研究员、渗透测试人员、网站开发者、SEO 从业者</td></tr><tr><td><strong>Star 数</strong></td><td>20k+（热门项目）</td></tr><tr><td><strong>技术栈</strong></td><td>Astro + React + Express + Puppeteer</td></tr></tbody></table>
+<blockquote>
+<p>💡 <strong>一句话总结</strong>：Web-Check 是一个”网站 X 光机”——输入任意 URL，它会从 IP、DNS、SSL、Headers、端口、技术栈等 30+ 维度全方位透视该网站的内部运作。</p>
+</blockquote>
+<hr>
+<h2 id="-这个项目解决什么问题">🎯 这个项目解决什么问题？</h2>
+<h3 id="痛点场景">痛点场景</h3>
+<ol>
+<li><strong>安全研究员</strong>：做渗透测试前需要收集目标信息，要开十几个工具分别查询</li>
+<li><strong>网站开发者</strong>：想了解竞品网站用了什么技术栈，需要手动分析</li>
+<li><strong>运维人员</strong>：排查网站问题时，需要逐一检查 DNS、SSL、Headers 等配置</li>
+<li><strong>SEO 从业者</strong>：分析网站技术健康度，要用多个工具拼凑数据</li>
+</ol>
+<h3 id="web-check-的解决方案">Web-Check 的解决方案</h3>
+<p><strong>一个入口，全维度分析</strong>：输入 URL → 自动执行 30+ 种检查 → 结构化展示结果</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统方式：</span></span>
+<span class="line"><span>nslookup → whois → curl -I → nmap → traceroute → ...（10+ 工具）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Web-Check：</span></span>
+<span class="line"><span>输入 URL → 点击分析 → 一页看完所有结果</span></span></code></pre>
+<hr>
+<h2 id="️-核心架构解析">🏗️ 核心架构解析</h2>
+<h3 id="技术栈全景">技术栈全景</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                        Frontend                              │</span></span>
+<span class="line"><span>│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │</span></span>
+<span class="line"><span>│  │   Astro 4   │  │  React 18   │  │  Svelte 4   │          │</span></span>
+<span class="line"><span>│  │  (SSG/SSR)  │  │ (Components)│  │ (Components)│          │</span></span>
+<span class="line"><span>│  └─────────────┘  └─────────────┘  └─────────────┘          │</span></span>
+<span class="line"><span>│           │              │              │                    │</span></span>
+<span class="line"><span>│           └──────────────┼──────────────┘                    │</span></span>
+<span class="line"><span>│                          ▼                                   │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │                 UI Layer                             │    │</span></span>
+<span class="line"><span>│  │  Emotion (CSS-in-JS) + Sass + Framer Motion         │    │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                           │</span></span>
+<span class="line"><span>                           ▼ API Calls</span></span>
+<span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                        Backend                               │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │              Express.js (Node.js)                    │    │</span></span>
+<span class="line"><span>│  │         + express-rate-limit (防滥用)                │    │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                          │                                   │</span></span>
+<span class="line"><span>│           ┌──────────────┼──────────────┐                   │</span></span>
+<span class="line"><span>│           ▼              ▼              ▼                    │</span></span>
+<span class="line"><span>│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │</span></span>
+<span class="line"><span>│  │  Puppeteer  │  │   Cheerio   │  │  Wappalyzer │          │</span></span>
+<span class="line"><span>│  │  (截图/渲染) │  │ (HTML解析)  │  │ (技术识别)  │          │</span></span>
+<span class="line"><span>│  └─────────────┘  └─────────────┘  └─────────────┘          │</span></span>
+<span class="line"><span>│                          │                                   │</span></span>
+<span class="line"><span>│           ┌──────────────┼──────────────┐                   │</span></span>
+<span class="line"><span>│           ▼              ▼              ▼                    │</span></span>
+<span class="line"><span>│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │</span></span>
+<span class="line"><span>│  │ DNS/Whois   │  │ SSL/TLS     │  │ Traceroute  │          │</span></span>
+<span class="line"><span>│  │   查询      │  │   检查      │  │   追踪      │          │</span></span>
+<span class="line"><span>│  └─────────────┘  └─────────────┘  └─────────────┘          │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="架构设计亮点">架构设计亮点</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>设计决策</th><th>理由</th><th>学习点</th></tr></thead><tbody><tr><td><strong>Astro 作为主框架</strong></td><td>静态生成 + 按需 hydration，首屏快</td><td>内容为主的工具站首选 Astro</td></tr><tr><td><strong>多框架混用</strong></td><td>React + Svelte 共存</td><td>Astro 的 Islands 架构支持</td></tr><tr><td><strong>前后端分离但同仓库</strong></td><td>简化部署，一个镜像搞定</td><td>Monorepo 思维</td></tr><tr><td><strong>Puppeteer 无头浏览器</strong></td><td>截图/执行 JS/绕过反爬</td><td>OSINT 工具必备</td></tr><tr><td><strong>Express-rate-limit</strong></td><td>防止 API 滥用</td><td>公开服务必加限流</td></tr></tbody></table>
+<hr>
+<h2 id="-30-检查项深度解析">🔬 30+ 检查项深度解析</h2>
+<h3 id="检查项分类">检查项分类</h3>
+<p>将 Web-Check 的检查项按 OSINT 阶段分类：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                 1. 基础侦察 (Footprinting)                  │</span></span>
+<span class="line"><span>├────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  • IP 信息          • DNS 记录 (A/MX/NS/CNAME/TXT)        │</span></span>
+<span class="line"><span>│  • Whois 查询       • 服务器位置                          │</span></span>
+<span class="line"><span>│  • 关联主机名       • 域名注册信息                        │</span></span>
+<span class="line"><span>└────────────────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                            ▼</span></span>
+<span class="line"><span>┌────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                 2. 网络扫描 (Scanning)                      │</span></span>
+<span class="line"><span>├────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  • 开放端口          • 路由跟踪 (Traceroute)              │</span></span>
+<span class="line"><span>│  • SSL/TLS 证书链    • TLS 配置分析                       │</span></span>
+<span class="line"><span>│  • 重定向链          • DNSSEC 检查                        │</span></span>
+<span class="line"><span>└────────────────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                            ▼</span></span>
+<span class="line"><span>┌────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                 3. 技术识别 (Enumeration)                   │</span></span>
+<span class="line"><span>├────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  • 技术栈 (Wappalyzer)  • HTTP Headers                    │</span></span>
+<span class="line"><span>│  • Cookies              • robots.txt / sitemap            │</span></span>
+<span class="line"><span>│  • 邮件配置 (SPF/DKIM/DMARC)                              │</span></span>
+<span class="line"><span>└────────────────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                            ▼</span></span>
+<span class="line"><span>┌────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                 4. 安全评估 (Analysis)                      │</span></span>
+<span class="line"><span>├────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  • HTTP 安全头        • 防火墙检测 (WAF)                  │</span></span>
+<span class="line"><span>│  • 恶意软件/钓鱼检测  • Lighthouse 质量指标              │</span></span>
+<span class="line"><span>└────────────────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                            ▼</span></span>
+<span class="line"><span>┌────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                 5. 辅助信息 (Intelligence)                  │</span></span>
+<span class="line"><span>├────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  • 网站截图           • 存档历史 (Wayback Machine)        │</span></span>
+<span class="line"><span>│  • 全球排名           • 碳足迹                            │</span></span>
+<span class="line"><span>└────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="重点检查项详解">重点检查项详解</h3>
+<h4 id="1-ip-信息--基础中的基础">1. IP 信息 → 基础中的基础</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 等效命令</span></span>
+<span class="line"><span style="color:#B392F0">nslookup</span><span style="color:#9ECBFF"> example.com</span></span>
+<span class="line"><span style="color:#B392F0">dig</span><span style="color:#9ECBFF"> example.com</span><span style="color:#9ECBFF"> A</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Web-Check 额外提供</span></span>
+<span class="line"><span style="color:#B392F0">-</span><span style="color:#9ECBFF"> IP</span><span style="color:#9ECBFF"> 地理位置</span></span>
+<span class="line"><span style="color:#B392F0">-</span><span style="color:#9ECBFF"> ASN</span><span style="color:#9ECBFF"> 信息</span></span>
+<span class="line"><span style="color:#B392F0">-</span><span style="color:#9ECBFF"> 托管商识别</span></span>
+<span class="line"><span style="color:#B392F0">-</span><span style="color:#9ECBFF"> 同</span><span style="color:#9ECBFF"> IP</span><span style="color:#9ECBFF"> 其他域名</span></span></code></pre>
+<p><strong>学习价值</strong>：IP 是所有进一步调查的起点</p>
+<h4 id="2-ssl-证书链--安全第一道防线">2. SSL 证书链 → 安全第一道防线</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>检查内容：</span></span>
+<span class="line"><span>├── 证书颁发机构 (CA)</span></span>
+<span class="line"><span>├── 证书有效期</span></span>
+<span class="line"><span>├── 证书链完整性</span></span>
+<span class="line"><span>├── 证书透明度日志</span></span>
+<span class="line"><span>└── 组织信息（有时包含公司名）</span></span></code></pre>
+<p><strong>学习价值</strong>：SSL 证书常泄露关联子域名、公司实体</p>
+<h4 id="3-技术栈识别--wappalyzer-集成">3. 技术栈识别 → Wappalyzer 集成</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#6A737D">// 示例输出</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "CMS"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"WordPress 6.4"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "JavaScript 框架"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"React 18"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "Web 服务器"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Nginx"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "CDN"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Cloudflare"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "分析工具"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Google Analytics"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>学习价值</strong>：知道对方用什么技术，就知道可能有什么漏洞</p>
+<h4 id="4-http-安全头--快速评估防护水平">4. HTTP 安全头 → 快速评估防护水平</h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>安全头</th><th>作用</th><th>缺失风险</th></tr></thead><tbody><tr><td><code>Strict-Transport-Security</code></td><td>强制 HTTPS</td><td>中间人攻击</td></tr><tr><td><code>Content-Security-Policy</code></td><td>XSS 防护</td><td>脚本注入</td></tr><tr><td><code>X-Frame-Options</code></td><td>防点击劫持</td><td>钓鱼攻击</td></tr><tr><td><code>X-Content-Type-Options</code></td><td>MIME 嗅探防护</td><td>类型混淆攻击</td></tr></tbody></table>
+<p><strong>学习价值</strong>：安全头是最低成本的防护，但很多站点都没配置</p>
+<h4 id="5-开放端口--攻击面识别">5. 开放端口 → 攻击面识别</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>常见端口及含义：</span></span>
+<span class="line"><span>21   - FTP（文件传输，常有漏洞）</span></span>
+<span class="line"><span>22   - SSH（远程管理）</span></span>
+<span class="line"><span>80   - HTTP</span></span>
+<span class="line"><span>443  - HTTPS</span></span>
+<span class="line"><span>3306 - MySQL（不应公开）</span></span>
+<span class="line"><span>8080 - 备用 HTTP / 管理后台</span></span></code></pre>
+<p><strong>学习价值</strong>：非必要端口不应暴露在公网</p>
+<hr>
+<h2 id="-为什么这个项目值得学习">💡 为什么这个项目值得学习？</h2>
+<h3 id="1-osint-方法论的最佳教材">1. OSINT 方法论的最佳教材</h3>
+<p>Web-Check 本质上是一个<strong>结构化的信息收集流程</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>信息收集 → 关联分析 → 风险评估</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>每一个检查项都对应着安全研究的一个知识点</span></span></code></pre>
+<h3 id="2-全栈工程的优秀范例">2. 全栈工程的优秀范例</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方面</th><th>亮点</th></tr></thead><tbody><tr><td><strong>前端</strong></td><td>Astro + React + Svelte 多框架协作</td></tr><tr><td><strong>后端</strong></td><td>Express + Puppeteer 爬虫实践</td></tr><tr><td><strong>部署</strong></td><td>Docker + Vercel + Netlify 多平台适配</td></tr><tr><td><strong>安全</strong></td><td>Rate Limit + CORS 配置</td></tr></tbody></table>
+<h3 id="3-开源运营的标杆">3. 开源运营的标杆</h3>
+<ul>
+<li>README 详尽（功能、安装、配置、贡献指南）</li>
+<li>支持一键部署（Netlify / Vercel / Docker）</li>
+<li>社区活跃（Issue / PR 响应及时）</li>
+<li>持续更新（v2.0.2，活跃维护）</li>
+</ul>
+<hr>
+<h2 id="️-实战本地部署体验">🛠️ 实战：本地部署体验</h2>
+<h3 id="方式一docker推荐">方式一：Docker（推荐）</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 最简单的方式</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 3000:3000</span><span style="color:#9ECBFF"> lissy93/web-check</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 带环境变量（启用更多功能）</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 3000:3000</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -e</span><span style="color:#9ECBFF"> GOOGLE_CLOUD_API_KEY=xxx</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -e</span><span style="color:#9ECBFF"> REACT_APP_SHODAN_API_KEY=xxx</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  lissy93/web-check</span></span></code></pre>
+<h3 id="方式二源码运行">方式二：源码运行</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/Lissy93/web-check.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> web-check</span></span>
+<span class="line"><span style="color:#B392F0">yarn</span><span style="color:#9ECBFF"> install</span></span>
+<span class="line"><span style="color:#B392F0">yarn</span><span style="color:#9ECBFF"> dev</span><span style="color:#6A737D">  # 开发模式，前后端并行启动</span></span></code></pre>
+<h3 id="可选-api-keys解锁更多功能">可选 API Keys（解锁更多功能）</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>环境变量</th><th>功能</th><th>获取方式</th></tr></thead><tbody><tr><td><code>GOOGLE_CLOUD_API_KEY</code></td><td>Lighthouse 质量指标</td><td>Google Cloud Console</td></tr><tr><td><code>REACT_APP_SHODAN_API_KEY</code></td><td>关联主机名</td><td>shodan.io</td></tr><tr><td><code>SECURITY_TRAILS_API_KEY</code></td><td>IP 关联组织</td><td>securitytrails.com</td></tr><tr><td><code>URL_SCAN_API_KEY</code></td><td>站点杂项信息</td><td>urlscan.io</td></tr></tbody></table>
+<hr>
+<h2 id="️-常见误区">⚠️ 常见误区</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>误区</th><th>正确做法</th></tr></thead><tbody><tr><td>❌ OSINT 工具只能用于攻击</td><td>✅ 同样适用于防守（了解自己的暴露面）</td></tr><tr><td>❌ 检查结果越多越好</td><td>✅ 关键是理解每个检查项的安全含义</td></tr><tr><td>❌ 公开部署不加限流</td><td>✅ 必须配置 <code>API_ENABLE_RATE_LIMIT</code></td></tr><tr><td>❌ 用 Web-Check 扫描他人网站是合法的</td><td>✅ 仅用于自己的资产或获得授权的目标</td></tr><tr><td>❌ 所有 API Key 都是必须的</td><td>✅ 核心功能无需 Key，Key 只是增强</td></tr></tbody></table>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 访问 <a href="https://web-check.xyz">https://web-check.xyz</a> 体验在线版本</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用 Web-Check 分析自己的网站/博客</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对比分析结果与预期，记录差异</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Docker 部署一个私有实例</li>
+<li class="task-list-item"><input type="checkbox" disabled> 阅读源码：<code>/api/</code> 目录，理解各检查项实现</li>
+<li class="task-list-item"><input type="checkbox" disabled> 学习 Wappalyzer 技术指纹识别原理</li>
+</ul>
+<h3 id="长期提升持续">长期提升（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 基于 Web-Check 二次开发，添加自定义检查项</li>
+<li class="task-list-item"><input type="checkbox" disabled> 系统学习 OSINT 方法论（推荐：OSINT Framework）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用 Web-Check 定期审计自己的基础设施</li>
+</ul>
+<hr>
+<h2 id="-相关资源">🔗 相关资源</h2>
+<ul>
+<li><strong>在线演示</strong>：<a href="https://web-check.xyz">https://web-check.xyz</a></li>
+<li><strong>GitHub 仓库</strong>：<a href="https://github.com/Lissy93/web-check">https://github.com/Lissy93/web-check</a></li>
+<li><strong>作者其他项目</strong>：
+<ul>
+<li><a href="https://github.com/Lissy93/dashy">Dashy</a> - 自托管仪表板</li>
+<li><a href="https://github.com/Lissy93/portainer-templates">Portainer-Templates</a> - Docker 模板</li>
+</ul>
+</li>
+<li><strong>OSINT 学习资源</strong>：
+<ul>
+<li><a href="https://osintframework.com/">OSINT Framework</a> - OSINT 工具导航</li>
+<li><a href="https://www.shodan.io/">Shodan</a> - 联网设备搜索引擎</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="-一页纸总结">📋 一页纸总结</h2>
+<h3 id="核心要点5-条">核心要点（5 条）</h3>
+<ol>
+<li><strong>一站式 OSINT</strong>：30+ 检查项覆盖侦察全流程，一个入口替代十几个工具</li>
+<li><strong>Astro + Express 架构</strong>：前端静态生成 + 后端 API，部署灵活</li>
+<li><strong>Puppeteer 核心</strong>：无头浏览器实现截图、JS 渲染、反爬绕过</li>
+<li><strong>安全头是低垂的果实</strong>：很多网站连基本的 HSTS、CSP 都没配置</li>
+<li><strong>合法合规使用</strong>：仅用于自己的资产或获得授权的目标</li>
+</ol>
+<h3 id="金句摘录">金句摘录</h3>
+<blockquote>
+<p>“获取有关给定网站内部运作的深入洞察：发现潜在的攻击向量、分析服务器架构、查看安全配置。”</p>
+</blockquote>
+<blockquote>
+<p>“该项目的目的是帮助您轻松地理解、优化和保护您的网站。”</p>
+</blockquote>
+<blockquote>
+<p>“知己知彼：用 OSINT 工具审视自己，比攻击者更早发现问题。”</p>
+</blockquote>
+<hr>
+<p><em>精读完成于 2026-01-17 | 持续更新中</em></p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-17 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/quarkdown-markdown-typesetting" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Quarkdown - Markdown 增强排版神器精读</div> </a> <a href="/blog/quest-self-evolving-agent" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Quest 自进化自主编程 Agent 精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-这个项目解决什么问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 这个项目解决什么问题？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#痛点场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>痛点场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#web-check-的解决方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Web-Check 的解决方案</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-核心架构解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🏗️ 核心架构解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术栈全景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈全景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#架构设计亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构设计亮点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-30-检查项深度解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔬 30+ 检查项深度解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#检查项分类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>检查项分类</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#重点检查项详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>重点检查项详解</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-为什么这个项目值得学习" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 为什么这个项目值得学习？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-osint-方法论的最佳教材" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. OSINT 方法论的最佳教材</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-全栈工程的优秀范例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 全栈工程的优秀范例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-开源运营的标杆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 开源运营的标杆</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-实战本地部署体验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 实战：本地部署体验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方式一docker推荐" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方式一：Docker（推荐）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方式二源码运行" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方式二：源码运行</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#可选-api-keys解锁更多功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可选 API Keys（解锁更多功能）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-相关资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔗 相关资源</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

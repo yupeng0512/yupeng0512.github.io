@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="论文：Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for LLM Agents"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/agentic-memory-unified-ltm-stm/"><!-- Open Graph --><meta property="og:title" content="AgeMem: 统一长短期记忆管理框架 - Peng Yu（于鹏）"><meta property="og:description" content="论文：Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for LLM Agents"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/agentic-memory-unified-ltm-stm/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AgeMem: 统一长短期记忆管理框架 - Peng Yu（于鹏）"><meta name="twitter:description" content="论文：Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for LLM Agents"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>AgeMem: 统一长短期记忆管理框架 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-16</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 研究</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> AgeMem: 统一长短期记忆管理框架 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 论文：Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for LLM Agents </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 研究 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#记忆困境" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>记忆困境</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#现有架构的局限性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>现有架构的局限性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三大基本挑战" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三大基本挑战</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#agemem-方法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AgeMem 方法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-统一记忆管理工具接口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 统一记忆管理工具接口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-三阶段渐进式-rl-策略" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 三阶段渐进式 RL 策略</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-逐步式-grpo-优化机制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 逐步式 GRPO 优化机制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-复合奖励函数设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 复合奖励函数设计</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实验评估" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实验评估</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#多基准性能对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>多基准性能对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#记忆质量评估" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>记忆质量评估</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#stm-管理有效性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>STM 管理有效性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工具使用变化rl-训练前-vs-后" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工具使用变化（RL 训练前 vs 后）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#消融研究" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>消融研究</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#奖励函数设计验证" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>奖励函数设计验证</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-记忆管理是可学习的能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 记忆管理是可学习的能力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-统一视角优于模块拼接" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 统一视角优于模块拼接</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-三阶段训练范式可迁移" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 三阶段训练范式可迁移</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-复合奖励设计的艺术" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 复合奖励设计的艺术</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-评估记忆系统的新维度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 评估记忆系统的新维度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>精读日期：2026-01-16
+论文：Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for LLM Agents
+作者：阿里巴巴集团 &#x26; 武汉大学
+链接：<a href="https://arxiv.org/pdf/2601.01885">https://arxiv.org/pdf/2601.01885</a></p>
+</blockquote>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>标题</strong></td><td>Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for LLM Agents</td></tr><tr><td><strong>作者</strong></td><td>阿里巴巴集团 &#x26; 武汉大学联合团队</td></tr><tr><td><strong>类型</strong></td><td>学术论文（方法创新 + 实验验证）</td></tr><tr><td><strong>核心主题</strong></td><td>提出统一的长短期记忆管理框架，通过强化学习训练智能体自主管理记忆</td></tr><tr><td><strong>阅读价值</strong></td><td>⭐⭐⭐⭐⭐ 首次系统性解决 LTM/STM 割裂问题，实验充分，工程可落地</td></tr></tbody></table>
+<blockquote>
+<p><strong>一句话总结</strong>：AgeMem 将长期记忆和短期记忆的管理统一为工具调用范式，并通过三阶段渐进式强化学习让智能体「学会记忆」，而非「被动存储」。</p>
+</blockquote>
+<hr>
+<h2 id="核心问题">核心问题</h2>
+<h3 id="记忆困境">记忆困境</h3>
+<p>大语言模型（LLM）智能体在长周期推理任务中面临根本性限制，这主要源于有限的上下文窗口：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>任务所需信息                上下文窗口容量</span></span>
+<span class="line"><span>████████████████           ████</span></span>
+<span class="line"><span>（50000 tokens）           （8000 tokens）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>问题：如何用有限的「书桌」处理大量的「资料」？</span></span></code></pre>
+<h3 id="现有架构的局限性">现有架构的局限性</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方案类型</th><th>做法</th><th>问题</th></tr></thead><tbody><tr><td><strong>静态 STM + 触发式 LTM</strong></td><td>规则触发存储（如对话结束时自动保存）</td><td>规则僵化，无法适应动态需求</td></tr><tr><td><strong>静态 STM + 智能体式 LTM</strong></td><td>用额外 LLM 判断何时存储</td><td>推理成本翻倍，且两个系统独立优化</td></tr></tbody></table>
+<p><strong>核心问题</strong>：两个记忆系统被独立优化，然后以临时方式组合，导致记忆构建碎片化和性能次优。</p>
+<h3 id="三大基本挑战">三大基本挑战</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>挑战</th><th>描述</th></tr></thead><tbody><tr><td><strong>功能异构性协调</strong></td><td>LTM（持久存储）和 STM（即时处理）服务于不同但互补的目的</td></tr><tr><td><strong>训练范式不匹配</strong></td><td>现有 RL 框架对两种记忆类型采用显著不同的训练策略</td></tr><tr><td><strong>实际部署约束</strong></td><td>许多系统依赖辅助专家 LLM 进行记忆控制，显著增加推理成本</td></tr></tbody></table>
+<hr>
+<h2 id="agemem-方法">AgeMem 方法</h2>
+<h3 id="1-统一记忆管理工具接口">1. 统一记忆管理工具接口</h3>
+<p>通过工具接口将记忆操作暴露给 LLM 智能体，让模型自主决策：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>LTM 工具</th><th>功能</th><th>STM 工具</th><th>功能</th></tr></thead><tbody><tr><td>📥 <code>ADD</code></td><td>存储新记忆</td><td>🔍 <code>RETRIEVE</code></td><td>检索相关信息</td></tr><tr><td>✏️ <code>UPDATE</code></td><td>更新已有记忆</td><td>📋 <code>SUMMARY</code></td><td>压缩总结内容</td></tr><tr><td>🗑️ <code>DELETE</code></td><td>删除过时记忆</td><td>🧹 <code>FILTER</code></td><td>过滤噪声信息</td></tr></tbody></table>
+<p><strong>设计智慧</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>传统做法</th><th>AgeMem 做法</th><th>优势</th></tr></thead><tbody><tr><td>规则触发（if-else）</td><td>LLM 自主决策</td><td>灵活适应不同场景</td></tr><tr><td>黑箱操作</td><td>工具接口显式化</td><td>可解释、可调试</td></tr><tr><td>分离训练</td><td>统一动作空间</td><td>端到端优化</td></tr></tbody></table>
+<h3 id="2-三阶段渐进式-rl-策略">2. 三阶段渐进式 RL 策略</h3>
+<p>每个任务实例生成完整轨迹，分阶段学习不同能力：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>场景</th><th>任务</th><th>学习目标</th></tr></thead><tbody><tr><td><strong>阶段 1</strong></td><td>随意对话环境</td><td>识别关键信息并存入 LTM</td><td>学会「什么值得记住」</td></tr><tr><td><strong>阶段 2</strong></td><td>加入干扰，STM 重置，LTM 保留</td><td>通过工具操作抑制噪声</td><td>学会「过滤噪音」</td></tr><tr><td><strong>阶段 3</strong></td><td>正式查询</td><td>检索 LTM + 管理 STM + 生成答案</td><td>学会「协调使用两种记忆」</td></tr></tbody></table>
+<p><strong>类比理解</strong>：培养学生记笔记的能力</p>
+<ul>
+<li>阶段 1：上课时记笔记 → 学会判断「什么是重点」</li>
+<li>阶段 2：课间有人聊天干扰 → 学会「忽略噪音」</li>
+<li>阶段 3：考试时答题 → 学会「查笔记 + 组织答案」</li>
+</ul>
+<h3 id="3-逐步式-grpo-优化机制">3. 逐步式 GRPO 优化机制</h3>
+<p><strong>信用分配问题</strong>：最终只有答案对错作为奖励，如何让模型知道早期的记忆决策是好是坏？</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>时间线：</span></span>
+<span class="line"><span>  阶段1          阶段2          阶段3         最终</span></span>
+<span class="line"><span>    │              │              │            │</span></span>
+<span class="line"><span>    ▼              ▼              ▼            ▼</span></span>
+<span class="line"><span>  ADD(x)    →   FILTER   →   RETRIEVE  →   答对！✓</span></span>
+<span class="line"><span>    │                                         │</span></span>
+<span class="line"><span>    └─────────── 这个决策贡献了多少？ ──────────┘</span></span></code></pre>
+<p><strong>GRPO 解决方案</strong>：组内相对比较 + 优势广播</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>步骤 1: 并行采样多条轨迹</span></span>
+<span class="line"><span>  轨迹 A: ADD → FILTER → RETRIEVE → 答对 → R=0.8</span></span>
+<span class="line"><span>  轨迹 B: ADD → SKIP   → RETRIEVE → 答对 → R=0.7</span></span>
+<span class="line"><span>  轨迹 C: SKIP→ FILTER → RETRIEVE → 答错 → R=0.2</span></span>
+<span class="line"><span>  轨迹 D: ADD → ADD    → RETRIEVE → 答对 → R=0.75</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>步骤 2: 计算归一化优势</span></span>
+<span class="line"><span>  平均奖励 μ = 0.6125，标准差 σ = 0.24</span></span>
+<span class="line"><span>  轨迹 A 优势 = (0.8 - 0.6125) / 0.24 = +0.78  ← 好轨迹</span></span>
+<span class="line"><span>  轨迹 C 优势 = (0.2 - 0.6125) / 0.24 = -1.72  ← 差轨迹</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>步骤 3: 优势广播至所有时间步</span></span>
+<span class="line"><span>  轨迹 A: ADD(+0.78) → FILTER(+0.78) → RETRIEVE(+0.78)</span></span>
+<span class="line"><span>         每个决策都得到正向强化！</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>  轨迹 C: SKIP(-1.72) → FILTER(-1.72) → RETRIEVE(-1.72)</span></span>
+<span class="line"><span>         SKIP 决策被惩罚！学会「应该 ADD」</span></span></code></pre>
+<h3 id="4-复合奖励函数设计">4. 复合奖励函数设计</h3>
+<p>总轨迹级奖励包含多个维度：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>组件</th><th>含义</th></tr></thead><tbody><tr><td><strong>R_task</strong></td><td>任务完成奖励</td></tr><tr><td><strong>R_context</strong></td><td>上下文管理奖励</td></tr><tr><td><strong>R_memory</strong></td><td>记忆管理奖励</td></tr><tr><td><strong>P_penalty</strong></td><td>违规惩罚项</td></tr></tbody></table>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>R_total = w_task × R_task + w_context × R_context + w_memory × R_memory - P_penalty</span></span></code></pre>
+<p>各组件归一化至 [0,1] 区间，权重可调适应不同任务。</p>
+<hr>
+<h2 id="实验评估">实验评估</h2>
+<h3 id="多基准性能对比">多基准性能对比</h3>
+<p>在 ALFWorld、SciWorld、PDDL、BabyAI 和 HotpotQA 五个基准上：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模型</th><th>AgeMem 平均性能</th><th>vs 无记忆基线</th><th>vs 最佳基线</th></tr></thead><tbody><tr><td>Qwen2.5-7B</td><td>41.96%</td><td>+49.59%</td><td>+4.82pp</td></tr><tr><td>Qwen3-4B</td><td>54.31%</td><td>+23.52%</td><td>+8.57pp</td></tr></tbody></table>
+<p>RL 训练带来 8.53 和 8.72 个百分点的提升。</p>
+<h3 id="记忆质量评估">记忆质量评估</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方法</th><th>MQ 分数 (Qwen2.5-7B)</th><th>MQ 分数 (Qwen3-4B)</th></tr></thead><tbody><tr><td>Mem0</td><td>0.412</td><td>-</td></tr><tr><td>A-Mem</td><td>0.398</td><td>-</td></tr><tr><td><strong>AgeMem</strong></td><td><strong>0.533</strong></td><td><strong>0.605</strong></td></tr></tbody></table>
+<p>统一框架不仅提升任务性能，还促进存储高质量、可复用知识。</p>
+<h3 id="stm-管理有效性">STM 管理有效性</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模型</th><th>无 STM 工具</th><th>有 STM 工具</th><th>降幅</th></tr></thead><tbody><tr><td>Qwen2.5-7B</td><td>2186 tokens</td><td>2117 tokens</td><td>-3.1%</td></tr><tr><td>Qwen3-4B</td><td>2310 tokens</td><td>2191 tokens</td><td>-5.1%</td></tr></tbody></table>
+<h3 id="工具使用变化rl-训练前-vs-后">工具使用变化（RL 训练前 vs 后）</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>工具</th><th>训练前</th><th>训练后</th><th>变化</th></tr></thead><tbody><tr><td>ADD</td><td>0.92 次</td><td>1.64 次</td><td>+78%</td></tr><tr><td>UPDATE</td><td>~0 次</td><td>0.13 次</td><td>从无到有</td></tr><tr><td>FILTER</td><td>0.02 次</td><td>0.31 次</td><td>+1450%</td></tr></tbody></table>
+<p><strong>关键洞察</strong>：RL 训练让智能体「主动管理」记忆，而非被动存储。</p>
+<h3 id="消融研究">消融研究</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>配置</th><th>相对基线增益</th></tr></thead><tbody><tr><td>+LTM</td><td>+10.6%–14.2%</td></tr><tr><td>+LTM+RL</td><td>在 HotpotQA 上进一步 +6.3%</td></tr><tr><td>+LTM+STM+RL（完整 AgeMem）</td><td><strong>+13.9%–21.7%</strong></td></tr></tbody></table>
+<h3 id="奖励函数设计验证">奖励函数设计验证</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>奖励策略</th><th>收敛速度</th><th>LLM 评判分数</th><th>记忆质量</th></tr></thead><tbody><tr><td>Answer-Only</td><td>慢</td><td>0.509</td><td>0.479</td></tr><tr><td><strong>All-Returns</strong></td><td><strong>快</strong></td><td><strong>0.544</strong></td><td><strong>0.533</strong></td></tr></tbody></table>
+<p>复合奖励策略收敛更快、最终性能更高。</p>
+<hr>
+<h2 id="核心洞见">核心洞见</h2>
+<h3 id="1-记忆管理是可学习的能力">1. 记忆管理是可学习的能力</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统观念：记忆 = 存储（被动）</span></span>
+<span class="line"><span>AgeMem 观念：记忆 = 技能（主动）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>实践指导：</span></span>
+<span class="line"><span>• 将记忆操作设计为显式的 Tool/Action</span></span>
+<span class="line"><span>• 通过 RL 让模型学习何时使用</span></span>
+<span class="line"><span>• 用任务成功作为最终的评判标准</span></span></code></pre>
+<h3 id="2-统一视角优于模块拼接">2. 统一视角优于模块拼接</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Before: LTM 模块 + STM 模块 + 拼接胶水代码</span></span>
+<span class="line"><span>After:  统一的记忆管理框架 + 端到端优化</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>实践指导：</span></span>
+<span class="line"><span>• 设计系统时考虑 LTM/STM 的协同</span></span>
+<span class="line"><span>• 避免「各自为政」的模块设计</span></span>
+<span class="line"><span>• 让最终任务目标指导所有组件</span></span></code></pre>
+<h3 id="3-三阶段训练范式可迁移">3. 三阶段训练范式可迁移</h3>
+<p>AgeMem 的训练模式可应用于其他场景：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>通用描述</th><th>可迁移领域</th></tr></thead><tbody><tr><td>阶段 1</td><td>知识获取</td><td>多轮对话、长文档问答</td></tr><tr><td>阶段 2</td><td>干扰过滤</td><td>噪声环境下的决策</td></tr><tr><td>阶段 3</td><td>综合应用</td><td>多步骤推理任务</td></tr></tbody></table>
+<h3 id="4-复合奖励设计的艺术">4. 复合奖励设计的艺术</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>R_total = w_task × R_task      ← 任务完成</span></span>
+<span class="line"><span>        + w_context × R_context ← 上下文管理</span></span>
+<span class="line"><span>        + w_memory × R_memory   ← 记忆管理</span></span>
+<span class="line"><span>        - P_penalty             ← 违规惩罚</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>实践指导：</span></span>
+<span class="line"><span>• 不要只用最终结果作为奖励</span></span>
+<span class="line"><span>• 设计中间指标引导学习方向</span></span>
+<span class="line"><span>• 各维度奖励归一化到 [0,1]</span></span></code></pre>
+<h3 id="5-评估记忆系统的新维度">5. 评估记忆系统的新维度</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>传统评估</th><th>AgeMem 多维度评估</th></tr></thead><tbody><tr><td>只看任务准确率</td><td>任务性能 + 记忆质量 + Token 效率 + 工具使用模式</td></tr></tbody></table>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="立即可做">立即可做</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 回顾自己使用/开发的智能体系统，识别 LTM/STM 是否「割裂」</li>
+<li class="task-list-item"><input type="checkbox" disabled> 思考：你的场景中「记忆」可以被定义为哪些工具操作？</li>
+</ul>
+<h3 id="短期实践">短期实践</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 阅读 AgeMem 原论文的实验细节，理解 GRPO 的具体实现</li>
+<li class="task-list-item"><input type="checkbox" disabled> 在一个简单任务上尝试「工具化记忆操作」的设计</li>
+</ul>
+<h3 id="长期提升">长期提升</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 关注智能体记忆领域的后续研究（MemGPT、Mem0 的演进）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 在实际项目中实践「统一记忆管理」的设计理念</li>
+</ul>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><strong>MemGPT</strong>：将虚拟内存概念引入 LLM 的先驱工作</li>
+<li><strong>Mem0</strong>：生产级智能体记忆系统</li>
+<li><strong>GRPO 原论文</strong>：Group Relative Policy Optimization 的理论基础</li>
+<li><strong>HotpotQA</strong>：多跳问答基准，常用于评估记忆能力</li>
+</ul>
+<hr>
+<h2 id="一页纸总结">一页纸总结</h2>
+<h3 id="核心要点">核心要点</h3>
+<ol>
+<li>
+<p><strong>问题本质</strong>：LLM 智能体的记忆瓶颈不是存储容量，而是「管理能力」——知道何时存、何时取、何时忘</p>
+</li>
+<li>
+<p><strong>设计创新</strong>：将 LTM（持久存储）和 STM（工作记忆）统一为 6 个可调用的工具，让模型自主决策</p>
+</li>
+<li>
+<p><strong>训练方法</strong>：三阶段渐进式 RL（构建→过滤→协调），配合 GRPO 实现跨阶段的信用分配</p>
+</li>
+<li>
+<p><strong>核心洞察</strong>：RL 训练显著改变了工具使用模式——ADD 增加 78%，FILTER 增加 1450%，智能体「学会了」主动管理</p>
+</li>
+<li>
+<p><strong>实践启示</strong>：记忆管理是可学习的技能，统一框架优于模块拼接，复合奖励收敛更快</p>
+</li>
+</ol>
+<h3 id="金句摘录">金句摘录</h3>
+<blockquote>
+<p>“现有架构将 LTM 和 STM 视为分离且松散耦合的模块……导致记忆构建碎片化和性能次优”</p>
+</blockquote>
+<blockquote>
+<p>“通过工具接口将记忆操作暴露给 LLM 智能体，使得模型能够自主学习何时以及如何管理记忆”</p>
+</blockquote></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-16 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/claude-scientific-skills" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude Scientific Skills - 科研类 AI 提示词工程标杆</div> </a> <a href="/blog/voquill-voice-to-text" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Voquill - AI 语音转文字工作区精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#记忆困境" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>记忆困境</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#现有架构的局限性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>现有架构的局限性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三大基本挑战" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三大基本挑战</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#agemem-方法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AgeMem 方法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-统一记忆管理工具接口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 统一记忆管理工具接口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-三阶段渐进式-rl-策略" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 三阶段渐进式 RL 策略</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-逐步式-grpo-优化机制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 逐步式 GRPO 优化机制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-复合奖励函数设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 复合奖励函数设计</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实验评估" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实验评估</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#多基准性能对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>多基准性能对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#记忆质量评估" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>记忆质量评估</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#stm-管理有效性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>STM 管理有效性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工具使用变化rl-训练前-vs-后" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工具使用变化（RL 训练前 vs 后）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#消融研究" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>消融研究</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#奖励函数设计验证" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>奖励函数设计验证</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-记忆管理是可学习的能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 记忆管理是可学习的能力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-统一视角优于模块拼接" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 统一视角优于模块拼接</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-三阶段训练范式可迁移" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 三阶段训练范式可迁移</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-复合奖励设计的艺术" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 复合奖励设计的艺术</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-评估记忆系统的新维度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 评估记忆系统的新维度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

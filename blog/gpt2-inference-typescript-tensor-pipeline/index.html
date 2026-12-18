@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="LLM 推理的本质，不是“模型在思考”，而是 token 序列在一组已训练权重和确定性算子之间流动，最终把残差流投影回词表空间，再由采样策略选出下一个 token。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/gpt2-inference-typescript-tensor-pipeline/"><!-- Open Graph --><meta property="og:title" content="从零实现 GPT-2 推理：把 Transformer 还原成张量流水线 - Peng Yu（于鹏）"><meta property="og:description" content="LLM 推理的本质，不是“模型在思考”，而是 token 序列在一组已训练权重和确定性算子之间流动，最终把残差流投影回词表空间，再由采样策略选出下一个 token。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/gpt2-inference-typescript-tensor-pipeline/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="从零实现 GPT-2 推理：把 Transformer 还原成张量流水线 - Peng Yu（于鹏）"><meta name="twitter:description" content="LLM 推理的本质，不是“模型在思考”，而是 token 序列在一组已训练权重和确定性算子之间流动，最终把残差流投影回词表空间，再由采样策略选出下一个 token。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>从零实现 GPT-2 推理：把 Transformer 还原成张量流水线 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-09</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI/ML</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 从零实现 GPT-2 推理：把 Transformer 还原成张量流水线 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLM 推理的本质，不是“模型在思考”，而是 token 序列在一组已训练权重和确定性算子之间流动，最终把残差流投影回词表空间，再由采样策略选出下一个 token。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLM </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> GPT-2 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 推理 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Transformer </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 张量编程 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> TypeScript </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> safetensors </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> KV-Cache </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1模型文件不是模型权重需要架构代码来激活" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：模型文件不是模型，权重需要架构代码来“激活”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2张量不是抽象数学名词而是推理代码的最低层接口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：张量不是抽象数学名词，而是推理代码的最低层接口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3transformer-的复杂性来自组合而不是每个算子本身都神秘" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Transformer 的复杂性来自组合，而不是每个算子本身都神秘</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4lm-head-让生成文字变成测方向" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：LM Head 让“生成文字”变成“测方向”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5kv-cache量化stride-不是主干逻辑而是主干逻辑上的工程加速层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：KV-Cache、量化、stride 不是主干逻辑，而是主干逻辑上的工程加速层</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1最小骨架先于性能优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：最小骨架先于性能优化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2逻辑语义和物理布局必须分层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：逻辑语义和物理布局必须分层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3输出层通常只是把内部状态投影回可消费空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：输出层通常只是把内部状态投影回可消费空间</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4ai-infra-的瓶颈往往是搬数据不是做计算" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：AI Infra 的瓶颈往往是“搬数据”，不是“做计算”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么亲手写一遍推理比读-transformer-论文更能建立实感" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“亲手写一遍推理”比“读 Transformer 论文”更能建立实感？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2如果-gpt-2-的每个算子都不复杂为什么生产推理框架还这么难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：如果 GPT-2 的每个算子都不复杂，为什么生产推理框架还这么难？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么模型输出-logits而不是直接输出概率或文字" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么模型输出 logits，而不是直接输出概率或文字？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-kv-cache-能把自回归从-on2-拉到-on" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 KV-Cache 能把自回归从 O(N^2) 拉到 O(N)？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么量化不仅是省显存也是抗内存墙的核心手段" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么量化不仅是“省显存”，也是“抗内存墙”的核心手段？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么作者不做-stride反而是正确的学习设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么作者“不做 stride”反而是正确的学习设计？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7这篇文章如何帮助理解上一篇-glm-5-serving-scaling-pain" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：这篇文章如何帮助理解上一篇 GLM-5 Serving Scaling Pain？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3-立即行动" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3 立即行动</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构流程图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构流程图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#kv-cache-的位置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>KV-Cache 的位置</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章主题</td><td>用纯 TypeScript + Node.js + <code>Float32Array</code> 实现 <code>gpt2-mini</code> 的完整推理链路</td></tr><tr><td>目标模型</td><td><code>gpt2-mini</code>，FP32，约 38.60M 参数，约 147 MB，4 层 Transformer Block，隐藏维度 512</td></tr><tr><td>技术对象</td><td><code>safetensors</code> 权重读取、张量表示、基础算子、GPT-2 架构、自回归采样、性能边界</td></tr><tr><td>作者取舍</td><td>不依赖 Python、ONNX、Transformers.js、GPU、SIMD，也不实现 stride / KV-Cache / 量化</td></tr><tr><td>最大价值</td><td>不是追求性能，而是把“LLM 推理”从黑盒 API 还原为可手写、可检查、可定位优化位置的张量流水线</td></tr></tbody></table>
+<p>这篇文章真正值得精读的地方，不是“用 JS 跑 GPT-2”这个噱头，而是它用最小实现把大模型推理拆成了几个可以抓住的工程层：模型文件、张量表示、算子、Transformer Block、LM Head、采样循环，以及 stride、KV-Cache、量化这些优化到底插在哪里。</p>
+<p>它适合用来建立 LLM Infra 的第一性理解：当你亲手写过一次 <code>forward(tokens)</code>，之后再看 vLLM、SGLang、TensorRT-LLM、GGUF、KV-Cache、量化、FlashAttention，就不再只是记术语，而能把它们放回一条实际数据流里。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>LLM 推理的本质，不是“模型在思考”，而是 token 序列在一组已训练权重和确定性算子之间流动，最终把残差流投影回词表空间，再由采样策略选出下一个 token。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>LLM Inference</span></span>
+<span class="line"><span>= Tokenize</span></span>
+<span class="line"><span>+ Weight Loading</span></span>
+<span class="line"><span>+ Tensor Representation</span></span>
+<span class="line"><span>+ Operator Pipeline</span></span>
+<span class="line"><span>+ Transformer Blocks</span></span>
+<span class="line"><span>+ Logits Projection</span></span>
+<span class="line"><span>+ Sampling</span></span>
+<span class="line"><span>+ Autoregressive Loop</span></span>
+<span class="line"><span>+ Performance Constraints</span></span></code></pre>
+<p>这篇文章的根节点在于：只有先把“推理”还原成这条数据流，后续关于 KV-Cache、量化、内存墙、prefill/decode、GPU 加速、stride 视图的讨论才有落点。否则这些词只是孤立的优化名词，看起来都重要，但不知道解决的是哪一段链路的问题。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>要回答的问题</th><th>文中对应内容</th><th>关键判断</th></tr></thead><tbody><tr><td>模型文件</td><td>权重如何从磁盘变成可访问张量？</td><td>GGUF vs <code>safetensors</code>、header、offset、<code>ModelTensor</code></td><td>文件格式不是模型本身；<code>safetensors</code> 只给权重，需要代码实现架构</td></tr><tr><td>张量表示</td><td>多维结构如何落在连续内存上？</td><td><code>Float32Array + shape</code>、权重张量 vs 激活张量</td><td>张量是“数据 + 解释方式”，不是天然的多维数组</td></tr><tr><td>算子流水线</td><td>公式如何变成代码？</td><td><code>opEmbed</code>、<code>opLayerNorm</code>、<code>opLinear</code>、<code>opAttention</code>、<code>opMlp</code></td><td>推理实现就是一组算子的正确组合</td></tr><tr><td>架构连接</td><td>GPT-2 的骨架怎么串起来？</td><td>Embedding -> 4 x Block -> <code>ln_f</code> -> LM Head</td><td>Transformer 可以拆成残差流上不断注入增量</td></tr><tr><td>输出语义</td><td>模型到底输出什么？</td><td>logits、softmax、temperature、top-k、top-p</td><td>模型输出不是文字，也不是概率，而是词表方向分数</td></tr><tr><td>性能边界</td><td>生产推理为什么复杂？</td><td>stride、KV-Cache、量化、内存墙、MBU</td><td>速度问题首先是数据搬运问题，其次才是算力问题</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1模型文件不是模型权重需要架构代码来激活">推论 1：模型文件不是模型，权重需要架构代码来“激活”</h3>
+<p><code>safetensors</code> 的设计非常克制：它保存 dtype、shape、offset 和连续数据区，因此容易解析，也适合云端训练/推理生态。但它不自带 tokenizer、chat template、架构细节、RoPE 参数或量化策略。</p>
+<p>这意味着只读取权重文件并不能“跑模型”。你还必须知道：</p>
+<ul>
+<li>每个权重名对应架构中的哪个模块</li>
+<li>输入 token 如何查表成 embedding</li>
+<li>Transformer Block 如何排列</li>
+<li>Attention、MLP、LayerNorm、残差如何组合</li>
+<li>最终 hidden 如何映射回词表 logits</li>
+</ul>
+<p>这也是 GGUF 和 <code>safetensors</code> 的差异：GGUF 更像本地推理框架的一体化运行包，而 <code>safetensors</code> 更像可组合、可审计的权重容器。</p>
+<h3 id="推论-2张量不是抽象数学名词而是推理代码的最低层接口">推论 2：张量不是抽象数学名词，而是推理代码的最低层接口</h3>
+<p>文中最重要的简化是把张量定义为：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Tensor = data: Float32Array + shape: number[]</span></span></code></pre>
+<p>这句话把很多看似复杂的概念拉回了工程可感知对象：</p>
+<ul>
+<li><code>data</code> 是真实连续内存</li>
+<li><code>shape</code> 是解释这段内存的逻辑维度</li>
+<li><code>reshape</code> 可以只改解释方式，不改数据</li>
+<li><code>split</code>、<code>transpose</code> 如果没有 stride，往往要真实拷贝</li>
+<li>引入 stride 后可以得到零拷贝视图，但所有算子索引都会变复杂</li>
+</ul>
+<p>所以张量编程的核心不是“会写多维数组”，而是理解逻辑形状和物理布局之间的关系。</p>
+<h3 id="推论-3transformer-的复杂性来自组合而不是每个算子本身都神秘">推论 3：Transformer 的复杂性来自组合，而不是每个算子本身都神秘</h3>
+<p>GPT-2 的推理可以拆成一组相对朴素的算子：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>算子</th><th>作用</th></tr></thead><tbody><tr><td><code>opEmbed</code></td><td>用 token id 查 <code>wte</code>，用位置下标查 <code>wpe</code>，两者相加</td></tr><tr><td><code>opLayerNorm</code></td><td>对每一行激活做标准化，再用可学习的 <code>gamma/beta</code> 仿射</td></tr><tr><td><code>opLinear</code></td><td>实现 <code>y = xW + b</code></td></tr><tr><td><code>opSoftmax</code></td><td>把分数归一化为分布，需做数值稳定处理</td></tr><tr><td><code>opApplyCausalMask</code></td><td>屏蔽未来 token，保证自回归</td></tr><tr><td><code>opAttention</code></td><td>QKV 投影、多头拆分、注意力权重、读取 V、输出投影</td></tr><tr><td><code>opMlp</code></td><td>两层线性层 + GELU，提供非线性变换和知识容量</td></tr><tr><td><code>opAdd</code></td><td>残差连接，把子模块输出加回主干</td></tr><tr><td><code>opLmHead</code></td><td>用 hidden 和词表 embedding 做点积，得到 logits</td></tr></tbody></table>
+<p>真正难的是把它们按正确顺序接起来，并保持 shape、dtype、数值稳定性和内存访问模式都正确。</p>
+<h3 id="推论-4lm-head-让生成文字变成测方向">推论 4：LM Head 让“生成文字”变成“测方向”</h3>
+<p>GPT-2 没有独立的 <code>lm_head.weight</code>，而是复用输入端的 <code>wte</code>。输入时：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>token id -> wte[token id] -> embedding vector</span></span></code></pre>
+<p>输出时：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>hidden vector -> hidden · wte^T -> logits over vocabulary</span></span></code></pre>
+<p>这就是 weight tying。它的直觉是：输入端把 token 映射到向量，输出端则问当前 hidden 和词表里每个 token 的向量方向有多接近。训练时塑造 hidden 的方向，推理时测量方向。</p>
+<p>这会带来一个关键心智模型：模型并不是直接“吐字”，而是在词表空间里给每个 token 打分；采样器再根据 logits 选择下一个 token。</p>
+<h3 id="推论-5kv-cache量化stride-不是主干逻辑而是主干逻辑上的工程加速层">推论 5：KV-Cache、量化、stride 不是主干逻辑，而是主干逻辑上的工程加速层</h3>
+<p>作者刻意不实现 stride、KV-Cache 和量化，是一个很好的学习取舍。</p>
+<p>如果一开始就把这些优化塞进最小实现，主干会被工程细节淹没：</p>
+<ul>
+<li>stride 解决逻辑视图和物理布局之间的零拷贝问题</li>
+<li>KV-Cache 解决自回归重复计算历史 K/V 的问题</li>
+<li>量化解决权重太大、带宽不够、设备装不下的问题</li>
+<li>GPU/SIMD 解决并行计算和访存调度问题</li>
+</ul>
+<p>但这些优化都建立在同一条骨架上：token -> embedding -> block stack -> logits -> sample。先理解骨架，再看优化，才不会把优化当成魔法。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1最小骨架先于性能优化">模式 1：最小骨架先于性能优化</h3>
+<p>这篇文章展示了一种很好的学习和系统设计顺序：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先做正确的最小可运行骨架</span></span>
+<span class="line"><span>再明确每个低效点在哪里</span></span>
+<span class="line"><span>最后针对瓶颈加优化</span></span></code></pre>
+<p>这个模式可以迁移到：</p>
+<ul>
+<li>自己写一个简化数据库执行器，再理解索引和查询优化</li>
+<li>先写朴素 RAG，再理解 chunking、rerank、cache 和 eval</li>
+<li>先写朴素 Agent loop，再理解 planning、tool schema、memory 和 sandbox</li>
+<li>先写朴素渲染器，再理解 diff、batching、scheduler 和 layout cache</li>
+</ul>
+<h3 id="模式-2逻辑语义和物理布局必须分层">模式 2：逻辑语义和物理布局必须分层</h3>
+<p><code>shape</code> 和 <code>data</code> 的分离，是很多系统共同的抽象：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>系统</th><th>逻辑层</th><th>物理层</th></tr></thead><tbody><tr><td>张量</td><td>shape、stride、dtype</td><td>连续内存 buffer</td></tr><tr><td>数据库</td><td>schema、索引、查询计划</td><td>page、row、B+Tree、WAL</td></tr><tr><td>文件系统</td><td>path、inode、权限</td><td>block、extent、cache</td></tr><tr><td>前端渲染</td><td>DOM / component tree</td><td>layout box、paint layer、GPU buffer</td></tr><tr><td>Agent 系统</td><td>plan、task、manifest</td><td>文件、日志、checkpoint、tool output</td></tr></tbody></table>
+<p>当逻辑层和物理层耦合过紧，系统会变得好理解但慢；当二者通过合适抽象解耦，系统会变快但复杂度上升。</p>
+<h3 id="模式-3输出层通常只是把内部状态投影回可消费空间">模式 3：输出层通常只是把内部状态投影回可消费空间</h3>
+<p>LM Head 把 hidden 投影回词表空间。这个模式在其他系统里也常见：</p>
+<ul>
+<li>推荐系统把用户向量投影到 item 向量空间</li>
+<li>搜索系统把 query 向量投影到文档向量空间</li>
+<li>图像分类把视觉 hidden 投影到类别空间</li>
+<li>Agent planner 把当前状态投影到 action/tool 空间</li>
+</ul>
+<p>理解这个模式后，logits 就不再是神秘概念，而是“内部状态对候选空间的相似度或兼容度评分”。</p>
+<h3 id="模式-4ai-infra-的瓶颈往往是搬数据不是做计算">模式 4：AI Infra 的瓶颈往往是“搬数据”，不是“做计算”</h3>
+<p>内存墙的启发是：硬件算力增长快于内存带宽，现代推理尤其 decode 阶段经常 memory-bound。模型参数越大，每生成一个 token 需要搬运的权重越多，计算单元可能不是没能力算，而是在等数据。</p>
+<p>因此生产推理优化常常围绕这些问题展开：</p>
+<ul>
+<li>如何少读权重：量化、稀疏、MoE 路由</li>
+<li>如何复用历史：KV-Cache、prefix cache</li>
+<li>如何减少拷贝：stride、layout、fused kernel</li>
+<li>如何提高带宽利用率：batching、paged attention、kernel fusion</li>
+<li>如何拆分阶段：prefill/decode 分离</li>
+</ul>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>精读解释</th></tr></thead><tbody><tr><td><code>safetensors</code></td><td>安全、简单的张量权重格式；核心是 JSON header + 连续数据区，只描述权重，不描述完整运行时架构</td></tr><tr><td>GGUF</td><td>面向本地推理的一体化模型格式，通常包含更多运行时元数据和量化信息</td></tr><tr><td>权重张量</td><td>从模型文件读取出的静态参数，推理时只读</td></tr><tr><td>激活张量</td><td>推理过程中在算子之间流动的中间值，生命周期短</td></tr><tr><td><code>Float32Array</code></td><td>JS 中存储连续 FP32 数据的 TypedArray，适合做最小张量实现</td></tr><tr><td>shape</td><td>解释线性 buffer 的逻辑维度</td></tr><tr><td>stride</td><td>每一维前进一步对应底层跳过多少元素；用于零拷贝视图和高性能布局</td></tr><tr><td>BPE Tokenizer</td><td>把字符串切成 token id 序列，GPT-2 使用 byte-level BPE</td></tr><tr><td><code>wte</code></td><td>token embedding table，把 token id 映射到向量</td></tr><tr><td><code>wpe</code></td><td>position embedding table，把位置下标映射到向量</td></tr><tr><td>Pre-LN</td><td>LayerNorm 放在 Attention / MLP 之前，常见于 decoder-only 模型</td></tr><tr><td>残差流</td><td>主干 hidden state，子模块不断向其中注入增量</td></tr><tr><td>fused QKV</td><td>一次线性投影同时得到 Q/K/V，再拆分</td></tr><tr><td>causal mask</td><td>屏蔽未来位置，保证第 t 个 token 只能看过去和当前</td></tr><tr><td>MLP as KV memory</td><td>MLP 可理解为静态 key-value 记忆：<code>c_fc</code> 匹配 key，<code>c_proj</code> 读出 value</td></tr><tr><td>weight tying</td><td>输入 embedding 和输出 LM Head 共享同一组词表权重</td></tr><tr><td>logits</td><td>模型对词表每个 token 的原始分数，不是概率</td></tr><tr><td>temperature</td><td>调节分布锐利程度，低温更确定，高温更随机</td></tr><tr><td>top-k</td><td>只保留分数最高的 k 个候选</td></tr><tr><td>top-p</td><td>按概率累加到阈值 p，动态截断候选集</td></tr><tr><td>KV-Cache</td><td>缓存历史 token 的 K/V，避免每次 decode 重算整段上下文</td></tr><tr><td>prefill</td><td>首次处理完整 prompt，构建初始 KV-Cache，主要影响 TTFT</td></tr><tr><td>decode</td><td>后续逐 token 生成，主要影响 TPOT，常更受内存带宽限制</td></tr><tr><td>量化</td><td>用更短 dtype 表示权重，降低存储和带宽压力</td></tr><tr><td>内存墙</td><td>算力增长快于内存带宽，导致计算单元等待数据成为瓶颈</td></tr><tr><td>MBU</td><td>Model Bandwidth Utilization，用于衡量模型推理对理论带宽的利用程度</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么亲手写一遍推理比读-transformer-论文更能建立实感">问题 1：为什么“亲手写一遍推理”比“读 Transformer 论文”更能建立实感？</h3>
+<details>
+<summary>展开回答</summary>
+<p>论文给的是数学结构，手写推理暴露的是工程边界。你会被迫回答这些具体问题：</p>
+<ul>
+<li><code>model.safetensors</code> 里有哪些 key？</li>
+<li>每个 key 的 shape 如何匹配代码中的矩阵乘？</li>
+<li>token id 为什么能直接查 <code>wte</code>？</li>
+<li><code>QK^T</code> 的 shape 为什么是 <code>[T, T]</code>？</li>
+<li>softmax 为什么要减 max？</li>
+<li>为什么 logits 只取最后一行？</li>
+<li>为什么不做 KV-Cache 会越来越慢？</li>
+</ul>
+<p>这些问题一旦过了一遍，Transformer 不再只是 Attention 公式，而变成一条可调试的数据流。</p>
+</details>
+<h3 id="问题-2如果-gpt-2-的每个算子都不复杂为什么生产推理框架还这么难">问题 2：如果 GPT-2 的每个算子都不复杂，为什么生产推理框架还这么难？</h3>
+<details>
+<summary>展开回答</summary>
+<p>因为生产系统难在三个维度叠加：</p>
+<ol>
+<li>单个算子要快：矩阵乘、softmax、attention 都要贴合 GPU/CPU 的访存和并行模型。</li>
+<li>算子之间要少搬数据：layout、stride、fused kernel、buffer reuse 都是在减少中间态移动。</li>
+<li>请求之间要共享和调度：batching、paged KV cache、prefix cache、prefill/decode 分离、抢占、显存回收都会引入状态一致性问题。</li>
+</ol>
+<p>最小实现解决“机制可见”，生产框架解决“在真实负载下可承载”。</p>
+</details>
+<h3 id="问题-3为什么模型输出-logits而不是直接输出概率或文字">问题 3：为什么模型输出 logits，而不是直接输出概率或文字？</h3>
+<details>
+<summary>展开回答</summary>
+<p>logits 是更底层、更灵活的接口。它保留了模型对所有 token 的原始评分，后续可以接不同策略：</p>
+<ul>
+<li>greedy：取最大值</li>
+<li>top-k：限制候选集合</li>
+<li>top-p：按概率质量动态截断</li>
+<li>temperature：调整随机性</li>
+<li>repetition penalty：惩罚重复 token</li>
+<li>safety / business rule：过滤特定 token 或停止条件</li>
+</ul>
+<p>如果模型直接输出文字或固定概率，采样策略就被硬编码了。logits 让“模型预测”和“生成策略”保持解耦。</p>
+</details>
+<h3 id="问题-4为什么-kv-cache-能把自回归从-on2-拉到-on">问题 4：为什么 KV-Cache 能把自回归从 <code>O(N^2)</code> 拉到 <code>O(N)</code>？</h3>
+<details>
+<summary>展开回答</summary>
+<p>朴素自回归每生成一个 token，都把完整序列重新送进 <code>forward</code>。长度从 1 增到 N，总计算近似是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1 + 2 + 3 + ... + N = O(N^2)</span></span></code></pre>
+<p>KV-Cache 的关键是：历史 token 的 K/V 不会因为新 token 到来而改变，可以缓存。decode 时只为新 token 计算 Q，并让它去 attend 已缓存的全部 K/V。</p>
+<p>于是每一步只新增一行计算，整体变成近似 <code>O(N)</code>。代价是需要保存每层每头每个历史位置的 K/V，显存和带宽压力明显上升。</p>
+</details>
+<h3 id="问题-5为什么量化不仅是省显存也是抗内存墙的核心手段">问题 5：为什么量化不仅是“省显存”，也是“抗内存墙”的核心手段？</h3>
+<details>
+<summary>展开回答</summary>
+<p>decode 阶段经常受限于读权重和读 KV-Cache 的速度。把 FP16 压成 INT8 / INT4，本质上是在减少每次推理需要搬运的数据量。</p>
+<p>如果模型能力没有明显损失，量化就同时带来：</p>
+<ul>
+<li>更低显存占用</li>
+<li>更高可部署性</li>
+<li>更低带宽压力</li>
+<li>更高吞吐潜力</li>
+<li>更便宜的本地和边缘推理</li>
+</ul>
+<p>所以量化不是纯粹“压缩文件”，而是推理系统对内存墙的一次结构性回应。</p>
+</details>
+<h3 id="问题-6为什么作者不做-stride反而是正确的学习设计">问题 6：为什么作者“不做 stride”反而是正确的学习设计？</h3>
+<details>
+<summary>展开回答</summary>
+<p>stride 是性能和表达力优化，但会污染最小实现的可读性。没有 stride 时，<code>transpose</code>、<code>split</code> 可能要真实拷贝，但每个算子的索引方式更直接。</p>
+<p>学习阶段最重要的是看到：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>token -> tensor -> operator -> hidden -> logits -> next token</span></span></code></pre>
+<p>而不是一上来陷入：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>data[i * s0 + j * s1 + k * s2]</span></span></code></pre>
+<p>这体现了一种通用工程顺序：先建立正确的语义模型，再引入更复杂的性能模型。</p>
+</details>
+<h3 id="问题-7这篇文章如何帮助理解上一篇-glm-5-serving-scaling-pain">问题 7：这篇文章如何帮助理解上一篇 GLM-5 Serving Scaling Pain？</h3>
+<details>
+<summary>展开回答</summary>
+<p>GLM-5 那篇讲的是高并发长上下文 serving 中 KV Cache 状态一致性出问题，导致乱码、复读、生僻字。本文讲的是最小 GPT-2 推理如何构建 K/V、Attention、prefill/decode 这些基本概念。</p>
+<p>两者正好形成上下游：</p>
+<ul>
+<li>本文：KV 是什么、为什么要缓存、prefill/decode 为什么存在</li>
+<li>GLM-5：KV Cache 在分布式高压 serving 中如何被回收、复用、覆盖、同步</li>
+</ul>
+<p>换句话说，本文是机制底图，GLM-5 是生产事故图谱。</p>
+</details>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>小模型的大部分参数可能不在 Transformer Block，而在词表 embedding。<code>gpt2-mini</code> 的 <code>wte</code> 占约 66.6%，这说明小模型的参数结构和大模型不完全同构。</li>
+<li>模型并不直接输出文字。它输出的是 logits，文字是采样器从 token 空间里选出来的结果。</li>
+<li>输入 embedding 也可以是输出分类器。GPT-2 的 LM Head 复用 <code>wte</code>，让“读 token”和“猜 token”共享同一套向量空间。</li>
+<li>KV-Cache 会提升 decode 速度，但也会增加显存和带宽压力。它不是免费优化，而是典型的空间换时间。</li>
+<li>不实现优化，有时更能看清系统。stride、KV-Cache、量化都很重要，但放进最小骨架太早会遮蔽主线。</li>
+<li>推理性能瓶颈不一定是“算不过来”。很多时候是权重和缓存“搬不过来”。</li>
+<li>MLP 不是 Attention 的附属品。它可以被理解为静态 key-value 记忆，是模型知识容量的重要来源。</li>
+<li>LayerNorm 不只是训练技巧。推理时它同样维持激活数值范围，否则层间数值漂移会污染结果。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 1. 画出自己的 GPT-2 推理链路图：<code>tokenize -> embed -> blocks -> ln_f -> lm_head -> sample -> append</code>。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 2. 下载 <code>gpt2-mini</code> 的 <code>config.json</code> 和 <code>model.safetensors</code>，列出每个权重 key、shape、参数量和用途。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 3. 用任意语言实现一个最小 <code>Tensor</code>：只包含 <code>data + shape</code>，并支持 <code>reshape</code>。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 4. 单独实现 <code>opLayerNorm</code>，用一组小向量手算均值、方差、归一化结果，确认数值对齐。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 5. 单独实现 <code>opLinear(x, W, b)</code>，明确 GPT-2 里是 <code>xW + b</code>，不是默认的 <code>Wx + b</code>。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 6. 写一个最小 causal mask + row softmax，确认未来 token 被置为不可见。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 7. 用一个 2-head、4-dim 的玩具例子手动走一遍 Q/K/V split、attention、concat。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 8. 对比 greedy、top-k、top-p 在同一组 logits 上会选择哪些 token，建立采样器手感。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 9. 在朴素自回归版本上记录每个 token 的耗时，观察为什么越生成越慢。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 10. 在理解主干后，再单独设计 KV-Cache 改造点：缓存结构、prefill 初始化、decode 增量更新、清理策略。</li>
+</ul>
+<h3 id="top-3-立即行动">Top 3 立即行动</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优先级</th><th>行动</th><th>验收标准</th></tr></thead><tbody><tr><td>P0</td><td>手画完整推理流水线</td><td>能不看文章说清每一步输入/输出 shape</td></tr><tr><td>P1</td><td>实现 <code>Tensor + LayerNorm + Linear</code> 三件套</td><td>能用小矩阵跑出可复算结果</td></tr><tr><td>P2</td><td>用日志测朴素自回归耗时</td><td>能解释为什么 KV-Cache 改的是 decode 阶段</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/glm5-coding-agent-serving-scaling-pain">GLM-5 Coding Agent Serving Scaling Pain</a></td><td>深化</td><td>本文解释 KV/Attention 的机制底图，GLM-5 解释 KV Cache 在高并发 serving 中如何出竞态</td></tr><tr><td><a href="/blog/planning-with-files-skill">Planning with Files Skill - Manus 20 亿美金的 Context Engineering</a></td><td>互补</td><td>该文提到上下文与 KV-Cache 复用，本文补上底层推理与缓存机制</td></tr><tr><td><a href="/blog/dlcm-dynamic-large-concept-models">DLCM 动态大概念模型</a></td><td>对比</td><td>本文基于 token 级自回归，DLCM 讨论把推理单位从 token 提升到 concept</td></tr><tr><td><a href="/blog/davinci-magihuman-single-stream-avatar-foundation-model">daVinci-MagiHuman</a></td><td>应用</td><td>两者都体现“推理路径做减法”带来的系统可理解性和可优化性</td></tr><tr><td><a href="/blog/prompt-repetition-improves-non-reasoning-llms">Prompt Repetition 让非推理模型更聪明</a></td><td>机制补充</td><td>该文涉及 causal attention 的行为后果，本文补上 attention 的算子实现视角</td></tr><tr><td><a href="/blog/simon-willison-2025-year-in-llms">Simon Willison 2025 LLM 年度总结</a></td><td>背景</td><td>年度趋势讲 LLM 能力外显，本文讲能力外显背后的推理骨架</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>为避免把笔记做成原文搬运，这里保留短句和转述，不做长段引用。</p>
+<ol>
+<li>“推理就是一次张量流动。”</li>
+<li>“从公式到手感。”</li>
+<li>“采样和模型是两件事。”</li>
+<li>“最小 DEMO 的魅力。”</li>
+<li>“内存墙。”</li>
+<li>转述：权重文件只是静态材料，真正的模型需要架构代码把它们组织成计算。</li>
+<li>转述：张量的关键不是多维数组，而是连续内存和逻辑形状之间的协议。</li>
+<li>转述：残差流可以看成每层不断注入增量的主干状态。</li>
+<li>转述：KV-Cache 的价值来自不重复计算历史 K/V，但代价是显存和带宽。</li>
+<li>转述：量化是用更短的类型表达足够多的信息，以缓解推理中的带宽压力。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://huggingface.co/erwanf/gpt2-mini/tree/main">gpt2-mini on Hugging Face</a></li>
+<li><a href="https://huggingface.co/erwanf/gpt2-mini/blob/main/model.safetensors">model.safetensors</a></li>
+<li><a href="https://huggingface.co/erwanf/gpt2-mini/blob/main/config.json">config.json</a></li>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></li>
+<li><a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf">GPT-2 paper: Language Models are Unsupervised Multitask Learners</a></li>
+<li><a href="https://github.com/huggingface/safetensors">Hugging Face safetensors</a></li>
+<li><a href="https://arxiv.org/abs/1508.07909">BPE: Neural Machine Translation of Rare Words with Subword Units</a></li>
+<li><a href="https://arxiv.org/abs/1606.08415">GELU</a></li>
+<li><a href="https://arxiv.org/abs/1607.06450">Layer Normalization</a></li>
+<li><a href="https://arxiv.org/abs/1502.03167">Batch Normalization</a></li>
+<li><a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a></li>
+<li><a href="https://arxiv.org/abs/1608.05859">Using the Output Embedding to Improve Language Models</a></li>
+<li><a href="https://arxiv.org/abs/2012.14913">Transformer Feed-Forward Layers Are Key-Value Memories</a></li>
+<li><a href="https://transformer-circuits.pub/">Transformer Circuits</a></li>
+<li><a href="https://dl.acm.org/doi/10.1145/216585.216588">Hitting the Memory Wall</a></li>
+<li><a href="https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices">Databricks: LLM Inference Performance Engineering</a></li>
+<li><a href="https://arxiv.org/abs/2402.17764">BitNet b1.58</a></li>
+</ul>
+<h2 id="架构流程图">架构流程图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["Prompt 文本"] --> B["Tokenizer: string -> token ids"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["Embedding: wte[token] + wpe[position]"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["Residual Stream x: [T, 512]"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E1["Block 1: Pre-LN -> Attention -> Add -> Pre-LN -> MLP -> Add"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E1 --> E2["Block 2"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E2 --> E3["Block 3"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E3 --> E4["Block 4"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E4 --> F["Final LayerNorm ln_f"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["LM Head: hidden dot wte^T"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H["logits: [T, 50257]"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> I["取最后一行 logits[T-1]"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I --> J["Sampling: greedy / top-k / top-p"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    J --> K["next token"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    K --> L{"停止条件?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    L -- "否" --> M["append token"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    M --> C</span></span>
+<span class="line"><span style="color:#E1E4E8">    L -- "是" --> N["decode tokens -> text"]</span></span></code></pre>
+<h2 id="kv-cache-的位置">KV-Cache 的位置</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">sequenceDiagram</span></span>
+<span class="line"><span style="color:#E1E4E8">    participant User as Prompt</span></span>
+<span class="line"><span style="color:#E1E4E8">    participant Model as Transformer</span></span>
+<span class="line"><span style="color:#E1E4E8">    participant Cache as KV-Cache</span></span>
+<span class="line"><span style="color:#E1E4E8">    participant Sampler as Sampler</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    User->>Model: prefill full prompt</span></span>
+<span class="line"><span style="color:#E1E4E8">    Model->>Cache: store K/V for every layer and position</span></span>
+<span class="line"><span style="color:#E1E4E8">    Model->>Sampler: logits for next token</span></span>
+<span class="line"><span style="color:#E1E4E8">    Sampler-->>User: token_1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    User->>Model: decode new token only</span></span>
+<span class="line"><span style="color:#E1E4E8">    Model->>Cache: append new K/V</span></span>
+<span class="line"><span style="color:#E1E4E8">    Cache-->>Model: historical K/V</span></span>
+<span class="line"><span style="color:#E1E4E8">    Model->>Sampler: logits for next token</span></span>
+<span class="line"><span style="color:#E1E4E8">    Sampler-->>User: token_2 ...</span></span></code></pre>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>将推理抽象为 token 在权重和算子之间的张量流动</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>张量的逻辑 shape / 物理 data、LM Head 的方向点积、MLP 的 KV memory</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>38.60M 参数、147 MB、4 层、512 维、8 头、<code>wte</code> 66.6%、核心 13 算子</td></tr><tr><td>金句原话</td><td>已覆盖但克制</td><td>只保留短句，避免长段摘抄</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>补充完整推理流程图和 KV-Cache 时序图</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>如果只记一句话：</p>
+<blockquote>
+<p>写一遍 GPT-2 推理，就是把“LLM 会生成文字”拆回“权重文件 + 张量表示 + 算子组合 + logits 采样 + 自回归循环”；理解了这条流水线，AI Infra 的优化点才有坐标。</p>
+</blockquote></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-09 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/mirage-unified-vfs-agent-data-plane" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Mirage：把 Agent 工具集收敛成统一虚拟文件系统</div> </a> <a href="/blog/ai-company-shape-organizational-moat" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 时代的新护城河：公司形态、人才身份与组织承诺</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1模型文件不是模型权重需要架构代码来激活" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：模型文件不是模型，权重需要架构代码来“激活”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2张量不是抽象数学名词而是推理代码的最低层接口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：张量不是抽象数学名词，而是推理代码的最低层接口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3transformer-的复杂性来自组合而不是每个算子本身都神秘" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Transformer 的复杂性来自组合，而不是每个算子本身都神秘</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4lm-head-让生成文字变成测方向" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：LM Head 让“生成文字”变成“测方向”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5kv-cache量化stride-不是主干逻辑而是主干逻辑上的工程加速层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：KV-Cache、量化、stride 不是主干逻辑，而是主干逻辑上的工程加速层</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1最小骨架先于性能优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：最小骨架先于性能优化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2逻辑语义和物理布局必须分层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：逻辑语义和物理布局必须分层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3输出层通常只是把内部状态投影回可消费空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：输出层通常只是把内部状态投影回可消费空间</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4ai-infra-的瓶颈往往是搬数据不是做计算" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：AI Infra 的瓶颈往往是“搬数据”，不是“做计算”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么亲手写一遍推理比读-transformer-论文更能建立实感" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“亲手写一遍推理”比“读 Transformer 论文”更能建立实感？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2如果-gpt-2-的每个算子都不复杂为什么生产推理框架还这么难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：如果 GPT-2 的每个算子都不复杂，为什么生产推理框架还这么难？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么模型输出-logits而不是直接输出概率或文字" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么模型输出 logits，而不是直接输出概率或文字？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-kv-cache-能把自回归从-on2-拉到-on" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 KV-Cache 能把自回归从 O(N^2) 拉到 O(N)？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么量化不仅是省显存也是抗内存墙的核心手段" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么量化不仅是“省显存”，也是“抗内存墙”的核心手段？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么作者不做-stride反而是正确的学习设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么作者“不做 stride”反而是正确的学习设计？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7这篇文章如何帮助理解上一篇-glm-5-serving-scaling-pain" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：这篇文章如何帮助理解上一篇 GLM-5 Serving Scaling Pain？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3-立即行动" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3 立即行动</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构流程图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构流程图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#kv-cache-的位置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>KV-Cache 的位置</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

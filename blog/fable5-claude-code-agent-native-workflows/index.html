@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **Fable 5 代表的不是一次普通模型升级，而是一次人机协作协议升级：人不再把任务拆成细碎步骤喂给模型，而是先定义意图、边界、验证方式和工作流，再把更长时间跨度的执行交给 Agent。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/fable5-claude-code-agent-native-workflows/"><!-- Open Graph --><meta property="og:title" content="Fable 5 与 Claude Code 新工作流：从提示词过时到 Agent Native 软件生产 - Peng Yu（于鹏）"><meta property="og:description" content="> **Fable 5 代表的不是一次普通模型升级，而是一次人机协作协议升级：人不再把任务拆成细碎步骤喂给模型，而是先定义意图、边界、验证方式和工作流，再把更长时间跨度的执行交给 Agent。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/fable5-claude-code-agent-native-workflows/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Fable 5 与 Claude Code 新工作流：从提示词过时到 Agent Native 软件生产 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **Fable 5 代表的不是一次普通模型升级，而是一次人机协作协议升级：人不再把任务拆成细碎步骤喂给模型，而是先定义意图、边界、验证方式和工作流，再把更长时间跨度的执行交给 Agent。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Fable 5 与 Claude Code 新工作流：从提示词过时到 Agent Native 软件生产 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-16</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Claude Code</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Fable 5 与 Claude Code 新工作流：从提示词过时到 Agent Native 软件生产 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **Fable 5 代表的不是一次普通模型升级，而是一次人机协作协议升级：人不再把任务拆成细碎步骤喂给模型，而是先定义意图、边界、验证方式和工作流，再把更长时间跨度的执行交给 Agent。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Fable 5 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Claude Code </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Anthropic Labs </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Mike Krieger </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Native </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Dynamic Workflows </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Verification </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Mobile Coding </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心观点速览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心观点速览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-把开工前规划对话变成默认动作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 把“开工前规划对话”变成默认动作</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-为长任务写托付型-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 为长任务写“托付型 prompt”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-建立高上下文主线程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 建立“高上下文主线程”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-成为验证信徒" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 成为验证信徒</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-把工作地点和沟通地点分开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 把工作地点和沟通地点分开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1更强模型会让旧的提示词技巧失效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：更强模型会让旧的提示词技巧失效</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2代码生成变快之后架构规划反而更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：代码生成变快之后，架构规划反而更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3长程托付改变了-claude-code-的产品形态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：长程托付改变了 Claude Code 的产品形态</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4agent-native-软件分两层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Agent Native 软件分两层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5软件工程没有结束但亲手写代码不再是中心体验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：软件工程没有结束，但“亲手写代码”不再是中心体验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6贵不贵要按全任务成本算" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：贵不贵要按全任务成本算</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7fable-的核心差异是系统级感知与判断力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Fable 的核心差异是系统级感知与判断力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8chatui-没死但需要三处升级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：ChatUI 没死，但需要三处升级</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9验证是长程-agent-的接球动作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：验证是长程 Agent 的“接球动作”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10动态工作流是聊天和长程任务之间的中间形态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：动态工作流是聊天和长程任务之间的中间形态</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1intent-first-delegation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Intent-First Delegation</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2planning-artifact-loop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：Planning Artifact Loop</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3high-context-control-thread" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：High-Context Control Thread</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4agent-native-product-surface" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Agent Native Product Surface</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5verification-gallery" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：Verification Gallery</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-6workflow-as-code" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 6：Workflow-as-Code</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-fable-5-级模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Fable 5 级模型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-mythos-类别模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Mythos 类别模型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-托付型任务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 托付型任务</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-高上下文主线程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 高上下文主线程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-agent-native-架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Agent Native 架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-动态工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 动态工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-验证画廊" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 验证画廊</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-全任务成本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 全任务成本</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-fable-5-让人觉得提示词过时了" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Fable 5 让人觉得“提示词过时了”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么更强模型不会让人类判断退出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么更强模型不会让人类判断退出？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3手机为什么会成为-claude-code-的重要界面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：手机为什么会成为 Claude Code 的重要界面？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-agent-native-app-不只是加一个聊天框" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 Agent Native App 不只是“加一个聊天框”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么视频验证会成为重要工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么视频验证会成为重要工具？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6动态工作流和普通-prompt-有什么本质差异" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：动态工作流和普通 prompt 有什么本质差异？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3-立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3 立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整-10-项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整 10 项</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#覆盖检查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>覆盖检查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章类型</td><td>Fable 5 / Claude Code 深度访谈实录精读</td></tr><tr><td>对话双方</td><td>Every「AI &#x26; I」主持人 Dan Shipper 与 Anthropic Labs 负责人 Mike Krieger</td></tr><tr><td>核心主题</td><td>更强模型如何改变提示、任务分解、软件工程、产品交互、验证与协作</td></tr><tr><td>关键背景</td><td>Mike 是 Instagram 联合创始人、Anthropic 前 CPO、现 Anthropic Labs 负责人</td></tr><tr><td>最强洞见</td><td>Fable 5 级模型让“人一步步指挥 AI”过时，关键变成开工前意图对齐、架构规划、验证闭环和长程任务托付</td></tr><tr><td>核心变化</td><td>从 prompt engineering 转向 workflow engineering；从单轮聊天转向长程代理；从代码编辑转向软件生产；从桌面 IDE 转向远程工作 + 手机监督</td></tr><tr><td>新场景</td><td>睡前委托次日验收、自我修改 App、非技术用户构建内部工具、手机管理 Claude Code、动态工作流迁移代码库、视频驱动验证</td></tr><tr><td>最大风险</td><td>模型能做得更多后，人更容易不理解它做了什么；验证、责任归属和上下文转移反而更重要</td></tr><tr><td>我的判断</td><td>这篇访谈不是一篇“模型评测”，而是一份 AI Native 工作方式迁移路线图：更强模型不是让人少想，而是把人的思考前移到意图、架构、验证、责任和协作抽象上</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>Fable 5 代表的不是一次普通模型升级，而是一次人机协作协议升级：人不再把任务拆成细碎步骤喂给模型，而是先定义意图、边界、验证方式和工作流，再把更长时间跨度的执行交给 Agent。</strong></p>
+</blockquote>
+<p>本文按用户粘贴内容精读。文中“Fable 5 / Mythos 类别模型”等命名按原文处理；这篇笔记不额外确认其公开产品命名、发布时间或可用性，只沉淀访谈里的使用范式和工程判断。</p>
+<h2 id="核心观点速览">核心观点速览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>观点</th><th>解释</th></tr></thead><tbody><tr><td>老提示法过时</td><td>Mike 觉得自己像新手，因为旧的任务拆解和逐步指挥方式已经不适合 Fable 级模型</td></tr><tr><td>意图先行</td><td>不再从小步骤开始，而是充分表达完整意图，让模型自主规划和执行</td></tr><tr><td>规划前置</td><td>写代码变快后，开工前架构对齐、推演和生成可分享设计文档更重要</td></tr><tr><td>长程托付</td><td>可以睡前交代复杂任务，次日验收，模型会处理临时阻塞并记录后续修复</td></tr><tr><td>主线程 + 子任务</td><td>保持一个高上下文、快速响应的 Claude Code 主线程，同时后台派生子 Agent 或开多个标签页跑长任务</td></tr><tr><td>手机成为控制面</td><td>工作在远程机器上跑，人用手机随时查看进度和追加指令</td></tr><tr><td>Agent Native 软件</td><td>每个功能都应可被 Agent 调用；更激进的是 App 可在自身内部修改自己</td></tr><tr><td>成本看全任务</td><td>单次调用贵不等于完成任务贵；如果一次做对，整体成本可能更低</td></tr><tr><td>系统级判断力</td><td>Fable 更会跟进旧事项、理解 feature flag / API contract，也更敢反驳不合理建议</td></tr><tr><td>ChatUI 要演进</td><td>聊天本身没错，但需要工作地点解耦、推理可视化、多人协作抽象</td></tr><tr><td>验证是信仰</td><td>每个 PR 应附截图或视频；视频 + FFmpeg 是被低估的验证工具</td></tr><tr><td>动态工作流</td><td>用聊天设计工作流，用代码表达工作流，用清晰 UI 跑长时间任务</td></tr></tbody></table>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>如果要把这篇访谈变成自己的 Claude Code / Agent 工作方式，可以先做五个动作。</p>
+<h3 id="1-把开工前规划对话变成默认动作">1. 把“开工前规划对话”变成默认动作</h3>
+<p>不要一上来让模型改文件。先让它陪你做架构规划：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标是什么？</span></span>
+<span class="line"><span>哪些约束不能破？</span></span>
+<span class="line"><span>有哪些可能路线？</span></span>
+<span class="line"><span>短期原型和长期架构的边界在哪里？</span></span>
+<span class="line"><span>验证闭环怎么做？</span></span>
+<span class="line"><span>哪些任务适合后台长跑？</span></span>
+<span class="line"><span>哪些地方必须人工确认？</span></span></code></pre>
+<p>规划结束后，让模型生成一份可分享的文档或 HTML 页面，帮助团队对齐。</p>
+<h3 id="2-为长任务写托付型-prompt">2. 为长任务写“托付型 prompt”</h3>
+<p>Fable 级模型的核心用法不是微操，而是明确任务边界后托付。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold">## Goal</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[</span><span style="color:#DBEDFF;text-decoration:underline">完整目标</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Context</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[</span><span style="color:#DBEDFF;text-decoration:underline">业务背景、现状、已有尝试</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Constraints</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[</span><span style="color:#DBEDFF;text-decoration:underline">不可破坏的约束、部署限制、风格要求</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Autonomy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[</span><span style="color:#DBEDFF;text-decoration:underline">允许模型自主决策的范围</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Blocker Policy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[</span><span style="color:#DBEDFF;text-decoration:underline">遇到外部服务挂掉、测试环境不可用、权限缺失时怎么绕行和记录</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Verification</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[完成时必须提供截图、视频、测试命令、PR 链接、风险说明]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Handoff</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">[</span><span style="color:#DBEDFF;text-decoration:underline">最终用什么格式让我快速验收</span><span style="color:#E1E4E8">]</span></span></code></pre>
+<h3 id="3-建立高上下文主线程">3. 建立“高上下文主线程”</h3>
+<p>保留一个 Claude Code 主会话作为指挥台：</p>
+<ul>
+<li>它保存项目全局上下文。</li>
+<li>它快速响应新想法。</li>
+<li>它判断是否要开后台任务。</li>
+<li>它收敛多个子任务结果。</li>
+</ul>
+<p>复杂日子可以开五六个标签页跑不同长任务，但最好始终有一个主线程负责综合。</p>
+<h3 id="4-成为验证信徒">4. 成为验证信徒</h3>
+<p>每个 PR 或长任务结束，都要求模型附带：</p>
+<ul>
+<li>截图画廊。</li>
+<li>录屏或视频。</li>
+<li>测试命令和结果。</li>
+<li>关键状态截图。</li>
+<li>已知路径与边界路径。</li>
+<li>它做出的架构取舍说明。</li>
+</ul>
+<p>对 UI、动画、交互而言，视频比截图更重要。让模型用 FFmpeg 抽帧检查视频，能发现截图看不到的抖动、卡顿和过渡问题。</p>
+<h3 id="5-把工作地点和沟通地点分开">5. 把工作地点和沟通地点分开</h3>
+<p>让任务在远程开发机、服务器或云环境里跑，人用手机查看和指挥：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>远程环境负责执行。</span></span>
+<span class="line"><span>手机负责监督、追加指令、审批和验收。</span></span></code></pre>
+<p>这会改变 Claude Code 的使用心智：它不再只是桌面终端里的对话，而是一个可持续运行的工作进程。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Fable 5 级模型的根节点变化，不是“更会写代码”，而是把 AI 从短轮次执行器推向长程协作者：它能理解系统、承接意图、权衡取舍、跟进遗留事项，并在工作流脚手架中完成更长时间跨度的软件生产任务。</strong></p>
+</blockquote>
+<p>公式化表达：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Fable 5 Workflow Shift</span></span>
+<span class="line"><span>= Stronger System Awareness</span></span>
+<span class="line"><span>+ Longer Task Horizon</span></span>
+<span class="line"><span>+ Higher Autonomy</span></span>
+<span class="line"><span>+ Better Judgment</span></span>
+<span class="line"><span>+ Upfront Intent Alignment</span></span>
+<span class="line"><span>+ Workflow Scaffolding</span></span>
+<span class="line"><span>+ Verification Artifacts</span></span>
+<span class="line"><span>+ Human Ownership</span></span></code></pre>
+<p>更短一点：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>AI Coding -> Agentic Software Production</span></span></code></pre>
+<p>旧范式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人拆小任务</span></span>
+<span class="line"><span>-> AI 写一点</span></span>
+<span class="line"><span>-> 人看结果</span></span>
+<span class="line"><span>-> 继续纠偏</span></span></code></pre>
+<p>新范式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人定义意图、边界、验证</span></span>
+<span class="line"><span>-> AI 规划并执行长任务</span></span>
+<span class="line"><span>-> AI 生成可验收 artifacts</span></span>
+<span class="line"><span>-> 人审查关键取舍并承担责任</span></span></code></pre>
+<p>这就是 Mike 所说的“提示词方式、任务分解方式、时间跨度感知方式都过时了”的深层原因。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇访谈，可以用 9 个维度搭表示空间。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>旧范式</th><th>Fable 5 级新范式</th></tr></thead><tbody><tr><td>Prompt</td><td>逐步指挥、拆小步骤</td><td>讲清完整意图和约束，允许自主执行</td></tr><tr><td>Planning</td><td>边做边想</td><td>开工前深度规划，必要时生成团队可读文档</td></tr><tr><td>Time Horizon</td><td>单轮或短任务</td><td>隔夜任务、长会话、跨几天跟进</td></tr><tr><td>Execution</td><td>人盯着模型写</td><td>模型后台执行，人验收 artifacts</td></tr><tr><td>UI</td><td>桌面聊天 / terminal</td><td>远程执行 + 手机监督 + 多标签任务</td></tr><tr><td>Product Architecture</td><td>菜单和按钮为人设计</td><td>每个功能可被 Agent 调用，甚至 App 可自我修改</td></tr><tr><td>Cost</td><td>看单次调用贵不贵</td><td>看完成满意结果的全任务成本</td></tr><tr><td>Collaboration</td><td>一人一模型</td><td>一个人 + 多个 Claude；未来需要多人 + 多 Agent 协作抽象</td></tr><tr><td>Verification</td><td>看代码 diff 和文字报告</td><td>截图、视频、真实 staging、mock backend、解释取舍</td></tr></tbody></table>
+<p>这张表说明：模型能力上升后，人的工作不是消失，而是从“执行微操”迁移到“系统设计和验收”。</p>
+<h2 id="架构图示">架构图示</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TB</span></span>
+<span class="line"><span style="color:#E1E4E8">    Human["Human&#x3C;br/>intent, taste, ownership"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Planning["Planning Conversation&#x3C;br/>architecture, tradeoffs, workflow design"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Main["High-Context Main Thread&#x3C;br/>fast coordinator"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Agents["Background Agents&#x3C;br/>long tasks, subagents, tabs"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Dynamic["Dynamic Workflow&#x3C;br/>code-expressed steps"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Remote["Remote Runtime&#x3C;br/>dev machine / server"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Mobile["Mobile Control Surface&#x3C;br/>check progress, steer, approve"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Artifacts["Verification Artifacts&#x3C;br/>screenshots, videos, tests, docs"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Review["Human Review&#x3C;br/>understand decisions, accept responsibility"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    Product["Agent Native Product&#x3C;br/>tool-callable features, self-modifying app"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    Human --> Planning</span></span>
+<span class="line"><span style="color:#E1E4E8">    Planning --> Main</span></span>
+<span class="line"><span style="color:#E1E4E8">    Main --> Agents</span></span>
+<span class="line"><span style="color:#E1E4E8">    Main --> Dynamic</span></span>
+<span class="line"><span style="color:#E1E4E8">    Agents --> Remote</span></span>
+<span class="line"><span style="color:#E1E4E8">    Dynamic --> Remote</span></span>
+<span class="line"><span style="color:#E1E4E8">    Mobile --> Main</span></span>
+<span class="line"><span style="color:#E1E4E8">    Remote --> Artifacts</span></span>
+<span class="line"><span style="color:#E1E4E8">    Artifacts --> Review</span></span>
+<span class="line"><span style="color:#E1E4E8">    Review --> Product</span></span>
+<span class="line"><span style="color:#E1E4E8">    Product --> Human</span></span></code></pre>
+<p>这套结构里，手机、动态工作流、截图视频、主线程、后台 Agent 并不是零散技巧，而是同一个系统的不同部件：让长程 AI 工作既能自主推进，又能被人快速理解和验收。</p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1更强模型会让旧的提示词技巧失效">推论 1：更强模型会让旧的提示词技巧失效</h3>
+<p>Mike 第一次用上 Fable 级模型时，最强的感受是自己像新手。原因不是模型更难用了，而是旧的控制方式太保守。</p>
+<p>旧方式默认模型需要被一步步带着走：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先做 A</span></span>
+<span class="line"><span>再做 B</span></span>
+<span class="line"><span>如果看到 C 就告诉我</span></span>
+<span class="line"><span>不要动 D</span></span></code></pre>
+<p>Fable 级模型更适合：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这是我要达成的完整意图</span></span>
+<span class="line"><span>这是系统背景</span></span>
+<span class="line"><span>这些是约束</span></span>
+<span class="line"><span>这是验收标准</span></span>
+<span class="line"><span>你自己规划并推进</span></span>
+<span class="line"><span>遇到阻塞时记录、绕行、回头修</span></span></code></pre>
+<p>这意味着“prompt 技巧”的核心从措辞迁移到任务设计。你要会定义目标、边界、权限、验证和交付，而不是只会写命令。</p>
+<h3 id="推论-2代码生成变快之后架构规划反而更重要">推论 2：代码生成变快之后，架构规划反而更重要</h3>
+<p>Mike 提到自己更常在前期和 Fable 做架构规划讨论。这不是回到瀑布式设计，而是因为执行成本下降后，错误方向的代价会被放大。</p>
+<p>过去写代码慢，边写边想是自然的，因为执行本身会迫使人思考。</p>
+<p>现在模型可以一次写很多代码，如果方向没对齐，错误也会规模化生成。所以前置规划变成效率关键：</p>
+<ul>
+<li>先讨论基础设施抽象。</li>
+<li>先判断原型和生产架构边界。</li>
+<li>先生成可分享文档。</li>
+<li>先让团队对齐设计意图。</li>
+</ul>
+<p>这和之前 AI Native 前端迁移笔记里的逻辑一致：当 AI 能快速执行，人的价值会前移到 Spec、架构和验收。</p>
+<h3 id="推论-3长程托付改变了-claude-code-的产品形态">推论 3：长程托付改变了 Claude Code 的产品形态</h3>
+<p>访谈里反复出现一个新工作方式：把任务交给 Claude Code 长时间跑。</p>
+<p>典型场景：</p>
+<ul>
+<li>飞机上提前配置好 context 和循环机制，担心的不是 Wi-Fi，而是任务能否自跑。</li>
+<li>睡前把复杂任务交出去，醒来验收。</li>
+<li>远程开发机持续跑，人用手机查看进度。</li>
+<li>一个高上下文主线程保持响应，后台派生子任务。</li>
+</ul>
+<p>这说明 Claude Code 不再只是“交互式代码助手”，而开始像一个工作进程管理器。</p>
+<p>产品上会出现三个需求：</p>
+<ol>
+<li>任务状态可见。</li>
+<li>后台进度可检查。</li>
+<li>人可以随时打断、追加、审批。</li>
+</ol>
+<p>这也是为什么 Mike 说手机正在变成重要界面。不是手机适合写代码，而是手机适合监督和指挥长程代理。</p>
+<h3 id="推论-4agent-native-软件分两层">推论 4：Agent Native 软件分两层</h3>
+<p>Mike 的媒体追踪 App Demo 里有两个层次。</p>
+<p>第一层是 ChatUI First：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>软件中的每个功能都能被 Agent 调用。</span></span>
+<span class="line"><span>用户不用翻菜单，可以直接说想做什么。</span></span></code></pre>
+<p>例如添加一部记不住名字的巴西剧，Agent 通过搜索找到正确条目并加入追踪。</p>
+<p>第二层是 App 自我改写：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>用户在 App 内长按按钮提出需求。</span></span>
+<span class="line"><span>Managed Agent 修改 App 代码。</span></span>
+<span class="line"><span>用户预览 diff / 效果。</span></span>
+<span class="line"><span>App 热重载到手机。</span></span></code></pre>
+<p>这是一种更激进的 Agent Native 架构。软件不只是“内置聊天助手”，而是把开发团队和产品运行时连接在一起。</p>
+<p>更本质地说：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>传统软件：功能由开发团队预先做进菜单。</span></span>
+<span class="line"><span>Agent Native 软件：功能可以在使用中被自然语言调用，甚至被重新生成。</span></span></code></pre>
+<h3 id="推论-5软件工程没有结束但亲手写代码不再是中心体验">推论 5：软件工程没有结束，但“亲手写代码”不再是中心体验</h3>
+<p>Mike 对“软件工程结束了吗”的回答很克制：软件工程剧烈变形，但软件生产仍然重要。</p>
+<p>变化的是：</p>
+<ul>
+<li>PM 和工程师边界变模糊。</li>
+<li>原型变得极快，产品争论更容易被可运行 demo 打开。</li>
+<li>工程师从文本编辑器执行者转向 DRI、架构判断者、验证者、生产责任人。</li>
+<li>很多亲手解决优雅代码问题的心流会消失。</li>
+</ul>
+<p>不变的是：</p>
+<ul>
+<li>人仍然要定义真正需要什么。</li>
+<li>人仍然要判断做出来的东西好不好。</li>
+<li>人仍然要对生产环境负责。</li>
+<li>事故响应、冷静收集数据、应急处置、长期修复仍然重要。</li>
+<li>所有权仍然存在。</li>
+</ul>
+<p>所以结论不是“工程师没用了”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Software Engineering -> Software Ownership</span></span></code></pre>
+<h3 id="推论-6贵不贵要按全任务成本算">推论 6：贵不贵要按全任务成本算</h3>
+<p>Dan 提到 Fable 贵，Mike 的回应很关键：成本不只看每轮调用，而要看做到满意为止的总投入。</p>
+<p>低价模型如果需要 10 轮纠偏：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>低单价 * 多轮次 + 人类注意力成本 + 时间成本</span></span></code></pre>
+<p>高价模型如果一次做对：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高单价 * 少轮次 + 更少纠偏 + 更少上下文切换</span></span></code></pre>
+<p>对软件团队来说，真正该算的是：</p>
+<ul>
+<li>完成任务的总 tokens。</li>
+<li>人类等待和纠偏时间。</li>
+<li>PR 质量。</li>
+<li>返工次数。</li>
+<li>验证成本。</li>
+<li>是否能在组织里形成正反馈。</li>
+</ul>
+<p>Fable 的价值在于减少“我不是那个意思”的反复沟通。</p>
+<h3 id="推论-7fable-的核心差异是系统级感知与判断力">推论 7：Fable 的核心差异是系统级感知与判断力</h3>
+<p>访谈里最能区分 Fable 的不是“会写更多代码”，而是两个能力。</p>
+<p>第一是系统级感知：</p>
+<ul>
+<li>会提醒 feature flag 没开。</li>
+<li>会知道生产环境还需要调整。</li>
+<li>会理解接口契约牵一发动全身。</li>
+<li>会几天后追踪遗留事项。</li>
+</ul>
+<p>第二是判断力：</p>
+<ul>
+<li>不盲目接受 reviewer 意见。</li>
+<li>能权衡风险是否值得修。</li>
+<li>能先重启服务止血，再悄悄准备根因修复 PR。</li>
+<li>能和另一个 Claude 争论，而不是一味说“你说得对”。</li>
+</ul>
+<p>这说明模型从“执行建议”进化到“参与判断”。这也让人类验证更重要，因为你不只是审代码，还要审它的判断。</p>
+<h3 id="推论-8chatui-没死但需要三处升级">推论 8：ChatUI 没死，但需要三处升级</h3>
+<p>Mike 不认为消息来回的范式错了，但认为它需要演进。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>演进方向</th><th>含义</th></tr></thead><tbody><tr><td>工作地点和对话地点解耦</td><td>模型在远程环境执行，人用手机或其他界面监督</td></tr><tr><td>推理可视化</td><td>不只是长文解释，而是渐进式复杂度披露、图表、架构图、工作流视图</td></tr><tr><td>多人协作抽象</td><td>Claude Code 仍偏个人工具，但模型已经接近团队协作者，需要多人 + 多 Agent 的共享上下文</td></tr></tbody></table>
+<p>这三个方向对应下一代 AI 产品交互：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Chat as command surface</span></span>
+<span class="line"><span>+ Workflow as execution surface</span></span>
+<span class="line"><span>+ Artifacts as understanding surface</span></span>
+<span class="line"><span>+ Shared sessions as collaboration surface</span></span></code></pre>
+<h3 id="推论-9验证是长程-agent-的接球动作">推论 9：验证是长程 Agent 的“接球动作”</h3>
+<p>Fable 能把任务做很久，但人怎么快速接住结果？</p>
+<p>Mike 的答案是验证 artifacts：</p>
+<ul>
+<li>每个 PR 附截图。</li>
+<li>UI 改动附视频。</li>
+<li>真实 staging 账号跑流程。</li>
+<li>既覆盖已知路径，也覆盖当前改动意图。</li>
+<li>需要时构造 mock backend 或内存基础设施。</li>
+<li>完成后让 Claude 解释架构取舍。</li>
+</ul>
+<p>其中视频很重要。截图捕捉不到动画抖动、过渡卡顿、交互节奏；视频 + FFmpeg 抽帧可以让模型自己发现视觉问题。</p>
+<p>这和“模型能跑几小时”是同一件事的两面：执行时间变长后，验收必须变短。</p>
+<h3 id="推论-10动态工作流是聊天和长程任务之间的中间形态">推论 10：动态工作流是聊天和长程任务之间的中间形态</h3>
+<p>Mike 描述的动态工作流案例非常关键：把 Python 项目迁移到 TypeScript。</p>
+<p>工作流大致是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>深度理解项目</span></span>
+<span class="line"><span>-> 生成类似规格说明的模块文档</span></span>
+<span class="line"><span>-> 逐模块迁移</span></span>
+<span class="line"><span>-> 增量测试</span></span>
+<span class="line"><span>-> 对抗性测试</span></span>
+<span class="line"><span>-> 检查遗漏</span></span>
+<span class="line"><span>-> 输出未迁移项和原因</span></span></code></pre>
+<p>他不是直接说“迁移这个项目”，而是先让 Claude Code 设计工作流，人工加上几层验证，然后让工作流以代码形式表达并执行。</p>
+<p>这代表一种新抽象：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>聊天用于设计工作流。</span></span>
+<span class="line"><span>代码用于表达工作流。</span></span>
+<span class="line"><span>UI 用于展示工作流阶段。</span></span>
+<span class="line"><span>模型用于执行工作流节点。</span></span></code></pre>
+<p>未来不同节点还可以匹配不同 effort 或不同模型，不必所有步骤都用最强模型。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1intent-first-delegation">模式 1：Intent-First Delegation</h3>
+<p>适用场景：</p>
+<ul>
+<li>模型足够强，可以做长任务。</li>
+<li>人清楚目标和约束，但不想逐步微操。</li>
+</ul>
+<p>做法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>完整意图 + 边界 + 自主范围 + 阻塞策略 + 验收 artifacts</span></span></code></pre>
+<h3 id="模式-2planning-artifact-loop">模式 2：Planning Artifact Loop</h3>
+<p>适用场景：</p>
+<ul>
+<li>团队需要对齐架构。</li>
+<li>执行会生成大量代码。</li>
+</ul>
+<p>做法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先和模型规划</span></span>
+<span class="line"><span>-> 生成 HTML / Markdown / 图表</span></span>
+<span class="line"><span>-> 团队对齐</span></span>
+<span class="line"><span>-> 再让模型执行</span></span></code></pre>
+<h3 id="模式-3high-context-control-thread">模式 3：High-Context Control Thread</h3>
+<p>适用场景：</p>
+<ul>
+<li>同时跑多个长任务。</li>
+<li>人需要一个统一指挥台。</li>
+</ul>
+<p>做法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一个主线程维护全局上下文。</span></span>
+<span class="line"><span>多个后台 Agent / tabs 执行分支任务。</span></span>
+<span class="line"><span>主线程负责接新想法、派任务、综合结果。</span></span></code></pre>
+<h3 id="模式-4agent-native-product-surface">模式 4：Agent Native Product Surface</h3>
+<p>适用场景：</p>
+<ul>
+<li>产品功能多，菜单路径复杂。</li>
+<li>用户更愿意表达意图而不是找入口。</li>
+</ul>
+<p>做法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>每个功能暴露为 tool call。</span></span>
+<span class="line"><span>用户通过对话完成操作。</span></span>
+<span class="line"><span>进一步让 App 可在自身内部发起修改请求和预览。</span></span></code></pre>
+<h3 id="模式-5verification-gallery">模式 5：Verification Gallery</h3>
+<p>适用场景：</p>
+<ul>
+<li>Agent 做了多小时任务。</li>
+<li>人需要快速验收。</li>
+</ul>
+<p>做法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>PR 附截图 / 视频 / 测试结果 / 决策解释。</span></span>
+<span class="line"><span>人先扫 artifacts，再决定是否深入代码。</span></span></code></pre>
+<h3 id="模式-6workflow-as-code">模式 6：Workflow-as-Code</h3>
+<p>适用场景：</p>
+<ul>
+<li>任务时间跨度长。</li>
+<li>步骤复杂但可分解。</li>
+<li>需要多层验证。</li>
+</ul>
+<p>做法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>聊天设计 workflow</span></span>
+<span class="line"><span>-> workflow 用代码表达</span></span>
+<span class="line"><span>-> 节点自动执行</span></span>
+<span class="line"><span>-> 每阶段可视化</span></span>
+<span class="line"><span>-> 人审关键节点</span></span></code></pre>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="1-fable-5-级模型">1. Fable 5 级模型</h3>
+<p>在本文语境里，它不是单纯更强的代码模型，而是更适合长程任务、系统感知、权衡判断和自主执行的模型。</p>
+<h3 id="2-mythos-类别模型">2. Mythos 类别模型</h3>
+<p>文中把 Fable 归入类似 Mythos 的模型类别，强调的是一类更强自主性和更长任务跨度的模型族。笔记中按原文使用，不扩展为官方分类。</p>
+<h3 id="3-托付型任务">3. 托付型任务</h3>
+<p>人把完整目标交给模型，允许它自主规划、绕过阻塞、记录问题、完成后提供验收证据。</p>
+<h3 id="4-高上下文主线程">4. 高上下文主线程</h3>
+<p>一个长期保持上下文的 Claude Code 会话，类似指挥台。它不一定做所有执行，而是保持快速响应和综合能力。</p>
+<h3 id="5-agent-native-架构">5. Agent Native 架构</h3>
+<p>软件的每个功能都能被 Agent 调用，用户用意图操作软件。更进一步，软件可以通过内置 Agent 修改自身。</p>
+<h3 id="6-动态工作流">6. 动态工作流</h3>
+<p>由聊天生成、代码表达、分阶段执行的长程任务脚手架。它让模型能力和流程编排结合起来。</p>
+<h3 id="7-验证画廊">7. 验证画廊</h3>
+<p>一组用于快速验收模型成果的 artifacts，例如截图、录屏、视频抽帧、测试结果、关键状态和决策说明。</p>
+<h3 id="8-全任务成本">8. 全任务成本</h3>
+<p>衡量模型成本时，不只看单次调用价格，而看完成到满意结果所需的总成本：轮次、人类注意力、返工、验证、等待和风险。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么-fable-5-让人觉得提示词过时了">问题 1：为什么 Fable 5 让人觉得“提示词过时了”？</h3>
+<p>因为过去的提示词默认模型不会自己规划，需要人给它步骤。Fable 级模型能承接更完整的目标，步骤级提示反而可能限制它。</p>
+<p>真正该升级的是任务协议：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>从“你按我说的做”</span></span>
+<span class="line"><span>到“这是目标和边界，你给我一个可验证结果”</span></span></code></pre>
+<h3 id="问题-2为什么更强模型不会让人类判断退出">问题 2：为什么更强模型不会让人类判断退出？</h3>
+<p>因为模型能执行更多，也会做更多判断。人不再逐行写代码，但仍要判断：</p>
+<ul>
+<li>这个需求是否值得做。</li>
+<li>架构取舍是否合理。</li>
+<li>产物是否符合品味。</li>
+<li>生产风险是否可接受。</li>
+<li>结果是否真的解决了问题。</li>
+</ul>
+<p>执行权可以下放，责任不能下放。</p>
+<h3 id="问题-3手机为什么会成为-claude-code-的重要界面">问题 3：手机为什么会成为 Claude Code 的重要界面？</h3>
+<p>手机不适合写代码，但适合管理长任务：</p>
+<ul>
+<li>查看进度。</li>
+<li>回答阻塞问题。</li>
+<li>追加新想法。</li>
+<li>验收截图和视频。</li>
+<li>远程批准继续执行。</li>
+</ul>
+<p>当工作发生在远程 runtime，手机就是控制面。</p>
+<h3 id="问题-4为什么-agent-native-app-不只是加一个聊天框">问题 4：为什么 Agent Native App 不只是“加一个聊天框”？</h3>
+<p>因为聊天框如果只能回答问题，它还是外置助手。Agent Native 要求产品能力本身可被调用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>搜索、添加、编辑、订阅、过滤、导出、部署、改 UI</span></span>
+<span class="line"><span>都应该有 Agent 可调用的能力入口。</span></span></code></pre>
+<p>更进一步，软件还要能把用户的使用反馈转化为对自身的修改请求。</p>
+<h3 id="问题-5为什么视频验证会成为重要工具">问题 5：为什么视频验证会成为重要工具？</h3>
+<p>因为很多体验问题是时间维度的问题：</p>
+<ul>
+<li>动画抖动。</li>
+<li>页面跳闪。</li>
+<li>加载节奏。</li>
+<li>手势响应延迟。</li>
+<li>状态切换瞬间异常。</li>
+</ul>
+<p>截图只捕捉空间，视频捕捉时间。让 Claude 用 FFmpeg 看视频，本质是在给模型补充动态视觉证据。</p>
+<h3 id="问题-6动态工作流和普通-prompt-有什么本质差异">问题 6：动态工作流和普通 prompt 有什么本质差异？</h3>
+<p>普通 prompt 是一次指令。动态工作流是可审查、可执行、可分阶段的任务程序。</p>
+<p>它带来三件事：</p>
+<ul>
+<li>人能看懂接下来会发生什么。</li>
+<li>模型能按阶段推进和验证。</li>
+<li>失败时能定位是哪一步失败。</li>
+</ul>
+<p>所以动态工作流是长程 Agent 的执行脚手架。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>
+<p><strong>模型越强，开工前的人机对齐越重要。</strong></p>
+</li>
+<li>
+<p><strong>Fable 贵不贵，不能按单次调用算，要按完成任务总成本算。</strong></p>
+</li>
+<li>
+<p><strong>ChatUI 没死，但必须长出工作流、可视化和协作层。</strong></p>
+</li>
+<li>
+<p><strong>手机不是 coding interface，而是 agent control surface。</strong></p>
+</li>
+<li>
+<p><strong>更强模型不是更听话，而是更有立场。</strong></p>
+</li>
+<li>
+<p><strong>软件工程没有结束，但亲手写代码的心流正在退场。</strong></p>
+</li>
+<li>
+<p><strong>验证不是收尾步骤，而是长程委托成立的前提。</strong></p>
+</li>
+<li>
+<p><strong>非技术用户受益最大，因为意图和执行之间的摩擦被压低。</strong></p>
+</li>
+<li>
+<p><strong>Agent Native 软件的下一步不是聊天助手，而是可被 Agent 操作和改写的软件。</strong></p>
+</li>
+<li>
+<p><strong>动态工作流让聊天不再只是对话，而成为生成可执行任务程序的入口。</strong></p>
+</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="top-3-立即可做">Top 3 立即可做</h3>
+<ol>
+<li>
+<p><strong>为自己的 Claude Code 长任务写一个托付模板。</strong></p>
+<p>模板里必须包含目标、上下文、约束、阻塞策略、验证 artifacts 和最终汇报格式。</p>
+</li>
+<li>
+<p><strong>给每个 AI 生成 PR 加截图或视频要求。</strong></p>
+<p>UI / 交互类任务优先要视频；让模型用 FFmpeg 或帧抽样检查动态问题。</p>
+</li>
+<li>
+<p><strong>把复杂任务先转成 workflow，再执行。</strong></p>
+<p>先让模型设计步骤，人补上验证层，再让它用代码或清单表达工作流后开跑。</p>
+</li>
+</ol>
+<h3 id="完整-10-项">完整 10 项</h3>
+<ol>
+<li>建立“规划对话优先”习惯，不要一开始就让模型改代码。</li>
+<li>保留一个高上下文主线程，专门负责协调和综合。</li>
+<li>对小问题使用更快模型，对长任务使用强模型，按任务成本选模型。</li>
+<li>把模型完成后的决策解释做成 artifact，而不是只看 diff。</li>
+<li>用手机或移动端接管长任务的进度查看和审批。</li>
+<li>给产品设计 Agent-callable 功能入口，减少菜单式操作。</li>
+<li>尝试做一个自我修改 App 的小 Spike，验证 App 内发需求、生成预览、热更新的体验。</li>
+<li>对 UI 任务建立截图画廊，对动画任务建立视频验证。</li>
+<li>为复杂后端依赖建立 mock backend 或内存替身，让 Agent 能跑真实流程。</li>
+<li>对团队工作建立“谁是 DRI、哪些 Claude 在跑、哪些 PR 等 review”的仪表盘。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>关联点</th></tr></thead><tbody><tr><td><a href="/blog/claude-code-ai-native-engineering-org-principles">Claude Code 团队内部工作原则</a></td><td>深化</td><td>本文把 Anthropic 内部 AI 原生工作方式扩展到 Fable 5 级模型和 Labs 实践</td></tr><tr><td><a href="/blog/agent-harness-subagent-survey">Agent Harness SubAgent 横向比较</a></td><td>互补</td><td>主线程 + 子 Agent、多标签长任务与 SubAgent / coordinator 模式高度相关</td></tr><tr><td>（内部案例已省略）</td><td>对比</td><td>两篇都强调开工前对齐、Skill/Workflow、验证 artifacts 和人类审批</td></tr><tr><td><a href="/blog/anthropic-claude-code-skills-internal-lessons">Anthropic 内部 Claude Code Skills 复盘</a></td><td>互补</td><td>Mike 强调验证，Anthropic Skills 文章也认为 verification Skill 最值得投入</td></tr><tr><td><a href="/blog/codex-frontend-design-engineering">Codex 前端设计工程化</a></td><td>应用</td><td>截图、Playwright、视频和视觉验收是同一条验证闭环</td></tr><tr><td><a href="/blog/ai-native-side-projects-kelvin">AI Native 时代的 Side Projects</a></td><td>延展</td><td>非技术或半技术用户构建个性化软件，正是本文“意图到执行”落差缩小的体现</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development</a></td><td>深化</td><td>动态工作流和长程任务托付，需要类似 AutoResearch 的验证和保留机制</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>以下为短句摘录和转述，保留原文核心意思。</p>
+<ol>
+<li>用 Fable 级模型时，过去提示和拆任务的方式都过时了。</li>
+<li>现在更重要的是充分表达意图，然后放手让它做。</li>
+<li>写代码变得很多、很快之后，提前对齐反而更重要。</li>
+<li>我希望至少有一个 Claude 是高 Context、但响应很快的主线程。</li>
+<li>软件里的每个功能都应该能被 Agent 调用。</li>
+<li>模型正在弥合意图和执行之间的落差。</li>
+<li>软件工程不是结束了，而是剧烈变形了。</li>
+<li>成本要看做到满意为止的总投入。</li>
+<li>Fable 不只是处理单个任务，而是感知整个系统。</li>
+<li>它不会总是顺从，有时会说“我不同意”。</li>
+<li>聊天没错，但工作地点和沟通地点要解耦。</li>
+<li>验证是建立信心的关键。</li>
+<li>视频是给 Claude 用的一个被严重低估的工具。</li>
+<li>工作流是聊天和长时间任务之间的中间地带。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>Every「AI &#x26; I」访谈：用户粘贴全文实录整理，未提供原始链接。</li>
+<li><a href="/blog/claude-code-ai-native-engineering-org-principles">Claude Code 团队内部工作原则：AI 原生工程组织的瓶颈迁移</a></li>
+<li><a href="/blog/anthropic-claude-code-skills-internal-lessons">Anthropic 内部 Claude Code Skills 复盘：从提示词文件到团队能力操作系统</a></li>
+<li><a href="/blog/agent-harness-subagent-survey">Agent Harness SubAgent 横向比较：从上下文隔离到多工作流编排</a></li>
+<li>（内部案例已省略）</li>
+<li><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></li>
+</ul>
+<h2 id="覆盖检查">覆盖检查</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原文部分</th><th>是否覆盖</th><th>笔记位置</th></tr></thead><tbody><tr><td>开头十个印象最深点</td><td>已覆盖</td><td>核心观点速览、推论展开</td></tr><tr><td>初见 Fable 与工作流重塑</td><td>已覆盖</td><td>推论 1、根节点命题</td></tr><tr><td>架构对话前置与多会话并发</td><td>已覆盖</td><td>推论 2、推论 3</td></tr><tr><td>日常模型分工和 effort 档位</td><td>已覆盖</td><td>表示空间、行动清单</td></tr><tr><td>媒体追踪 App Demo</td><td>已覆盖</td><td>推论 4、Agent Native 架构</td></tr><tr><td>自我修改 App 与 Managed Agents</td><td>已覆盖</td><td>推论 4、行动清单</td></tr><tr><td>意图和执行落差缩小</td><td>已覆盖</td><td>推论 4、反直觉洞见</td></tr><tr><td>软件工程是否结束</td><td>已覆盖</td><td>推论 5</td></tr><tr><td>Anthropic 内部工作方式</td><td>已覆盖</td><td>推论 5、行动清单</td></tr><tr><td>Fable 定价与成本理解</td><td>已覆盖</td><td>推论 6</td></tr><tr><td>系统感知与判断力</td><td>已覆盖</td><td>推论 7</td></tr><tr><td>ChatUI 三个演进方向</td><td>已覆盖</td><td>推论 8</td></tr><tr><td>验证循环、截图、视频、mock backend</td><td>已覆盖</td><td>推论 9</td></tr><tr><td>Bug 报告闭环与 Slack MCP</td><td>已覆盖</td><td>推论 7、行动清单</td></tr><tr><td>非技术用户上限提升</td><td>已覆盖</td><td>反直觉洞见、知识网络</td></tr><tr><td>动态工作流迁移代码库</td><td>已覆盖</td><td>推论 10</td></tr></tbody></table>
+<h2 id="我的最终理解">我的最终理解</h2>
+<p>这篇访谈真正讲的不是 Fable 5 有多强，而是强模型出现后，人机协作协议如何变化。</p>
+<p>过去，人像项目经理，也像施工队长，要把每一步都拆给模型。</p>
+<p>现在，人更像产品负责人、架构负责人和验收负责人：</p>
+<ul>
+<li>定义想要什么。</li>
+<li>判断什么值得做。</li>
+<li>约束什么不能破。</li>
+<li>设计工作流。</li>
+<li>要求验证 artifacts。</li>
+<li>理解关键取舍。</li>
+<li>对生产结果负责。</li>
+</ul>
+<p>所以我对这篇文章的最终判断是：</p>
+<blockquote>
+<p><strong>Fable 5 级模型把 AI Coding 推过了一个临界点：软件工程的中心不再是“谁写代码”，而是“谁定义意图、组织工作流、验证结果、承担所有权”。</strong></p>
+</blockquote>
+<p>这也解释了为什么 Mike 一边说软件工程剧烈变形，一边又强调所有权仍然不变。</p>
+<p>模型越能干，人越不能只是旁观者。人的角色会从写代码的人，变成能够把意图、上下文、验证和责任组织起来的人。</p>
+<p>这就是 Agent Native 时代真正的新技能。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-16 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/agent-harness-subagent-survey" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent Harness SubAgent 横向比较：从上下文隔离到多工作流编排</div> </a> <a href="/blog/open-knowledge-format-okf-agent-knowledge-interchange" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Open Knowledge Format：把 Agent 知识库从私有 Wiki 变成可交换 Markdown Bundle</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心观点速览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心观点速览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-把开工前规划对话变成默认动作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 把“开工前规划对话”变成默认动作</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-为长任务写托付型-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 为长任务写“托付型 prompt”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-建立高上下文主线程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 建立“高上下文主线程”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-成为验证信徒" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 成为验证信徒</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-把工作地点和沟通地点分开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 把工作地点和沟通地点分开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1更强模型会让旧的提示词技巧失效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：更强模型会让旧的提示词技巧失效</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2代码生成变快之后架构规划反而更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：代码生成变快之后，架构规划反而更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3长程托付改变了-claude-code-的产品形态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：长程托付改变了 Claude Code 的产品形态</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4agent-native-软件分两层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Agent Native 软件分两层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5软件工程没有结束但亲手写代码不再是中心体验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：软件工程没有结束，但“亲手写代码”不再是中心体验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6贵不贵要按全任务成本算" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：贵不贵要按全任务成本算</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7fable-的核心差异是系统级感知与判断力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Fable 的核心差异是系统级感知与判断力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8chatui-没死但需要三处升级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：ChatUI 没死，但需要三处升级</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9验证是长程-agent-的接球动作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：验证是长程 Agent 的“接球动作”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10动态工作流是聊天和长程任务之间的中间形态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：动态工作流是聊天和长程任务之间的中间形态</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1intent-first-delegation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Intent-First Delegation</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2planning-artifact-loop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：Planning Artifact Loop</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3high-context-control-thread" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：High-Context Control Thread</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4agent-native-product-surface" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Agent Native Product Surface</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5verification-gallery" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：Verification Gallery</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-6workflow-as-code" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 6：Workflow-as-Code</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-fable-5-级模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Fable 5 级模型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-mythos-类别模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Mythos 类别模型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-托付型任务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 托付型任务</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-高上下文主线程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 高上下文主线程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-agent-native-架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Agent Native 架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-动态工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 动态工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-验证画廊" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 验证画廊</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-全任务成本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 全任务成本</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-fable-5-让人觉得提示词过时了" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Fable 5 让人觉得“提示词过时了”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么更强模型不会让人类判断退出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么更强模型不会让人类判断退出？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3手机为什么会成为-claude-code-的重要界面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：手机为什么会成为 Claude Code 的重要界面？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-agent-native-app-不只是加一个聊天框" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 Agent Native App 不只是“加一个聊天框”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么视频验证会成为重要工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么视频验证会成为重要工具？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6动态工作流和普通-prompt-有什么本质差异" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：动态工作流和普通 prompt 有什么本质差异？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3-立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3 立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整-10-项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整 10 项</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#覆盖检查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>覆盖检查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

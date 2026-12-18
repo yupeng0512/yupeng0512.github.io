@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="💡 **核心洞见**：2025年的技术突破集中在**原来得分为0的短板**——即时推理、长期记忆、视觉处理。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/2025-ai-tech-review/"><!-- Open Graph --><meta property="og:title" content="2025年AI技术回顾：暴力美学时代的终结 - Peng Yu（于鹏）"><meta property="og:description" content="💡 **核心洞见**：2025年的技术突破集中在**原来得分为0的短板**——即时推理、长期记忆、视觉处理。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/2025-ai-tech-review/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2025年AI技术回顾：暴力美学时代的终结 - Peng Yu（于鹏）"><meta name="twitter:description" content="💡 **核心洞见**：2025年的技术突破集中在**原来得分为0的短板**——即时推理、长期记忆、视觉处理。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>2025年AI技术回顾：暴力美学时代的终结 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-14</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 研究</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 2025年AI技术回顾：暴力美学时代的终结 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 💡 **核心洞见**：2025年的技术突破集中在**原来得分为0的短板**——即时推理、长期记忆、视觉处理。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 技术回顾 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> TTC </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Titans </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 世界模型 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 元学习 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 强化学习 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 2025 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#bengio-agi-能力评估表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Bengio AGI 能力评估表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-1-流体推理-test-time-compute" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 1: 流体推理 (Test-Time Compute)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-2-长期记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 2: 长期记忆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-3-空间智能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 3: 空间智能</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-4-元学习" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 4: 元学习</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实用技巧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实用技巧</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#2026年展望" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2026年展望</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心论文按章节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心论文（按章节）</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>📖 原文：用户分享的技术博客
+📅 学习日期：2026-01-14
+🏷️ 分类：AI 研究</p>
+</blockquote>
+<hr>
+<h2 id="一句话总结">一句话总结</h2>
+<p>2025年AI从”暴力美学”（参数堆砌）转向”精细工程”，在流体推理（TTC）、长期记忆（Titans）、空间智能（世界模型）和元学习四个方向实现了从0到1的突破。</p>
+<hr>
+<h2 id="核心要点">核心要点</h2>
+<ol>
+<li><strong>Scaling Law 在参数规模上遇到边际效应递减</strong>，从「把模型做大」转向「把模型做聪明」</li>
+<li><strong>TTC（Test-Time Compute）是2025年最重要的范式革新</strong>：智能不仅是参数的函数，也是时间的函数</li>
+<li><strong>Titans/Nested Learning 打破 Transformer 无状态假设</strong>：让模型具备内化的”海马体”</li>
+<li><strong>世界模型三派并进</strong>：生成派（Sora）、符号派（World Labs）、预测派（V-JEPA 2）</li>
+<li><strong>元学习是 AGI 关键</strong>：学会学习才能应对未知</li>
+</ol>
+<hr>
+<h2 id="bengio-agi-能力评估表">Bengio AGI 能力评估表</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>CHC能力维度</th><th>2023-2024</th><th>2025中期</th><th>2025晚期</th><th>关键技术驱动力</th></tr></thead><tbody><tr><td>一般知识 (K)</td><td>8%</td><td>9%</td><td>持平</td><td>数据集规模扩大</td></tr><tr><td>读写能力 (RW)</td><td>6%</td><td>10%</td><td>持平</td><td>注意力机制变革</td></tr><tr><td>数学能力 (M)</td><td>4%</td><td>10%</td><td>持平</td><td>o3 在AIME获96.7%</td></tr><tr><td><strong>即时推理 (R)</strong></td><td><strong>0%</strong></td><td>7%</td><td><strong>8%</strong></td><td><strong>Test Time Compute</strong></td></tr><tr><td>工作记忆 (WM)</td><td>2%</td><td>4%</td><td>6%</td><td>上下文窗口扩展</td></tr><tr><td><strong>长期记忆 (MS)</strong></td><td><strong>0%</strong></td><td>0%</td><td><strong>3%</strong></td><td><strong>Titans/MIRAS架构</strong></td></tr><tr><td>记忆检索 (MR)</td><td>4%</td><td>4%</td><td>5%</td><td>幻觉率降低</td></tr><tr><td><strong>视觉处理 (V)</strong></td><td><strong>0%</strong></td><td>4%</td><td><strong>5%</strong></td><td><strong>世界模型发展</strong></td></tr><tr><td>听觉处理 (A)</td><td>0%</td><td>6%</td><td>持平</td><td>原生多模态音频</td></tr><tr><td>处理速度 (S)</td><td>3%</td><td>3%</td><td>6%</td><td>小模型蒸馏进步</td></tr></tbody></table>
+<blockquote>
+<p>💡 <strong>核心洞见</strong>：2025年的技术突破集中在<strong>原来得分为0的短板</strong>——即时推理、长期记忆、视觉处理。</p>
+</blockquote>
+<hr>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="part-1-流体推理-test-time-compute">Part 1: 流体推理 (Test-Time Compute)</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>重要性</th></tr></thead><tbody><tr><td><strong>Test-Time Compute (TTC)</strong></td><td>在推理阶段投入更多计算资源，让模型”慢思考”</td><td>2025年最重要的范式革新</td></tr><tr><td><strong>RLVR</strong></td><td>基于可验证奖励的强化学习，只给对错结论作为奖励信号</td><td>DeepSeek R1 成功的核心</td></tr><tr><td><strong>GPRO</strong></td><td>分组策略优化，去掉Critic模型，省50%显存</td><td>国内主流RL方法</td></tr><tr><td><strong>ORM vs PRM</strong></td><td>结果奖励 vs 过程奖励，ORM更简单但长推理易崩</td><td>RL评分系统的两条路</td></tr></tbody></table>
+<p><strong>核心公式</strong>：</p>
+<ul>
+<li>传统模式：智能 = f(参数)</li>
+<li>TTC模式：智能 = f(参数, 时间)</li>
+</ul>
+<p><strong>关键发现</strong>：</p>
+<ul>
+<li>RL的作用：先”锐化”已有路径 → 再”链接”新组合</li>
+<li>RL有Sigmoid天花板，不能无限提升</li>
+<li>但目前离天花板还很远，工程优化空间巨大</li>
+</ul>
+<h3 id="part-2-长期记忆">Part 2: 长期记忆</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>重要性</th></tr></thead><tbody><tr><td><strong>Titans架构</strong></td><td>深度神经长期记忆模块，推理时实时更新参数</td><td>打破Transformer无状态假设</td></tr><tr><td><strong>惊奇度 (Surprise)</strong></td><td>根据输入信息的意外程度决定是否存入长期记忆</td><td>类似人脑记忆机制</td></tr><tr><td><strong>Nested Learning</strong></td><td>分层更新频率（低/中/高频），模型参数”活着”</td><td>持续学习的架构基础</td></tr><tr><td><strong>ReMem</strong></td><td>RAG + Agent反思机制，记忆不再是静止录像</td><td>RAG从图书管理员变为智慧系统</td></tr></tbody></table>
+<p><strong>Titans 工作原理</strong>：</p>
+<ol>
+<li>输入信息 → 计算惊奇度（梯度大小）→ 决定是否记忆</li>
+<li>记忆存储 → 实时更新参数（反向传播）→ 遗忘机制清理</li>
+<li>记忆检索 → 作为额外上下文输入注意力机制 → 门控融合</li>
+</ol>
+<h3 id="part-3-空间智能">Part 3: 空间智能</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>重要性</th></tr></thead><tbody><tr><td><strong>世界模型</strong></td><td>不只是像素堆砌，而是掌握物理规律</td><td>视觉处理的质变</td></tr><tr><td><strong>DiT Scaling Law</strong></td><td>视频扩散模型的缩放定律，对Batch/LR敏感</td><td>Veo 3成功的基础</td></tr><tr><td><strong>V-JEPA 2</strong></td><td>通过预测学习物理规律，而非生成像素</td><td>Yann Lecun的技术路线</td></tr><tr><td><strong>无VAE架构</strong></td><td>用图像理解模型代替VAE，训练效率提升6200%</td><td>可能成为新主流</td></tr></tbody></table>
+<p><strong>三派技术路线</strong>：</p>
+<ol>
+<li><strong>生成派（Sora/Veo 3）</strong>：DiT架构 + 海量视频 + Scaling Law，效果惊艳但黑盒</li>
+<li><strong>符号派（World Labs）</strong>：3D高斯泼溅 + NeRF + 神经符号，稳定可控</li>
+<li><strong>预测派（V-JEPA 2）</strong>：遮挡预测 + 教师编码器，学到因果本质</li>
+</ol>
+<h3 id="part-4-元学习">Part 4: 元学习</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>重要性</th></tr></thead><tbody><tr><td><strong>元学习</strong></td><td>学习如何学习，学什么东西</td><td>Richard Sutton认为是AGI关键</td></tr><tr><td><strong>DiscoRL</strong></td><td>双循环系统，AI自主发现学习算法</td><td>自进化的雏形</td></tr><tr><td><strong>中训练</strong></td><td>在预训练和RL之间，让Agent自己折腾产生后果并反思</td><td>建立因果模型的新方法</td></tr></tbody></table>
+<p><strong>核心洞见</strong>：“想有效探索，必须建立起一个对世界的预测”</p>
+<hr>
+<h2 id="实用技巧">实用技巧</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>技巧</th><th>应用场景</th><th>效果</th></tr></thead><tbody><tr><td><strong>长CoT + 大Batch Size</strong></td><td>RL训练</td><td>ScaleRL最佳实践，触达更高性能天花板</td></tr><tr><td><strong>GPRO替代PPO</strong></td><td>强化学习</td><td>省50%显存，效果不差</td></tr><tr><td><strong>MLA + 线性注意力混合</strong></td><td>长上下文处理</td><td>Kimi Linear方案，1M上下文94.8分</td></tr><tr><td><strong>稀疏记忆微调</strong></td><td>知识更新</td><td>仅11%旧知识遗忘 vs 全量微调89%</td></tr><tr><td><strong>合成数据自验证</strong></td><td>数据生成</td><td>置信度过滤，避免模型崩溃</td></tr><tr><td><strong>MoE蒸馏</strong></td><td>小模型训练</td><td>学习未激活专家的”暗知识”</td></tr></tbody></table>
+<hr>
+<h2 id="常见误区">常见误区</h2>
+<ul>
+<li>❌ 以为Scaling Law已死 → ✅ 只是参数规模的边际效应递减，TTC/RL/合成数据开辟新路径</li>
+<li>❌ 以为RL能无限提升智力 → ✅ RL是Sigmoid曲线，有天花板</li>
+<li>❌ 以为上下文学习=元学习 → ✅ ICL可能只是激活已有知识，不是真正学习</li>
+<li>❌ 以为合成数据会导致模型崩溃 → ✅ 自验证机制可以避免递归崩溃</li>
+<li>❌ 以为RAG只是图书管理员 → ✅ ReMem等方案让RAG具备反思和进化能力</li>
+</ul>
+<hr>
+<h2 id="2026年展望">2026年展望</h2>
+<ol>
+<li><strong>记忆的工程化实践</strong>：RAG层精修和SFT技术优化，记忆系统产品化</li>
+<li><strong>标准架构的变革</strong>：分区、分层、增加更多功能层，符合人脑运作模式</li>
+<li><strong>进化的螺旋开启</strong>：元学习、世界模型、记忆三者结合，自进化AI探索</li>
+</ol>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 理解TTC核心公式：智能 = f(参数, 时间)（⏱️ 5分钟）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 浏览Bengio AGI能力评估表，理解当前AI的”偏科”现状（⏱️ 10分钟）</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 阅读DeepSeek R1论文，理解RLVR+GPRO的工程实践（⏱️ 2小时）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 阅读Titans论文，理解”惊奇度”记忆机制（⏱️ 2小时）</li>
+</ul>
+<h3 id="长期提升持续">长期提升（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 跟踪2026年记忆工程化落地进展</li>
+<li class="task-list-item"><input type="checkbox" disabled> 关注Nested Learning等架构变革的工业应用</li>
+</ul>
+<hr>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>“智能不仅是参数的函数，也是时间的函数。”</p>
+</blockquote>
+<blockquote>
+<p>“RL的作用在于通过数万次试错，筛选出能够稳定维持长距离依赖的策略路径。”</p>
+</blockquote>
+<blockquote>
+<p>“记忆不再是静止的录像，而是经过压缩和提纯的智慧。”</p>
+</blockquote>
+<blockquote>
+<p>“想有效探索，必须建立起一个对世界的预测。“</p>
+</blockquote>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>{留空，供后续补充}</p>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<h3 id="核心论文按章节">核心论文（按章节）</h3>
+<p><strong>Part 1 TTC革命</strong></p>
+<ul>
+<li><a href="https://arxiv.org/abs/2510.13786">ScaleRL</a> - RL的Sigmoid曲线发现</li>
+<li><a href="https://arxiv.org/abs/2507.18071">GSPO</a> - Qwen的分组策略优化</li>
+<li><a href="https://arxiv.org/abs/2506.13585">MiniMax-M1</a> - CISPO算法</li>
+</ul>
+<p><strong>Part 2 记忆</strong></p>
+<ul>
+<li><a href="https://arxiv.org/abs/2501.00663">Titans</a> - 测试时记忆架构</li>
+<li><a href="https://arxiv.org/abs/2512.24695">Nested Learning</a> - 分层更新频率</li>
+<li><a href="https://arxiv.org/abs/2511.20857">Evo-Memory</a> - RAG进化</li>
+</ul>
+<p><strong>Part 3 空间智能</strong></p>
+<ul>
+<li><a href="https://arxiv.org/abs/2411.17470">DiT Scaling Law</a> - 视频扩散模型缩放定律</li>
+<li><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> - 预测式世界表征</li>
+<li><a href="https://arxiv.org/abs/2510.15301">无VAE架构</a> - 训练效率提升6200%</li>
+</ul>
+<p><strong>Part 4 元学习</strong></p>
+<ul>
+<li><a href="https://www.nature.com/articles/s41586-025-09761-x">DiscoRL</a> - AI自主发现学习算法</li>
+<li><a href="https://arxiv.org/abs/2510.08558">Agent Learning via Early Experience</a> - 中训练方法</li>
+</ul>
+<p><strong>Part 5 其他进展</strong></p>
+<ul>
+<li><a href="https://arxiv.org/abs/2510.26692">Kimi Linear</a> - 线性注意力混合架构</li>
+<li><a href="https://arxiv.org/abs/2510.27688">CALM</a> - 连续自回归语言模型</li>
+<li><a href="https://arxiv.org/abs/2502.12947">Every Expert Matters</a> - MoE蒸馏</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-14 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/ai-agent-eval-guide" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 智能体评估实战指南：改了提示词怎么知道改得对不对</div> </a> <a href="/blog/wechat-article-exporter" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>微信公众号文章导出器 - 批量下载神器精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#bengio-agi-能力评估表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Bengio AGI 能力评估表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-1-流体推理-test-time-compute" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 1: 流体推理 (Test-Time Compute)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-2-长期记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 2: 长期记忆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-3-空间智能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 3: 空间智能</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#part-4-元学习" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Part 4: 元学习</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实用技巧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实用技巧</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#2026年展望" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2026年展望</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心论文按章节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心论文（按章节）</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

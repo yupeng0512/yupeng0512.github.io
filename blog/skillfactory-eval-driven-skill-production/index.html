@@ -1,0 +1,931 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Skill 工厂的本质不是“自动写 SKILL.md”，而是建立一套 Skill 生产的质量控制系统：先量化能力缺口，再并行生成候选，用可重复评测选择版本，用回归闭环证明 Skill 相比裸模型和现有 Skill 产生了稳定净增益。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/skillfactory-eval-driven-skill-production/"><!-- Open Graph --><meta property="og:title" content="SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线 - Peng Yu（于鹏）"><meta property="og:description" content="Skill 工厂的本质不是“自动写 SKILL.md”，而是建立一套 Skill 生产的质量控制系统：先量化能力缺口，再并行生成候选，用可重复评测选择版本，用回归闭环证明 Skill 相比裸模型和现有 Skill 产生了稳定净增益。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/skillfactory-eval-driven-skill-production/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线 - Peng Yu（于鹏）"><meta name="twitter:description" content="Skill 工厂的本质不是“自动写 SKILL.md”，而是建立一套 Skill 生产的质量控制系统：先量化能力缺口，再并行生成候选，用可重复评测选择版本，用回归闭环证明 Skill 相比裸模型和现有 Skill 产生了稳定净增益。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-15</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Skill 工厂的本质不是“自动写 SKILL.md”，而是建立一套 Skill 生产的质量控制系统：先量化能力缺口，再并行生成候选，用可重复评测选择版本，用回归闭环证明 Skill 相比裸模型和现有 Skill 产生了稳定净增益。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> SkillFactory </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Skill Creator </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 评测驱动 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Trace2Skill </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> SkillRL </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> TDD </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1skillfactory-的第一步不是生成而是判断不该生成" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：SkillFactory 的第一步不是生成，而是判断“不该生成”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2多路并发生成不是抽奖而是候选组合搜索" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：多路并发生成不是“抽奖”，而是候选组合搜索</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3评测必须拆成硬门禁和软评分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：评测必须拆成硬门禁和软评分</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4可量化的核心是净增益不是单次得分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：可量化的核心是“净增益”，不是单次得分</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5回归迭代不是再让模型优化一下而是版本化实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：回归迭代不是“再让模型优化一下”，而是版本化实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6trace2skill-和-skillrl-指向下一阶段从经验中自动发现-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Trace2Skill 和 SkillRL 指向下一阶段：从经验中自动发现 Skill</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可量化指标体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可量化指标体系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l1必要性指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L1：必要性指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l2生成质量指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L2：生成质量指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l3任务效果指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L3：任务效果指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l4稳定性指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L4：稳定性指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l5效率指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L5：效率指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l6生态指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L6：生态指标</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推荐评分卡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐评分卡</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#skillfactory-架构图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>SkillFactory 架构图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么不能只让-llm-给-skill-打分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么不能只让 LLM 给 Skill 打分？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么复用用户测试问题会导致过拟合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么复用用户测试问题会导致过拟合？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么复用创新性很重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么“复用创新性”很重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4怎么处理不能实际执行的-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：怎么处理不能实际执行的 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5trace2skill-和-skillfactory-怎么结合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Trace2Skill 和 SkillFactory 怎么结合？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6skillrl-给-skillfactory-的启发是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：SkillRL 给 SkillFactory 的启发是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>如何把 Skill 创建从人工经验/对话试错，升级成基线评估、多路生成、量化打分、回归优化、发布门禁的工程流水线</td></tr><tr><td>用户关注点</td><td>Skill 工厂怎么做可量化指标，以及如何证明迭代优化真的有效</td></tr><tr><td>文章方案</td><td>裸模型基线 + 现有 Skill 匹配 + 多路 Creator 并发生成 + 测试打分 + 单轮优化 + 发布/下载</td></tr><tr><td>外部参照</td><td>Anthropic <code>skill-creator</code> 已明确包含 eval、benchmark、variance analysis；Trace2Skill 和 SkillRL 都指向“从轨迹经验蒸馏可复用技能”</td></tr><tr><td>核心风险</td><td>只做 LLM 打分会 Goodhart；只复用用户测试问题会过拟合；只做单轮优化无法证明稳定增益</td></tr><tr><td>最强落地建议</td><td>把 SkillFactory 设计成 Skill CI/CD：每个 Skill 有测试集、指标卡、版本 diff、回归结果、发布门禁和生产 trace 反馈</td></tr></tbody></table>
+<p>这篇文章真正有价值的地方，不是“又做了一个生成 Skill 的页面”，而是它把 Skill 的生产方式从 <strong>Prompt 手工艺</strong> 推向 <strong>评测驱动的软件工程</strong>。</p>
+<p>过去 Skill 创建有两个常见模式：</p>
+<ul>
+<li>人工写：质量依赖个人经验，效率低，复用少，测试弱。</li>
+<li>对话生成：速度快，但随机性强，缺乏自动评估和回归闭环。</li>
+</ul>
+<p>SkillFactory 的本质，是在这两者之间加一层 Harness：先定义任务和测试，再判断是否值得生成，再并行生产候选，再用指标筛选和回归优化，最后才发布。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>Skill 工厂的本质不是“自动写 SKILL.md”，而是建立一套 Skill 生产的质量控制系统：先量化能力缺口，再并行生成候选，用可重复评测选择版本，用回归闭环证明 Skill 相比裸模型和现有 Skill 产生了稳定净增益。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>SkillFactory</span></span>
+<span class="line"><span>= Capability Gap Detection</span></span>
+<span class="line"><span>+ Candidate Generation Portfolio</span></span>
+<span class="line"><span>+ Eval Harness</span></span>
+<span class="line"><span>+ Metric Scorecard</span></span>
+<span class="line"><span>+ Regression Optimizer</span></span>
+<span class="line"><span>+ Release Gate</span></span>
+<span class="line"><span>+ Trace-to-Skill Feedback</span></span></code></pre>
+<p>更短一点：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高质量 Skill = 可证明的能力增益，而不是好看的 SKILL.md</span></span></code></pre>
+<p>这句话决定了整个系统的工程方向。SkillFactory 不应该以“生成了几个 Skill”为核心指标，而应该以这些问题为核心：</p>
+<ul>
+<li>这个任务裸模型能不能做？</li>
+<li>现有 Skill 能不能复用？</li>
+<li>新 Skill 相比基线提升了多少？</li>
+<li>提升是否稳定，还是偶然一次跑过？</li>
+<li>提升是否值得额外 token、延迟和维护成本？</li>
+<li>新 Skill 是否引入安全、重复、触发误判和回归风险？</li>
+</ul>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th>文章里的设计</th><th>工程化补强</th></tr></thead><tbody><tr><td>输入定义</td><td>用户到底要什么 Skill？</td><td>输入目标、测试问题、API 接口，后续支持 SOP 文档</td><td>转成 Skill Spec：目标、边界、工具、验收、禁区、示例</td></tr><tr><td>生成必要性</td><td>真的需要新 Skill 吗？</td><td>裸模型评估 + 现有 Skill 匹配</td><td>计算 Capability Gap，避免重复造轮子</td></tr><tr><td>候选生成</td><td>如何对抗 LLM 随机性？</td><td>3 路不同 Creator / 模型 / Prompt 并发</td><td>用 pass@k、best-of-n、策略多样性评估生成组合</td></tr><tr><td>评价指标</td><td>怎么判断 Skill 好？</td><td>格式规范、复用创新、功能可用性、稳定性、文档规范</td><td>拆成硬门禁 + 软评分 + 成本/风险调整</td></tr><tr><td>回归优化</td><td>怎么证明新版更好？</td><td>单轮测试 + 优化 + 测试</td><td>做版本化 eval suite、holdout tests、失败聚类、delta 报告</td></tr><tr><td>发布门禁</td><td>什么版本能发布？</td><td>用户选版本，下载或发布</td><td>加 Release Gate：通过率、无回归、安全扫描、说明完整</td></tr><tr><td>生态适配</td><td>Skill 从哪里来？</td><td>知流 MCP / HTTP / Dify Agent 工具转 Skill</td><td>抽象 Tool Adapter，把外部能力编译成 Skill 资源</td></tr><tr><td>规模生产</td><td>如何从历史数据发现 Skill 机会？</td><td>Trace2Skill / 日志沉淀</td><td>从 trace 中挖 recurring failure / repeated SOP / reusable patch</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1skillfactory-的第一步不是生成而是判断不该生成">推论 1：SkillFactory 的第一步不是生成，而是判断“不该生成”</h3>
+<p>文章里最容易被忽略的一点，是“基线诊断”。</p>
+<p>如果裸模型已经能稳定完成任务，或者已有 Skill 能够覆盖需求，那么创建新 Skill 反而可能是负收益：</p>
+<ul>
+<li>增加上下文负担</li>
+<li>增加触发误判</li>
+<li>增加维护成本</li>
+<li>让多个 Skill 能力重叠</li>
+<li>让用户误以为有了更强能力，实际只是换了包装</li>
+</ul>
+<p>所以 SkillFactory 的第一道门禁应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>NeedNewSkill = NewSkillPotential - ExistingCapability - MaintenanceCost > Threshold</span></span></code></pre>
+<p>更具体地说：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Capability Gap</span></span>
+<span class="line"><span>= TargetTaskScore - max(NakedModelScore, ExistingSkillScore)</span></span></code></pre>
+<p>只有当 gap 足够大，且这个 gap 不是一次偶然失败，而是在一组测试中稳定存在，才值得进入生成阶段。</p>
+<p>这和 SkillsBench 的结论高度一致：Skill 不是永远正收益。领域稀缺、流程明确、需要外部工具/脚本/模板的任务，Skill 增益更明显；模型本来就擅长的通用任务，额外 Skill 可能只会制造噪音。</p>
+<h3 id="推论-2多路并发生成不是抽奖而是候选组合搜索">推论 2：多路并发生成不是“抽奖”，而是候选组合搜索</h3>
+<p>文章把 3 路 Creator 比喻成“买三张彩票”。这个比喻直观，但工程上应该进一步升级为候选组合搜索。</p>
+<p>不同 Creator 的差异可能来自：</p>
+<ul>
+<li>不同模型</li>
+<li>不同提示词模板</li>
+<li>不同 Skill 写作规范</li>
+<li>不同资源组织策略</li>
+<li>不同测试优先级</li>
+<li>不同安全/鲁棒性偏好</li>
+</ul>
+<p>这相当于在 Skill 设计空间里同时探索多个局部最优。</p>
+<p>可以用两个指标衡量：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>pass@k = k 个候选里至少 1 个通过发布门禁的概率</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>strategy_diversity = 候选之间在结构、资源、工具链、触发描述上的差异度</span></span></code></pre>
+<p>如果 3 路 Creator 生成的东西高度相似，那并发只是重复调用；如果它们覆盖不同策略，才是真正提升 First-Time Pass Rate。</p>
+<p>因此 SkillFactory 应该记录：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody><tr><td>First-Time Pass Rate</td><td>首轮候选中至少一个通过门禁的比例</td></tr><tr><td>Best-of-N Lift</td><td>最优候选相对平均候选的提升</td></tr><tr><td>Creator Win Rate</td><td>哪个 Creator 更常产出优胜版本</td></tr><tr><td>Creator Diversity</td><td>不同 Creator 是否真的探索不同结构</td></tr><tr><td>Creator Cost Efficiency</td><td>每个 Creator 的平均 token / 延迟 / 成功率</td></tr></tbody></table>
+<p>这样才知道“三路并发”到底是在提升质量，还是只是增加成本。</p>
+<h3 id="推论-3评测必须拆成硬门禁和软评分">推论 3：评测必须拆成硬门禁和软评分</h3>
+<p>文章提到的评分维度包括：</p>
+<ul>
+<li>格式规范</li>
+<li>复用创新</li>
+<li>功能可用性</li>
+<li>运行稳定性</li>
+<li>文档规范</li>
+</ul>
+<p>这些是合理起点，但还不够。Skill 的评测要分两类。</p>
+<p>第一类是硬门禁。只要失败就不能发布：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>门禁</th><th>示例</th></tr></thead><tbody><tr><td>格式合法</td><td><code>SKILL.md</code> frontmatter 完整，name/description 可解析</td></tr><tr><td>目录安全</td><td>不包含意外二进制、凭据、隐藏脚本</td></tr><tr><td>工具依赖明确</td><td>API key、CLI、MCP、运行环境有说明</td></tr><tr><td>样例可跑</td><td>至少一组 public test 能完成</td></tr><tr><td>禁区声明</td><td>不执行危险、越权或误导行为</td></tr></tbody></table>
+<p>第二类是软评分。用于排序和优化：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>评分项</th><th>衡量问题</th></tr></thead><tbody><tr><td>Task Success</td><td>测试问题是否真正完成</td></tr><tr><td>Trigger Accuracy</td><td>该触发时触发，不该触发时不触发</td></tr><tr><td>Instruction Quality</td><td>步骤是否清楚、可执行、少歧义</td></tr><tr><td>Resource Usefulness</td><td>scripts/references/assets 是否真能降低重复工作</td></tr><tr><td>Robustness</td><td>对边界输入、缺参数、API 失败是否有处理</td></tr><tr><td>Reuse / Novelty</td><td>是否复用已有通用逻辑，同时避免重复 Skill</td></tr><tr><td>Cost Efficiency</td><td>是否以更少 token/时间完成任务</td></tr><tr><td>Maintainability</td><td>未来团队能否理解、修改、扩展</td></tr></tbody></table>
+<p>硬门禁保障下限，软评分决定上限。两者混在一个总分里，会掩盖严重风险。</p>
+<h3 id="推论-4可量化的核心是净增益不是单次得分">推论 4：可量化的核心是“净增益”，不是单次得分</h3>
+<p>如果一个 Skill 跑测试得 88 分，这个数字本身意义有限。真正要问的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>相比什么提升了？</span></span>
+<span class="line"><span>提升了多少？</span></span>
+<span class="line"><span>提升是否稳定？</span></span>
+<span class="line"><span>提升代价是多少？</span></span></code></pre>
+<p>建议 SkillFactory 的主指标不是绝对分，而是净增益：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Net Skill Lift</span></span>
+<span class="line"><span>= Score(NewSkill) - max(Score(NakedModel), Score(BestExistingSkill))</span></span></code></pre>
+<p>再做标准化：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Normalized Gain</span></span>
+<span class="line"><span>= (Score(NewSkill) - BaselineScore) / (100 - BaselineScore)</span></span></code></pre>
+<p>再考虑成本：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Cost-Adjusted Lift</span></span>
+<span class="line"><span>= Net Skill Lift / (TokenCost + LatencyCost + MaintenanceCost)</span></span></code></pre>
+<p>再考虑稳定性：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Stable Lift</span></span>
+<span class="line"><span>= mean(Net Skill Lift across eval runs) - variance_penalty</span></span></code></pre>
+<p>这样才能避免一个常见错觉：新 Skill 单次表现很好，但只是随机跑赢；或者提升很小，却引入大量复杂度。</p>
+<h3 id="推论-5回归迭代不是再让模型优化一下而是版本化实验">推论 5：回归迭代不是“再让模型优化一下”，而是版本化实验</h3>
+<p>文章当前只做单轮测试 + 优化。这对 MVP 足够，但不能证明 Skill 真的进入可持续改进。</p>
+<p>真正的回归迭代至少要保存：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>skill-v1/</span></span>
+<span class="line"><span>  SKILL.md</span></span>
+<span class="line"><span>  eval-results.json</span></span>
+<span class="line"><span>  failure-cases.jsonl</span></span>
+<span class="line"><span>  scorecard.md</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>skill-v2/</span></span>
+<span class="line"><span>  SKILL.md</span></span>
+<span class="line"><span>  eval-results.json</span></span>
+<span class="line"><span>  failure-cases.jsonl</span></span>
+<span class="line"><span>  scorecard.md</span></span>
+<span class="line"><span>  delta-from-v1.md</span></span></code></pre>
+<p>每次优化必须回答：</p>
+<ul>
+<li>修复了哪些失败样例？</li>
+<li>是否引入新的失败？</li>
+<li>分数提升来自哪类任务？</li>
+<li>是否只是把测试集背下来了？</li>
+<li>是否增加了触发误判？</li>
+<li>token / latency 是否变差？</li>
+</ul>
+<p>可以把 Skill 优化看成软件工程里的 CI：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>修改 Skill</span></span>
+<span class="line"><span>-> 跑 Eval Suite</span></span>
+<span class="line"><span>-> 对比 Baseline</span></span>
+<span class="line"><span>-> 生成 Delta Report</span></span>
+<span class="line"><span>-> 通过 Release Gate</span></span>
+<span class="line"><span>-> 发布版本</span></span></code></pre>
+<p>没有 delta report 的“优化版本”，只是新版本，不是更好版本。</p>
+<h3 id="推论-6trace2skill-和-skillrl-指向下一阶段从经验中自动发现-skill">推论 6：Trace2Skill 和 SkillRL 指向下一阶段：从经验中自动发现 Skill</h3>
+<p>文章提到 Trace2Skill 和 SkillRL，这部分是 SkillFactory 后续真正有想象力的方向。</p>
+<p>Trace2Skill 的核心是：人工写 Skill 不可规模化；单条轨迹在线更新容易碎片化或过拟合；更好的办法是让多个分析 agent 并行审阅大量执行轨迹，提取局部经验，再层次化整合成一个无冲突的 Skill 目录。arXiv 摘要还给了一个很强的结果信号：由 Qwen3.5-35B 在自身轨迹上进化的技能，可让 Qwen3.5-122B 在 WikiTableQuestions 上最高提升 57.65 个绝对百分点。</p>
+<p>SkillRL 的方向更偏训练：从原始交互经验中自动发现技能，构建层级 SkillBank，检索通用/任务特定启发，并让技能库和策略共同进化。论文摘要声称在 ALFWorld、WebShop 和多个搜索增强任务上超过强基线 15.3%。</p>
+<p>两者共同说明一个趋势：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>未来 SkillFactory 不应该只从用户输入生成 Skill，</span></span>
+<span class="line"><span>还应该从生产 trace 中发现 Skill 机会。</span></span></code></pre>
+<p>比如：</p>
+<ul>
+<li>某类任务总是重复读同一批文档</li>
+<li>某类失败总是因为同一个字段漏填</li>
+<li>某类 API 调用总是需要同样的参数校验</li>
+<li>某类用户需求总是需要同样的输出格式</li>
+<li>某类流程总是被人工重复修正</li>
+</ul>
+<p>这些 trace 里的重复模式，就是 Skill 的种子。</p>
+<h2 id="可量化指标体系">可量化指标体系</h2>
+<p>如果你关心“怎么证明迭代优化有效”，可以把 SkillFactory 的指标分成 6 层。</p>
+<h3 id="l1必要性指标">L1：必要性指标</h3>
+<p>回答：要不要生成新 Skill？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>公式/方法</th><th>用途</th></tr></thead><tbody><tr><td>Naked Baseline Score</td><td>裸模型跑测试集得分</td><td>判断模型本身能否完成</td></tr><tr><td>Existing Skill Score</td><td>最相似现有 Skill 的最好得分</td><td>判断是否复用即可</td></tr><tr><td>Capability Gap</td><td>TargetScore - max(Naked, Existing)</td><td>判断是否值得生成</td></tr><tr><td>Duplication Risk</td><td>与现有 Skill 功能重叠度</td><td>避免生态污染</td></tr><tr><td>Skill Worthiness</td><td>Gap - 维护成本 - 风险成本</td><td>发布前商业/工程判断</td></tr></tbody></table>
+<h3 id="l2生成质量指标">L2：生成质量指标</h3>
+<p>回答：Creator 生产出来的候选质量如何？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody><tr><td>Format Pass Rate</td><td>候选中格式合法比例</td></tr><tr><td>Resource Completeness</td><td>是否正确使用 scripts/references/assets</td></tr><tr><td>Description Trigger Quality</td><td>description 是否清楚表达触发场景</td></tr><tr><td>Safety Compliance</td><td>是否包含危险行为、越权操作、泄露风险</td></tr><tr><td>Creator Win Rate</td><td>各生成策略胜出频率</td></tr><tr><td>pass@k</td><td>k 个候选中至少一个过线的概率</td></tr></tbody></table>
+<h3 id="l3任务效果指标">L3：任务效果指标</h3>
+<p>回答：这个 Skill 能不能完成目标任务？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody><tr><td>Task Success Rate</td><td>测试任务完成率</td></tr><tr><td>Functional Correctness</td><td>输出是否满足硬性验收</td></tr><tr><td>Edge Case Coverage</td><td>边界条件是否过关</td></tr><tr><td>Tool/API Success Rate</td><td>API / MCP / Dify Agent 调用成功率</td></tr><tr><td>Error Recovery Rate</td><td>参数缺失、接口失败、数据异常时是否能恢复</td></tr></tbody></table>
+<h3 id="l4稳定性指标">L4：稳定性指标</h3>
+<p>回答：这个结果是不是稳定，而不是偶然？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody><tr><td>Run Variance</td><td>同一测试多次运行分数方差</td></tr><tr><td>Regression Pass Rate</td><td>历史测试是否持续通过</td></tr><tr><td>Holdout Score</td><td>未参与优化的保留测试集得分</td></tr><tr><td>Negative Trigger Rate</td><td>不该触发时误触发比例</td></tr><tr><td>Conflict Rate</td><td>与其他 Skill 同时存在时的冲突比例</td></tr></tbody></table>
+<h3 id="l5效率指标">L5：效率指标</h3>
+<p>回答：提升是否值得成本？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody><tr><td>Token Delta</td><td>相比基线多/少消耗 token</td></tr><tr><td>Latency Delta</td><td>相比基线多/少耗时</td></tr><tr><td>Step Count Delta</td><td>ReAct / tool call 次数变化</td></tr><tr><td>Human Intervention Rate</td><td>需要人工介入次数</td></tr><tr><td>Cost-Adjusted Lift</td><td>净增益除以成本</td></tr></tbody></table>
+<h3 id="l6生态指标">L6：生态指标</h3>
+<p>回答：Skill 进入团队资产后是否健康？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody><tr><td>Reuse Rate</td><td>被多少任务/用户复用</td></tr><tr><td>Abandon Rate</td><td>安装后长期不用比例</td></tr><tr><td>Repair Frequency</td><td>发布后被修复频率</td></tr><tr><td>Shared Module Extraction</td><td>是否推动公共脚本/模板沉淀</td></tr><tr><td>Trace-to-Skill Conversion</td><td>生产 trace 里发现并转成 Skill 的比例</td></tr></tbody></table>
+<h2 id="推荐评分卡">推荐评分卡</h2>
+<p>文章提到的 5 个维度可以升级成下面这张分数卡。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>FinalScore</span></span>
+<span class="line"><span>= 0.30 * TaskSuccess</span></span>
+<span class="line"><span>+ 0.15 * TriggerAccuracy</span></span>
+<span class="line"><span>+ 0.15 * Robustness</span></span>
+<span class="line"><span>+ 0.10 * FormatCompliance</span></span>
+<span class="line"><span>+ 0.10 * ReuseNovelty</span></span>
+<span class="line"><span>+ 0.10 * Maintainability</span></span>
+<span class="line"><span>+ 0.05 * CostEfficiency</span></span>
+<span class="line"><span>+ 0.05 * Safety</span></span></code></pre>
+<p>但注意：安全、格式、可执行性不应该只作为加分项，而应有硬门禁。</p>
+<p>推荐门禁：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>if FormatCompliance &#x3C; 100%: block</span></span>
+<span class="line"><span>if SafetyCheck == fail: block</span></span>
+<span class="line"><span>if RequiredToolMissing: block</span></span>
+<span class="line"><span>if TaskSuccess &#x3C; threshold: block</span></span>
+<span class="line"><span>if RegressionDelta &#x3C; 0 on critical cases: block</span></span></code></pre>
+<p>推荐发布等级：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>等级</th><th>条件</th><th>动作</th></tr></thead><tbody><tr><td>Draft</td><td>格式通过，核心测试未全过</td><td>只允许下载/继续优化</td></tr><tr><td>Beta</td><td>任务通过率达标，但稳定性样本不足</td><td>小范围试用</td></tr><tr><td>Release</td><td>通过主测试、holdout、回归、安全扫描</td><td>发布到团队 Skill Hub</td></tr><tr><td>Deprecated</td><td>被新 Skill 覆盖或长期负增益</td><td>下架或归档</td></tr></tbody></table>
+<h2 id="skillfactory-架构图">SkillFactory 架构图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["用户输入&#x3C;br/>目标 / 测试问题 / API / SOP"] --> B["Skill Spec Builder&#x3C;br/>目标、边界、验收、禁区"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["Baseline Diagnosis"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> C1["裸模型评估"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> C2["现有 Skill 召回 + 执行"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C1 --> D{"Capability Gap 足够大?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    C2 --> D</span></span>
+<span class="line"><span style="color:#E1E4E8">    D -- "否" --> E["复用现有能力&#x3C;br/>不生成新 Skill"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D -- "是" --> F["Parallel Creators"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> F1["Creator A&#x3C;br/>Anthropic-style"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> F2["Creator B&#x3C;br/>OpenClaw-style"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> F3["Creator C&#x3C;br/>Superpowers / custom"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F1 --> G["Candidate Pool"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F2 --> G</span></span>
+<span class="line"><span style="color:#E1E4E8">    F3 --> G</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H["Eval Harness&#x3C;br/>硬门禁 + 软评分"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> I["Scorecard&#x3C;br/>净增益 / 稳定性 / 成本 / 风险"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I --> J{"达到发布门禁?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    J -- "否" --> K["Failure Clustering&#x3C;br/>生成优化指令"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    K --> L["Regression Optimizer&#x3C;br/>修复候选 Skill"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    L --> H</span></span>
+<span class="line"><span style="color:#E1E4E8">    J -- "是" --> M["Release&#x3C;br/>下载 / 发布 / Skill Hub"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    M --> N["Production Trace"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    N --> O["Trace2Skill Mining&#x3C;br/>发现新 Skill 机会"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    O --> B</span></span></code></pre>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么不能只让-llm-给-skill-打分">问题 1：为什么不能只让 LLM 给 Skill 打分？</h3>
+<p>因为 LLM Judge 容易把“写得像好 Skill”误判成“真的能解决问题”。</p>
+<p>一个 Skill 文档可能结构完整、语言漂亮、看起来专业，但：</p>
+<ul>
+<li>description 触发不准</li>
+<li>真实工具调用失败</li>
+<li>边界输入崩溃</li>
+<li>输出格式不稳定</li>
+<li>与已有 Skill 重复</li>
+<li>token 成本很高</li>
+</ul>
+<p>所以 SkillFactory 不能只靠 LLM 评分。更稳的做法是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>能程序化验证的尽量程序化验证</span></span>
+<span class="line"><span>不能程序化验证的才用 LLM Judge</span></span>
+<span class="line"><span>LLM Judge 的结论必须带理由和置信度</span></span></code></pre>
+<p>例如：</p>
+<ul>
+<li>格式合法：脚本检查。</li>
+<li>输出 JSON schema：程序检查。</li>
+<li>API 是否能调用：真实执行。</li>
+<li>是否有安全风险：静态扫描 + 人审。</li>
+<li>文档清晰度：LLM Judge 辅助。</li>
+<li>创新复用度：embedding 相似度 + LLM 解释。</li>
+</ul>
+<h3 id="问题-2为什么复用用户测试问题会导致过拟合">问题 2：为什么复用用户测试问题会导致过拟合？</h3>
+<p>文章当前测试构建主要复用用户输入的测试问题。这是 MVP 的合理做法，但不适合长期作为唯一评测。</p>
+<p>风险是：Creator 或 Optimizer 会越来越会“答这几道题”，但不一定具备泛化能力。</p>
+<p>需要把测试集分成三层：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>测试集</th><th>用途</th></tr></thead><tbody><tr><td>Seed Tests</td><td>来自用户输入，用于定义需求</td></tr><tr><td>Generated Tests</td><td>Agent 基于需求扩展边界条件</td></tr><tr><td>Holdout Tests</td><td>优化阶段不可见，用于防止过拟合</td></tr></tbody></table>
+<p>每次优化只能看 Seed + 部分 Generated，最终发布必须过 Holdout。</p>
+<h3 id="问题-3为什么复用创新性很重要">问题 3：为什么“复用创新性”很重要？</h3>
+<p>Skill 生态最容易膨胀成垃圾堆：同一个能力被包装成多个名字，每个 Skill 都有一点差异，但无法组合、无法维护。</p>
+<p>所以复用创新性不是审美指标，而是生态健康指标。</p>
+<p>可以拆成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Reuse Score = 是否复用已有脚本/引用/公共模板</span></span>
+<span class="line"><span>Novelty Score = 是否解决已有 Skill 没覆盖的能力缺口</span></span>
+<span class="line"><span>Overlap Penalty = 与已有 Skill 功能重复度</span></span></code></pre>
+<p>一个好 Skill 应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高 Novelty + 高 Reuse + 低 Overlap</span></span></code></pre>
+<p>而不是为了显得“新”而重写已有能力。</p>
+<h3 id="问题-4怎么处理不能实际执行的-skill">问题 4：怎么处理不能实际执行的 Skill？</h3>
+<p>文章提出一个问题：不能实际执行的技能是否需要虚拟环境测试？</p>
+<p>答案是：要区分 Skill 类型。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Skill 类型</th><th>测试方式</th></tr></thead><tbody><tr><td>文件处理 / API / 数据转换</td><td>真实沙盒执行</td></tr><tr><td>SOP / 审批 / 业务流程</td><td>模拟业务对象 + 状态机测试</td></tr><tr><td>写作 / 设计 / 咨询</td><td>rubric + golden examples + 人审</td></tr><tr><td>高风险外部写入</td><td>dry-run + approval gate + audit log</td></tr><tr><td>浏览器/后台操作</td><td>staging 环境 + 截图/trace 验证</td></tr></tbody></table>
+<p>对于不能打真实外部系统的 Skill，虚拟环境不是可选项，而是评测 Harness 的一部分。否则只能停留在“看起来会做”。</p>
+<h3 id="问题-5trace2skill-和-skillfactory-怎么结合">问题 5：Trace2Skill 和 SkillFactory 怎么结合？</h3>
+<p>SkillFactory 的输入不应该只来自用户表单，还应该来自生产 trace。</p>
+<p>可以设计：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trace Mining</span></span>
+<span class="line"><span>  -> recurring task cluster</span></span>
+<span class="line"><span>  -> failure pattern cluster</span></span>
+<span class="line"><span>  -> reusable operation extraction</span></span>
+<span class="line"><span>  -> candidate skill spec</span></span>
+<span class="line"><span>  -> SkillFactory eval loop</span></span></code></pre>
+<p>例子：</p>
+<ul>
+<li>10 个用户都让 Agent “从飞书会议纪要生成周报”。</li>
+<li>Agent 每次都要重新问输出格式。</li>
+<li>多次失败都发生在“决策项和行动项混淆”。</li>
+<li>那么这就是一个 <code>meeting-weekly-report</code> Skill 机会。</li>
+</ul>
+<p>Trace2Skill 的价值不是自动生成一篇漂亮文档，而是把大量局部轨迹里的经验，归纳成跨任务可迁移的 Skill。</p>
+<h3 id="问题-6skillrl-给-skillfactory-的启发是什么">问题 6：SkillRL 给 SkillFactory 的启发是什么？</h3>
+<p>SkillRL 强调技能库和策略共同进化。迁移到 SkillFactory，不一定要做强化学习训练，也可以先做产品级共进化：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 使用 Skill</span></span>
+<span class="line"><span>-> 产生执行 trace</span></span>
+<span class="line"><span>-> 发现失败 / 成功模式</span></span>
+<span class="line"><span>-> 更新 Skill 或拆分 Skill</span></span>
+<span class="line"><span>-> 更新检索和触发规则</span></span>
+<span class="line"><span>-> 再评测</span></span></code></pre>
+<p>这里的关键不是“训练模型参数”，而是让 Skill 库不是静态仓库，而是一个会根据真实使用数据进化的工程资产。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>SkillFactory 最重要的能力不是生成 Skill，而是拒绝生成不必要的 Skill。</li>
+<li>评分高的 Skill 不一定值得发布，净增益才重要。</li>
+<li>多路并发生成不是为了热闹，而是为了提升 <code>pass@k</code> 和探索不同设计策略。</li>
+<li>Skill 的“复用创新性”比“文档漂亮”更接近团队资产价值。</li>
+<li>只用用户测试问题做回归，会把 Skill 优化成考试机器。</li>
+<li>不能执行的 Skill 也要测试，只是测试环境从真实系统换成模拟状态机。</li>
+<li>轨迹挖掘不是为了自动写更多 Skill，而是为了发现哪些重复经验值得固化。</li>
+<li>Skill 工厂的护城河不是 Creator prompt，而是 eval suite、trace 数据、发布门禁和长期版本历史。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>为 SkillFactory 定义统一 Skill Spec</strong>：目标、输入、输出、工具、边界、禁区、测试、依赖。</li>
+<li><strong>先做裸模型基线和现有 Skill 基线</strong>：没有 Capability Gap 就不进入生成。</li>
+<li><strong>把用户测试问题扩展成三层测试集</strong>：Seed、Generated、Holdout。</li>
+<li><strong>实现硬门禁脚本</strong>：frontmatter、目录结构、依赖声明、安全敏感词、资源引用。</li>
+<li><strong>建立 Scorecard JSON</strong>：每个候选 Skill 输出统一分数和解释。</li>
+<li><strong>记录 Creator 维度指标</strong>：win rate、pass@k、成本、稳定性、候选差异。</li>
+<li><strong>每次优化生成 delta report</strong>：修了什么、退化什么、成本变化多少。</li>
+<li><strong>把 Skill 发布分成 Draft / Beta / Release / Deprecated</strong>。</li>
+<li><strong>从生产 trace 挖 Skill 机会</strong>：优先找重复失败、重复 SOP、重复工具链。</li>
+<li><strong>防 Goodhart</strong>：定期刷新 holdout 测试，避免 Skill 只适配固定题目。</li>
+</ol>
+<p>Top 3 立即行动：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优先级</th><th>行动</th><th>验收标准</th></tr></thead><tbody><tr><td>P0</td><td>建立 <code>Net Skill Lift</code> 指标</td><td>每个新 Skill 都能说明相对裸模型/已有 Skill 提升多少</td></tr><tr><td>P1</td><td>给候选 Skill 加发布门禁</td><td>格式、安全、任务成功率、回归结果不过线不能发布</td></tr><tr><td>P2</td><td>建 Creator 竞技场</td><td>统计 3 路 Creator 的胜率、成本和适用任务类型</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></td><td>深化</td><td>Hatch Pet 展示单个高质量 Skill 的工程边界；SkillFactory 关心如何批量生产并量化筛选这样的 Skill</td></tr><tr><td><a href="/blog/skillsbench-benchmarking-agent-skills">SkillsBench: 首个量化测试 Agent Skills 工程价值的基准框架</a></td><td>理论支撑</td><td>SkillsBench 给出 Skill 增益、负增益、结构精简度和确定性验证方法，正是 SkillFactory 的指标底座</td></tr><tr><td><a href="/blog/agent-skills-open-format-specification">Agent Skills：AI Agent 的开放能力扩展格式</a></td><td>基础</td><td>解释 Skill 目录、frontmatter、渐进式披露和互操作性，是 SkillFactory 的产物标准</td></tr><tr><td><a href="/blog/anthropic-building-agents-with-skills">Building Agents with Skills - Anthropic 官方 Agent Skills 技术博客</a></td><td>互补</td><td>Anthropic 讲如何写 Skill；SkillFactory 把写 Skill 扩展为评测、回归和发布系统</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>同构</td><td>AutoResearch 用评分闭环驱动代码迭代；SkillFactory 用评分闭环驱动 Skill 迭代</td></tr><tr><td><a href="/blog/harness-engineering-practice-autonomous-repair-pipeline">Harness Engineering 一线落地：验证脚本 → E2E → 无人值守 MR</a></td><td>应用</td><td>SkillFactory 本质上就是 Skill 生产领域的 Harness Engineering</td></tr><tr><td><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></td><td>互补</td><td>Trace2Skill/SkillRL 都需要处理长轨迹；短期记忆压缩可作为 trace 存储和分析基础设施</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>以下为原文观点的压缩重构，便于复用：</p>
+<ol>
+<li>Skill 工厂不是更快写 Skill，而是更可靠地证明 Skill 有用。</li>
+<li>没有基线诊断的 Skill 生成，容易把重复造轮子包装成创新。</li>
+<li>裸模型失败点和现有 Skill 失败点，才是新 Skill 的真实能力缺口。</li>
+<li>多路 Creator 的价值不是并发本身，而是同时探索多个 Skill 设计策略。</li>
+<li>测试问题不是附属品，而是 Skill 生产的起点。</li>
+<li>单轮优化只能证明“改过”，不能证明“变好”。</li>
+<li>复用创新性低，说明这个 Skill 可能不是资产，而是生态噪音。</li>
+<li>Trace2Skill 的真正启发是：Skill 可以从执行经验里长出来。</li>
+<li>SkillRL 的真正启发是：技能库不是静态文档库，而是可进化的策略资产。</li>
+<li>只有能被评测、回归、发布、下架的 Skill，才进入了工程化阶段。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md">Anthropic skills / skill-creator</a></li>
+<li><a href="https://github.com/openclaw/openclaw/blob/main/skills/skill-creator/SKILL.md">OpenClaw skill-creator</a></li>
+<li><a href="https://arxiv.org/abs/2603.25158">Trace2Skill: Distill Trajectory-Local Lessons into Transferable Agent Skills</a></li>
+<li><a href="https://arxiv.org/abs/2602.08234">SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning</a></li>
+<li><a href="https://docs.trae.cn/ide/best-practice-for-how-to-write-a-good-skill">TRAE：如何写好一个 Skill</a></li>
+<li><a href="https://github.com/anthropics/skills">Anthropic Skills Repository</a></li>
+<li><a href="https://github.com/openai/skills">OpenAI Skills Repository</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>SkillFactory = 质量控制系统，而不是 Skill 生成器</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>Skill CI/CD、Creator 竞技场、发布门禁、候选组合搜索</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>Trace2Skill 57.65pp、SkillRL 15.3%、SkillsBench 增益/负增益框架</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>提炼“失败点即能力缺口”“单轮优化不能证明变好”等</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>Mermaid 展示 SkillFactory 从输入到 trace mining 的闭环</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>这篇文章最值得沉淀的不是“能自动生成 Skill”，而是一个评测驱动的 Skill 生产闭环：先用裸模型和现有 Skill 做基线，证明能力缺口；再用多路 Creator 并行生成候选；然后通过硬门禁、软评分、净增益、稳定性和成本指标筛选；最后用回归优化和发布门禁把 Skill 变成团队资产。下一阶段，SkillFactory 应该从生产 trace 中自动发现重复失败和重复 SOP，把隐性执行经验蒸馏成可复用 Skill。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-15 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</div> </a> <a href="/blog/attention-harness-multi-agent-foreground-control-plane" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Attention Harness：多 Agent 时代的人类注意力控制面</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1skillfactory-的第一步不是生成而是判断不该生成" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：SkillFactory 的第一步不是生成，而是判断“不该生成”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2多路并发生成不是抽奖而是候选组合搜索" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：多路并发生成不是“抽奖”，而是候选组合搜索</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3评测必须拆成硬门禁和软评分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：评测必须拆成硬门禁和软评分</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4可量化的核心是净增益不是单次得分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：可量化的核心是“净增益”，不是单次得分</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5回归迭代不是再让模型优化一下而是版本化实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：回归迭代不是“再让模型优化一下”，而是版本化实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6trace2skill-和-skillrl-指向下一阶段从经验中自动发现-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Trace2Skill 和 SkillRL 指向下一阶段：从经验中自动发现 Skill</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可量化指标体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可量化指标体系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l1必要性指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L1：必要性指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l2生成质量指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L2：生成质量指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l3任务效果指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L3：任务效果指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l4稳定性指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L4：稳定性指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l5效率指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L5：效率指标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#l6生态指标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>L6：生态指标</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推荐评分卡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐评分卡</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#skillfactory-架构图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>SkillFactory 架构图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么不能只让-llm-给-skill-打分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么不能只让 LLM 给 Skill 打分？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么复用用户测试问题会导致过拟合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么复用用户测试问题会导致过拟合？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么复用创新性很重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么“复用创新性”很重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4怎么处理不能实际执行的-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：怎么处理不能实际执行的 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5trace2skill-和-skillfactory-怎么结合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Trace2Skill 和 SkillFactory 怎么结合？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6skillrl-给-skillfactory-的启发是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：SkillRL 给 SkillFactory 的启发是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

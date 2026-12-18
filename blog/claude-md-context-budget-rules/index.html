@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="CLAUDE.md 的本质不是“写给 Agent 的长文档”，而是“每个会话默认注入的高信号行为合约”；它的质量取决于单位 token 的约束密度，而不是覆盖面。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/claude-md-context-budget-rules/"><!-- Open Graph --><meta property="og:title" content="CLAUDE.md 不是说明书：Agent 配置的上下文预算与规则分层 - Peng Yu（于鹏）"><meta property="og:description" content="CLAUDE.md 的本质不是“写给 Agent 的长文档”，而是“每个会话默认注入的高信号行为合约”；它的质量取决于单位 token 的约束密度，而不是覆盖面。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/claude-md-context-budget-rules/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="CLAUDE.md 不是说明书：Agent 配置的上下文预算与规则分层 - Peng Yu（于鹏）"><meta name="twitter:description" content="CLAUDE.md 的本质不是“写给 Agent 的长文档”，而是“每个会话默认注入的高信号行为合约”；它的质量取决于单位 token 的约束密度，而不是覆盖面。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>CLAUDE.md 不是说明书：Agent 配置的上下文预算与规则分层 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-25</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Claude Code</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> CLAUDE.md 不是说明书：Agent 配置的上下文预算与规则分层 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> CLAUDE.md 的本质不是“写给 Agent 的长文档”，而是“每个会话默认注入的高信号行为合约”；它的质量取决于单位 token 的约束密度，而不是覆盖面。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> claude-code </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> claude-md </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> agents-md </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> context-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> rules </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> hooks </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> memory </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1claudemd-是-context不是-config-enforcement" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：CLAUDE.md 是 context，不是 config enforcement</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2短不是美德短是为了提高信号密度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：短不是美德，短是为了提高信号密度</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3规则要可验证否则就是风格愿望" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：规则要可验证，否则就是风格愿望</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4分层不是整理癖而是上下文调度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：分层不是整理癖，而是上下文调度</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5agentsmd-是跨工具复用的好招但要承认边界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：@AGENTS.md 是跨工具复用的好招，但要承认边界</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方核验与查漏补缺" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方核验与查漏补缺</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推荐结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1为什么-claudemd-写得越详细claude-反而可能越不听" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1：为什么 CLAUDE.md 写得越详细，Claude 反而可能越不听？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2为什么告诉-why会提升规则质量" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2：为什么“告诉 why”会提升规则质量？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3为什么-clauderules-比一个巨型-claudemd-更合理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3：为什么 .claude/rules/ 比一个巨型 CLAUDE.md 更合理？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4什么时候应该从-rule-升级成-hook" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4：什么时候应该从 rule 升级成 hook？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q5为什么-skills-比-commands-更像下一代复用单元" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q5：为什么 Skills 比 commands 更像下一代复用单元？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q6codex-用户怎么迁移这套思想" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q6：Codex 用户怎么迁移这套思想？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>📖 原文：用户粘贴文章，主题为如何写有效的 <code>CLAUDE.md</code>
+📄 核验来源：<a href="https://code.claude.com/docs/en/memory">Claude Code Memory</a>、<a href="https://code.claude.com/docs/en/best-practices">Best Practices</a>、<a href="https://code.claude.com/docs/en/features-overview">Extend Claude Code</a>、<a href="https://code.claude.com/docs/en/context-window">Context Window</a>、<a href="https://support.claude.com/en/articles/14554000-claude-code-power-user-tips">Power User Tips</a>
+📅 学习日期：2026-05-25
+🏷️ 分类：AI 工具与效率 / Claude Code</p>
+</blockquote>
+<hr>
+<h2 id="快速概览">快速概览</h2>
+<p>这篇文章的主线是对的：<code>CLAUDE.md</code> 不是 README，也不是越长越好的项目百科，而是 Claude Code 每次会话都会加载的项目记忆。它占用上下文窗口，也会稀释注意力，所以要短、具体、可验证、持续维护。</p>
+<p>用 Anthropic 官方文档核验后，文章里几个关键点可以确认：</p>
+<ul>
+<li>官方明确建议每个 <code>CLAUDE.md</code> 目标控制在 <strong>200 行以内</strong>。</li>
+<li><code>CLAUDE.md</code> 和 <code>.claude/CLAUDE.md</code> 都可作为项目级 instructions。</li>
+<li><code>@path/to/import</code> 是官方支持的导入语法，递归导入最多 5 层。</li>
+<li><code>.claude/rules/</code> 与 <code>paths:</code> frontmatter 是官方支持的 path-scoped rules。</li>
+<li><code>/init</code> 用于初始化项目 <code>CLAUDE.md</code>，<code>/memory</code> 用于编辑 memory 文件。</li>
+<li>root <code>CLAUDE.md</code> 与 unscoped rules 会在 compaction 后重新注入；path-scoped rules 和子目录 <code>CLAUDE.md</code> 只有再次触发时才重载。</li>
+</ul>
+<p>需要补充的边界是：<code>CLAUDE.md</code> 只是<strong>行为指导</strong>，不是强制执行层。真正需要零例外的事情，要放到 hooks、permissions、managed settings、CI 或测试里。</p>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>CLAUDE.md 的本质不是“写给 Agent 的长文档”，而是“每个会话默认注入的高信号行为合约”；它的质量取决于单位 token 的约束密度，而不是覆盖面。</strong></p>
+</blockquote>
+<p>可以压成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>有效 CLAUDE.md =</span></span>
+<span class="line"><span>  always-needed context</span></span>
+<span class="line"><span>+ concrete/verifiable rules</span></span>
+<span class="line"><span>+ why behind constraints</span></span>
+<span class="line"><span>- reference docs</span></span>
+<span class="line"><span>- wishes</span></span>
+<span class="line"><span>- generic best practices</span></span></code></pre>
+<p>更完整的配置分工是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>CLAUDE.md       = 全局常驻的项目行为合约</span></span>
+<span class="line"><span>.claude/rules  = 语言/目录/文件类型级规则，可按 paths 触发</span></span>
+<span class="line"><span>.claude/skills = 按需加载的知识包和工作流</span></span>
+<span class="line"><span>hooks/settings = 确定性执行与权限边界</span></span>
+<span class="line"><span>README/docs    = 给人和按需引用的参考材料</span></span></code></pre>
+<hr>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>配置对象</th><th>加载时机</th><th>适合放什么</th><th>不适合放什么</th><th>强制力</th></tr></thead><tbody><tr><td><code>CLAUDE.md</code></td><td>会话启动加载；根文件和 unscoped rules compaction 后重注入</td><td>构建/测试命令、核心约定、硬约束、项目坑点</td><td>大段架构文档、教程、API 手册、愿望</td><td>软约束</td></tr><tr><td><code>.claude/rules/*.md</code></td><td>无 <code>paths</code> 时启动加载；有 <code>paths</code> 时读匹配文件触发</td><td>目录/语言/文件类型规则</td><td>临时任务步骤、长流程说明</td><td>软约束</td></tr><tr><td><code>.claude/skills/&#x3C;name>/SKILL.md</code></td><td>用户调用或 Claude 判断相关时加载</td><td>低频知识、复杂流程、脚本、模板</td><td>每次都必须知道的约定</td><td>软约束 + 可执行脚本</td></tr><tr><td><code>.claude/settings.json</code></td><td>客户端读取</td><td>权限、hooks、工具限制、环境配置</td><td>业务背景说明</td><td>客户端约束</td></tr><tr><td>Hooks</td><td>特定生命周期事件触发</td><td>格式化、阻止危险写入、自动验证</td><td>需要模型判断的模糊偏好</td><td>确定性约束</td></tr><tr><td>README/docs</td><td>人读；Claude 按需 read 或 <code>@</code> 引用</td><td>完整背景、架构、教程、设计文档</td><td>必须每次遵守的规则</td><td>无</td></tr></tbody></table>
+<hr>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1claudemd-是-context不是-config-enforcement">推论 1：CLAUDE.md 是 context，不是 config enforcement</h3>
+<p>文章说它是“配置”，这个说法有启发，但容易误导。官方文档说得更精确：<code>CLAUDE.md</code> 会进入 Claude 的 context window，因此影响行为；但它不是客户端强制执行的规则引擎。</p>
+<p>这解释了为什么同一条“不要写生产库”可以写在三层：</p>
+<ul>
+<li>写在 <code>CLAUDE.md</code>：提醒 Claude 不要这么做。</li>
+<li>写在 hook：真的拦截危险命令或文件写入。</li>
+<li>写在权限/网络/数据库账号层：从环境上让它做不到。</li>
+</ul>
+<p>所以 <code>CLAUDE.md</code> 负责“让模型知道”，hooks/settings/CI 负责“让错误不能发生”。</p>
+<h3 id="推论-2短不是美德短是为了提高信号密度">推论 2：短不是美德，短是为了提高信号密度</h3>
+<p>官方建议“under 200 lines”，不是因为 201 行就失效，而是因为每一行都要和对话、文件内容、工具结果、skills、rules 争夺上下文窗口和注意力预算。</p>
+<p>有效判断标准不是“这行写得对不对”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>如果删掉这一行，Claude 是否更容易犯一个真实错误？</span></span></code></pre>
+<p>如果答案是否定的，这一行就是噪声。常见噪声包括：</p>
+<ul>
+<li>复述项目结构：应该指向 <code>docs/architecture.md</code>。</li>
+<li>愿望口号：比如“追求高质量代码”。</li>
+<li>通用术语解释：Claude 本来就知道。</li>
+<li>过时历史：会让 Claude 遵守错误现实。</li>
+</ul>
+<h3 id="推论-3规则要可验证否则就是风格愿望">推论 3：规则要可验证，否则就是风格愿望</h3>
+<p>“代码要优雅”对 Agent 没有操作边界；“改完 TypeScript 后运行 <code>pnpm typecheck</code>”才有边界。可验证规则通常具备三种锚点：</p>
+<ul>
+<li>命令锚点：<code>pnpm test</code>、<code>make lint</code>、<code>cargo test</code>。</li>
+<li>路径锚点：<code>src/api/**/*.ts</code>、<code>prisma/migrations/</code>。</li>
+<li>格式锚点：<code>{ data, error }</code>、PascalCase、4 位错误码。</li>
+</ul>
+<p>文章强调“告诉 why”也成立。why 不是情绪说明，而是边界条件：Claude 以后遇到 staging、mock、fixture、生产库只读账号时，能判断规则保护的真实对象是什么。</p>
+<h3 id="推论-4分层不是整理癖而是上下文调度">推论 4：分层不是整理癖，而是上下文调度</h3>
+<p>文章把根目录、子目录、全局 <code>CLAUDE.md</code> 和 <code>.claude/rules/</code> 拆开讲，这是最有价值的部分。官方文档也明确：父目录的 memory 会在启动时加载；子树里的 <code>CLAUDE.md</code> 会在 Claude 读取相关子树文件时按需加载；path-scoped rules 只有匹配文件被读取时才触发。</p>
+<p>这意味着正确的文件拆分不是按“团队职责”随便拆，而是按“加载条件”拆：</p>
+<ul>
+<li>每次都要知道：根 <code>CLAUDE.md</code>。</li>
+<li>只改 API 时要知道：<code>rules/api.md</code> + <code>paths: ["src/api/**/*.ts"]</code>。</li>
+<li>只做发布时要知道：<code>skills/release/SKILL.md</code>。</li>
+<li>永远不能越界：hook 或 settings。</li>
+</ul>
+<h3 id="推论-5agentsmd-是跨工具复用的好招但要承认边界">推论 5：<code>@AGENTS.md</code> 是跨工具复用的好招，但要承认边界</h3>
+<p>文章建议把主规则写在 <code>AGENTS.md</code>，再用 <code>CLAUDE.md</code> 写 <code>@AGENTS.md</code> 导入，这在 Claude Code 侧是可行的，因为官方支持 <code>@path/to/import</code>。Codex 本身又读取 <code>AGENTS.md</code>，所以能减少双份维护。</p>
+<p>但要注意两点：</p>
+<ul>
+<li><code>AGENTS.md</code> 是 Codex 约定，不是 Anthropic 官方文件名。</li>
+<li>导入会把内容展开进 Claude context，所以如果 <code>AGENTS.md</code> 本身很长，问题只是从 <code>CLAUDE.md</code> 转移到了被导入文件。</li>
+</ul>
+<p>因此跨工具的正确做法不是“把所有东西都塞进 AGENTS.md”，而是把它作为最小共享内核，再把 Claude 专属能力放到 <code>.claude/rules/</code>、<code>.claude/skills/</code>、hooks 里。</p>
+<hr>
+<h2 id="官方核验与查漏补缺">官方核验与查漏补缺</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>文章说法</th><th>官方/来源核验</th><th>修正后的理解</th></tr></thead><tbody><tr><td><code>CLAUDE.md</code> 每次会话自动加载</td><td>支持</td><td>启动时加载；root/unscoped 内容 compaction 后会重注入</td></tr><tr><td>README 不等于 <code>CLAUDE.md</code></td><td>支持</td><td>README 不作为默认 memory；可被 <code>@README.md</code> 或工具读取按需进入 context</td></tr><tr><td>200 行是黄金线</td><td>支持方向</td><td>官方说 target under 200 lines；文章引用的 92%/96% 数值不是 Anthropic 官方结论</td></tr><tr><td><code>.claude/rules/</code> + <code>paths:</code></td><td>支持</td><td>当前官方文档已支持 path-scoped rules，匹配文件被读取时触发</td></tr><tr><td><code>/init</code> 起草 <code>CLAUDE.md</code></td><td>支持</td><td>若已有文件，官方说会建议改进而非覆盖；新 flow 还可设置 skills/hooks</td></tr><tr><td><code>/memory</code> 维护 memory</td><td>支持</td><td>可编辑 memory 文件；也可用 <code>#</code> 快速添加记忆</td></tr><tr><td>规则冲突 Claude 会随机取一条</td><td>支持方向</td><td>官方表述是冲突时可能任意选择，因此需要定期清理</td></tr><tr><td>CLAUDE.md 是“长期记忆”</td><td>部分支持</td><td>更准确：手工维护的持久 instructions；auto memory 是另一套机制</td></tr><tr><td>规则能让 Claude “真正听话”</td><td>需要降温</td><td>它提高遵守概率；强制执行要靠 hooks/settings/CI</td></tr><tr><td>commands 是主要复用机制</td><td>需要更新</td><td>当前官方说 commands 仍可用，但 skills 是推荐方向，commands 已并入 skills 体系</td></tr></tbody></table>
+<hr>
+<h2 id="推荐结构">推荐结构</h2>
+<p>一个跨 Claude Code / Codex 的轻量结构可以这样设计：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>repo/</span></span>
+<span class="line"><span>├── AGENTS.md                  # 跨工具共享内核，80-150 行</span></span>
+<span class="line"><span>├── CLAUDE.md                  # 只写 @AGENTS.md + Claude 专属补充</span></span>
+<span class="line"><span>├── docs/</span></span>
+<span class="line"><span>│   ├── architecture.md        # 人读/按需引用，不常驻</span></span>
+<span class="line"><span>│   └── release.md</span></span>
+<span class="line"><span>└── .claude/</span></span>
+<span class="line"><span>    ├── rules/</span></span>
+<span class="line"><span>    │   ├── api.md             # paths: ["src/api/**/*.ts"]</span></span>
+<span class="line"><span>    │   ├── tests.md           # paths: ["**/*.test.ts", "**/*.spec.ts"]</span></span>
+<span class="line"><span>    │   └── security.md        # 无 paths，启动加载的安全底线</span></span>
+<span class="line"><span>    ├── skills/</span></span>
+<span class="line"><span>    │   └── release/</span></span>
+<span class="line"><span>    │       └── SKILL.md       # 低频发布流程</span></span>
+<span class="line"><span>    └── settings.json          # hooks / permissions / sandbox / statusline</span></span></code></pre>
+<p><code>CLAUDE.md</code> 可以极短：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># Claude Code Instructions</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">@AGENTS.md</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Claude-specific</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Use </span><span style="color:#79B8FF">`/memory`</span><span style="color:#E1E4E8"> after repeated corrections to propose durable rule updates.</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> For risky multi-file edits, start in plan mode and wait for approval.</span></span></code></pre>
+<p>一份 root <code>AGENTS.md</code> / <code>CLAUDE.md</code> 的有效内容通常只需要六段：</p>
+<ol>
+<li>Project overview：项目是什么，技术栈是什么。</li>
+<li>Commands：安装、启动、测试、类型检查、lint。</li>
+<li>Architecture pointers：关键目录和文档地址，不展开全文。</li>
+<li>Conventions：真实执行的命名、格式、接口约定。</li>
+<li>Hard constraints：危险边界和 why。</li>
+<li>Gotchas：新人和 Agent 都容易踩的项目坑。</li>
+</ol>
+<hr>
+<h2 id="泛化模式">泛化模式</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模式</th><th>抽象表达</th><th>可迁移场景</th></tr></thead><tbody><tr><td>常驻上下文最小化</td><td>只把每次都需要的信息放进启动上下文</td><td>Codex <code>AGENTS.md</code>、Cursor Rules、团队 onboarding</td></tr><tr><td>软硬约束分层</td><td>模型规则负责倾向，程序机制负责强制</td><td>hooks、CI、权限系统、数据库账号隔离</td></tr><tr><td>按需披露</td><td>大知识不常驻，用触发条件或命令加载</td><td>Skills、RAG、MCP、插件体系</td></tr><tr><td>失败驱动更新</td><td>规则来自真实复发错误，不来自想象中的完美规范</td><td>code review nit、CI 失败、生产事故复盘</td></tr><tr><td>单一事实源</td><td>跨工具共享核心规则，避免 Claude/Codex 双写漂移</td><td><code>AGENTS.md</code> + <code>@AGENTS.md</code>、docs-as-source</td></tr></tbody></table>
+<hr>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>与本文关系</th></tr></thead><tbody><tr><td>Project memory</td><td><code>./CLAUDE.md</code> 或 <code>./.claude/CLAUDE.md</code></td><td>团队共享项目 instructions</td></tr><tr><td>User memory</td><td><code>~/.claude/CLAUDE.md</code></td><td>个人跨项目偏好</td></tr><tr><td>Local instructions</td><td><code>./CLAUDE.local.md</code></td><td>个人项目偏好，官方新文档仍列出但建议谨慎/gitignore</td></tr><tr><td><code>@</code> import</td><td>在 <code>CLAUDE.md</code> 中展开导入其他文件</td><td>支持 <code>@AGENTS.md</code> 单源复用</td></tr><tr><td><code>.claude/rules/</code></td><td>模块化规则目录</td><td>可 unscoped 或用 <code>paths</code> 按文件触发</td></tr><tr><td>Path-scoped rules</td><td>带 <code>paths:</code> frontmatter 的规则</td><td>降低无关上下文噪声</td></tr><tr><td>Skills</td><td><code>.claude/skills/&#x3C;name>/SKILL.md</code></td><td>低频知识和可复用流程，按需加载</td></tr><tr><td>Hooks</td><td>生命周期脚本</td><td>用于确定性检查和阻断</td></tr><tr><td>Plan mode</td><td>先计划、待批准后编辑</td><td>复杂任务防止直接乱改</td></tr><tr><td>Context rot</td><td>上下文越膨胀，规则和信息越容易被稀释</td><td>控制 <code>CLAUDE.md</code> 长度的底层原因</td></tr></tbody></table>
+<hr>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="q1为什么-claudemd-写得越详细claude-反而可能越不听">Q1：为什么 <code>CLAUDE.md</code> 写得越详细，Claude 反而可能越不听？</h3>
+<p>因为它不是数据库索引，而是一段进入模型上下文的自然语言。内容越多，真正关键的规则越难在注意力里保持高权重。官方最佳实践直接建议：如果 Claude 已经能从代码里推断，就不要写进 <code>CLAUDE.md</code>。</p>
+<h3 id="q2为什么告诉-why会提升规则质量">Q2：为什么“告诉 why”会提升规则质量？</h3>
+<p>why 给的是规则边界。比如“不要改历史 migration，因为已合入生产”比“不要改 migration”更好，因为 Claude 能推断新 migration 可以创建，旧 migration 不该重写。</p>
+<h3 id="q3为什么-clauderules-比一个巨型-claudemd-更合理">Q3：为什么 <code>.claude/rules/</code> 比一个巨型 <code>CLAUDE.md</code> 更合理？</h3>
+<p>因为 rules 让规则拥有加载条件。测试规则只在测试文件出现时加载，API 规则只在 API 文件出现时加载。它不是为了目录漂亮，而是为了让上下文窗口只装当前任务需要的约束。</p>
+<h3 id="q4什么时候应该从-rule-升级成-hook">Q4：什么时候应该从 rule 升级成 hook？</h3>
+<p>当你不能接受“概率遵守”时。比如禁止提交 <code>.env</code>、阻止写生产库、编辑后必须格式化，这些不应该只靠模型记住，而应该用 hook、权限、CI 或环境隔离兜底。</p>
+<h3 id="q5为什么-skills-比-commands-更像下一代复用单元">Q5：为什么 Skills 比 commands 更像下一代复用单元？</h3>
+<p>官方文档已经把 custom commands 合并进 skills 体系：<code>.claude/commands/*.md</code> 仍可用，但 <code>.claude/skills/&#x3C;name>/SKILL.md</code> 支持目录、脚本、模板、frontmatter 和自动发现，更适合复杂工作流。</p>
+<h3 id="q6codex-用户怎么迁移这套思想">Q6：Codex 用户怎么迁移这套思想？</h3>
+<p>把 <code>AGENTS.md</code> 当作 Codex 的 root memory，遵守同样原则：短、可验证、说明 why、持续删改。若项目同时用 Claude Code，则 <code>CLAUDE.md</code> 用 <code>@AGENTS.md</code> 引入共享内核，再把 Claude 专属能力放在 <code>.claude/</code> 目录。</p>
+<hr>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>最好的 <code>CLAUDE.md</code> 不是最完整的，而是删除后 Claude 会真的变差的那部分。</strong></li>
+<li><strong>规则越“正确”越不一定该写；如果 Claude 能从代码推断，它就是噪声。</strong></li>
+<li><strong><code>CLAUDE.md</code> 不是保险柜，hooks 才是保险柜。</strong></li>
+<li><strong>把架构文档复制进 memory 是反模式；指向架构文档才是正解。</strong></li>
+<li><strong>规则分层的核心不是组织方式，而是加载时机。</strong></li>
+<li><strong><code>@AGENTS.md</code> 能减少双写，但不能替代上下文预算管理。</strong></li>
+<li><strong>Claude 忘规则，不一定是模型差，也可能是你把规则埋在了低信号上下文里。</strong></li>
+<li><strong>一次错误先观察，两次错误才固化成规则。</strong></li>
+<li><strong>Plan mode 的价值来自把 <code>CLAUDE.md</code> 规则提前投射到方案里，而不是事后补救。</strong></li>
+<li><strong>长期好用的 Agent 配置像代码一样，需要 review、删除、重构和测试。</strong></li>
+</ol>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 1. 打开当前项目的 <code>AGENTS.md</code> / <code>CLAUDE.md</code>，标出所有“Claude 能从代码推断”的句子并删除。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 2. 把超过 30 行的主题段落拆到 <code>.claude/rules/&#x3C;topic>.md</code>，能加 <code>paths</code> 的都加上。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 3. 把大段架构说明移到 <code>docs/architecture.md</code>，在 memory 里只保留一个链接。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 4. 把“必须/禁止”的高风险规则分成两类：可由模型遵守的放 memory，必须零例外的做 hook/CI。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 5. 给所有硬约束补一句 why，优先补“生产事故/安全/迁移不可逆”这类边界原因。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 6. 跑一次 <code>/memory</code>，检查当前实际加载了哪些 memory 文件，确认是否有过时或冲突。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 7. 对复杂任务默认先进入 plan mode，让 Claude 先把规则落实到计划里再编辑。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 8. 若同时使用 Codex 和 Claude Code，把共享规则收敛到 <code>AGENTS.md</code>，<code>CLAUDE.md</code> 只做导入和 Claude 专属补充。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 9. 把低频流程（发布、回滚、数据库迁移、性能排查）封装成 <code>.claude/skills/</code>，不要常驻在 <code>CLAUDE.md</code>。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 10. 每 1-2 周做一次 memory review：删过时规则、合并重复规则、检查冲突规则。</li>
+</ul>
+<hr>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>已有笔记</th><th>关系类型</th><th>关联点</th></tr></thead><tbody><tr><td><a href="/blog/anthropic-effective-context-engineering">Anthropic：有效的上下文工程实践</a></td><td><strong>深化</strong></td><td>这篇是 Context Engineering 的一个落地实例：<code>CLAUDE.md</code> 是高信号 token 集合，不是文档仓库</td></tr><tr><td><a href="/blog/everything-claude-code-efficiency-guide">Everything Claude Code - 10 个月实战提效配置</a></td><td><strong>互补</strong></td><td>Everything Claude Code 展示完整 agents/skills/hooks/rules 系统；本文解释 root memory 应该怎么瘦身</td></tr><tr><td><a href="/blog/anthropic-building-agents-with-skills">Building Agents with Skills</a></td><td><strong>延伸</strong></td><td>低频知识应从 <code>CLAUDE.md</code> 下沉到 Skills，符合渐进式披露</td></tr><tr><td><a href="/blog/ai-ide-extension-mechanisms-comparison">AI IDE 扩展机制对比：Rules/Skills/Commands/Agents</a></td><td><strong>对比</strong></td><td>本文把 Claude Code 的 rules/skills/hooks 与 Codex <code>AGENTS.md</code> 放到同一套配置分层里</td></tr><tr><td><a href="/blog/scripted-skill-token-saving-workflow">脚本型 Skill：把固定 Agent 工作流 Token 降低 90%</a></td><td><strong>应用</strong></td><td>把固定流程移出常驻上下文，正是 <code>CLAUDE.md</code> 瘦身的工程化版本</td></tr><tr><td><a href="/blog/gsd-get-shit-done-context-rot-workflow">GSD / Get Shit Done：把 context rot 外包给阶段化 AI 开发流水线</a></td><td><strong>互补</strong></td><td><code>CLAUDE.md</code> 管项目默认规则，GSD 类文件管任务阶段状态，二者都在对抗 context rot</td></tr></tbody></table>
+<hr>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>只保留短句索引，避免把原文变成摘抄本。</p>
+</blockquote>
+<ol>
+<li>
+<p>“README 是给人看的，CLAUDE.md 是给 agent 看的。”<br>
+学习重写：读者不同，密度不同，加载机制也不同。</p>
+</li>
+<li>
+<p>“多写不如不写。”<br>
+学习重写：常驻上下文里，低信号 token 会伤害高信号规则。</p>
+</li>
+<li>
+<p>“错误的规则比没有规则更糟。”<br>
+学习重写：过时 instructions 会把 Agent 稳定导向错误现实。</p>
+</li>
+<li>
+<p>“CLAUDE.md is loaded every session.”<br>
+学习重写：每一行都在抢上下文预算。</p>
+</li>
+<li>
+<p>“Use hooks for actions that must happen every time.”<br>
+学习重写：概率规则和确定性门禁要分层。</p>
+</li>
+</ol>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/memory">How Claude remembers your project</a> - <code>CLAUDE.md</code>、rules、imports、memory 层级</li>
+<li><a href="https://code.claude.com/docs/en/best-practices">Best practices for Claude Code</a> - 官方实践指南，包含有效 <code>CLAUDE.md</code></li>
+<li><a href="https://code.claude.com/docs/en/features-overview">Extend Claude Code</a> - <code>CLAUDE.md</code>、rules、skills、hooks、MCP 的分工</li>
+<li><a href="https://code.claude.com/docs/en/context-window">Explore the context window</a> - 各类上下文加载与 compaction 后行为</li>
+<li><a href="https://support.claude.com/en/articles/14554000-claude-code-power-user-tips">Claude Code power user tips</a> - Claude Code 团队实践</li>
+<li><a href="https://code.claude.com/docs/en/slash-commands">Slash commands / Skills</a> - custom commands 与 skills 的当前关系</li>
+</ul>
+<hr>
+<h2 id="reflexion">Reflexion</h2>
+<p>这篇文章真正有价值的不是“80 行模板”，而是把 <code>CLAUDE.md</code> 从文档写作问题转成了上下文工程问题。官方资料补齐了三点：</p>
+<ul>
+<li><code>.claude/rules/</code> 和 path-scoped rules 已经是 Claude Code 官方能力，不是第三方黑科技。</li>
+<li>commands 仍兼容，但当前推荐把可复用能力做成 skills。</li>
+<li><code>CLAUDE.md</code> 的规则只是 context guidance，不能替代 hooks、permissions、settings 和 CI。</li>
+</ul>
+<p>下一步最该做的不是再找一个“终极 CLAUDE.md 模板”，而是拿自己的项目跑一次配置审计：哪些规则应该删，哪些应该拆，哪些应该升级成 hook，哪些应该迁移成 skill。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-25 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/continuous-latent-dlm-cola-elf" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Cola DLM 与 ELF：连续潜空间语言模型把离散化推迟到最后一刻</div> </a> <a href="/blog/chao-go-sync-perf-go-expert-skills" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>chao-go-sync / chao-go-perf：把 Go 并发与性能知识做成 Agent Skill</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1claudemd-是-context不是-config-enforcement" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：CLAUDE.md 是 context，不是 config enforcement</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2短不是美德短是为了提高信号密度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：短不是美德，短是为了提高信号密度</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3规则要可验证否则就是风格愿望" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：规则要可验证，否则就是风格愿望</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4分层不是整理癖而是上下文调度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：分层不是整理癖，而是上下文调度</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5agentsmd-是跨工具复用的好招但要承认边界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：@AGENTS.md 是跨工具复用的好招，但要承认边界</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方核验与查漏补缺" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方核验与查漏补缺</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推荐结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1为什么-claudemd-写得越详细claude-反而可能越不听" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1：为什么 CLAUDE.md 写得越详细，Claude 反而可能越不听？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2为什么告诉-why会提升规则质量" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2：为什么“告诉 why”会提升规则质量？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3为什么-clauderules-比一个巨型-claudemd-更合理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3：为什么 .claude/rules/ 比一个巨型 CLAUDE.md 更合理？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4什么时候应该从-rule-升级成-hook" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4：什么时候应该从 rule 升级成 hook？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q5为什么-skills-比-commands-更像下一代复用单元" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q5：为什么 Skills 比 commands 更像下一代复用单元？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q6codex-用户怎么迁移这套思想" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q6：Codex 用户怎么迁移这套思想？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

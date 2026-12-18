@@ -1,0 +1,1065 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Prompt 框架 = 结构化模板 × 认知策略 × 任务匹配"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/57-prompt-frameworks-taxonomy/"><!-- Open Graph --><meta property="og:title" content="57 种 Prompt 框架分类学 - 系统性掌握提示词工程 - Peng Yu（于鹏）"><meta property="og:description" content="Prompt 框架 = 结构化模板 × 认知策略 × 任务匹配"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/57-prompt-frameworks-taxonomy/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="57 种 Prompt 框架分类学 - 系统性掌握提示词工程 - Peng Yu（于鹏）"><meta name="twitter:description" content="Prompt 框架 = 结构化模板 × 认知策略 × 任务匹配"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>57 种 Prompt 框架分类学 - 系统性掌握提示词工程 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-22</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Prompt</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 57 种 Prompt 框架分类学 - 系统性掌握提示词工程 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Prompt 框架 = 结构化模板 × 认知策略 × 任务匹配 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> prompt-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> prompt-framework </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ai-productivity </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> taxonomy </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#框架分类体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>框架分类体系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别一角色驱动框架role-based" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别一：角色驱动框架（Role-Based）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别二推理增强框架reasoning-enhancement" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别二：推理增强框架（Reasoning Enhancement）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别三决策分析框架decision--analysis" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别三：决策分析框架（Decision &amp; Analysis）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别四内容创作框架content-creation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别四：内容创作框架（Content Creation）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别五问题解决框架problem-solving" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别五：问题解决框架（Problem Solving）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别六学习教育框架learning--education" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别六：学习教育框架（Learning &amp; Education）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#框架快速选择器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>框架快速选择器</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#按任务目标选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>按任务目标选择</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#按复杂度选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>按复杂度选择</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#高频框架速记卡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>高频框架速记卡</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-rtf---万能基础版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. RTF - 万能基础版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-risen---复杂任务版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. RISEN - 复杂任务版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-chain-of-thought---推理版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Chain of Thought - 推理版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-scamper---创新版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. SCAMPER - 创新版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-six-thinking-hats---多视角版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Six Thinking Hats - 多视角版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-bab---故事营销版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. BAB - 故事营销版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-5w1h---全面分析版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 5W1H - 全面分析版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-rice---优先级版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. RICE - 优先级版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#9-eli5---简化解释版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9. ELI5 - 简化解释版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#10-pee---论证版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10. PEE - 论证版</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#框架组合策略" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>框架组合策略</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#组合模式一分析--决策" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>组合模式一：分析 + 决策</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#组合模式二创意--迭代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>组合模式二：创意 + 迭代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#组合模式三问题--方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>组合模式三：问题 + 方案</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#附录57-框架完整清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>附录：57 框架完整清单</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h1 id="57-种-prompt-框架分类学">57 种 Prompt 框架分类学</h1>
+<blockquote>
+<p>📖 原文：<a href="https://juuzt.ai/knowledge-base/prompt-frameworks/">Ultimate Guide to 57 AI Prompt Frameworks</a>
+📅 学习日期：2026-01-22
+🏷️ 分类：AI 工具与效率 / Prompt Engineering</p>
+</blockquote>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Prompt 框架 = 结构化模板 × 认知策略 × 任务匹配</strong></p>
+<p>即：每个框架都是「约束输入结构」+「引导思维模式」+「优化特定任务」的三位一体。</p>
+</blockquote>
+<p><strong>为什么这是根节点</strong>：</p>
+<ul>
+<li>57 个框架看似繁杂，但本质都是解决同一问题：<strong>如何让 AI 更好地理解你的意图并产出符合期望的结果</strong></li>
+<li>区别仅在于：针对什么任务（创意/分析/决策/写作）、引导什么思维（发散/收敛/批判/建设）、用什么结构（角色/步骤/对比/树状）</li>
+</ul>
+<hr>
+<h2 id="表示空间">表示空间</h2>
+<blockquote>
+<p>用两个维度可以区分所有 57 个框架</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>含义</th><th>取值范围</th></tr></thead><tbody><tr><td><strong>任务类型</strong></td><td>框架针对什么类型的任务</td><td>创意生成 / 分析决策 / 结构化写作 / 学习教育 / 问题解决</td></tr><tr><td><strong>思维模式</strong></td><td>框架引导什么样的认知过程</td><td>线性 / 发散 / 收敛 / 迭代 / 多视角</td></tr></tbody></table>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        发散思维</span></span>
+<span class="line"><span>           ↑</span></span>
+<span class="line"><span>           │</span></span>
+<span class="line"><span>   创意生成 │ 问题解决</span></span>
+<span class="line"><span>           │</span></span>
+<span class="line"><span>线性 ←─────┼─────→ 多视角</span></span>
+<span class="line"><span>           │</span></span>
+<span class="line"><span>    结构化 │ 分析决策</span></span>
+<span class="line"><span>           │</span></span>
+<span class="line"><span>           ↓</span></span>
+<span class="line"><span>        收敛思维</span></span></code></pre>
+<hr>
+<h2 id="框架分类体系">框架分类体系</h2>
+<blockquote>
+<p>将 57 个框架按「用途」分为 6 大类</p>
+</blockquote>
+<h3 id="类别一角色驱动框架role-based">类别一：角色驱动框架（Role-Based）</h3>
+<blockquote>
+<p><strong>核心思想</strong>：通过赋予 AI 特定角色，激活对应的知识和行为模式</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>核心要素</th><th>最佳适用场景</th><th>记忆锚点</th></tr></thead><tbody><tr><td><strong>RTF</strong></td><td>Role-Task-Format</td><td>日常简单任务</td><td>最基础的三件套</td></tr><tr><td><strong>RISEN</strong></td><td>Role-Instructions-Steps-EndGoal-Narrowing</td><td>复杂多步任务</td><td>RTF 的增强版</td></tr><tr><td><strong>RODES</strong></td><td>Role-Objective-Details-Examples-SenseCheck</td><td>需要示例的任务</td><td>带检查环节</td></tr><tr><td><strong>RHODES</strong></td><td>Role-Objective-Details-Examples-SenseCheck</td><td>创意/营销项目</td><td>RODES 别名</td></tr><tr><td><strong>RELIC</strong></td><td>Role-Emphasis-Limitation-Information-Challenge</td><td>有约束的任务</td><td>强调限制条件</td></tr><tr><td><strong>TRACI</strong></td><td>Task-Role-Audience-Create-Intent</td><td>内容创作</td><td>突出受众意图</td></tr><tr><td><strong>RASCEF</strong></td><td>Role-Action-Steps-Context-Examples-Format</td><td>全面任务模板</td><td>最完整的角色框架</td></tr></tbody></table>
+<p><strong>选择指南</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>简单任务 → RTF</span></span>
+<span class="line"><span>复杂任务 → RISEN</span></span>
+<span class="line"><span>需要示例 → RODES</span></span>
+<span class="line"><span>有约束条件 → RELIC</span></span>
+<span class="line"><span>内容创作 → TRACI</span></span>
+<span class="line"><span>全面覆盖 → RASCEF</span></span></code></pre>
+<hr>
+<h3 id="类别二推理增强框架reasoning-enhancement">类别二：推理增强框架（Reasoning Enhancement）</h3>
+<blockquote>
+<p><strong>核心思想</strong>：通过结构化推理步骤，提升 AI 处理复杂问题的能力</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>核心机制</th><th>适用任务</th><th>关键特点</th></tr></thead><tbody><tr><td><strong>Chain of Thought</strong></td><td>逐步分析</td><td>数学、逻辑推理</td><td>显式展示推理过程</td></tr><tr><td><strong>Tree of Thought</strong></td><td>多路径探索</td><td>复杂决策、场景规划</td><td>分支评估 + 回溯</td></tr><tr><td><strong>Few-shot</strong></td><td>示例引导</td><td>分类、格式化</td><td>2-3 个示例</td></tr><tr><td><strong>Zero-shot</strong></td><td>纯指令</td><td>简单任务</td><td>无需示例</td></tr><tr><td><strong>Chain of Destiny</strong></td><td>迭代优化</td><td>高质量输出</td><td>反馈循环</td></tr><tr><td><strong>Socratic Method</strong></td><td>提问启发</td><td>深度分析、学习</td><td>问答推进</td></tr></tbody></table>
+<p><strong>复杂度匹配</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>任务复杂度</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 低（翻译、分类）→ Zero-shot</span></span>
+<span class="line"><span>├── 中（问答、摘要）→ Few-shot / CoT</span></span>
+<span class="line"><span>├── 高（规划、决策）→ Tree of Thought</span></span>
+<span class="line"><span>└── 极高（迭代优化）→ Chain of Destiny</span></span></code></pre>
+<hr>
+<h3 id="类别三决策分析框架decision--analysis">类别三：决策分析框架（Decision &#x26; Analysis）</h3>
+<blockquote>
+<p><strong>核心思想</strong>：结构化分析，支持更理性的决策</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>核心要素</th><th>决策场景</th><th>输出类型</th></tr></thead><tbody><tr><td><strong>RICE</strong></td><td>Reach-Impact-Confidence-Effort</td><td>项目优先级</td><td>评分排序</td></tr><tr><td><strong>Six Thinking Hats</strong></td><td>6 种视角</td><td>团队决策</td><td>多维分析</td></tr><tr><td><strong>Pros and Cons</strong></td><td>利弊对比</td><td>方案选择</td><td>对比表格</td></tr><tr><td><strong>3Cs Model</strong></td><td>Company-Customer-Competitor</td><td>商业分析</td><td>战略洞察</td></tr><tr><td><strong>SMART</strong></td><td>Specific-Measurable-Achievable-Relevant-Time-bound</td><td>目标设定</td><td>可执行目标</td></tr><tr><td><strong>ORID</strong></td><td>Objective-Reflective-Interpretive-Decisional</td><td>引导讨论</td><td>行动决策</td></tr><tr><td><strong>PAUSE</strong></td><td>Prepare-Assess-Uncover-Synthesize-Execute</td><td>反思决策</td><td>深度分析</td></tr></tbody></table>
+<p><strong>决策场景匹配</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>要排优先级？ → RICE</span></span>
+<span class="line"><span>要多角度看？ → Six Thinking Hats</span></span>
+<span class="line"><span>要比较方案？ → Pros and Cons</span></span>
+<span class="line"><span>要分析市场？ → 3Cs Model</span></span>
+<span class="line"><span>要定目标？   → SMART</span></span>
+<span class="line"><span>要引导讨论？ → ORID</span></span></code></pre>
+<hr>
+<h3 id="类别四内容创作框架content-creation">类别四：内容创作框架（Content Creation）</h3>
+<blockquote>
+<p><strong>核心思想</strong>：结构化写作流程，提升内容质量和效率</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>结构</th><th>最佳用途</th><th>输出特点</th></tr></thead><tbody><tr><td><strong>BLOG</strong></td><td>Background-Logic-Outline-Goal</td><td>博客文章</td><td>逻辑清晰</td></tr><tr><td><strong>BAB</strong></td><td>Before-After-Bridge</td><td>故事营销</td><td>情感共鸣</td></tr><tr><td><strong>Hamburger</strong></td><td>引言-正文-结论</td><td>通用写作</td><td>经典结构</td></tr><tr><td><strong>TAG</strong></td><td>Topic-Audience-Goal</td><td>定向内容</td><td>精准匹配</td></tr><tr><td><strong>APE</strong></td><td>Audience-Purpose-Execution</td><td>目标导向</td><td>受众中心</td></tr><tr><td><strong>CARE</strong></td><td>Compassion-Awareness-Response-Engagement</td><td>人文内容</td><td>同理心</td></tr><tr><td><strong>4S Method</strong></td><td>Structure-Style-Substance-Speed</td><td>全面优化</td><td>多维品控</td></tr><tr><td><strong>Atomic Prompting</strong></td><td>系统化结构</td><td>AI 图像生成</td><td>细节控制</td></tr></tbody></table>
+<p><strong>内容类型匹配</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>技术博客 → BLOG</span></span>
+<span class="line"><span>营销文案 → BAB</span></span>
+<span class="line"><span>通用文章 → Hamburger</span></span>
+<span class="line"><span>社交媒体 → TAG</span></span>
+<span class="line"><span>用户故事 → CARE</span></span>
+<span class="line"><span>AI 图像 → Atomic Prompting</span></span></code></pre>
+<hr>
+<h3 id="类别五问题解决框架problem-solving">类别五：问题解决框架（Problem Solving）</h3>
+<blockquote>
+<p><strong>核心思想</strong>：将问题分解为可操作步骤</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>流程</th><th>问题类型</th><th>输出形式</th></tr></thead><tbody><tr><td><strong>SCAMPER</strong></td><td>7 种变换策略</td><td>创新改进</td><td>创意清单</td></tr><tr><td><strong>5W1H</strong></td><td>Who-What-When-Where-Why-How</td><td>全面探索</td><td>完整报告</td></tr><tr><td><strong>Challenge-Solution-Benefit</strong></td><td>问题-方案-收益</td><td>方案提议</td><td>说服文档</td></tr><tr><td><strong>COAST</strong></td><td>Challenge-Objective-Strategy-Tactics-Success</td><td>项目规划</td><td>执行计划</td></tr><tr><td><strong>GOPA</strong></td><td>Goals-Obstacles-Plans-Actions</td><td>目标达成</td><td>行动清单</td></tr><tr><td><strong>SPAR</strong></td><td>Situation-Problem-Action-Result</td><td>案例分析</td><td>叙事报告</td></tr><tr><td><strong>ROSES</strong></td><td>Recognize-Observe-Strategize-Execute-Study</td><td>系统方法</td><td>完整流程</td></tr><tr><td><strong>How Might We</strong></td><td>开放式问题</td><td>设计思维</td><td>机会空间</td></tr><tr><td><strong>What If</strong></td><td>假设探索</td><td>场景分析</td><td>可能性清单</td></tr><tr><td><strong>SPARK</strong></td><td>Situation-Problem-Aspiration-Result-Kismet</td><td>创意问题解决</td><td>惊喜方案</td></tr></tbody></table>
+<p><strong>问题类型匹配</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>需要创新？ → SCAMPER / HMW</span></span>
+<span class="line"><span>需要分析？ → 5W1H</span></span>
+<span class="line"><span>需要说服？ → Challenge-Solution-Benefit</span></span>
+<span class="line"><span>需要规划？ → COAST / GOPA</span></span>
+<span class="line"><span>需要复盘？ → SPAR</span></span></code></pre>
+<hr>
+<h3 id="类别六学习教育框架learning--education">类别六：学习教育框架（Learning &#x26; Education）</h3>
+<blockquote>
+<p><strong>核心思想</strong>：促进知识理解和能力提升</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>核心机制</th><th>教育场景</th><th>学习效果</th></tr></thead><tbody><tr><td><strong>Bloom’s Taxonomy</strong></td><td>6 层认知技能</td><td>教学设计</td><td>全面评估</td></tr><tr><td><strong>ELI5</strong></td><td>简化解释</td><td>概念教学</td><td>易于理解</td></tr><tr><td><strong>TQA</strong></td><td>Theme-Question-Answer</td><td>探究学习</td><td>主动思考</td></tr><tr><td><strong>PEE</strong></td><td>Point-Evidence-Explanation</td><td>论证训练</td><td>逻辑严密</td></tr><tr><td><strong>Help Me Understand</strong></td><td>澄清复杂信息</td><td>自学辅助</td><td>深度理解</td></tr><tr><td><strong>Elicitation</strong></td><td>信息启发</td><td>访谈研究</td><td>洞察挖掘</td></tr></tbody></table>
+<p><strong>学习场景匹配</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>设计课程？ → Bloom's Taxonomy</span></span>
+<span class="line"><span>解释概念？ → ELI5</span></span>
+<span class="line"><span>引导探究？ → TQA / Socratic</span></span>
+<span class="line"><span>训练论证？ → PEE</span></span>
+<span class="line"><span>做访谈？   → Elicitation</span></span></code></pre>
+<hr>
+<h2 id="框架快速选择器">框架快速选择器</h2>
+<blockquote>
+<p>根据你的任务，找到最合适的框架</p>
+</blockquote>
+<h3 id="按任务目标选择">按任务目标选择</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>我要做什么？</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 写内容</span></span>
+<span class="line"><span>│   ├── 博客/文章 → BLOG</span></span>
+<span class="line"><span>│   ├── 营销文案 → BAB</span></span>
+<span class="line"><span>│   ├── 社交媒体 → TAG</span></span>
+<span class="line"><span>│   └── 技术文档 → Hamburger</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 做决策</span></span>
+<span class="line"><span>│   ├── 排优先级 → RICE</span></span>
+<span class="line"><span>│   ├── 多方案对比 → Pros and Cons</span></span>
+<span class="line"><span>│   ├── 团队讨论 → Six Thinking Hats</span></span>
+<span class="line"><span>│   └── 目标设定 → SMART</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 解决问题</span></span>
+<span class="line"><span>│   ├── 需要创新 → SCAMPER / HMW</span></span>
+<span class="line"><span>│   ├── 需要分析 → 5W1H</span></span>
+<span class="line"><span>│   ├── 需要规划 → COAST</span></span>
+<span class="line"><span>│   └── 需要复盘 → SPAR</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 推理分析</span></span>
+<span class="line"><span>│   ├── 简单任务 → Zero-shot</span></span>
+<span class="line"><span>│   ├── 需要示例 → Few-shot</span></span>
+<span class="line"><span>│   ├── 逐步推理 → Chain of Thought</span></span>
+<span class="line"><span>│   └── 复杂探索 → Tree of Thought</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└── 学习教学</span></span>
+<span class="line"><span>    ├── 解释概念 → ELI5</span></span>
+<span class="line"><span>    ├── 设计课程 → Bloom's Taxonomy</span></span>
+<span class="line"><span>    └── 训练论证 → PEE</span></span></code></pre>
+<h3 id="按复杂度选择">按复杂度选择</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>复杂度</th><th>推荐框架</th><th>理由</th></tr></thead><tbody><tr><td><strong>简单</strong>（单步任务）</td><td>RTF, Zero-shot</td><td>最少约束，快速响应</td></tr><tr><td><strong>中等</strong>（多步任务）</td><td>RISEN, CoT, Few-shot</td><td>结构引导，逐步执行</td></tr><tr><td><strong>复杂</strong>（决策/规划）</td><td>ToT, RICE, Six Hats</td><td>多路径探索，系统分析</td></tr><tr><td><strong>极复杂</strong>（创新/迭代）</td><td>SCAMPER, Chain of Destiny</td><td>创意激发，反复优化</td></tr></tbody></table>
+<hr>
+<h2 id="高频框架速记卡">高频框架速记卡</h2>
+<blockquote>
+<p>最常用的 10 个框架，覆盖 80% 场景</p>
+</blockquote>
+<h3 id="1-rtf---万能基础版">1. RTF - 万能基础版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Role: 你是[角色]</span></span>
+<span class="line"><span>Task: 请完成[任务]</span></span>
+<span class="line"><span>Format: 以[格式]输出</span></span></code></pre>
+<h3 id="2-risen---复杂任务版">2. RISEN - 复杂任务版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Role: 你是[角色]</span></span>
+<span class="line"><span>Instructions: 你的职责是[职责]</span></span>
+<span class="line"><span>Steps: 请按以下步骤执行：1... 2... 3...</span></span>
+<span class="line"><span>End Goal: 最终目标是[目标]</span></span>
+<span class="line"><span>Narrowing: 约束条件：[限制]</span></span></code></pre>
+<h3 id="3-chain-of-thought---推理版">3. Chain of Thought - 推理版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>[问题描述]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>请逐步思考并解答这个问题。</span></span></code></pre>
+<h3 id="4-scamper---创新版">4. SCAMPER - 创新版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>针对[主题]，请从以下 7 个角度思考改进方案：</span></span>
+<span class="line"><span>- Substitute: 可以替换什么？</span></span>
+<span class="line"><span>- Combine: 可以合并什么？</span></span>
+<span class="line"><span>- Adapt: 可以借鉴什么？</span></span>
+<span class="line"><span>- Modify: 可以修改什么？</span></span>
+<span class="line"><span>- Put to other uses: 有其他用途吗？</span></span>
+<span class="line"><span>- Eliminate: 可以去掉什么？</span></span>
+<span class="line"><span>- Reverse: 可以反转什么？</span></span></code></pre>
+<h3 id="5-six-thinking-hats---多视角版">5. Six Thinking Hats - 多视角版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>请从 6 个视角分析[主题]：</span></span>
+<span class="line"><span>🤍 白帽（事实）：客观数据是什么？</span></span>
+<span class="line"><span>❤️ 红帽（情感）：直觉感受如何？</span></span>
+<span class="line"><span>🖤 黑帽（风险）：有什么问题/风险？</span></span>
+<span class="line"><span>💛 黄帽（收益）：有什么好处/机会？</span></span>
+<span class="line"><span>💚 绿帽（创意）：有什么新想法？</span></span>
+<span class="line"><span>💙 蓝帽（流程）：如何组织讨论？</span></span></code></pre>
+<h3 id="6-bab---故事营销版">6. BAB - 故事营销版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Before: [描述痛点/现状]</span></span>
+<span class="line"><span>After: [描述理想状态]</span></span>
+<span class="line"><span>Bridge: [你的解决方案如何实现转变]</span></span></code></pre>
+<h3 id="7-5w1h---全面分析版">7. 5W1H - 全面分析版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>请从以下维度全面分析[主题]：</span></span>
+<span class="line"><span>- Who: 涉及谁？</span></span>
+<span class="line"><span>- What: 是什么？</span></span>
+<span class="line"><span>- When: 什么时候？</span></span>
+<span class="line"><span>- Where: 在哪里？</span></span>
+<span class="line"><span>- Why: 为什么？</span></span>
+<span class="line"><span>- How: 如何实现？</span></span></code></pre>
+<h3 id="8-rice---优先级版">8. RICE - 优先级版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>请用 RICE 模型评估以下选项：</span></span>
+<span class="line"><span>| 选项 | Reach 覆盖 | Impact 影响 | Confidence 信心 | Effort 投入 | 得分 |</span></span></code></pre>
+<h3 id="9-eli5---简化解释版">9. ELI5 - 简化解释版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>请用小学生能理解的语言解释[复杂概念]。</span></span></code></pre>
+<h3 id="10-pee---论证版">10. PEE - 论证版</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>请用 PEE 结构论证[观点]：</span></span>
+<span class="line"><span>- Point（观点）：[核心论点]</span></span>
+<span class="line"><span>- Evidence（证据）：[支持证据]</span></span>
+<span class="line"><span>- Explanation（解释）：[为什么证据支持观点]</span></span></code></pre>
+<hr>
+<h2 id="框架组合策略">框架组合策略</h2>
+<blockquote>
+<p>复杂任务可以组合多个框架</p>
+</blockquote>
+<h3 id="组合模式一分析--决策">组合模式一：分析 + 决策</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. 5W1H 全面分析</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>2. Six Thinking Hats 多视角评估</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>3. RICE 优先级排序</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>4. SMART 目标设定</span></span></code></pre>
+<h3 id="组合模式二创意--迭代">组合模式二：创意 + 迭代</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. SCAMPER 创意发散</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>2. Pros and Cons 筛选</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>3. Chain of Destiny 迭代优化</span></span></code></pre>
+<h3 id="组合模式三问题--方案">组合模式三：问题 + 方案</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. 5W1H 问题定义</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>2. How Might We 机会转化</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>3. Tree of Thought 方案探索</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>4. Challenge-Solution-Benefit 方案呈现</span></span></code></pre>
+<hr>
+<h2 id="推论展开">推论展开</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>根节点：Prompt 框架 = 结构化模板 × 认知策略 × 任务匹配</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论1：没有「最好」的框架，只有「最匹配」的框架</span></span>
+<span class="line"><span>│   └─ 应用：根据任务类型 + 复杂度选择框架</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论2：框架可组合，复杂任务需要多框架协作</span></span>
+<span class="line"><span>│   └─ 应用：分析→决策→执行 的流程可用不同框架</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论3：框架的核心价值是「约束」，而非「模板」</span></span>
+<span class="line"><span>│   └─ 应用：理解框架背后的认知策略比记住格式更重要</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└─ 推论4：角色驱动是最通用的策略</span></span>
+<span class="line"><span>    └─ 应用：RTF/RISEN 可以应对大多数场景</span></span></code></pre>
+<hr>
+<h2 id="泛化模式">泛化模式</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原场景</th><th>迁移场景</th><th>如何应用</th></tr></thead><tbody><tr><td>Six Thinking Hats 用于决策</td><td>代码 Review</td><td>白帽看逻辑、黑帽看风险、绿帽看优化</td></tr><tr><td>SCAMPER 用于产品创新</td><td>改进 Prompt</td><td>替换指令词、合并上下文、反转角色</td></tr><tr><td>Chain of Thought 用于推理</td><td>Debug 问题</td><td>逐步追踪、显式推理、定位根因</td></tr><tr><td>BAB 用于营销文案</td><td>技术方案汇报</td><td>问题现状→理想状态→技术方案</td></tr></tbody></table>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 从 RTF 开始，将日常 Prompt 改写为角色-任务-格式结构</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用 Six Thinking Hats 分析一个实际决策问题</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用 SCAMPER 对现有功能做一次创新头脑风暴</li>
+<li class="task-list-item"><input type="checkbox" disabled> 建立个人框架速查表，记录常用场景的框架选择</li>
+<li class="task-list-item"><input type="checkbox" disabled> 尝试一次框架组合：5W1H → RICE → SMART</li>
+</ul>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>{留空，供后续补充}</p>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://juuzt.ai/knowledge-base/prompt-frameworks/">原文完整版</a> - 每个框架的详细使用指南</li>
+<li><a href="/blog/prompt-engineering/">Prompt 工程基础</a> - 本知识库的基础篇</li>
+<li><a href="https://platform.openai.com/docs/guides/prompt-engineering">OpenAI Prompt Engineering Guide</a> - OpenAI 官方指南</li>
+<li><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering">Anthropic Prompt Engineering</a> - Anthropic 官方指南</li>
+</ul>
+<hr>
+<h2 id="附录57-框架完整清单">附录：57 框架完整清单</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>框架名</th><th>核心要素</th><th>主要用途</th></tr></thead><tbody><tr><td>1</td><td>RACEF</td><td>Rephrase-Append-Contextualize-Examples-FollowUp</td><td>迭代改进</td></tr><tr><td>2</td><td>CRISPE</td><td>Clarity-Relevance-Iteration-Specificity-Parameters-Examples</td><td>平衡精确与创造</td></tr><tr><td>3</td><td>BAB</td><td>Before-After-Bridge</td><td>故事营销</td></tr><tr><td>4</td><td>Tree of Thought</td><td>多节点探索</td><td>复杂决策</td></tr><tr><td>5</td><td>RICE</td><td>Reach-Impact-Confidence-Effort</td><td>优先级排序</td></tr><tr><td>6</td><td>RELIC</td><td>Role-Emphasis-Limitation-Information-Challenge</td><td>约束任务</td></tr><tr><td>7</td><td>SCAMPER</td><td>7 种变换策略</td><td>创新改进</td></tr><tr><td>8</td><td>BLOG</td><td>Background-Logic-Outline-Goal</td><td>博客写作</td></tr><tr><td>9</td><td>Six Thinking Hats</td><td>6 种视角</td><td>多角度决策</td></tr><tr><td>10</td><td>CIDI</td><td>Context-Instructions-Details-Input</td><td>任务分解</td></tr><tr><td>11</td><td>SPEAR</td><td>Start-Provide-Explain-Ask-Rinse&#x26;Repeat</td><td>简洁高效</td></tr><tr><td>12</td><td>Few-shot</td><td>示例引导</td><td>格式学习</td></tr><tr><td>13</td><td>Zero-shot</td><td>纯指令</td><td>简单任务</td></tr><tr><td>14</td><td>FOCUS</td><td>核心聚焦</td><td>决策清晰</td></tr><tr><td>15</td><td>RACE</td><td>Reach-Act-Convert-Engage</td><td>营销沟通</td></tr><tr><td>16</td><td>Bloom’s Taxonomy</td><td>6 层认知</td><td>教学设计</td></tr><tr><td>17</td><td>Pros and Cons</td><td>利弊分析</td><td>方案对比</td></tr><tr><td>18</td><td>3Cs Model</td><td>Company-Customer-Competitor</td><td>商业分析</td></tr><tr><td>19</td><td>4S Method</td><td>Structure-Style-Substance-Speed</td><td>内容品控</td></tr><tr><td>20</td><td>APE</td><td>Audience-Purpose-Execution</td><td>目标导向</td></tr><tr><td>21</td><td>CAR/PAR/STAR</td><td>Context/Problem-Action-Result</td><td>行为面试</td></tr><tr><td>22</td><td>CARE</td><td>Compassion-Awareness-Response-Engagement</td><td>人文互动</td></tr><tr><td>23</td><td>ELI5</td><td>Explain Like I’m 5</td><td>简化解释</td></tr><tr><td>24</td><td>Challenge-Solution-Benefit</td><td>问题-方案-收益</td><td>方案提议</td></tr><tr><td>25</td><td>COAST</td><td>Challenge-Objective-Strategy-Tactics-Success</td><td>项目规划</td></tr><tr><td>26</td><td>Elicitation</td><td>信息启发</td><td>访谈研究</td></tr><tr><td>27</td><td>ERA</td><td>Engage-React-Act</td><td>动态互动</td></tr><tr><td>28</td><td>5W1H</td><td>Who-What-When-Where-Why-How</td><td>全面分析</td></tr><tr><td>29</td><td>ORID</td><td>Objective-Reflective-Interpretive-Decisional</td><td>引导对话</td></tr><tr><td>30</td><td>GOPA</td><td>Goals-Obstacles-Plans-Actions</td><td>目标达成</td></tr><tr><td>31</td><td>Hamburger</td><td>引言-正文-结论</td><td>通用写作</td></tr><tr><td>32</td><td>Help Me Understand</td><td>澄清框架</td><td>深度理解</td></tr><tr><td>33</td><td>How Might We</td><td>开放问题</td><td>设计思维</td></tr><tr><td>34</td><td>Imagine</td><td>未来设想</td><td>创意探索</td></tr><tr><td>35</td><td>PAUSE</td><td>Prepare-Assess-Uncover-Synthesize-Execute</td><td>反思决策</td></tr><tr><td>36</td><td>PEE</td><td>Point-Evidence-Explanation</td><td>论证结构</td></tr><tr><td>37</td><td>RISE</td><td>Reflect-Inquire-Suggest-Elevate</td><td>反馈改进</td></tr><tr><td>38</td><td>ROSES</td><td>Recognize-Observe-Strategize-Execute-Study</td><td>系统方法</td></tr><tr><td>39</td><td>SMART</td><td>Specific-Measurable-Achievable-Relevant-Time-bound</td><td>目标设定</td></tr><tr><td>40</td><td>Socratic Method</td><td>提问启发</td><td>批判思维</td></tr><tr><td>41</td><td>SPAR</td><td>Situation-Problem-Action-Result</td><td>案例叙事</td></tr><tr><td>42</td><td>TAG</td><td>Topic-Audience-Goal</td><td>定向内容</td></tr><tr><td>43</td><td>TQA</td><td>Thematic-Question-Answer</td><td>探究学习</td></tr><tr><td>44</td><td>TRACE</td><td>Topic-Reason-Audience-Counterargument-Evidence</td><td>说服论证</td></tr><tr><td>45</td><td>What If</td><td>假设探索</td><td>场景分析</td></tr><tr><td>46</td><td>PROMPT</td><td>Precision-Relevance-Objectivity-Method-Provenance-Timeliness</td><td>信息评估</td></tr><tr><td>47</td><td>RTF</td><td>Request-Task-Format</td><td>基础模板</td></tr><tr><td>48</td><td>Chain of Thought</td><td>逐步推理</td><td>复杂推理</td></tr><tr><td>49</td><td>RHODES</td><td>Role-Objective-Details-Examples-SenseCheck</td><td>创意项目</td></tr><tr><td>50</td><td>Chain of Destiny</td><td>迭代优化</td><td>高质量输出</td></tr><tr><td>51</td><td>Atomic Prompting</td><td>系统结构</td><td>AI 图像生成</td></tr><tr><td>52</td><td>RISEN</td><td>Role-Input-Steps-Expectation-Novelty</td><td>复杂任务</td></tr><tr><td>53</td><td>GRADE</td><td>Goal-Request-Action-Details-Example</td><td>目标导向</td></tr><tr><td>54</td><td>TRACI</td><td>Task-Role-Audience-Create-Intent</td><td>内容创作</td></tr><tr><td>55</td><td>RODES</td><td>Role-Objective-Details-Examples-SenseCheck</td><td>精确响应</td></tr><tr><td>56</td><td>SPARK</td><td>Situation-Problem-Aspiration-Result-Kismet</td><td>创意问题解决</td></tr><tr><td>57</td><td>RASCEF</td><td>Role-Action-Steps-Context-Examples-Format</td><td>全面模板</td></tr></tbody></table>
+<hr>
+<p><em>最后更新：2026-01-22</em></p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-22 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/prompt-repetition-improves-non-reasoning-llms" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Prompt Repetition 让非推理模型更聪明</div> </a> <a href="/blog/demis-hassabis-davos-interview" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Demis Hassabis 达沃斯访谈精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#框架分类体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>框架分类体系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别一角色驱动框架role-based" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别一：角色驱动框架（Role-Based）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别二推理增强框架reasoning-enhancement" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别二：推理增强框架（Reasoning Enhancement）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别三决策分析框架decision--analysis" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别三：决策分析框架（Decision &amp; Analysis）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别四内容创作框架content-creation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别四：内容创作框架（Content Creation）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别五问题解决框架problem-solving" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别五：问题解决框架（Problem Solving）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#类别六学习教育框架learning--education" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>类别六：学习教育框架（Learning &amp; Education）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#框架快速选择器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>框架快速选择器</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#按任务目标选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>按任务目标选择</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#按复杂度选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>按复杂度选择</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#高频框架速记卡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>高频框架速记卡</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-rtf---万能基础版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. RTF - 万能基础版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-risen---复杂任务版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. RISEN - 复杂任务版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-chain-of-thought---推理版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Chain of Thought - 推理版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-scamper---创新版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. SCAMPER - 创新版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-six-thinking-hats---多视角版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Six Thinking Hats - 多视角版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-bab---故事营销版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. BAB - 故事营销版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-5w1h---全面分析版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 5W1H - 全面分析版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-rice---优先级版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. RICE - 优先级版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#9-eli5---简化解释版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9. ELI5 - 简化解释版</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#10-pee---论证版" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10. PEE - 论证版</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#框架组合策略" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>框架组合策略</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#组合模式一分析--决策" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>组合模式一：分析 + 决策</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#组合模式二创意--迭代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>组合模式二：创意 + 迭代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#组合模式三问题--方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>组合模式三：问题 + 方案</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#附录57-框架完整清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>附录：57 框架完整清单</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

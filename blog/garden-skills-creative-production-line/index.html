@@ -1,0 +1,528 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**Garden Skills 的价值，不在于给 Agent 更多风格词，而在于把创作任务从一次性 prompt 改造成可验收、可返工、可迁移的生产线。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/garden-skills-creative-production-line/"><!-- Open Graph --><meta property="og:title" content="Garden Skills：把创作型 Agent 从提示词请求改造成生产线系统 - Peng Yu（于鹏）"><meta property="og:description" content="**Garden Skills 的价值，不在于给 Agent 更多风格词，而在于把创作任务从一次性 prompt 改造成可验收、可返工、可迁移的生产线。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/garden-skills-creative-production-line/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Garden Skills：把创作型 Agent 从提示词请求改造成生产线系统 - Peng Yu（于鹏）"><meta name="twitter:description" content="**Garden Skills 的价值，不在于给 Agent 更多风格词，而在于把创作任务从一次性 prompt 改造成可验收、可返工、可迁移的生产线。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Garden Skills：把创作型 Agent 从提示词请求改造成生产线系统 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-02</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Garden Skills：把创作型 Agent 从提示词请求改造成生产线系统 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **Garden Skills 的价值，不在于给 Agent 更多风格词，而在于把创作任务从一次性 prompt 改造成可验收、可返工、可迁移的生产线。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Garden Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ConardLi </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Web Video </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Web Design </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> GPT Image 2 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Knowledge Retrieval </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Creative Workflow </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#安装方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>安装方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#四个-skill-的使用入口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四个 Skill 的使用入口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我会怎么试用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我会怎么试用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目核验表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目核验表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1skill-的本质不是-prompt而是把任务变成状态机" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Skill 的本质不是 prompt，而是把任务变成状态机</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2创作类-skill-必须把审美转成可执行参数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：创作类 Skill 必须把“审美”转成可执行参数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3图像-skill-的关键不是风格词而是运行模式和结构化提示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：图像 Skill 的关键不是风格词，而是运行模式和结构化提示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4知识检索-skill-说明先学再处理比直接读文件更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：知识检索 Skill 说明“先学再处理”比“直接读文件”更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5skill-的好坏取决于返工接口是否足够清楚" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Skill 的好坏取决于“返工接口”是否足够清楚</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1复杂产物都要拆成计划层和执行层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：复杂产物都要拆成“计划层”和“执行层”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2第一个交付样板是风格锚点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：第一个交付样板是风格锚点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3skill-要有能力探测和降级路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Skill 要有能力探测和降级路径</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4references-是-skill-的长上下文分层不是垃圾抽屉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：references 是 Skill 的长上下文分层，不是垃圾抽屉</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么一组创作-skill-能拿到高传播" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么一组创作 Skill 能拿到高传播？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么网页做视频是合理工程选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么网页做视频是合理工程选择？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-web-design-engineer-不应该只被理解成风格模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 web-design-engineer 不应该只被理解成风格模板？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么图片-skill-必须先做模式检测" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么图片 Skill 必须先做模式检测？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5garden-skills-和-skillopt-是什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Garden Skills 和 SkillOpt 是什么关系？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我补充了原文哪些缺口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我补充了原文哪些缺口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我对原文判断的保留" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我对原文判断的保留</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#当前结论可信度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>当前结论可信度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>ConardLi 的 <code>garden-skills</code> 把视频、网页设计、图片生成、知识库检索拆成可复用 Skill</td></tr><tr><td>原文重点</td><td><code>web-video-presentation</code>、<code>web-design-engineer</code>、<code>gpt-image-2</code> 三个创作型 Skill</td></tr><tr><td>官方补充</td><td>GitHub README 当前列出 4 个 Skill，新增/包含 <code>kb-retriever</code> 本地知识库检索 Skill</td></tr><tr><td>项目状态</td><td>GitHub 页面显示约 6.9k stars、944 forks、MIT license、133 commits；这是 2026-06-02 打开页面时的快照</td></tr><tr><td>最小安装</td><td><code>npx skills add ConardLi/garden-skills</code>，或用单个 skill、Claude Code plugin、release zip、manual copy、submodule</td></tr><tr><td>核心洞见</td><td>好 Skill 不是漂亮提示词，而是把复杂创作任务拆成工作流、质量门禁、迭代接口和可执行脚手架</td></tr><tr><td>最值得学</td><td>它把审美、节奏、素材、模式选择、人类验收、运行环境探测都写成 Agent 可以执行的协议</td></tr><tr><td>主要风险</td><td>如果只复制模板、不执行 checkpoint、review 和自检，Skill 仍会退化成“长提示词合集”</td></tr></tbody></table>
+<p>一句话概括：<strong>Garden Skills 的价值，不在于给 Agent 更多风格词，而在于把创作任务从一次性 prompt 改造成可验收、可返工、可迁移的生产线。</strong></p>
+<p>原文里最有价值的一句话是：Skill 真正有价值的地方，不在提示词多漂亮，而在于把一套可重复稳定的方法交给 Agent。</p>
+<p>这句话可以再往下挖一层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>普通 prompt = 目标描述</span></span>
+<span class="line"><span>好 Skill = 目标描述 + 过程协议 + 质量标准 + 迭代接口 + 工具脚手架 + 验收门禁</span></span></code></pre>
+<p>Agent 默认接到的是“任务”。但视频、网页、图片、知识检索这类复杂产物需要的不是任务，而是一条生产线。</p>
+<h2 id="快速上手实践">快速上手实践</h2>
+<h3 id="安装方式">安装方式</h3>
+<p>官方 README 提供五种安装路径：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 安装全部 4 个 skills</span></span>
+<span class="line"><span style="color:#B392F0">npx</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> ConardLi/garden-skills</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 只安装一个</span></span>
+<span class="line"><span style="color:#B392F0">npx</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> ConardLi/garden-skills</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> web-design-engineer</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 全局安装</span></span>
+<span class="line"><span style="color:#B392F0">npx</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> ConardLi/garden-skills</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> gpt-image-2</span><span style="color:#79B8FF"> --global</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 指定目标 Agent</span></span>
+<span class="line"><span style="color:#B392F0">npx</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> ConardLi/garden-skills</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> kb-retriever</span><span style="color:#79B8FF"> -a</span><span style="color:#9ECBFF"> claude-code</span></span></code></pre>
+<p>如果要生产或 CI 固定版本，不应直接跟 <code>main</code>，而是用 release zip、tag-scoped URL 或 submodule pin 到具体 commit。</p>
+<h3 id="四个-skill-的使用入口">四个 Skill 的使用入口</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Skill</th><th>适用任务</th><th>第一动作</th><th>关键门禁</th></tr></thead><tbody><tr><td><code>web-video-presentation</code></td><td>文章、脚本、课程、产品 demo 转网页视频</td><td>生成 <code>script.md</code> + <code>outline.md</code></td><td>Plan checkpoint、第一章 anchor、音频 checkpoint</td></tr><tr><td><code>web-design-engineer</code></td><td>网页、dashboard、原型、视觉 artifact</td><td>先验证事实和设计上下文</td><td>设计系统声明、v0、全量实现、浏览器验证</td></tr><tr><td><code>gpt-image-2</code></td><td>海报、产品图、信息图、架构图、编辑图</td><td>先检测 Mode A/B/C</td><td>不假装出图成功，prompt 必须可复用</td></tr><tr><td><code>kb-retriever</code></td><td>本地知识库检索问答</td><td>先定位 <code>knowledge/</code> 或用户指定目录</td><td>PDF/Excel 必须先读处理 reference，最多 5 轮检索</td></tr></tbody></table>
+<h3 id="我会怎么试用">我会怎么试用</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>第 1 天：装 web-design-engineer，用一个真实 landing page 需求测试设计系统声明和浏览器验收</span></span>
+<span class="line"><span>第 2 天：装 gpt-image-2，只用 Advisor / Host-native 模式沉淀 5 个高质量 prompt</span></span>
+<span class="line"><span>第 3 天：装 web-video-presentation，把一篇文章做成 3 章网页视频，只验收第 1 章 anchor</span></span>
+<span class="line"><span>第 4 天：装 kb-retriever，用一个本地 docs/ 或 knowledge/ 目录测试分层索引检索</span></span>
+<span class="line"><span>第 5 天：回看失败点，把自己的偏好和审美门禁改成项目级 Skill</span></span></code></pre>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Garden Skills 的根节点命题是：创作型 Agent 的稳定性，不来自一次写对 prompt，而来自把创作过程工程化为可暂停、可检查、可局部返工的生产线。</strong></p>
+</blockquote>
+<p>可以压缩成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>稳定创作型 Skill</span></span>
+<span class="line"><span>= Workflow Decomposition</span></span>
+<span class="line"><span>+ Context Capture</span></span>
+<span class="line"><span>+ Style / Quality Rubric</span></span>
+<span class="line"><span>+ Checkpoint</span></span>
+<span class="line"><span>+ Runtime Detection</span></span>
+<span class="line"><span>+ Deterministic Scaffold</span></span>
+<span class="line"><span>+ Iteration Interface</span></span></code></pre>
+<p>原文列举的视频、网页、图片三个方向，其实分别对应复杂创作的三种典型不稳定性：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>视频不稳：节奏漂、画风漂、后半段崩</span></span>
+<span class="line"><span>网页不稳：AI 味重、层级松、风格套模板</span></span>
+<span class="line"><span>图片不稳：构图乱、尺寸错、主体关系不清、不可复用</span></span></code></pre>
+<p>Garden Skills 的解法不是让模型“更懂审美”，而是把审美判断前置成流程：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先确认任务类型</span></span>
+<span class="line"><span>再确定上下文</span></span>
+<span class="line"><span>再选择风格/主题/模板</span></span>
+<span class="line"><span>再做第一个可验收样板</span></span>
+<span class="line"><span>再分阶段推进</span></span>
+<span class="line"><span>每一阶段都有自检和返工接口</span></span></code></pre>
+<p>这也是为什么它比普通 prompt library 更值得研究。Prompt library 解决“怎么说”，Skill 解决“怎么做、何时停、怎么验收、失败怎么改”。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>普通提示词</th><th>Garden Skills 的做法</th></tr></thead><tbody><tr><td>输入</td><td>一句话需求</td><td>识别素材、目标、约束、运行环境</td></tr><tr><td>流程</td><td>让 Agent 自己发挥</td><td>显式 phase、checkpoint、开发模式</td></tr><tr><td>质量标准</td><td>“高级”“有设计感”</td><td>主题 token、反 AI 味规则、rubric、自检清单</td></tr><tr><td>产物结构</td><td>单次输出</td><td>文件夹、脚本、references、templates、assets</td></tr><tr><td>人类介入</td><td>最后看结果</td><td>关键节点确认稿子、outline、主题、素材、模式</td></tr><tr><td>迭代方式</td><td>“再好看一点”</td><td>指向章节、step、构图、模板、模式、素材层</td></tr><tr><td>可迁移性</td><td>复制 prompt</td><td>按 Agent Skills 规范打包，可跨 Claude Code、Cursor、Codex 等复用</td></tr><tr><td>可维护性</td><td>提示词越堆越厚</td><td>README、SKILL.md、references、scripts 分层维护</td></tr></tbody></table>
+<p>这套表示空间说明：Skill 的真正单位不是一段话，而是一个可被 Agent 激活的“小型操作系统”。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["User Intent&#x3C;br/>文章 / 页面 / 图片 / 知识问题"] --> B["Skill Trigger&#x3C;br/>description 命中任务"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["Context Capture&#x3C;br/>素材 / 约束 / 运行环境"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["Plan / Design Decision&#x3C;br/>稿子 / outline / style / mode"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["Checkpoint&#x3C;br/>人类确认方向"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["Scaffold / Templates / Scripts&#x3C;br/>工程化产物"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["Self-check&#x3C;br/>rubric / browser / prompt / retrieval evidence"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H["Iteration Interface&#x3C;br/>局部返工"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> I["Reusable Asset&#x3C;br/>Skill / prompt / template / project pattern"]</span></span></code></pre>
+<h2 id="项目核验表">项目核验表</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>官方可确认信息</th><th>原文口径</th><th>我的判断</th></tr></thead><tbody><tr><td><code>garden-skills</code></td><td>README 称其是 production-ready Agent Skills collection，支持 Claude Code、Cursor、Codex 等；当前列 4 个 Skill</td><td>文章称接近 7K Star，并重点讲 3 个 Skill</td><td>Star 数基本吻合；原文遗漏了 <code>kb-retriever</code> 这一类知识检索 Skill</td></tr><tr><td><code>web-video-presentation</code></td><td>README：Vite + React + TS，固定 16:9 stage，23 个主题，pluggable TTS；SKILL.md 有 script/outline/first chapter checkpoint</td><td>文章强调把文章做成网页视频、减少长视频抽卡和画风漂移</td><td>这是“视频生产线 Skill”，核心不是网页，而是节奏和 checkpoint</td></tr><tr><td><code>web-design-engineer</code></td><td>README：六步流程、25 个 style recipes、反 cliché、CSS tokens、<code>oklch()</code>、container queries、reduced motion</td><td>文章强调对抗 AI 味、让 Agent 像专业设计师</td><td>这是“审美决策 Skill”，最值钱的是把模糊审美拆成设计系统</td></tr><tr><td><code>gpt-image-2</code></td><td>README：三种 runtime mode、18 类/79 模板；SKILL.md frontmatter 写 80+ 模板，属于版本口径差异</td><td>文章强调三种模式、本地/宿主/顾问可降级</td><td>这是“图像 prompt 工程 Skill”，强点是环境自适应和 prompt 可复用</td></tr><tr><td><code>kb-retriever</code></td><td>README：分层 <code>data_structure.md</code>、PDF/Excel learn-before-process、最多 5 轮渐进检索</td><td>原文未讲</td><td>它补上了 Garden Skills 从内容生产到知识检索的第四块能力</td></tr><tr><td>Agent Skills 规范</td><td>官方规范称 Skill 是 <code>SKILL.md</code> + scripts/references/assets 的轻量文件夹，并通过 progressive disclosure 按需加载</td><td>原文隐含但未展开</td><td>Garden Skills 正是把这个开放格式用于创作生产线的案例</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1skill-的本质不是-prompt而是把任务变成状态机">推论 1：Skill 的本质不是 prompt，而是把任务变成状态机</h3>
+<p>普通 prompt 是一句目标。Skill 是一组状态转换：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>输入素材 -> 生成计划 -> 人类确认 -> 生成第一版 -> 自检 -> 局部返工 -> 交付</span></span></code></pre>
+<p><code>web-video-presentation</code> 最能说明这一点。它不是“帮我做视频”的提示词，而是强制把文章变成 <code>script.md</code>、<code>outline.md</code>、章节实现、<code>narrations.ts</code> 和可选音频。更关键的是，它要求在 Plan checkpoint 同时确认稿子、outline、主题、素材、开发模式；第 1 章必须主线程做成 anchor 并让用户验收。</p>
+<p>这套协议解决的是长任务里最常见的失败：方向早就错了，Agent 却跑到最后才让人看。</p>
+<h3 id="推论-2创作类-skill-必须把审美转成可执行参数">推论 2：创作类 Skill 必须把“审美”转成可执行参数</h3>
+<p>网页设计失败，往往不是因为 Agent 不知道“高级感”这个词，而是因为它没有被迫回答：</p>
+<ul>
+<li>这个页面是 SaaS、品牌、dashboard 还是活动页？</li>
+<li>观众是谁，阅读距离是多少？</li>
+<li>字体、间距、圆角、阴影和动效如何形成系统？</li>
+<li>哪些套路必须禁用？</li>
+<li>浏览器里看起来是否真的成立？</li>
+</ul>
+<p><code>web-design-engineer</code> 的价值就在这里。它把“好看”拆成设计上下文、风格 recipe、设计系统声明、v0、完整实现和验证。它不让 Agent 直接写代码，而是先把视觉判断写下来，让后续实现有依据。</p>
+<h3 id="推论-3图像-skill-的关键不是风格词而是运行模式和结构化提示">推论 3：图像 Skill 的关键不是风格词，而是运行模式和结构化提示</h3>
+<p>图片生成最容易出现两个隐性失败：</p>
+<ol>
+<li>以为当前环境能出图，但其实没有 API key 或图像工具。</li>
+<li>prompt 只有风格形容词，缺少主体关系、构图、文字、尺寸、留白和编辑空间。</li>
+</ol>
+<p><code>gpt-image-2</code> 的第一步是检测 Mode A/B/C，这一点很工程化。它承认不同 Agent 环境不同：有的能本地调 API，有的只能调用宿主图像工具，有的只能输出 prompt。好的 Skill 不假装所有环境都一样，而是把降级路径写清楚。</p>
+<p>这对我们写任何工具型 Skill 都很重要：先检测能力，再决定动作。不要让 Agent 在不存在的工具上空转。</p>
+<h3 id="推论-4知识检索-skill-说明先学再处理比直接读文件更重要">推论 4：知识检索 Skill 说明“先学再处理”比“直接读文件”更重要</h3>
+<p><code>kb-retriever</code> 不在原文重点里，但值得补上。它强调：</p>
+<ul>
+<li>先找 <code>knowledge/</code> 或用户指定知识库根目录。</li>
+<li>先读分层 <code>data_structure.md</code>，不要直接全局搜索。</li>
+<li>PDF/Excel 先读对应 reference，再用 <code>pdftotext</code>、<code>pdfplumber</code>、<code>pandas</code> 处理。</li>
+<li>最多 5 轮迭代检索，答案要带来源和不确定性。</li>
+</ul>
+<p>这和创作类 Skill 是同一个模式：不要让 Agent 凭直觉乱跑，要让它先进入正确的工作流。</p>
+<h3 id="推论-5skill-的好坏取决于返工接口是否足够清楚">推论 5：Skill 的好坏取决于“返工接口”是否足够清楚</h3>
+<p>原文说“不满意时该反馈什么，Agent 知道该改哪一层”。这是整篇最关键的实战点。</p>
+<p>很多 AI 任务失败不是因为第一次不好，而是因为第二轮反馈无法定位：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>太普通了 -> 不知道改视觉、文案还是结构</span></span>
+<span class="line"><span>太乱了 -> 不知道改信息密度、布局还是节奏</span></span>
+<span class="line"><span>不够高级 -> 不知道改字体、留白、素材还是品牌识别</span></span></code></pre>
+<p>好 Skill 会把反馈通道拆细：</p>
+<ul>
+<li>视频：第几章、第几步、节奏、信息密度、转场、旁白。</li>
+<li>网页：产品类型、风格 recipe、组件密度、交互细节、响应式。</li>
+<li>图片：主体、关系、构图、材质、光线、文字、尺寸、编辑区域。</li>
+<li>检索：关键词、目录分支、文件类型、证据来源、是否足够回答。</li>
+</ul>
+<p>因此 Skill 的核心设计问题是：用户下一轮会怎么挑刺？Agent 是否知道该改哪一层？</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1复杂产物都要拆成计划层和执行层">模式 1：复杂产物都要拆成“计划层”和“执行层”</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>计划层：script / outline / design decisions / prompt fields / retrieval candidates</span></span>
+<span class="line"><span>执行层：chapter code / CSS / image call / file extraction / final answer</span></span></code></pre>
+<p>计划层应该让人能低成本纠偏，执行层才是 Agent 大量劳动的地方。越复杂的任务，越不能跳过计划层。</p>
+<h3 id="模式-2第一个交付样板是风格锚点">模式 2：第一个交付样板是风格锚点</h3>
+<p><code>web-video-presentation</code> 的第 1 章 anchor 很值得迁移。任何多章节、多页面、多图、多模块任务，都应该先做一个完整样板，让用户验收真实质量，而不是验收抽象大纲。</p>
+<p>适用场景：</p>
+<ul>
+<li>先做一个 dashboard 页面，再扩到全后台。</li>
+<li>先做一张图的完整风格，再批量生成系列图。</li>
+<li>先做一个章节视频，再做全片。</li>
+<li>先处理一个 PDF/Excel 文件，再扩到整个知识库。</li>
+</ul>
+<h3 id="模式-3skill-要有能力探测和降级路径">模式 3：Skill 要有能力探测和降级路径</h3>
+<p><code>gpt-image-2</code> 的 Mode A/B/C 是好模式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>能力充足：端到端执行</span></span>
+<span class="line"><span>能力部分可用：交给宿主工具</span></span>
+<span class="line"><span>能力不足：退化为顾问输出</span></span></code></pre>
+<p>很多 Skill 都应该照这个设计：</p>
+<ul>
+<li>有浏览器就跑视觉验收，没有就给静态检查清单。</li>
+<li>有 API key 就执行，有缺口就生成可执行请求。</li>
+<li>有本地依赖就跑脚本，没有就输出安装和降级步骤。</li>
+</ul>
+<h3 id="模式-4references-是-skill-的长上下文分层不是垃圾抽屉">模式 4：references 是 Skill 的长上下文分层，不是垃圾抽屉</h3>
+<p>Agent Skills 官方规范强调 progressive disclosure：启动时只看 name/description，命中后读 <code>SKILL.md</code>，需要时再读 references、scripts、assets。</p>
+<p>Garden Skills 的结构符合这个模式。长规则不是全塞进 <code>SKILL.md</code>，而是把主题、模板、自检、脚手架、TTS、PDF/Excel 方法放在对应目录。这样既节省上下文，又让维护边界清楚。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th></tr></thead><tbody><tr><td>Agent Skill</td><td>由 <code>SKILL.md</code> 触发，携带 instructions、references、scripts、assets 的可移植能力包</td></tr><tr><td>Progressive Disclosure</td><td>Agent 先只加载名称和描述，任务命中后再逐步读取完整说明和附属文件</td></tr><tr><td>Production Line Skill</td><td>把复杂任务拆成阶段、产物、验收和返工接口的 Skill</td></tr><tr><td>Checkpoint</td><td>Agent 必须停下来让人确认的节点，用来降低长任务返工成本</td></tr><tr><td>Style Recipe</td><td>把审美方向变成可执行设计参数和反模式</td></tr><tr><td>Runtime Mode Detection</td><td>执行前先判断当前环境能做到什么，再选择本地执行、宿主委托或顾问模式</td></tr><tr><td>Skill Scaffold</td><td>随 Skill 提供的项目模板、脚本和目录结构，让 Agent 少猜多执行</td></tr><tr><td>Iteration Interface</td><td>用户不满意时可以定位到具体层级的反馈通道</td></tr><tr><td>Anti-AI Taste</td><td>识别并约束 AI 常见视觉套路，如泛滥渐变、玻璃卡片、松散信息层级</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么一组创作-skill-能拿到高传播">问题 1：为什么一组创作 Skill 能拿到高传播？</h3>
+<p>因为它解决的是“真实任务中的不稳定”，而不是展示 demo。视频、网页、图片都属于高主观、高多步、强审美任务，单 prompt 成功率天然不稳定。用户愿意传播，是因为 Skill 把不稳定的地方显性化了：哪里要定方向，哪里要验收，哪里能局部返工。</p>
+<h3 id="问题-2为什么网页做视频是合理工程选择">问题 2：为什么网页做视频是合理工程选择？</h3>
+<p>长 AI 视频的最大问题是随机性和不可局部修复。网页把视频拆成可控对象：章节、step、旁白、组件、动效、主题、录屏。它牺牲了模型端到端生成视频的“魔法感”，换来了工程可控性。</p>
+<h3 id="问题-3为什么-web-design-engineer-不应该只被理解成风格模板">问题 3：为什么 web-design-engineer 不应该只被理解成风格模板？</h3>
+<p>25 套 recipe 是显眼部分，但更重要的是它强制先理解产品、受众、设计上下文和系统参数。模板只是给 Agent 一个审美坐标，真正的质量来自“上下文 -> 设计系统 -> 实现 -> 验证”的流程。</p>
+<h3 id="问题-4为什么图片-skill-必须先做模式检测">问题 4：为什么图片 Skill 必须先做模式检测？</h3>
+<p>因为图像生成高度依赖宿主环境。有些 Agent 有内置图像工具，有些只有 API，有些什么都没有。没有模式检测，Agent 很容易编造“已生成”或尝试必失败的脚本。模式检测把失败从执行后暴露改成执行前分流。</p>
+<h3 id="问题-5garden-skills-和-skillopt-是什么关系">问题 5：Garden Skills 和 SkillOpt 是什么关系？</h3>
+<p>Garden Skills 是“手工设计的高质量生产线 Skill”；SkillOpt 是“用轨迹和验证门禁优化 Skill”的方法。前者回答如何把专家流程写进 Skill，后者回答如何证明这些流程越改越好。未来两者可以结合：先手工构建生产线，再用真实任务轨迹优化 checkpoint、rubric 和反模式。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>Skill 越好，越不急着直接执行。</strong> 它会先问、先规划、先确认，而不是马上产出。</li>
+<li><strong>创作型 Agent 最需要工程纪律。</strong> 主观任务不是不能工程化，而是更需要把审美和节奏显性化。</li>
+<li><strong>模板不是为了限制创意，而是为了减少低级随机性。</strong> 好模板保底，留白让 Agent 做内容驱动设计。</li>
+<li><strong>第一版完整样板比完整大纲更重要。</strong> 用户需要看到真实质感，才能给有效反馈。</li>
+<li><strong>能降级的 Skill 更可靠。</strong> 不同环境能力不同，承认差异比假装端到端更工程化。</li>
+<li><strong>知识检索和视觉创作共享同一个底层模式。</strong> 都是先定位结构，再局部执行，再给证据或可验收产物。</li>
+<li><strong>Skill 的边界由 description 决定。</strong> 描述写不好，Agent 触发时机就会错，后面再复杂也没用。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>先安装 <code>web-design-engineer</code>，用一个真实项目页面测试设计系统声明是否能减少 AI 味。</li>
+<li>给自己的前端设计需求准备“产品类型、受众、视觉锚点、禁用套路”四字段模板。</li>
+<li>用 <code>gpt-image-2</code> 的三模式思路改造自己的图像工作流：先探测环境，再决定执行方式。</li>
+<li>把常用图片需求拆成主体、关系、构图、文字、尺寸、后续编辑空间六项。</li>
+<li>用 <code>web-video-presentation</code> 试做一篇文章的 3 章版本，先验收第 1 章 anchor，不要一次跑完全片。</li>
+<li>把自己最常用的视频风格沉淀成主题 token 和章节自检表。</li>
+<li>给本地知识库加 <code>data_structure.md</code>，让 <code>kb-retriever</code> 这类 Skill 能沿目录索引检索。</li>
+<li>写自己的 Skill 时不要只写 <code>SKILL.md</code>，把长规则拆进 <code>references/</code>，把可执行动作放进 <code>scripts/</code>。</li>
+<li>为每个 Skill 设计至少一个“能力不足时怎么办”的降级路径。</li>
+<li>记录每次使用失败的具体层级：触发错误、上下文不足、计划错误、执行跑偏、验收缺失，再反向修改 Skill。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+<ul>
+<li><a href="/blog/skillopt-self-evolving-agent-skills">SkillOpt：把 Agent Skill 从手写提示词训练成可验证资产</a>：互补关系。Garden Skills 是高质量人工设计，SkillOpt 是评测驱动优化。</li>
+<li><a href="/blog/codex-frontend-design-engineering">Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环</a>：应用关系。<code>web-design-engineer</code> 可以作为前端设计闭环的审美和流程层。</li>
+<li><a href="/blog/scripted-skill-token-saving-workflow">脚本型 Skill：把固定 Agent 工作流 Token 降低 90%</a>：深化关系。Garden Skills 的 scripts/templates 就是把重复动作从上下文迁到文件系统。</li>
+<li><a href="/blog/matt-pocock-skills-engineering-workflows">Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流</a>：对照关系。Matt Pocock 偏工程研发纪律，Garden Skills 偏创作生产线纪律。</li>
+<li><a href="/blog/frontend-design-skill">Frontend Design Skill - Anthropic 官方对抗 AI Slop 的设计方法论</a>：同源关系。<code>web-design-engineer</code> 对抗 AI 味的方向和 Anthropic 设计类 Skill 一脉相承。</li>
+</ul>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>Skill 的价值不在提示词漂亮，而在流程稳定。</p>
+</blockquote>
+<blockquote>
+<p>复杂产物需要的不是一个任务，而是一条生产线。</p>
+</blockquote>
+<blockquote>
+<p>Agent 最怕“方向错了还跑完全程”，checkpoint 就是长任务的刹车。</p>
+</blockquote>
+<blockquote>
+<p>网页做视频的本质，是把随机生成改成工程控制。</p>
+</blockquote>
+<blockquote>
+<p>设计感不是风格词堆出来的，而是产品上下文、视觉系统和细节验收共同长出来的。</p>
+</blockquote>
+<blockquote>
+<p>好的图片 prompt 不让模型猜主体、关系、构图、文字和留白。</p>
+</blockquote>
+<blockquote>
+<p>能力探测是工具型 Skill 的第一道质量门。</p>
+</blockquote>
+<blockquote>
+<p>references 不是上下文垃圾桶，而是 Skill 的分层外存。</p>
+</blockquote>
+<blockquote>
+<p>第一章 anchor 不是样例，而是整条生产线的风格校准。</p>
+</blockquote>
+<blockquote>
+<p>Skill 写作的终点不是“说明更长”，而是“返工更准”。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>ConardLi: <a href="https://github.com/ConardLi/garden-skills">garden-skills GitHub</a></li>
+<li>Garden Skills: <a href="https://github.com/ConardLi/garden-skills/tree/main/skills/web-video-presentation">web-video-presentation</a></li>
+<li>Garden Skills: <a href="https://github.com/ConardLi/garden-skills/tree/main/skills/web-design-engineer">web-design-engineer</a></li>
+<li>Garden Skills: <a href="https://github.com/ConardLi/garden-skills/tree/main/skills/gpt-image-2">gpt-image-2</a></li>
+<li>Garden Skills: <a href="https://github.com/ConardLi/garden-skills/tree/main/skills/kb-retriever">kb-retriever</a></li>
+<li>在线预览: <a href="https://mmh1.top/#/ai-application/web-video-presentation">web-video-presentation</a></li>
+<li>在线预览: <a href="https://mmh1.top/#/ai-application/web-design-engineer">web-design-engineer</a></li>
+<li>在线体验: <a href="https://gpt-image2.mmh1.top/">gpt-image-2</a></li>
+<li>Agent Skills: <a href="https://agentskills.io/">official overview</a></li>
+<li>Anthropic: <a href="https://github.com/anthropics/skills">skills reference repository</a></li>
+<li>Claude Help Center: <a href="https://support.claude.com/en/articles/12512176-what-are-skills">What are skills?</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+<h3 id="我补充了原文哪些缺口">我补充了原文哪些缺口</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>缺口</th><th>补充</th></tr></thead><tbody><tr><td>原文只讲 3 个 Skill</td><td>官方 README 当前列 4 个 Skill，补入 <code>kb-retriever</code></td></tr><tr><td>主要从传播和效果讲价值</td><td>抽象为“生产线 Skill”的工程结构</td></tr><tr><td>对 Skill 规范没有展开</td><td>补充 Agent Skills 的文件夹结构、progressive disclosure、description contract</td></tr><tr><td>对安装和版本固定讲得少</td><td>补充 npx、plugin、release zip、manual copy、submodule 五种路径</td></tr><tr><td>对失败模式讲得不够系统</td><td>补充触发、上下文、计划、执行、验收、降级六类失败</td></tr></tbody></table>
+<h3 id="我对原文判断的保留">我对原文判断的保留</h3>
+<ul>
+<li>“接近 7K Star”与 GitHub 当前页面显示的 6.9k stars 基本一致，但这是会变化的快照。</li>
+<li>文中模型效果经验，例如偏好某个强模型，属于作者实测口径，不等于官方兼容性承诺。</li>
+<li>在线体验站可用于感受主题，但真正是否适合生产，还要看本地安装后的脚本、依赖、输出稳定性和版权素材边界。</li>
+<li><code>gpt-image-2</code> 的模板数量在 README 与 SKILL.md 中有 79/80+ 的口径差异，合理理解为版本更新中的近似数量。</li>
+</ul>
+<h3 id="当前结论可信度">当前结论可信度</h3>
+<p>中高。项目结构、Skill 数量、安装方式、主题/模板/运行模式等来自 GitHub README 与 SKILL.md；原文中的使用体验和模型选择来自作者文章口径；Star/fork 数是 2026-06-02 打开 GitHub 页面时的快照，后续会变化。</p>
+<h2 id="我的判断">我的判断</h2>
+<p>Garden Skills 值得关注，是因为它把 Skill 从“提示词资产”推进到了“创作生产线资产”。</p>
+<p>它的三个创作型 Skill 分别对应三类高价值工作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>web-video-presentation：把内容节奏工程化</span></span>
+<span class="line"><span>web-design-engineer：把审美判断工程化</span></span>
+<span class="line"><span>gpt-image-2：把图像 prompt 和运行环境工程化</span></span></code></pre>
+<p>再加上 <code>kb-retriever</code>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>kb-retriever：把知识检索工程化</span></span></code></pre>
+<p>四者合在一起，说明一个更大的趋势：真正能留下来的 Skill，不会只是“某个领域的最佳 prompt”，而会越来越像一个小型项目模板，里面有说明、参考资料、脚本、主题、检查表、降级路径和验收协议。</p>
+<p>对我们自己写 Skill 的启发很直接：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要问：这段提示词够不够强？</span></span>
+<span class="line"><span>要问：它有没有流程、门禁、返工接口、执行脚本和失败降级？</span></span></code></pre>
+<p>这才是 Skill 从玩具走向生产的分水岭。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-02 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/ai-native-organization-center" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 组织 Center：人 + Agent 混合团队的协作中枢三层架构</div> </a> <a href="/blog/claude-code-ai-native-engineering-org-principles" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude Code 团队内部工作原则：AI 原生工程组织的瓶颈迁移</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#安装方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>安装方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#四个-skill-的使用入口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四个 Skill 的使用入口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我会怎么试用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我会怎么试用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目核验表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目核验表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1skill-的本质不是-prompt而是把任务变成状态机" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Skill 的本质不是 prompt，而是把任务变成状态机</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2创作类-skill-必须把审美转成可执行参数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：创作类 Skill 必须把“审美”转成可执行参数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3图像-skill-的关键不是风格词而是运行模式和结构化提示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：图像 Skill 的关键不是风格词，而是运行模式和结构化提示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4知识检索-skill-说明先学再处理比直接读文件更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：知识检索 Skill 说明“先学再处理”比“直接读文件”更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5skill-的好坏取决于返工接口是否足够清楚" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Skill 的好坏取决于“返工接口”是否足够清楚</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1复杂产物都要拆成计划层和执行层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：复杂产物都要拆成“计划层”和“执行层”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2第一个交付样板是风格锚点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：第一个交付样板是风格锚点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3skill-要有能力探测和降级路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Skill 要有能力探测和降级路径</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4references-是-skill-的长上下文分层不是垃圾抽屉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：references 是 Skill 的长上下文分层，不是垃圾抽屉</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么一组创作-skill-能拿到高传播" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么一组创作 Skill 能拿到高传播？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么网页做视频是合理工程选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么网页做视频是合理工程选择？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-web-design-engineer-不应该只被理解成风格模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 web-design-engineer 不应该只被理解成风格模板？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么图片-skill-必须先做模式检测" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么图片 Skill 必须先做模式检测？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5garden-skills-和-skillopt-是什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Garden Skills 和 SkillOpt 是什么关系？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我补充了原文哪些缺口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我补充了原文哪些缺口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我对原文判断的保留" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我对原文判断的保留</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#当前结论可信度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>当前结论可信度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

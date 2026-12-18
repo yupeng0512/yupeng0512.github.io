@@ -1,0 +1,682 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **DSPy 把 LLM 应用从“手写提示词”改造成“可声明、可组合、可评测、可优化的语言模型程序”：Signature 是接口，Module 是执行策略，Metric 是目标函数，Optimizer 是编译器。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/dspy-programming-not-prompting-lm-programs/"><!-- Open Graph --><meta property="og:title" content="DSPy：把 Prompt 工程升级为可编译、可优化的语言模型程序 - Peng Yu（于鹏）"><meta property="og:description" content="> **DSPy 把 LLM 应用从“手写提示词”改造成“可声明、可组合、可评测、可优化的语言模型程序”：Signature 是接口，Module 是执行策略，Metric 是目标函数，Optimizer 是编译器。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/dspy-programming-not-prompting-lm-programs/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="DSPy：把 Prompt 工程升级为可编译、可优化的语言模型程序 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **DSPy 把 LLM 应用从“手写提示词”改造成“可声明、可组合、可评测、可优化的语言模型程序”：Signature 是接口，Module 是执行策略，Metric 是目标函数，Optimizer 是编译器。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>DSPy：把 Prompt 工程升级为可编译、可优化的语言模型程序 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-24</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> DSPy：把 Prompt 工程升级为可编译、可优化的语言模型程序 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **DSPy 把 LLM 应用从“手写提示词”改造成“可声明、可组合、可评测、可优化的语言模型程序”：Signature 是接口，Module 是执行策略，Metric 是目标函数，Optimizer 是编译器。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> DSPy </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LM Programs </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Prompt Optimization </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Signature </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Module </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Metric </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Optimizer </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> GEPA </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-安装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 安装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-配置模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 配置模型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-从最小-signature-开始" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 从最小 Signature 开始</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-换-module不换接口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 换 Module，不换接口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-用工具做-react-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 用工具做 ReAct Agent</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-定义-metric" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 定义 Metric</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-编译优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 编译优化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-保存和加载" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 保存和加载</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1prompt-工程会退化成编译器输入设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Prompt 工程会退化成“编译器输入设计”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2signature-是-lm-程序的接口层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Signature 是 LM 程序的接口层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3module-把怎么推理从任务是什么里拆出来" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Module 把“怎么推理”从“任务是什么”里拆出来</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4metric-是-dspy-的灵魂也是最大风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Metric 是 DSPy 的灵魂，也是最大风险</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5optimizer-让小模型和新模型都进入可比较空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Optimizer 让小模型和新模型都进入可比较空间</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6dspy-更适合重复可评测可组合的任务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：DSPy 更适合“重复、可评测、可组合”的任务</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1把自然语言-sop-改造成可优化程序" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：把自然语言 SOP 改造成可优化程序</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2把-rag-从检索--大-prompt改造成多阶段-pipeline" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：把 RAG 从“检索 + 大 prompt”改造成多阶段 pipeline</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3把-agent-行为从提示词人格改造成-metric-驱动" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：把 Agent 行为从“提示词人格”改造成 metric 驱动</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4把模型迁移做成重复实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：把模型迁移做成重复实验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#signature" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Signature</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#module" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Module</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#metric" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Metric</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#optimizer--teleprompter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Optimizer / Teleprompter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#adapter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Adapter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#example--prediction" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Example / Prediction</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么说-dspy-的核心不是自动写-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么说 DSPy 的核心不是“自动写 prompt”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-signature-的字段命名会影响输出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 Signature 的字段命名会影响输出？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-metric-比-optimizer-更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 metric 比 optimizer 更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-dspy-对-rag-特别有价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 DSPy 对 RAG 特别有价值？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5dspy-和-agent-harness-有什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：DSPy 和 Agent Harness 有什么关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么-dspy-不应该替代产品判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么 DSPy 不应该替代产品判断？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7为什么说-dspy-是可迁移-prompt-工程的一种答案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：为什么说 DSPy 是“可迁移 prompt 工程”的一种答案？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考事实快照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考事实快照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#学习总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>学习总结</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/agent-architecture/2026-06-24-dspy-programming-not-prompting-lm-programs.assets/mindmap.png" alt="DSPy 核心脑图：把 Prompt 工程升级为 Signature、Module、Metric、Optimizer 和 Data 共同驱动的可编译 LM 程序"></p>
+<p>这张图的读法：中心不是“更会写 prompt”，而是“可编译 LM 程序”。外围六个节点对应 DSPy 的长期资产：任务接口、推理模块、评价指标、优化器、数据闭环和部署工件。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>项目</td><td><a href="https://github.com/stanfordnlp/dspy">stanfordnlp/dspy</a></td></tr><tr><td>官方定位</td><td>Programming, not prompting foundation models；用 Python 声明语言模型程序，并自动优化 prompt / demonstrations / weights</td></tr><tr><td>当前快照</td><td>默认分支 <code>main</code>；MIT；Python；GitHub 约 35.3K stars / 3K forks；最新 release <code>3.2.1</code> 发布于 2026-05-05；<code>main</code> 版本号 <code>3.3.0b1</code></td></tr><tr><td>适用场景</td><td>RAG、多跳问答、分类、信息抽取、工具调用 Agent、评测驱动的 LM 应用、需要跨模型迁移和持续优化的 AI 系统</td></tr><tr><td>不适合场景</td><td>一次性闲聊、没有可验证目标的创意输出、没有样本也没有 metric 的“靠感觉调 prompt”</td></tr><tr><td>我最看重的洞见</td><td>DSPy 的本质不是帮人写 prompt，而是把 prompt 变成编译产物：人负责定义程序接口、模块拓扑、训练样本和好坏标准，系统负责搜索更优实现</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>DSPy 把 LLM 应用从“手写提示词”改造成“可声明、可组合、可评测、可优化的语言模型程序”：Signature 是接口，Module 是执行策略，Metric 是目标函数，Optimizer 是编译器。</strong></p>
+</blockquote>
+<p>可以压缩成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>LM Program</span></span>
+<span class="line"><span>= Signature</span></span>
+<span class="line"><span>+ Module Graph</span></span>
+<span class="line"><span>+ Metric</span></span>
+<span class="line"><span>+ Optimizer</span></span>
+<span class="line"><span>+ Train / Val Examples</span></span>
+<span class="line"><span>+ Runtime LM / Tools / Retriever</span></span></code></pre>
+<h2 id="官方校准">官方校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>事实</th><th>当前核对结果</th><th>怎么理解</th></tr></thead><tbody><tr><td>DSPy 是什么</td><td>官方 README 定义为 programming rather than prompting language models，用于快速迭代模块化 AI 系统，并优化 prompts 与 weights</td><td>它不是 prompt 模板库，而是 LM 程序框架</td></tr><tr><td>名称含义</td><td>官方 README 写明 DSPy = Declarative Self-improving Python</td><td>“Declarative” 是声明任务和结构，“Self-improving” 是用优化器改进程序</td></tr><tr><td>安装方式</td><td><code>pip install dspy</code>；安装 main 可用 <code>pip install git+https://github.com/stanfordnlp/dspy.git</code></td><td>普通使用走 PyPI，研究或跟进新特性才追 main</td></tr><tr><td>Python 版本</td><td><code>pyproject.toml</code> 要求 <code>>=3.10, &#x3C;3.15</code></td><td>生产项目要留意 Python 版本上限</td></tr><tr><td>核心依赖</td><td><code>openai</code>、<code>litellm</code>、<code>pydantic</code>、<code>diskcache</code>、<code>json-repair</code>、<code>gepa[dspy]</code> 等</td><td>LiteLLM 是多模型入口，GEPA 已进入主依赖</td></tr><tr><td>公开导出</td><td><code>dspy.__init__</code> 导出 <code>predict</code>、<code>signatures</code>、<code>teleprompt</code>、<code>evaluate</code>、<code>clients</code>、<code>adapters</code>、<code>retrievers</code> 等</td><td>架构上围绕“程序、接口、优化、评测、模型适配”展开</td></tr><tr><td>Module 层</td><td>源码包含 <code>predict.py</code>、<code>chain_of_thought.py</code>、<code>react.py</code>、<code>program_of_thought.py</code>、<code>parallel.py</code>、<code>code_act.py</code> 等</td><td>同一个 Signature 可以换不同推理策略</td></tr><tr><td>Optimizer 层</td><td>源码包含 <code>gepa</code>、<code>mipro_optimizer_v2.py</code>、<code>bootstrap.py</code>、<code>bootstrap_finetune.py</code>、<code>simba.py</code>、<code>grpo.py</code> 等</td><td>DSPy 的中心能力是优化 LM 程序，而不是只包装调用</td></tr><tr><td>官方教程主线</td><td><code>Program, don't prompt</code> 教程强调结构化输入输出、多步程序、Agent、工具函数、metric、optimizer、保存加载</td><td>这就是学习 DSPy 的最短路径</td></tr><tr><td>论文根基</td><td>ICLR 2024 论文题名为 “Compiling Declarative Language Model Calls into Self-Improving Pipelines”</td><td>“编译”不是比喻，而是研究论文里的核心模型</td></tr></tbody></table>
+<h2 id="快速上手实践">快速上手实践</h2>
+<h3 id="1-安装">1. 安装</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> dspy</span></span></code></pre>
+<p>如果在项目里使用 <code>uv</code>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">uv</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> dspy</span></span></code></pre>
+<p>跟踪最新 main：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> git+https://github.com/stanfordnlp/dspy.git</span></span></code></pre>
+<p>生产项目更建议 pin 到具体 release，因为 optimizer 行为、adapter 行为和模型兼容性都可能影响结果。</p>
+<h3 id="2-配置模型">2. 配置模型</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> dspy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">lm </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> dspy.LM(</span><span style="color:#9ECBFF">"openai/gpt-4o-mini"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">api_key</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">dspy.configure(</span><span style="color:#FFAB70">lm</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">lm)</span></span></code></pre>
+<p>DSPy 底层依赖 LiteLLM，模型字符串通常使用 provider/model 的形式。真实项目里应把 API key 放到环境变量或密钥管理系统，不要写进代码。</p>
+<h3 id="3-从最小-signature-开始">3. 从最小 Signature 开始</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> dspy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">qa </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> dspy.Predict(</span><span style="color:#9ECBFF">"question -> answer"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> qa(</span><span style="color:#FFAB70">question</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"DSPy 的核心抽象是什么？"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(result.answer)</span></span></code></pre>
+<p>这里的 <code>"question -> answer"</code> 不是普通 prompt，而是一个最小任务接口：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>input field: question</span></span>
+<span class="line"><span>output field: answer</span></span></code></pre>
+<p>DSPy 会根据这个接口构造实际发给模型的 prompt，并把输出解析回 <code>Prediction</code>。</p>
+<h3 id="4-换-module不换接口">4. 换 Module，不换接口</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">qa </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> dspy.ChainOfThought(</span><span style="color:#9ECBFF">"question -> answer"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> qa(</span><span style="color:#FFAB70">question</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"为什么 metric 在 DSPy 里很关键？"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(result.reasoning)</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(result.answer)</span></span></code></pre>
+<p>同一个 Signature 可以先用 <code>Predict</code>，再换成 <code>ChainOfThought</code>、<code>ReAct</code>、<code>ProgramOfThought</code> 或其他 Module。接口不变，执行策略变化。</p>
+<p>这就是 DSPy 比 prompt 模板更像“程序”的原因：你可以把任务契约和推理策略分开。</p>
+<h3 id="5-用工具做-react-agent">5. 用工具做 ReAct Agent</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> search_docs</span><span style="color:#E1E4E8">(query: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">) -> </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#9ECBFF">    """Search internal docs and return relevant snippets."""</span></span>
+<span class="line"><span style="color:#79B8FF">    ...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">agent </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> dspy.ReAct(</span><span style="color:#9ECBFF">"question -> answer"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[search_docs])</span></span>
+<span class="line"><span style="color:#E1E4E8">answer </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> agent(</span><span style="color:#FFAB70">question</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"这个系统的退款流程在哪里定义？"</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>官方教程强调：工具就是普通 Python 函数。这个设计很重要，因为它降低了 Agent 工具封装成本，也方便把工具接入 metric、测试和权限管理。</p>
+<h3 id="6-定义-metric">6. 定义 Metric</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> answer_metric</span><span style="color:#E1E4E8">(example, prediction, trace</span><span style="color:#F97583">=</span><span style="color:#79B8FF">None</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#F97583"> not</span><span style="color:#E1E4E8"> prediction.answer:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#79B8FF"> 0.0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    expected </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> example.answer.lower()</span></span>
+<span class="line"><span style="color:#E1E4E8">    actual </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> prediction.answer.lower()</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#79B8FF"> 1.0</span><span style="color:#F97583"> if</span><span style="color:#E1E4E8"> expected </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> actual </span><span style="color:#F97583">else</span><span style="color:#79B8FF"> 0.0</span></span></code></pre>
+<p>Metric 是 DSPy 里最接近“产品规格”的东西。它不是为了好看，而是告诉 optimizer 什么叫好。</p>
+<p>如果 metric 只奖励“格式正确”，系统就会优化格式；如果 metric 奖励“引用真实来源并回答正确”，系统才有可能优化可靠性。</p>
+<h3 id="7-编译优化">7. 编译优化</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">optimizer </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> dspy.GEPA(</span></span>
+<span class="line"><span style="color:#FFAB70">    metric</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">answer_metric,</span></span>
+<span class="line"><span style="color:#FFAB70">    auto</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"light"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">optimized_program </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> optimizer.compile(</span></span>
+<span class="line"><span style="color:#FFAB70">    student</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">qa,</span></span>
+<span class="line"><span style="color:#FFAB70">    trainset</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">train_examples,</span></span>
+<span class="line"><span style="color:#FFAB70">    valset</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">val_examples,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>GEPA 的基本循环是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>运行程序 -> 用 metric 打分 -> 根据失败/成功反馈反思指令 -> 生成候选实现 -> 再运行 -> 保留高分版本</span></span></code></pre>
+<p>这个动作会消耗模型调用，所以它应该像训练或调参一样管理预算，而不是在每次请求时动态运行。</p>
+<h3 id="8-保存和加载">8. 保存和加载</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">optimized_program.save(</span><span style="color:#9ECBFF">"compiled_qa.json"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">loaded </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> dspy.load(</span><span style="color:#9ECBFF">"compiled_qa.json"</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>真正工程化时，优化后的程序应当进入版本管理或模型工件仓库，并配套记录：</p>
+<ul>
+<li>优化器名称与参数</li>
+<li>使用的 student LM / reflection LM</li>
+<li>trainset / valset 版本</li>
+<li>metric 版本</li>
+<li>线上评测分数与成本</li>
+<li>回滚方式</li>
+</ul>
+<h2 id="根节点命题">根节点命题</h2>
+<p>DSPy 的根节点命题可以写成一句话：</p>
+<blockquote>
+<p><strong>Prompt 不应该是人手写出来的最终资产，而应该是由“程序结构 + 数据 + metric”共同编译出来的中间产物。</strong></p>
+</blockquote>
+<p>传统 prompt 工程的默认工作流是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人写 prompt</span></span>
+<span class="line"><span>  -> 跑几个样例</span></span>
+<span class="line"><span>  -> 发现不稳定</span></span>
+<span class="line"><span>  -> 改措辞</span></span>
+<span class="line"><span>  -> 再跑几个样例</span></span>
+<span class="line"><span>  -> 换模型后重新调</span></span></code></pre>
+<p>DSPy 的默认工作流是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人声明任务接口 Signature</span></span>
+<span class="line"><span>  -> 组合 Module Graph</span></span>
+<span class="line"><span>  -> 准备 train / val examples</span></span>
+<span class="line"><span>  -> 写 metric</span></span>
+<span class="line"><span>  -> optimizer 编译</span></span>
+<span class="line"><span>  -> 比较质量、成本、延迟</span></span>
+<span class="line"><span>  -> 保存可复现程序</span></span></code></pre>
+<p>二者的区别不是“有没有 prompt”，而是 prompt 的地位变了：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Prompt Engineering: prompt = 人手工维护的源代码</span></span>
+<span class="line"><span>DSPy: prompt = compiler 根据目标函数搜索出的工件</span></span></code></pre>
+<p>这会改变 LLM 应用开发的责任分工：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>人类负责</th><th>DSPy 负责</th></tr></thead><tbody><tr><td>定义输入输出字段</td><td>构造实际 prompt</td></tr><tr><td>选择模块拓扑</td><td>执行每个步骤</td></tr><tr><td>提供样本和反馈</td><td>搜索 instruction / demonstrations</td></tr><tr><td>设计 metric</td><td>对候选程序打分</td></tr><tr><td>判断上线标准</td><td>保存、加载、迁移 optimized program</td></tr></tbody></table>
+<h2 id="表示空间">表示空间</h2>
+<p>理解 DSPy，只需要抓住 6 个核心变量。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>变量</th><th>在 DSPy 里是什么</th><th>工程含义</th><th>常见错误</th></tr></thead><tbody><tr><td><code>Signature</code></td><td>输入输出字段、字段名、类型、描述</td><td>API contract / schema / prompt 语义骨架</td><td>字段命名太抽象，比如 <code>a -> b</code></td></tr><tr><td><code>Module</code></td><td><code>Predict</code>、<code>ChainOfThought</code>、<code>ReAct</code> 等执行策略</td><td>可替换的推理算子</td><td>把推理策略写死在 prompt 里</td></tr><tr><td><code>Program</code></td><td>多个 Module 的组合</td><td>LM pipeline / Agent graph</td><td>所有步骤堆成一个巨型 prompt</td></tr><tr><td><code>Metric</code></td><td>评分函数或带反馈的评价器</td><td>目标函数 / acceptance criteria</td><td>metric 与真实业务目标错位</td></tr><tr><td><code>Optimizer</code></td><td>GEPA、MIPROv2、BootstrapFewShot 等</td><td>compiler / tuner / search loop</td><td>没有预算、没有验证集就盲目优化</td></tr><tr><td><code>Examples</code></td><td>trainset / valset / demos</td><td>经验样本和回归集</td><td>只凭 3 个案例人工感受效果</td></tr></tbody></table>
+<p>这 6 个变量组成一个最小表示空间：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Task Contract  -> Signature</span></span>
+<span class="line"><span>Reasoning Form -> Module</span></span>
+<span class="line"><span>Workflow       -> Program</span></span>
+<span class="line"><span>Quality Target -> Metric</span></span>
+<span class="line"><span>Search Process -> Optimizer</span></span>
+<span class="line"><span>Experience     -> Examples</span></span></code></pre>
+<p>如果把 DSPy 放到更大的 Agent 架构里，它其实在回答一个很具体的问题：</p>
+<blockquote>
+<p>当 Agent / RAG / LM pipeline 开始复杂化后，我们如何把“提示词、推理策略、样本、评价标准、模型选择”从混乱手调变成可测试的工程循环？</p>
+</blockquote>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1prompt-工程会退化成编译器输入设计">推论 1：Prompt 工程会退化成“编译器输入设计”</h3>
+<p>DSPy 并没有消灭 prompt，只是把人从“写最终 prompt”移动到“定义编译器输入”。</p>
+<p>你仍然要做很多设计：</p>
+<ul>
+<li>字段叫什么</li>
+<li>输入输出是否需要类型</li>
+<li>哪些中间步骤应该显式拆出来</li>
+<li>什么样的输出算好</li>
+<li>哪些数据进入 train，哪些只做 validation</li>
+</ul>
+<p>但这些设计更像 API、schema、test 和 objective，而不是反复堆自然语言提示词。</p>
+<p>这件事的长期影响是：LLM 应用工程师的核心能力会从“会写神秘 prompt”迁移到“会设计可优化问题”。</p>
+<h3 id="推论-2signature-是-lm-程序的接口层">推论 2：Signature 是 LM 程序的接口层</h3>
+<p>官方文档特别强调字段命名：变量名不只是给程序员看的，模型也会读。</p>
+<p>这意味着在 DSPy 里，命名不是审美问题，而是执行质量问题。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>request -> response</span></span></code></pre>
+<p>和：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>customer_support_ticket -> concise_resolution_with_policy_citation</span></span></code></pre>
+<p>对模型来说不是同一个任务。</p>
+<p>如果传统代码的命名影响可维护性，那么 DSPy 的字段命名同时影响可维护性和模型行为。</p>
+<h3 id="推论-3module-把怎么推理从任务是什么里拆出来">推论 3：Module 把“怎么推理”从“任务是什么”里拆出来</h3>
+<p>传统 prompt 常把任务、格式、思维步骤、工具调用、失败处理都写进同一段文本。结果是：</p>
+<ul>
+<li>难以局部替换</li>
+<li>难以测试某个步骤</li>
+<li>难以比较不同推理策略</li>
+<li>难以迁移到新模型</li>
+</ul>
+<p>DSPy 用 Module 把这层拆开：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>same Signature</span></span>
+<span class="line"><span>  -> Predict</span></span>
+<span class="line"><span>  -> ChainOfThought</span></span>
+<span class="line"><span>  -> ReAct</span></span>
+<span class="line"><span>  -> ProgramOfThought</span></span></code></pre>
+<p>这让“换推理策略”变成代码层操作，而不是重新写一整段 prompt。</p>
+<h3 id="推论-4metric-是-dspy-的灵魂也是最大风险">推论 4：Metric 是 DSPy 的灵魂，也是最大风险</h3>
+<p>DSPy 的 optimizer 会认真优化 metric 奖励的东西。</p>
+<p>如果 metric 设计得好，它会把 prompt tuning 变成可验证的工程循环；如果 metric 设计得差，它会把系统带向“分数更高但业务更差”的方向。</p>
+<p>因此 DSPy 项目里的第一性问题不是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我该用 GEPA 还是 MIPROv2？</span></span></code></pre>
+<p>而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我能不能定义一个足够接近真实目标的 metric？</span></span></code></pre>
+<p>很多团队做 LLM 应用失败，不是因为 prompt 写得不够漂亮，而是因为没有把“什么叫好”写成可运行的评价函数。</p>
+<h3 id="推论-5optimizer-让小模型和新模型都进入可比较空间">推论 5：Optimizer 让小模型和新模型都进入可比较空间</h3>
+<p>官方 GEPA 教程给出的思路很直接：不同模型对同一 prompt 的反应不同，手调 prompt 慢且难迁移；给 DSPy 训练集和 metric 后，optimizer 可以生成候选指令、运行样本、保留高分版本。</p>
+<p>这带来两个工程价值：</p>
+<ol>
+<li>小模型不再只能靠“默认能力”比较，而可以在具体任务上被优化。</li>
+<li>新模型发布后，不必凭感觉迁移，可以重新跑 optimizer + eval，看它是否真的值得替换。</li>
+</ol>
+<p>这正是 DSPy 对“模型商品化”时代的意义：当模型越来越多，手写 prompt 的维护成本会变高，程序化优化反而更重要。</p>
+<h3 id="推论-6dspy-更适合重复可评测可组合的任务">推论 6：DSPy 更适合“重复、可评测、可组合”的任务</h3>
+<p>不是所有 LLM 任务都值得上 DSPy。</p>
+<p>适合 DSPy 的任务通常有几个特征：</p>
+<ul>
+<li>会反复执行</li>
+<li>输入输出可结构化</li>
+<li>有样本或能构造样本</li>
+<li>有可运行的 metric</li>
+<li>存在多步流程或多种推理策略</li>
+<li>需要跨模型、跨版本持续优化</li>
+</ul>
+<p>不适合 DSPy 的任务：</p>
+<ul>
+<li>临时问答</li>
+<li>单次脑暴</li>
+<li>没有验收标准的创作</li>
+<li>用户只想快速得到一个“够用答案”</li>
+</ul>
+<p>换句话说：DSPy 是工程化工具，不是聊天替代品。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1把自然语言-sop-改造成可优化程序">模式 1：把自然语言 SOP 改造成可优化程序</h3>
+<p>很多团队已经有一堆自然语言 SOP：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>如果用户问退款政策，先判断订单状态，再查政策，再生成简短回复。</span></span></code></pre>
+<p>用 DSPy 可以改造成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>ClassifyTicket -> RetrievePolicy -> DraftAnswer -> VerifyGrounding</span></span></code></pre>
+<p>每一步都是 Signature + Module；最后用 metric 检查政策引用、语气、完整性和是否越权承诺。</p>
+<h3 id="模式-2把-rag-从检索--大-prompt改造成多阶段-pipeline">模式 2：把 RAG 从“检索 + 大 prompt”改造成多阶段 pipeline</h3>
+<p>传统 RAG 常见写法：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>query -> retrieve top-k -> stuff into prompt -> answer</span></span></code></pre>
+<p>DSPy 更适合把它拆成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>QueryRewrite -> Retrieve -> Rerank -> Answer -> CitationCheck</span></span></code></pre>
+<p>这样每个步骤都可以被单独观察、替换和优化。</p>
+<h3 id="模式-3把-agent-行为从提示词人格改造成-metric-驱动">模式 3：把 Agent 行为从“提示词人格”改造成 metric 驱动</h3>
+<p>很多 Agent 系统喜欢把大量约束写进 system prompt。DSPy 的视角会逼你追问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>哪些约束能写成 metric？</span></span>
+<span class="line"><span>哪些失败案例能进入 trainset？</span></span>
+<span class="line"><span>哪些中间步骤应该显式建模？</span></span></code></pre>
+<p>这会让 Agent 从“听话”转向“可验收”。</p>
+<h3 id="模式-4把模型迁移做成重复实验">模式 4：把模型迁移做成重复实验</h3>
+<p>当新模型出现时，传统做法是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>换模型 -> 看几个样例 -> 感觉不错 -> 上线</span></span></code></pre>
+<p>DSPy 的做法是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>换 student LM</span></span>
+<span class="line"><span>  -> 复用 Signature / Program / Metric / Data</span></span>
+<span class="line"><span>  -> 重新 optimize</span></span>
+<span class="line"><span>  -> 对比 quality / cost / latency</span></span>
+<span class="line"><span>  -> 决定是否替换</span></span></code></pre>
+<p>这把模型选择从主观体验变成了实验管理。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="signature">Signature</h3>
+<p>Signature 是 DSPy 里最小但最关键的抽象。它告诉系统：</p>
+<ul>
+<li>输入字段有哪些</li>
+<li>输出字段有哪些</li>
+<li>字段名暗示什么语义</li>
+<li>字段是否有类型约束</li>
+<li>输出需要如何解析</li>
+</ul>
+<p>它像函数签名，也像 prompt 的语义骨架。</p>
+<h3 id="module">Module</h3>
+<p>Module 是执行 Signature 的策略。常见 Module 包括：</p>
+<ul>
+<li><code>Predict</code>：直接预测输出</li>
+<li><code>ChainOfThought</code>：先产生推理，再输出答案</li>
+<li><code>ReAct</code>：可调用工具的行动-观察循环</li>
+<li><code>ProgramOfThought</code>：借助代码或程序化中间过程</li>
+<li><code>Parallel</code>：并行执行</li>
+<li><code>CodeAct</code>：偏代码执行的行动模式</li>
+</ul>
+<p>Module 的价值在于让“推理方式”成为可替换组件。</p>
+<h3 id="metric">Metric</h3>
+<p>Metric 是 DSPy 优化的目标函数。它可以是简单数值，也可以返回带反馈的结构。</p>
+<p>好 metric 的特征：</p>
+<ul>
+<li>可运行</li>
+<li>与真实目标接近</li>
+<li>能覆盖关键失败模式</li>
+<li>能在 train / val 上区分好坏</li>
+<li>不只看格式，还看事实、约束和业务结果</li>
+</ul>
+<h3 id="optimizer--teleprompter">Optimizer / Teleprompter</h3>
+<p>Optimizer 是 DSPy 的编译器。它会基于样本和 metric 搜索更好的程序参数，例如：</p>
+<ul>
+<li>instruction</li>
+<li>few-shot demonstrations</li>
+<li>module 内部提示</li>
+<li>有时也包括权重微调</li>
+</ul>
+<p><code>teleprompt</code> 目录里的 GEPA、MIPROv2、BootstrapFewShot、BootstrapFinetune、SIMBA、GRPO 等都属于这层。</p>
+<h3 id="adapter">Adapter</h3>
+<p>Adapter 负责把 Signature / Module 转成具体模型能理解的消息格式，并把模型输出解析回结构化结果。</p>
+<p>这层解释了为什么 DSPy 能在不同模型、不同输出格式之间提供统一抽象。</p>
+<h3 id="example--prediction">Example / Prediction</h3>
+<p><code>Example</code> 是训练或验证样本；<code>Prediction</code> 是程序输出。</p>
+<p>DSPy 的评测函数通常就是把 <code>example</code> 和 <code>prediction</code> 放在一起比较。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么说-dspy-的核心不是自动写-prompt">问题 1：为什么说 DSPy 的核心不是“自动写 prompt”？</h3>
+<p>因为自动写 prompt 只是表层现象。更底层的变化是：prompt 不再由人直接维护，而是由程序结构、数据和 metric 共同决定。</p>
+<p>如果没有 Signature，optimizer 不知道任务接口；没有 Program，optimizer 不知道步骤结构；没有 metric，optimizer 不知道什么叫好；没有 examples，optimizer 没有经验样本。</p>
+<p>所以 DSPy 的核心不是“帮我写一段更强 prompt”，而是“把 LLM 调用变成可优化系统”。</p>
+<h3 id="问题-2为什么-signature-的字段命名会影响输出">问题 2：为什么 Signature 的字段命名会影响输出？</h3>
+<p>传统程序里，变量名主要影响人类阅读；但 LLM 会把字段名当成语义信号。</p>
+<p><code>answer</code>、<code>concise_answer</code>、<code>grounded_answer_with_citations</code> 会诱导不同输出。字段名越贴近真实任务，模型越容易理解输出空间。</p>
+<p>这说明 DSPy 的命名规范不是代码洁癖，而是行为控制。</p>
+<h3 id="问题-3为什么-metric-比-optimizer-更重要">问题 3：为什么 metric 比 optimizer 更重要？</h3>
+<p>Optimizer 只是搜索器；metric 决定搜索方向。</p>
+<p>如果 metric 奖励错了，GEPA 或 MIPROv2 越努力，系统越可能偏离真实目标。比如客服场景只奖励“回复礼貌”，可能会生成礼貌但不准确的答案；只奖励“引用数量”，可能会堆引用但不解决问题。</p>
+<p>所以 DSPy 项目的成熟度，首先看 metric，而不是看用了哪个 optimizer。</p>
+<h3 id="问题-4为什么-dspy-对-rag-特别有价值">问题 4：为什么 DSPy 对 RAG 特别有价值？</h3>
+<p>RAG 往往不是一个单点 prompt，而是一条链：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>理解问题 -> 改写查询 -> 检索 -> 选择证据 -> 生成答案 -> 检查引用</span></span></code></pre>
+<p>手写一个巨型 prompt 很难知道是哪一步错了。DSPy 把每一步显式建模后，可以分别优化和替换。</p>
+<p>这让 RAG 从“拼上下文”变成“可观测 pipeline”。</p>
+<h3 id="问题-5dspy-和-agent-harness-有什么关系">问题 5：DSPy 和 Agent Harness 有什么关系？</h3>
+<p>Agent Harness 关心运行时：工具、权限、记忆、上下文、沙箱、调度、日志、回滚。</p>
+<p>DSPy 关心 LM 程序本身：任务接口、推理模块、评测指标和优化过程。</p>
+<p>两者可以互补：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Harness 负责让 Agent 安全可靠地运行；</span></span>
+<span class="line"><span>DSPy 负责让 Agent 内部某些 LM 决策步骤持续变好。</span></span></code></pre>
+<h3 id="问题-6为什么-dspy-不应该替代产品判断">问题 6：为什么 DSPy 不应该替代产品判断？</h3>
+<p>因为 DSPy 优化的是你给它的目标，而不是自动发现“用户真正想要什么”。</p>
+<p>你仍然要判断：</p>
+<ul>
+<li>这个任务是否值得优化</li>
+<li>metric 是否代表真实用户价值</li>
+<li>数据是否覆盖关键边界</li>
+<li>成本和延迟是否可接受</li>
+<li>线上错误是否可以回滚</li>
+</ul>
+<p>DSPy 把 prompt tuning 的手工劳动降下来，但没有替代产品和工程判断。</p>
+<h3 id="问题-7为什么说-dspy-是可迁移-prompt-工程的一种答案">问题 7：为什么说 DSPy 是“可迁移 prompt 工程”的一种答案？</h3>
+<p>手写 prompt 通常和某个模型强绑定。换模型后，原本有效的措辞可能不再稳定。</p>
+<p>DSPy 的可迁移性来自：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>保留 Signature / Module / Metric / Data</span></span>
+<span class="line"><span>重新 optimize 新模型</span></span>
+<span class="line"><span>比较结果</span></span></code></pre>
+<p>也就是说，迁移的不是 prompt 文本，而是优化问题本身。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>更好的 prompt 不一定来自更多自然语言，而可能来自更好的字段名。</strong> DSPy 文档把字段命名视为低成本优化，这对很多只会堆 prompt 的团队是一个提醒。</li>
+<li><strong>评测不是上线后的补充动作，而是编译前的必要输入。</strong> 没有 metric，DSPy 就无法知道该优化什么。</li>
+<li><strong>DSPy 会让“小模型是否够用”变成实验问题。</strong> 不再只看模型排行榜，而是看小模型在你的 task + data + metric 上能否达到目标。</li>
+<li><strong>Prompt 的长期价值会下降，优化问题的长期价值会上升。</strong> 真正值得沉淀的是 Signature、Module Graph、Metric、Examples 和优化日志。</li>
+<li><strong>自动优化不是自动可靠。</strong> 如果验证集泄漏、metric 单薄或样本偏差，DSPy 也会把错误目标优化得更彻底。</li>
+<li><strong>DSPy 更像 ML 工程回归，不像传统应用开发框架。</strong> 它把 LLM 应用重新拉回“数据、目标函数、训练/验证、实验记录”的轨道。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>选一个重复性 prompt 作为试点。</strong> 不要从全公司 Agent 开始，先找一个每天都跑、输入输出明确、失败容易判断的小任务。</li>
+<li><strong>把 prompt 改写成 Signature。</strong> 把自然语言要求拆成输入字段、输出字段和类型；字段名尽量包含业务语义。</li>
+<li><strong>保留一个手写 prompt baseline。</strong> 先测当前方案的准确率、成本、延迟，否则优化后无法判断是否真的变好。</li>
+<li><strong>准备最小 train / val 集。</strong> 先从 20-50 个真实样本开始，val 集不要参与优化。</li>
+<li><strong>写一个朴素 metric。</strong> 先覆盖最关键的验收条件，再逐步加入事实性、格式、引用、业务约束和安全边界。</li>
+<li><strong>先跑轻量 optimizer。</strong> 用 GEPA <code>auto="light"</code> 或类似低预算配置，验证优化闭环是否跑通。</li>
+<li><strong>检查 optimized program。</strong> 不要只看分数，读优化出的 instruction / demos，确认没有投机取巧。</li>
+<li><strong>做跨模型对比。</strong> 固定 Signature / Data / Metric，比较一个大模型手写 prompt、一个小模型优化后程序、一个新模型重新优化后的程序。</li>
+<li><strong>把评测接入 CI 或 nightly。</strong> 每次 prompt/program/model 变更都跑 val 集，避免优化结果悄悄退化。</li>
+<li><strong>把优化工件版本化。</strong> 保存 optimizer 参数、模型版本、样本版本、metric 版本、分数和成本，方便回滚和复现。</li>
+</ol>
+<p>Top 3 立即可做：</p>
+<ol>
+<li>把你最常用的一个长 prompt 改写成 <code>Signature + Predict</code>。</li>
+<li>给这个任务准备 20 个真实样本和一个最小 metric。</li>
+<li>跑一次低预算 GEPA，对比优化前后的分数、成本和输出稳定性。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/prompt-long-tail-bayesian-prefix-cache">Prompt 的本质：长尾条件、贝叶斯视角与 Prefix Cache 的上下文工程</a></td><td>深化</td><td>那篇讲 prompt 的信息论本质；DSPy 给出“让 prompt 成为可优化工件”的工程路径</td></tr><tr><td><a href="/blog/skillopt-self-evolving-agent-skills">SkillOpt：把 Agent Skill 从手写提示词训练成可验证资产</a></td><td>对比</td><td>SkillOpt 优化 Skill 文档；DSPy 优化 LM 程序参数，两者都把自然语言资产纳入评测闭环</td></tr><tr><td><a href="/blog/skillfactory-eval-driven-skill-production">SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</a></td><td>互补</td><td>SkillFactory 管 Skill 生产，DSPy 管 LM pipeline 的编译优化</td></tr><tr><td><a href="/blog/agent-harness-engineering-survey-etclovg">Agent Harness Engineering Survey：ETCLOVG 七层把 Agent 从框架带到平台</a></td><td>互补</td><td>Harness 是运行控制面，DSPy 是 LM 程序优化层</td></tr><tr><td><a href="/blog/databricks-omnigent-meta-harness">Databricks Omnigent：把 Agent Harness 上移成可组合、可治理、可协作的 Meta-Harness</a></td><td>互补</td><td>Omnigent 关注组合和治理，DSPy 关注单个/多步 LM 程序如何持续变好</td></tr><tr><td><a href="/blog/open-knowledge-format-okf-agent-knowledge-interchange">Open Knowledge Format：把 Agent 知识库从私有 Wiki 变成可交换 Markdown Bundle</a></td><td>应用</td><td>OKF 可以提供结构化知识输入，DSPy 可以优化使用这些知识的 RAG/Agent pipeline</td></tr><tr><td><a href="/blog/agent-harness-context-compaction-survey">Agent Harness Context 压缩横向比较</a></td><td>对比</td><td>context 压缩解决长会话状态问题；DSPy 解决程序步骤和 prompt 参数优化问题</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>应用</td><td>AutoResearch 里的子任务、评审和循环可用 DSPy 思路重写成 metric-driven pipeline</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>“Programming—not prompting.” 这是 DSPy 最短的定位。</li>
+<li>“Declarative Self-improving Python.” 这个全称说明它不是单纯 wrapper，而是声明式自优化框架。</li>
+<li>“Program, don’t prompt.” 学习 DSPy 时最应该先接受的范式转换。</li>
+<li>“structured inputs and outputs” 是 Signature 思维的入口。</li>
+<li>“independently inspectable, swappable, and tunable” 是 Module Graph 的价值。</li>
+<li>“prompt construction, context management, and optimization” 是 DSPy 接管的三件事。</li>
+<li>“Functions also serve as metrics” 说明 metric 不必一开始很复杂，普通 Python 函数就能启动闭环。</li>
+<li>“The optimizer finds them.” 手工 prompt trick 的一部分会被 optimizer 搜索替代。</li>
+<li>“Naming is the cheapest optimization in DSPy.” 字段命名本身就是模型行为控制。</li>
+<li>“save optimized programs and reload them” 提醒我们优化结果应该是可复用工件。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/stanfordnlp/dspy">stanfordnlp/dspy GitHub</a></li>
+<li><a href="https://dspy.ai/">DSPy 官方文档</a></li>
+<li><a href="https://dspy.ai/getting-started/program-dont-prompt/">Program, don’t prompt</a></li>
+<li><a href="https://dspy.ai/getting-started/gepa-optimization/">GEPA optimization</a></li>
+<li><a href="https://dspy.ai/getting-started/metrics/">Metrics</a></li>
+<li><a href="https://dspy.ai/getting-started/expanding-signatures/">Expanding signatures</a></li>
+<li><a href="https://dspy.ai/getting-started/changing-modules/">Changing modules</a></li>
+<li><a href="https://arxiv.org/abs/2310.03714">DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines</a></li>
+<li><a href="https://hai.stanford.edu/research/dspy-compiling-declarative-language-model-calls-into-state-of-the-art-pipelines">Stanford HAI: DSPy 解读</a></li>
+</ul>
+<h2 id="参考事实快照">参考事实快照</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>字段</th><th>值</th></tr></thead><tbody><tr><td>核对日期</td><td>2026-06-24</td></tr><tr><td>GitHub</td><td><code>stanfordnlp/dspy</code></td></tr><tr><td>默认分支</td><td><code>main</code></td></tr><tr><td>License</td><td>MIT</td></tr><tr><td>主要语言</td><td>Python</td></tr><tr><td>Stars / Forks</td><td>约 35.3K / 3K</td></tr><tr><td>Latest Release</td><td><code>3.2.1</code>，2026-05-05</td></tr><tr><td>Main 版本号</td><td><code>3.3.0b1</code></td></tr><tr><td>Python 要求</td><td><code>>=3.10, &#x3C;3.15</code></td></tr><tr><td>核心依赖</td><td><code>openai</code>、<code>litellm</code>、<code>pydantic</code>、<code>diskcache</code>、<code>gepa[dspy]</code></td></tr></tbody></table>
+<h2 id="学习总结">学习总结</h2>
+<p>DSPy 最值得学习的，不是某个 API，而是它对 LLM 应用工程的重新分层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Prompt 文本</span></span>
+<span class="line"><span>  -> 降级为可搜索工件</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Signature / Module / Metric / Data</span></span>
+<span class="line"><span>  -> 升级为长期资产</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Optimizer</span></span>
+<span class="line"><span>  -> 负责把长期资产编译到具体模型和具体任务上</span></span></code></pre>
+<p>这件事和 Agent 时代的许多趋势是同一个方向：不要再把能力沉淀在脆弱、不可验证、不可复现的自然语言大段提示词里，而要把它沉淀为接口、流程、评价函数、样本集和可追踪的优化记录。</p>
+<p>如果说 Agent Harness 解决的是“Agent 如何运行得稳”，DSPy 解决的就是“Agent 内部的语言模型程序如何越跑越准、越换模型越可控”。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-24 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/fastclaw-cloud-native-agent-runtime" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>FastClaw：从个人 Agent 网关到云原生多租户 Agent Runtime</div> </a> <a href="/blog/enterprise-knowledge-base-agentic-rag-graphrag" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>企业级知识库：从审核知识沉淀到 Agentic RAG / GraphRAG 架构</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-安装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 安装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-配置模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 配置模型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-从最小-signature-开始" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 从最小 Signature 开始</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-换-module不换接口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 换 Module，不换接口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-用工具做-react-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 用工具做 ReAct Agent</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-定义-metric" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 定义 Metric</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-编译优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 编译优化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-保存和加载" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 保存和加载</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1prompt-工程会退化成编译器输入设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Prompt 工程会退化成“编译器输入设计”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2signature-是-lm-程序的接口层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Signature 是 LM 程序的接口层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3module-把怎么推理从任务是什么里拆出来" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Module 把“怎么推理”从“任务是什么”里拆出来</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4metric-是-dspy-的灵魂也是最大风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Metric 是 DSPy 的灵魂，也是最大风险</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5optimizer-让小模型和新模型都进入可比较空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Optimizer 让小模型和新模型都进入可比较空间</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6dspy-更适合重复可评测可组合的任务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：DSPy 更适合“重复、可评测、可组合”的任务</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1把自然语言-sop-改造成可优化程序" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：把自然语言 SOP 改造成可优化程序</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2把-rag-从检索--大-prompt改造成多阶段-pipeline" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：把 RAG 从“检索 + 大 prompt”改造成多阶段 pipeline</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3把-agent-行为从提示词人格改造成-metric-驱动" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：把 Agent 行为从“提示词人格”改造成 metric 驱动</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4把模型迁移做成重复实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：把模型迁移做成重复实验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#signature" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Signature</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#module" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Module</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#metric" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Metric</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#optimizer--teleprompter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Optimizer / Teleprompter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#adapter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Adapter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#example--prediction" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Example / Prediction</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么说-dspy-的核心不是自动写-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么说 DSPy 的核心不是“自动写 prompt”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-signature-的字段命名会影响输出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 Signature 的字段命名会影响输出？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-metric-比-optimizer-更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 metric 比 optimizer 更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-dspy-对-rag-特别有价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 DSPy 对 RAG 特别有价值？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5dspy-和-agent-harness-有什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：DSPy 和 Agent Harness 有什么关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么-dspy-不应该替代产品判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么 DSPy 不应该替代产品判断？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7为什么说-dspy-是可迁移-prompt-工程的一种答案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：为什么说 DSPy 是“可迁移 prompt 工程”的一种答案？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考事实快照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考事实快照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#学习总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>学习总结</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

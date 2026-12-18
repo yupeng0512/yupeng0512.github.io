@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/wechatsync-article-sync-assistant/"><!-- Open Graph --><meta property="og:title" content="文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成 - Peng Yu（于鹏）"><meta property="og:description" content="文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/wechatsync-article-sync-assistant/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成 - Peng Yu（于鹏）"><meta name="twitter:description" content="文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-16</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>MCP</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 文章同步助手 (Wechatsync) - 多平台内容分发 + MCP AI 集成 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> MCP 工具 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-本次更新亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔄 本次更新亮点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-技术架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 技术架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#monorepo-项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Monorepo 项目结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-五问五答精讲" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 五问五答精讲</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题一为什么-chrome-停止支持-mv2mv3-带来了什么核心变化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题一：为什么 Chrome 停止支持 MV2？MV3 带来了什么核心变化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题二浏览器扩展如何实现跨平台内容同步技术原理是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题二：浏览器扩展如何实现跨平台内容同步？技术原理是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题三mcp-协议是什么与-claude-code-集成能带来什么新工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题三：MCP 协议是什么？与 Claude Code 集成能带来什么新工作流？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题四多平台并行同步的用户体验设计要点是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题四：多平台并行同步的用户体验设计要点是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题五这个项目的商业模式和可持续发展路径是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题五：这个项目的商业模式和可持续发展路径是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-支持的平台" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 支持的平台</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心收获" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心收获</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-标签" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🏷️ 标签</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>学习日期：2026-01-16
+来源：<a href="https://github.com/wechatsync/Wechatsync">https://github.com/wechatsync/Wechatsync</a>
+分类：AI 工具与效率</p>
+</blockquote>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>名称</strong></td><td>文章同步助手 (Wechatsync)</td></tr><tr><td><strong>类型</strong></td><td>开源工具（Chrome 扩展 + MCP 服务）</td></tr><tr><td><strong>核心主题</strong></td><td>多平台内容同步 + AI 工具集成</td></tr><tr><td><strong>目标用户</strong></td><td>自媒体工作者、内容创作者、技术博主</td></tr><tr><td><strong>技术亮点</strong></td><td>Manifest V3 升级、MCP 协议支持、适配器模式架构</td></tr><tr><td><strong>官网</strong></td><td>wechatsync.com</td></tr></tbody></table>
+<blockquote>
+<p><strong>一句话总结</strong>：将 <strong>浏览器扩展</strong> 与 <strong>AI 工具链 (MCP)</strong> 巧妙结合，让自媒体工作者能够用自然语言指挥 AI 完成跨平台内容分发。</p>
+</blockquote>
+<hr>
+<h2 id="-本次更新亮点">🔄 本次更新亮点</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>更新项</th><th>说明</th></tr></thead><tbody><tr><td><strong>全部平台重新适配</strong></td><td>所有平台针对 MV3 新标准重写和测试</td></tr><tr><td><strong>同步体验优化</strong></td><td>多平台并行同步、失败重试、取消同步</td></tr><tr><td><strong>MCP 支持</strong></td><td>支持 MCP 协议，可与 Claude Code 等 AI 工具集成</td></tr><tr><td><strong>界面优化</strong></td><td>重新设计操作界面，更简洁易用</td></tr></tbody></table>
+<hr>
+<h2 id="️-技术架构">🗺️ 技术架构</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    文章同步助手 (Wechatsync)                      │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  ┌─────────────┐   WebSocket   ┌─────────────────┐   stdio     │</span></span>
+<span class="line"><span>│  │   Chrome    │ &#x3C;──────────> │   MCP Server    │ &#x3C;─────────> │</span></span>
+<span class="line"><span>│  │  Extension  │              │   (Node.js)     │  Claude Code │</span></span>
+<span class="line"><span>│  │   (MV3)     │              └────────┬────────┘             │</span></span>
+<span class="line"><span>│  └──────┬──────┘                       │                       │</span></span>
+<span class="line"><span>│         │                              │                       │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────────────────────────────┐ │</span></span>
+<span class="line"><span>│  │                    Core 核心层                            │ │</span></span>
+<span class="line"><span>│  │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐            │ │</span></span>
+<span class="line"><span>│  │  │  知乎  │ │  掘金  │ │ 头条号 │ │  CSDN  │ ...         │ │</span></span>
+<span class="line"><span>│  │  │Adapter │ │Adapter │ │Adapter │ │Adapter │            │ │</span></span>
+<span class="line"><span>│  │  └────────┘ └────────┘ └────────┘ └────────┘            │ │</span></span>
+<span class="line"><span>│  └──────────────────────────────────────────────────────────┘ │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="monorepo-项目结构">Monorepo 项目结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Wechatsync/</span></span>
+<span class="line"><span>├── packages/</span></span>
+<span class="line"><span>│   ├── extension/     # Chrome 扩展 (MV3) - 用户界面</span></span>
+<span class="line"><span>│   │   ├── manifest.json      # MV3 配置清单</span></span>
+<span class="line"><span>│   │   ├── src/</span></span>
+<span class="line"><span>│   │   │   ├── adapters/      # 适配器系统入口</span></span>
+<span class="line"><span>│   │   │   ├── background/    # Service Worker</span></span>
+<span class="line"><span>│   │   │   ├── content/       # 内容脚本</span></span>
+<span class="line"><span>│   │   │   ├── mcp/           # MCP 客户端</span></span>
+<span class="line"><span>│   │   │   └── popup/         # 弹窗 UI</span></span>
+<span class="line"><span>│   │</span></span>
+<span class="line"><span>│   ├── mcp-server/    # MCP Server - AI 集成桥梁</span></span>
+<span class="line"><span>│   │   ├── src/</span></span>
+<span class="line"><span>│   │   │   ├── index.ts       # 服务入口 (stdio/SSE)</span></span>
+<span class="line"><span>│   │   │   ├── server.ts      # MCP 协议实现</span></span>
+<span class="line"><span>│   │   │   └── ws-bridge.ts   # WebSocket 桥接</span></span>
+<span class="line"><span>│   │</span></span>
+<span class="line"><span>│   └── core/          # 核心逻辑 - 平台适配</span></span>
+<span class="line"><span>│       ├── src/</span></span>
+<span class="line"><span>│       │   ├── adapters/      # 适配器基类 + 注册表</span></span>
+<span class="line"><span>│       │   │   ├── base.ts    # 基类</span></span>
+<span class="line"><span>│       │   │   ├── registry.ts # 注册表</span></span>
+<span class="line"><span>│       │   │   └── platforms/ # 20+ 平台适配器</span></span>
+<span class="line"><span>│       │   └── runtime/       # 运行时抽象</span></span></code></pre>
+<hr>
+<h2 id="-五问五答精讲">📚 五问五答精讲</h2>
+<h3 id="问题一为什么-chrome-停止支持-mv2mv3-带来了什么核心变化">问题一：为什么 Chrome 停止支持 MV2？MV3 带来了什么核心变化？</h3>
+<p><strong>Manifest V2 → V3</strong> 是 Chrome 扩展平台的重大架构升级。2024 年起，Chrome 停止支持 MV2。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>变化点</th><th>MV2 (旧)</th><th>MV3 (新)</th><th>影响</th></tr></thead><tbody><tr><td><strong>后台脚本</strong></td><td>持久化 Background Page</td><td>Service Worker (按需启动)</td><td>内存占用大幅降低</td></tr><tr><td><strong>网络拦截</strong></td><td><code>webRequest</code> (动态拦截)</td><td><code>declarativeNetRequest</code> (静态规则)</td><td>性能提升，但灵活性下降</td></tr><tr><td><strong>远程代码</strong></td><td>允许执行远程 JS</td><td>完全禁止</td><td>安全性提升</td></tr><tr><td><strong>权限模型</strong></td><td>宽松</td><td>严格，按需申请</td><td>用户隐私保护</td></tr></tbody></table>
+<p><strong>类比理解</strong>：MV2 像 <strong>24 小时值班的秘书</strong>，随时待命但耗费资源；MV3 像 <strong>按需召唤的 AI 助手</strong>，用完就休息，更节能高效。</p>
+<p><strong>关键代码示例</strong>（MV3 请求头规则）：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// packages/core/src/adapters/platforms/zhihu.ts</span></span>
+<span class="line"><span style="color:#E1E4E8">private async </span><span style="color:#B392F0">setupHeaderRules</span><span style="color:#E1E4E8">(): </span><span style="color:#79B8FF">Promise</span><span style="color:#F97583">&#x3C;void></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  if</span><span style="color:#E1E4E8"> (!this.runtime.headerRules) return</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 动态添加请求头规则（模拟 MV2 的 webRequest.onBeforeSendHeaders）</span></span>
+<span class="line"><span style="color:#E1E4E8">  const ruleId1 = await this.runtime.headerRules.</span><span style="color:#B392F0">add</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#FFAB70">    urlFilter</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">'*://www.zhihu.com/api/*'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    headers</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">      'x-requested-with'</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">'fetch'</span><span style="color:#E1E4E8">,  </span><span style="color:#6A737D">// 知乎需要这个 header 才能正常请求</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#FFAB70">    resourceTypes</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">'xmlhttprequest'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">  })</span></span>
+<span class="line"><span style="color:#E1E4E8">  this.headerRuleIds.</span><span style="color:#B392F0">push</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">ruleId1</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<hr>
+<h3 id="问题二浏览器扩展如何实现跨平台内容同步技术原理是什么">问题二：浏览器扩展如何实现跨平台内容同步？技术原理是什么？</h3>
+<p>核心技术是 <strong>适配器模式 (Adapter Pattern)</strong>，让一套核心逻辑能够适配 20+ 不同平台的 API。</p>
+<p><strong>Step 1: 运行时抽象层</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// packages/core/src/runtime/interface.ts</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> RuntimeInterface</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  readonly</span><span style="color:#FFAB70"> type</span><span style="color:#F97583">:</span><span style="color:#9ECBFF"> 'extension'</span><span style="color:#F97583"> |</span><span style="color:#9ECBFF"> 'node'</span><span style="color:#6A737D">  // 可在扩展或 Node.js 运行</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#B392F0">  fetch</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">url</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">options</span><span style="color:#F97583">?:</span><span style="color:#B392F0"> RequestInit</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">Response</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#FFAB70">  cookies</span><span style="color:#F97583">:</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    get</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">domain</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">Cookie</span><span style="color:#E1E4E8">[]></span></span>
+<span class="line"><span style="color:#B392F0">    set</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">cookie</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Cookie</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#79B8FF">void</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#FFAB70">  headerRules</span><span style="color:#F97583">?:</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    add</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">rule</span><span style="color:#F97583">:</span><span style="color:#B392F0"> HeaderRule</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#79B8FF">string</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#B392F0">    remove</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">ruleId</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#79B8FF">void</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Step 2: 平台适配器基类</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// packages/core/src/adapters/base.ts</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> abstract</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> BaseAdapter</span><span style="color:#F97583"> implements</span><span style="color:#B392F0"> PlatformAdapter</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  protected</span><span style="color:#FFAB70"> runtime</span><span style="color:#F97583">!:</span><span style="color:#B392F0"> RuntimeInterface</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#F97583">  abstract</span><span style="color:#B392F0"> checkAuth</span><span style="color:#E1E4E8">()</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">AuthResult</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#F97583">  abstract</span><span style="color:#B392F0"> publish</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">article</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Article</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">SyncResult</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 带重试的请求</span></span>
+<span class="line"><span style="color:#F97583">  protected</span><span style="color:#F97583"> async</span><span style="color:#B392F0"> requestWithRetry</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">T</span><span style="color:#E1E4E8">>(</span><span style="color:#FFAB70">url</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">options</span><span style="color:#F97583">:</span><span style="color:#B392F0"> RequestInit</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {})</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">T</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">let</span><span style="color:#E1E4E8"> i </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">; i </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 3</span><span style="color:#E1E4E8">; i</span><span style="color:#F97583">++</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">      try</span><span style="color:#E1E4E8"> { </span><span style="color:#F97583">return</span><span style="color:#F97583"> await</span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">request</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">T</span><span style="color:#E1E4E8">>(url, options) }</span></span>
+<span class="line"><span style="color:#F97583">      catch</span><span style="color:#E1E4E8"> { </span><span style="color:#F97583">await</span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">delay</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">1000</span><span style="color:#F97583"> *</span><span style="color:#E1E4E8"> (i </span><span style="color:#F97583">+</span><span style="color:#79B8FF"> 1</span><span style="color:#E1E4E8">)) }  </span><span style="color:#6A737D">// 指数退避</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Error</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'Max retries exceeded'</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Step 3: 具体平台实现（知乎为例）</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// packages/core/src/adapters/platforms/zhihu.ts</span></span>
+<span class="line"><span style="color:#E1E4E8">async </span><span style="color:#B392F0">publish</span><span style="color:#E1E4E8">(article: Article): </span><span style="color:#79B8FF">Promise</span><span style="color:#F97583">&#x3C;</span><span style="color:#E1E4E8">SyncResult</span><span style="color:#F97583">></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D">  // 1️⃣ 设置请求头规则（MV3 必须）</span></span>
+<span class="line"><span style="color:#E1E4E8">  await this.setupHeaderRules()</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 2️⃣ 创建草稿</span></span>
+<span class="line"><span style="color:#E1E4E8">  const draftId </span><span style="color:#F97583">=</span><span style="color:#F97583"> await</span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">createDraft</span><span style="color:#E1E4E8">(article.title)</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 3️⃣ 处理图片（上传到知乎图床）</span></span>
+<span class="line"><span style="color:#E1E4E8">  content </span><span style="color:#F97583">=</span><span style="color:#F97583"> await</span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">processImages</span><span style="color:#E1E4E8">(content, (</span><span style="color:#FFAB70">src</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">uploadImageByUrl</span><span style="color:#E1E4E8">(src))</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 4️⃣ 内容转换（适配知乎 Draft.js 编辑器格式）</span></span>
+<span class="line"><span style="color:#E1E4E8">  content </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">transformContent</span><span style="color:#E1E4E8">(content)</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 5️⃣ 更新草稿内容</span></span>
+<span class="line"><span style="color:#E1E4E8">  await this.updateDraft(draftId, article.title, content)</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#E1E4E8">  return { </span><span style="color:#B392F0">success</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">, </span><span style="color:#B392F0">postUrl</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">`https://zhuanlan.zhihu.com/p/${</span><span style="color:#E1E4E8">draftId</span><span style="color:#9ECBFF">}/edit`</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Step 4: 并行同步控制</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// packages/extension/src/adapters/index.ts</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> CONCURRENCY_LIMIT</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 3</span><span style="color:#6A737D">  // 最多同时 3 个平台</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> syncToMultiplePlatforms</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">platformIds</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">[], </span><span style="color:#FFAB70">article</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Article</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">let</span><span style="color:#E1E4E8"> i </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">; i </span><span style="color:#F97583">&#x3C;</span><span style="color:#E1E4E8"> platformIds.</span><span style="color:#79B8FF">length</span><span style="color:#E1E4E8">; i </span><span style="color:#F97583">+=</span><span style="color:#79B8FF"> CONCURRENCY_LIMIT</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (signal.aborted) </span><span style="color:#F97583">break</span><span style="color:#6A737D">  // 支持取消</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> batch</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> platformIds.</span><span style="color:#B392F0">slice</span><span style="color:#E1E4E8">(i, i </span><span style="color:#F97583">+</span><span style="color:#79B8FF"> CONCURRENCY_LIMIT</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#79B8FF"> Promise</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">all</span><span style="color:#E1E4E8">(batch.</span><span style="color:#B392F0">map</span><span style="color:#E1E4E8">(syncOne))  </span><span style="color:#6A737D">// 并行同步</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>类比理解</strong>：适配器像 <strong>万能充电头</strong>：</p>
+<ul>
+<li>RuntimeInterface = 充电头的输出接口（统一的 USB-C）</li>
+<li>BaseAdapter = 充电头的核心电路</li>
+<li>ZhihuAdapter = 适配中国插座的转换头</li>
+</ul>
+<hr>
+<h3 id="问题三mcp-协议是什么与-claude-code-集成能带来什么新工作流">问题三：MCP 协议是什么？与 Claude Code 集成能带来什么新工作流？</h3>
+<p><strong>MCP (Model Context Protocol)</strong> 是 Anthropic 推出的开放协议，让 AI 模型能够安全地调用外部工具。</p>
+<p><strong>通信链路</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────┐     stdio      ┌─────────────────┐    WebSocket    ┌─────────────┐</span></span>
+<span class="line"><span>│ Claude Code │ &#x3C;────────────> │ MCP Server      │ &#x3C;─────────────> │  Extension  │</span></span>
+<span class="line"><span>└─────────────┘                └─────────────────┘                 └─────────────┘</span></span></code></pre>
+<p><strong>MCP Server 注册的工具</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// packages/mcp-server/src/index.ts</span></span>
+<span class="line"><span style="color:#E1E4E8">server.</span><span style="color:#B392F0">setRequestHandler</span><span style="color:#E1E4E8">(ListToolsRequestSchema, </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> ({</span></span>
+<span class="line"><span style="color:#E1E4E8">  tools: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#E1E4E8">      name: </span><span style="color:#9ECBFF">'list_platforms'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      description: </span><span style="color:#9ECBFF">'列出所有支持的平台及其登录状态'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#E1E4E8">      name: </span><span style="color:#9ECBFF">'sync_article'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      description: </span><span style="color:#9ECBFF">'同步文章到指定平台（保存为草稿）'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      inputSchema: {</span></span>
+<span class="line"><span style="color:#E1E4E8">        properties: {</span></span>
+<span class="line"><span style="color:#E1E4E8">          platforms: { type: </span><span style="color:#9ECBFF">'array'</span><span style="color:#E1E4E8">, items: { type: </span><span style="color:#9ECBFF">'string'</span><span style="color:#E1E4E8"> } },</span></span>
+<span class="line"><span style="color:#E1E4E8">          title: { type: </span><span style="color:#9ECBFF">'string'</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">          markdown: { type: </span><span style="color:#9ECBFF">'string'</span><span style="color:#E1E4E8"> },  </span><span style="color:#6A737D">// 支持 Markdown！</span></span>
+<span class="line"><span style="color:#E1E4E8">        },</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">}))</span></span></code></pre>
+<p><strong>传统工作流 vs AI 赋能工作流</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>步骤</th><th>传统方式</th><th>MCP 集成方式</th></tr></thead><tbody><tr><td>写文章</td><td>手动在编辑器写</td><td>用 Claude 帮你写</td></tr><tr><td>格式转换</td><td>手动复制到各平台调整</td><td>Claude 自动转 Markdown</td></tr><tr><td>同步发布</td><td>一个个平台手动发</td><td><code>「帮我同步到知乎和掘金」</code></td></tr><tr><td>图片处理</td><td>手动上传到图床</td><td><code>「上传这张图片到微博图床」</code></td></tr><tr><td>状态检查</td><td>手动登录各平台</td><td><code>「检查哪些平台已登录」</code></td></tr></tbody></table>
+<p><strong>使用示例</strong>（在 Claude Code 中）：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>用户：帮我把这篇关于 AI 编程的文章同步到知乎和掘金</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Claude：好的，让我检查平台登录状态...</span></span>
+<span class="line"><span>[调用 list_platforms]</span></span>
+<span class="line"><span>知乎: ✅ 已登录</span></span>
+<span class="line"><span>掘金: ✅ 已登录</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>正在同步...</span></span>
+<span class="line"><span>[调用 sync_article]</span></span>
+<span class="line"><span>✅ 知乎草稿已保存：https://zhuanlan.zhihu.com/p/xxx/edit</span></span>
+<span class="line"><span>✅ 掘金草稿已保存：https://juejin.cn/editor/drafts/xxx</span></span></code></pre>
+<hr>
+<h3 id="问题四多平台并行同步的用户体验设计要点是什么">问题四：多平台并行同步的用户体验设计要点是什么？</h3>
+<p><strong>1. 状态机设计</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>starting ──► uploading_images ──► saving ──► completed</span></span>
+<span class="line"><span>    │              │                │              </span></span>
+<span class="line"><span>    └──────────────┴────────────────┴──────► failed</span></span></code></pre>
+<p><strong>2. 进度粒度控制</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> SyncDetailProgress</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#FFAB70">  platform</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span></span>
+<span class="line"><span style="color:#FFAB70">  platformName</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span></span>
+<span class="line"><span style="color:#FFAB70">  stage</span><span style="color:#F97583">:</span><span style="color:#9ECBFF"> 'starting'</span><span style="color:#F97583"> |</span><span style="color:#9ECBFF"> 'uploading_images'</span><span style="color:#F97583"> |</span><span style="color:#9ECBFF"> 'saving'</span><span style="color:#F97583"> |</span><span style="color:#9ECBFF"> 'completed'</span><span style="color:#F97583"> |</span><span style="color:#9ECBFF"> 'failed'</span></span>
+<span class="line"><span style="color:#FFAB70">  imageProgress</span><span style="color:#F97583">?:</span><span style="color:#E1E4E8"> { </span><span style="color:#FFAB70">current</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">; </span><span style="color:#FFAB70">total</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#FFAB70">  result</span><span style="color:#F97583">?:</span><span style="color:#B392F0"> SyncResult</span></span>
+<span class="line"><span style="color:#FFAB70">  error</span><span style="color:#F97583">?:</span><span style="color:#79B8FF"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>3. 取消机制</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">let</span><span style="color:#E1E4E8"> syncAbortController</span><span style="color:#F97583">:</span><span style="color:#B392F0"> AbortController</span><span style="color:#F97583"> |</span><span style="color:#79B8FF"> null</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> null</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> cancelSync</span><span style="color:#E1E4E8">()</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> boolean</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (syncAbortController) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    syncAbortController.</span><span style="color:#B392F0">abort</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#79B8FF"> false</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>4. 认证缓存策略</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> AUTH_CACHE_TTL_AUTHENTICATED</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 5</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> 60</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> 1000</span><span style="color:#6A737D">   // 已登录：5 分钟</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> AUTH_CACHE_TTL_UNAUTHENTICATED</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 30</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> 1000</span><span style="color:#6A737D">     // 未登录：30 秒</span></span></code></pre>
+<hr>
+<h3 id="问题五这个项目的商业模式和可持续发展路径是什么">问题五：这个项目的商业模式和可持续发展路径是什么？</h3>
+<p><strong>可能的商业模式</strong>：</p>
+<p><strong>1. Open Core 模式</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>免费层：基础同步 + 5 个主流平台</span></span>
+<span class="line"><span>付费层：所有 20+ 平台 + 定时同步 + 数据统计</span></span></code></pre>
+<p><strong>2. MCP 生态集成</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Claude Code 用户 → 使用 MCP 同步 → 按调用次数付费</span></span>
+<span class="line"><span>企业版：无限调用 + SLA 保障</span></span></code></pre>
+<p><strong>3. B2B 企业版</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>目标客户：MCN 机构、企业自媒体团队</span></span>
+<span class="line"><span>功能：团队账号管理 + 内容审核流程 + 多账号同步</span></span></code></pre>
+<p><strong>对开发者的启示</strong>：</p>
+<ul>
+<li><strong>架构前瞻性</strong>：Monorepo 让 core 可复用，轻松扩展到 Firefox、Electron</li>
+<li><strong>适配器模式</strong>：新增平台只需实现适配器，无需修改核心代码</li>
+<li><strong>MCP 战略意义</strong>：早期支持标准协议，获得 AI 工具生态流量</li>
+</ul>
+<hr>
+<h2 id="-支持的平台">📋 支持的平台</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>平台</th></tr></thead><tbody><tr><td><strong>自媒体</strong></td><td>知乎、微博、头条号、百家号、大鱼号、搜狐号</td></tr><tr><td><strong>创作社区</strong></td><td>简书、哔哩哔哩专栏、豆瓣、雪球、人人都是产品经理</td></tr><tr><td><strong>技术社区</strong></td><td>掘金、CSDN、语雀</td></tr><tr><td><strong>自建博客</strong></td><td>WordPress、Typecho（MetaWeblog）</td></tr></tbody></table>
+<hr>
+<h2 id="-核心收获">💡 核心收获</h2>
+<ol>
+<li>
+<p><strong>MV3 迁移是必经之路</strong> — Service Worker 取代 Background Page，declarativeNetRequest 取代 webRequest</p>
+</li>
+<li>
+<p><strong>适配器模式是跨平台同步的灵魂</strong> — 一套核心逻辑 + 多个平台适配器，高内聚低耦合</p>
+</li>
+<li>
+<p><strong>MCP 是 AI 工具集成的标准协议</strong> — stdio/SSE 双模式，让 AI 能够「动手做事」</p>
+</li>
+<li>
+<p><strong>UX 设计三要素</strong> — 进度可见、可取消、失败可重试</p>
+</li>
+<li>
+<p><strong>开源项目商业化路径</strong> — Open Core + 企业版 + 生态集成</p>
+</li>
+</ol>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="立即可做">立即可做</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 安装 Wechatsync 扩展，体验一键同步</li>
+<li class="task-list-item"><input type="checkbox" disabled> 登录 2-3 个常用平台，测试同步效果</li>
+</ul>
+<h3 id="短期实践">短期实践</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 配置 MCP Server，与 Claude Code 集成</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用自然语言完成一次完整的多平台发布</li>
+<li class="task-list-item"><input type="checkbox" disabled> 阅读 <code>packages/core/src/adapters/platforms/zhihu.ts</code>，理解适配器实现</li>
+</ul>
+<h3 id="长期提升">长期提升</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Fork 项目，尝试贡献一个新平台适配器</li>
+<li class="task-list-item"><input type="checkbox" disabled> 学习 MCP 协议，了解 AI 工具集成最佳实践</li>
+</ul>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://developer.chrome.com/docs/extensions/mv3/intro/mv3-migration/">Chrome Extension MV3 Migration Guide</a></li>
+<li><a href="https://modelcontextprotocol.io/">MCP Protocol Specification</a></li>
+<li><a href="https://refactoring.guru/design-patterns/adapter">Adapter Design Pattern</a></li>
+</ul>
+<hr>
+<h2 id="️-标签">🏷️ 标签</h2>
+<p>#自媒体工具 #Chrome扩展 #MCP协议 #内容分发 #适配器模式 #ManifestV3</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-16 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/notebooklm-py-automation" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>notebooklm-py：Google NotebookLM 的命令行/API 工具</div> </a> <a href="/blog/chrome-devtools-mcp" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Chrome DevTools MCP - AI 控制 Chrome 调试神器</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-本次更新亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔄 本次更新亮点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-技术架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 技术架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#monorepo-项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Monorepo 项目结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-五问五答精讲" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 五问五答精讲</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题一为什么-chrome-停止支持-mv2mv3-带来了什么核心变化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题一：为什么 Chrome 停止支持 MV2？MV3 带来了什么核心变化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题二浏览器扩展如何实现跨平台内容同步技术原理是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题二：浏览器扩展如何实现跨平台内容同步？技术原理是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题三mcp-协议是什么与-claude-code-集成能带来什么新工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题三：MCP 协议是什么？与 Claude Code 集成能带来什么新工作流？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题四多平台并行同步的用户体验设计要点是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题四：多平台并行同步的用户体验设计要点是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题五这个项目的商业模式和可持续发展路径是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题五：这个项目的商业模式和可持续发展路径是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-支持的平台" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 支持的平台</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心收获" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心收获</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-标签" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🏷️ 标签</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

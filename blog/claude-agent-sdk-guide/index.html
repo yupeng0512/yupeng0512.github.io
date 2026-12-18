@@ -1,0 +1,675 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Claude Agent SDK：把 Claude Code 能力嵌入你的应用"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/claude-agent-sdk-guide/"><!-- Open Graph --><meta property="og:title" content="Claude Agent SDK：把 Claude Code 能力嵌入你的应用 - Peng Yu（于鹏）"><meta property="og:description" content="Claude Agent SDK：把 Claude Code 能力嵌入你的应用"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/claude-agent-sdk-guide/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Claude Agent SDK：把 Claude Code 能力嵌入你的应用 - Peng Yu（于鹏）"><meta name="twitter:description" content="Claude Agent SDK：把 Claude Code 能力嵌入你的应用"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Claude Agent SDK：把 Claude Code 能力嵌入你的应用 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-17</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Claude Agent SDK：把 Claude Code 能力嵌入你的应用 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent 架构 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一核心定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、核心定位</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#11-claude-code-是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1.1 Claude Code 是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#12-与直接调-api-的本质区别" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1.2 与直接调 API 的本质区别</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二内置-9-大工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、内置 9 大工具</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三快速上手" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、快速上手</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#31-安装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.1 安装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#32-最简示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.2 最简示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#33-实战示例代码审查-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.3 实战示例：代码审查 Agent</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四高级特性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、高级特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#41-自定义工具进程内-mcp-服务器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.1 自定义工具（进程内 MCP 服务器）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#42-hooks-系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.2 Hooks 系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#43-子-agentsubagents" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.3 子 Agent（Subagents）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#44-会话管理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.4 会话管理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#45-mcp-协议集成" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.5 MCP 协议集成</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五架构理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、架构理解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#51-工作流程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.1 工作流程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#52-与-langchainlanggraph-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.2 与 LangChain/LangGraph 对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六适用场景分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、适用场景分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#61-适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6.1 适合的场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#62-不适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6.2 不适合的场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、最佳实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#71-权限控制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.1 权限控制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#72-错误处理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.2 错误处理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#73-工作目录隔离" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.3 工作目录隔离</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八与你探索方向的关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、与你探索方向的关联</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#81-核心洞察" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.1 核心洞察</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#82-与已学项目的关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.2 与已学项目的关系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#83-可实践的下一步" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.3 可实践的下一步</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九关键代码模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、关键代码模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#91-流式处理消息" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.1 流式处理消息</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#92-完整的审计日志" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.2 完整的审计日志</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#101-一句话评价" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10.1 一句话评价</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#102-核心价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10.2 核心价值</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#103-nader-的观点是否成立" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10.3 Nader 的观点是否成立？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考资源</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>精读日期：2026-01-17
+原文来源：Nader Dabit 推文（320万浏览，1万点赞）
+官方仓库：<a href="https://github.com/anthropics/claude-agent-sdk-python">https://github.com/anthropics/claude-agent-sdk-python</a>
+Claude Code：<a href="https://github.com/anthropics/claude-code%EF%BC%8857.4k">https://github.com/anthropics/claude-code（57.4k</a> stars）</p>
+</blockquote>
+<h2 id="一核心定位">一、核心定位</h2>
+<p><strong>一句话概括</strong>：</p>
+<blockquote>
+<p><strong>Claude Agent SDK = 把 Claude Code 的能力开放成可编程的库</strong></p>
+</blockquote>
+<h3 id="11-claude-code-是什么">1.1 Claude Code 是什么？</h3>
+<p>Claude Code 是 Anthropic 推出的<strong>终端 AI 编程助手</strong>（57.4k GitHub Stars），核心能力：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>能力</th><th>说明</th></tr></thead><tbody><tr><td>读文件</td><td>理解整个代码库上下文</td></tr><tr><td>跑命令</td><td>执行 Shell/Git 操作</td></tr><tr><td>编辑代码</td><td>精确修改文件</td></tr><tr><td>任务规划</td><td>自主分解和执行多步骤任务</td></tr></tbody></table>
+<p><strong>以前</strong>：只能在终端里用
+<strong>现在</strong>：通过 SDK 在 Python/TypeScript 项目中调用</p>
+<h3 id="12-与直接调-api-的本质区别">1.2 与直接调 API 的本质区别</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    调用方式对比                              │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  直接调 Anthropic API                                       │</span></span>
+<span class="line"><span>│  ─────────────────────                                      │</span></span>
+<span class="line"><span>│  ┌──────┐    prompt    ┌───────┐    response   ┌──────┐    │</span></span>
+<span class="line"><span>│  │ You  │ ──────────▶  │ Claude │ ──────────▶  │ You  │    │</span></span>
+<span class="line"><span>│  └──────┘              └───────┘               └──────┘    │</span></span>
+<span class="line"><span>│       │                                            │        │</span></span>
+<span class="line"><span>│       └──── 你自己写循环处理 tool_use ─────────────┘        │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  用 Claude Agent SDK                                        │</span></span>
+<span class="line"><span>│  ──────────────────                                         │</span></span>
+<span class="line"><span>│  ┌──────┐    task     ┌───────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │ You  │ ─────────▶  │       Claude Agent            │    │</span></span>
+<span class="line"><span>│  └──────┘             │  ┌─────────────────────────┐  │    │</span></span>
+<span class="line"><span>│       ▲               │  │  自动管理工具调用循环     │  │    │</span></span>
+<span class="line"><span>│       │               │  │  ┌──────┐  ┌──────┐     │  │    │</span></span>
+<span class="line"><span>│       │               │  │  │ Read │──│ Edit │──…  │  │    │</span></span>
+<span class="line"><span>│       │               │  │  └──────┘  └──────┘     │  │    │</span></span>
+<span class="line"><span>│       │               │  └─────────────────────────┘  │    │</span></span>
+<span class="line"><span>│       │               └───────────────────────────────┘    │</span></span>
+<span class="line"><span>│       │                              │                      │</span></span>
+<span class="line"><span>│       └──────────── 最终结果 ────────┘                      │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<p><strong>代码对比</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># ❌ 直接调 API：你得自己管理工具循环</span></span>
+<span class="line"><span style="color:#E1E4E8">response </span><span style="color:#F97583">=</span><span style="color:#F97583"> await</span><span style="color:#E1E4E8"> client.messages.create(</span><span style="color:#79B8FF">...</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">while</span><span style="color:#E1E4E8"> response.stop_reason </span><span style="color:#F97583">==</span><span style="color:#9ECBFF"> "tool_use"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> your_tool_executor(response.tool_use)</span></span>
+<span class="line"><span style="color:#E1E4E8">    response </span><span style="color:#F97583">=</span><span style="color:#F97583"> await</span><span style="color:#E1E4E8"> client.messages.create(</span><span style="color:#FFAB70">tool_result</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">result, </span><span style="color:#79B8FF">...</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># ✅ 用 SDK：Claude 自己处理</span></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> message </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> query(</span><span style="color:#FFAB70">prompt</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"Fix the bug in auth.py"</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(message)</span></span></code></pre>
+<hr>
+<h2 id="二内置-9-大工具">二、内置 9 大工具</h2>
+<p>SDK 封装了 Claude Code 最核心的 9 个工具，<strong>开箱即用</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>工具</th><th>功能</th><th>典型用途</th></tr></thead><tbody><tr><td><strong>Read</strong></td><td>读取工作目录中的任意文件</td><td>理解代码上下文</td></tr><tr><td><strong>Write</strong></td><td>创建新文件</td><td>生成配置、代码文件</td></tr><tr><td><strong>Edit</strong></td><td>精确编辑现有文件</td><td>修改代码（非全量覆盖）</td></tr><tr><td><strong>Bash</strong></td><td>运行终端命令</td><td>执行脚本、Git 操作</td></tr><tr><td><strong>Glob</strong></td><td>按模式查找文件</td><td><code>**/*.ts</code> 找所有 TS 文件</td></tr><tr><td><strong>Grep</strong></td><td>正则搜索文件内容</td><td>查找函数定义、引用</td></tr><tr><td><strong>WebSearch</strong></td><td>搜索网络</td><td>获取最新信息</td></tr><tr><td><strong>WebFetch</strong></td><td>获取网页内容</td><td>爬取文档、API</td></tr><tr><td><strong>AskUserQuestion</strong></td><td>向用户提问</td><td>澄清模糊需求</td></tr></tbody></table>
+<p><strong>核心价值</strong>：</p>
+<ul>
+<li>不用自己实现文件系统操作</li>
+<li>不用处理命令执行的安全问题</li>
+<li>不用自己写爬虫</li>
+<li>Claude 知道<strong>何时用什么工具</strong></li>
+</ul>
+<hr>
+<h2 id="三快速上手">三、快速上手</h2>
+<h3 id="31-安装">3.1 安装</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Python SDK</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> claude-agent-sdk</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 设置 API 密钥</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> ANTHROPIC_API_KEY</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">your-api-key</span></span></code></pre>
+<blockquote>
+<p>注：CLI 已自动随包捆绑，无需单独安装 Claude Code</p>
+</blockquote>
+<h3 id="32-最简示例">3.2 最简示例</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> anyio</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> claude_agent_sdk </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> query</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> def</span><span style="color:#B392F0"> main</span><span style="color:#E1E4E8">():</span></span>
+<span class="line"><span style="color:#6A737D">    # 让 Agent 列出当前目录文件</span></span>
+<span class="line"><span style="color:#F97583">    async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> message </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> query(</span></span>
+<span class="line"><span style="color:#FFAB70">        prompt</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"What files are in this directory?"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">        options</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#9ECBFF">"allowed_tools"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"Bash"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Glob"</span><span style="color:#E1E4E8">]}</span></span>
+<span class="line"><span style="color:#E1E4E8">    ):</span></span>
+<span class="line"><span style="color:#79B8FF">        print</span><span style="color:#E1E4E8">(message)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">anyio.run(main)</span></span></code></pre>
+<h3 id="33-实战示例代码审查-agent">3.3 实战示例：代码审查 Agent</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> claude_agent_sdk </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> query, ClaudeAgentOptions</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> def</span><span style="color:#B392F0"> code_review</span><span style="color:#E1E4E8">():</span></span>
+<span class="line"><span style="color:#E1E4E8">    options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">        allowed_tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"Read"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Glob"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Grep"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#FFAB70">        permission_mode</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"bypassPermissions"</span><span style="color:#6A737D">  # 只读操作，跳过确认</span></span>
+<span class="line"><span style="color:#E1E4E8">    )</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> message </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> query(</span></span>
+<span class="line"><span style="color:#FFAB70">        prompt</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"""Review this codebase for:</span></span>
+<span class="line"><span style="color:#9ECBFF">        - Bugs</span></span>
+<span class="line"><span style="color:#9ECBFF">        - Security issues  </span></span>
+<span class="line"><span style="color:#9ECBFF">        - Code quality problems</span></span>
+<span class="line"><span style="color:#9ECBFF">        Return a structured report."""</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">        options</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">options</span></span>
+<span class="line"><span style="color:#E1E4E8">    ):</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#79B8FF"> hasattr</span><span style="color:#E1E4E8">(message, </span><span style="color:#9ECBFF">'result'</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#79B8FF">            print</span><span style="color:#E1E4E8">(message.result)</span></span></code></pre>
+<p><strong>这个 Agent 会自动</strong>：</p>
+<ol>
+<li>用 Glob 找到所有代码文件</li>
+<li>用 Read 读取文件内容</li>
+<li>用 Grep 搜索潜在问题模式</li>
+<li>生成结构化审查报告</li>
+</ol>
+<hr>
+<h2 id="四高级特性">四、高级特性</h2>
+<h3 id="41-自定义工具进程内-mcp-服务器">4.1 自定义工具（进程内 MCP 服务器）</h3>
+<p>可以定义自己的工具，无需外部进程：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> claude_agent_sdk </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> tool, create_sdk_mcp_server, ClaudeAgentOptions, ClaudeSDKClient</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 使用装饰器定义工具</span></span>
+<span class="line"><span style="color:#B392F0">@tool</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"greet"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Greet a user"</span><span style="color:#E1E4E8">, {</span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">})</span></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> def</span><span style="color:#B392F0"> greet_user</span><span style="color:#E1E4E8">(args):</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "content"</span><span style="color:#E1E4E8">: [{</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"text"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"text"</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"Hello, </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">args[</span><span style="color:#9ECBFF">'name'</span><span style="color:#E1E4E8">]</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">!"</span><span style="color:#E1E4E8">}]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 创建 MCP 服务器</span></span>
+<span class="line"><span style="color:#E1E4E8">server </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> create_sdk_mcp_server(</span></span>
+<span class="line"><span style="color:#FFAB70">    name</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"my-tools"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    version</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"1.0.0"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[greet_user]</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 配置使用</span></span>
+<span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    mcp_servers</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#9ECBFF">"tools"</span><span style="color:#E1E4E8">: server},</span></span>
+<span class="line"><span style="color:#FFAB70">    allowed_tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"mcp__tools__greet"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> with</span><span style="color:#E1E4E8"> ClaudeSDKClient(</span><span style="color:#FFAB70">options</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">options) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> client:</span></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#E1E4E8"> client.query(</span><span style="color:#9ECBFF">"Greet Alice"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> msg </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> client.receive_response():</span></span>
+<span class="line"><span style="color:#79B8FF">        print</span><span style="color:#E1E4E8">(msg)</span></span></code></pre>
+<p><strong>进程内 MCP 优势</strong>：</p>
+<ul>
+<li>无需子进程管理</li>
+<li>性能更好（无 IPC 开销）</li>
+<li>部署更简单（单进程）</li>
+<li>调试更容易</li>
+<li>类型安全</li>
+</ul>
+<h3 id="42-hooks-系统">4.2 Hooks 系统</h3>
+<p>在工具执行前后插入自定义逻辑：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> claude_agent_sdk </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> ClaudeAgentOptions, HookMatcher</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 定义 Hook：检查 Bash 命令安全性</span></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> def</span><span style="color:#B392F0"> check_bash_command</span><span style="color:#E1E4E8">(input_data, tool_use_id, context):</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> input_data[</span><span style="color:#9ECBFF">"tool_name"</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">!=</span><span style="color:#9ECBFF"> "Bash"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#E1E4E8">    command </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> input_data[</span><span style="color:#9ECBFF">"tool_input"</span><span style="color:#E1E4E8">].get(</span><span style="color:#9ECBFF">"command"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">""</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    blocked </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">"rm -rf"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"sudo"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"chmod 777"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> pattern </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> blocked:</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#E1E4E8"> pattern </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> command:</span></span>
+<span class="line"><span style="color:#F97583">            return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">                "hookSpecificOutput"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "hookEventName"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"PreToolUse"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "permissionDecision"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"deny"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "permissionDecisionReason"</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"Blocked: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">pattern</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                }</span></span>
+<span class="line"><span style="color:#E1E4E8">            }</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 应用 Hook</span></span>
+<span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    allowed_tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"Bash"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#FFAB70">    hooks</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#9ECBFF">        "PreToolUse"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">            HookMatcher(</span><span style="color:#FFAB70">matcher</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"Bash"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">hooks</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[check_bash_command]),</span></span>
+<span class="line"><span style="color:#E1E4E8">        ],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>Hook 类型</strong>：</p>
+<ul>
+<li><code>PreToolUse</code> - 工具执行前（可拦截/修改）</li>
+<li><code>PostToolUse</code> - 工具执行后（可审计/记录）</li>
+</ul>
+<h3 id="43-子-agentsubagents">4.3 子 Agent（Subagents）</h3>
+<p>定义专门的 Agent 处理特定任务：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 概念示例（TypeScript 风格）</span></span>
+<span class="line"><span style="color:#E1E4E8">agents </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">    "security-reviewer"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "description"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Security expert for vulnerability analysis"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "prompt"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Analyze code for security vulnerabilities."</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "tools"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"Read"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Glob"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Grep"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#9ECBFF">    "performance-analyzer"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "description"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Performance optimization specialist"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "prompt"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Find performance bottlenecks."</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "tools"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"Read"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Grep"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Bash"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>主 Agent 可以根据任务类型<strong>派遣子 Agent</strong>。</p>
+<h3 id="44-会话管理">4.4 会话管理</h3>
+<p>支持跨多次交互保持上下文：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> with</span><span style="color:#E1E4E8"> ClaudeSDKClient(</span><span style="color:#FFAB70">options</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">options) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> client:</span></span>
+<span class="line"><span style="color:#6A737D">    # 第一次交互</span></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#E1E4E8"> client.query(</span><span style="color:#9ECBFF">"Read the auth module"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> msg </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> client.receive_response():</span></span>
+<span class="line"><span style="color:#F97583">        pass</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#6A737D">    # 第二次交互（Agent 记得 "它" 指什么）</span></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#E1E4E8"> client.query(</span><span style="color:#9ECBFF">"Find all places that call it"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> msg </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> client.receive_response():</span></span>
+<span class="line"><span style="color:#79B8FF">        print</span><span style="color:#E1E4E8">(msg)</span></span></code></pre>
+<h3 id="45-mcp-协议集成">4.5 MCP 协议集成</h3>
+<p>接入外部 MCP 服务器扩展能力：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    mcp_servers</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#9ECBFF">        "playwright"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "command"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"npx"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "args"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"@playwright/mcp@latest"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">        },</span></span>
+<span class="line"><span style="color:#9ECBFF">        "database"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "command"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "args"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"db_mcp_server.py"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<hr>
+<h2 id="五架构理解">五、架构理解</h2>
+<h3 id="51-工作流程">5.1 工作流程</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                 Claude Agent SDK 工作流程                    │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  ┌──────────────┐                                           │</span></span>
+<span class="line"><span>│  │  Your Code   │                                           │</span></span>
+<span class="line"><span>│  │  query(...)  │                                           │</span></span>
+<span class="line"><span>│  └──────┬───────┘                                           │</span></span>
+<span class="line"><span>│         │                                                   │</span></span>
+<span class="line"><span>│         ▼                                                   │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────────────────────────┐  │</span></span>
+<span class="line"><span>│  │                   Claude Agent SDK                    │  │</span></span>
+<span class="line"><span>│  │  ┌────────────────────────────────────────────────┐  │  │</span></span>
+<span class="line"><span>│  │  │                 Agent Loop                      │  │  │</span></span>
+<span class="line"><span>│  │  │                                                 │  │  │</span></span>
+<span class="line"><span>│  │  │   ┌─────────┐    ┌─────────┐    ┌─────────┐   │  │  │</span></span>
+<span class="line"><span>│  │  │   │  Plan   │───▶│  Tool   │───▶│ Reflect │   │  │  │</span></span>
+<span class="line"><span>│  │  │   └─────────┘    └────┬────┘    └────┬────┘   │  │  │</span></span>
+<span class="line"><span>│  │  │        ▲              │              │        │  │  │</span></span>
+<span class="line"><span>│  │  │        └──────────────┴──────────────┘        │  │  │</span></span>
+<span class="line"><span>│  │  │              (循环直到任务完成)                 │  │  │</span></span>
+<span class="line"><span>│  │  └────────────────────────────────────────────────┘  │  │</span></span>
+<span class="line"><span>│  │                          │                            │  │</span></span>
+<span class="line"><span>│  │                          ▼                            │  │</span></span>
+<span class="line"><span>│  │  ┌────────────────────────────────────────────────┐  │  │</span></span>
+<span class="line"><span>│  │  │              Built-in Tools                    │  │  │</span></span>
+<span class="line"><span>│  │  │  Read │ Write │ Edit │ Bash │ Glob │ Grep...  │  │  │</span></span>
+<span class="line"><span>│  │  └────────────────────────────────────────────────┘  │  │</span></span>
+<span class="line"><span>│  │                          │                            │  │</span></span>
+<span class="line"><span>│  │                          ▼                            │  │</span></span>
+<span class="line"><span>│  │  ┌────────────────────────────────────────────────┐  │  │</span></span>
+<span class="line"><span>│  │  │           MCP Servers (可选)                   │  │  │</span></span>
+<span class="line"><span>│  │  │    进程内工具 │ Playwright │ Database │ ...    │  │  │</span></span>
+<span class="line"><span>│  │  └────────────────────────────────────────────────┘  │  │</span></span>
+<span class="line"><span>│  └──────────────────────────────────────────────────────┘  │</span></span>
+<span class="line"><span>│         │                                                   │</span></span>
+<span class="line"><span>│         ▼                                                   │</span></span>
+<span class="line"><span>│  ┌──────────────┐                                           │</span></span>
+<span class="line"><span>│  │  File System │  实际的文件读写、命令执行                   │</span></span>
+<span class="line"><span>│  └──────────────┘                                           │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="52-与-langchainlanggraph-对比">5.2 与 LangChain/LangGraph 对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>Claude Agent SDK</th><th>LangChain Agent</th></tr></thead><tbody><tr><td><strong>工具</strong></td><td>内置 9 个开发工具</td><td>需自己定义</td></tr><tr><td><strong>循环管理</strong></td><td>自动</td><td>需配置</td></tr><tr><td><strong>模型绑定</strong></td><td>仅 Claude</td><td>多模型</td></tr><tr><td><strong>定位</strong></td><td>开发任务 Agent</td><td>通用 Agent 框架</td></tr><tr><td><strong>学习曲线</strong></td><td>低</td><td>中高</td></tr><tr><td><strong>灵活性</strong></td><td>中</td><td>高</td></tr></tbody></table>
+<p><strong>选择建议</strong>：</p>
+<ul>
+<li>构建<strong>开发相关</strong> Agent → Claude Agent SDK</li>
+<li>构建<strong>通用业务</strong> Agent → LangChain/LangGraph</li>
+<li>两者可以<strong>结合使用</strong></li>
+</ul>
+<hr>
+<h2 id="六适用场景分析">六、适用场景分析</h2>
+<h3 id="61-适合的场景">6.1 适合的场景</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>说明</th></tr></thead><tbody><tr><td><strong>CI/CD 自动化代码审查</strong></td><td>每次 PR 自动扫描问题</td></tr><tr><td><strong>自定义开发辅助工具</strong></td><td>团队专属的代码助手</td></tr><tr><td><strong>文件系统操作的 AI 应用</strong></td><td>自动化文档处理、代码生成</td></tr><tr><td><strong>企业内部自动化脚本</strong></td><td>替代复杂的 Bash 脚本</td></tr><tr><td><strong>代码迁移/重构工具</strong></td><td>批量修改代码模式</td></tr></tbody></table>
+<h3 id="62-不适合的场景">6.2 不适合的场景</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>原因</th><th>替代方案</th></tr></thead><tbody><tr><td>简单问答</td><td>杀鸡用牛刀</td><td>直接调 API</td></tr><tr><td>极低延迟要求</td><td>多轮工具调用增加延时</td><td>单次 API 调用</td></tr><tr><td>非开发任务</td><td>SDK 工具聚焦开发</td><td>通用 Agent 框架</td></tr><tr><td>多模型支持</td><td>仅支持 Claude</td><td>LangChain</td></tr></tbody></table>
+<hr>
+<h2 id="七最佳实践">七、最佳实践</h2>
+<h3 id="71-权限控制">7.1 权限控制</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 生产环境：最小权限原则</span></span>
+<span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    allowed_tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"Read"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Glob"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Grep"</span><span style="color:#E1E4E8">],  </span><span style="color:#6A737D"># 只给只读工具</span></span>
+<span class="line"><span style="color:#FFAB70">    permission_mode</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"default"</span><span style="color:#6A737D">  # 需要用户确认危险操作</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 开发/测试环境</span></span>
+<span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    allowed_tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"Read"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Write"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Edit"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Bash"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#FFAB70">    permission_mode</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"acceptEdits"</span><span style="color:#6A737D">  # 自动接受文件编辑</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<h3 id="72-错误处理">7.2 错误处理</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> claude_agent_sdk </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">    ClaudeSDKError,</span></span>
+<span class="line"><span style="color:#E1E4E8">    CLINotFoundError,</span></span>
+<span class="line"><span style="color:#E1E4E8">    CLIConnectionError,</span></span>
+<span class="line"><span style="color:#E1E4E8">    ProcessError,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">try</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">    async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> message </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> query(</span><span style="color:#FFAB70">prompt</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#F97583">        pass</span></span>
+<span class="line"><span style="color:#F97583">except</span><span style="color:#E1E4E8"> CLINotFoundError:</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Claude Code CLI 未安装"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">except</span><span style="color:#E1E4E8"> ProcessError </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> e:</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"进程失败，退出码: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">e.exit_code</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">except</span><span style="color:#E1E4E8"> ClaudeSDKError </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> e:</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"SDK 错误: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">e</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<h3 id="73-工作目录隔离">7.3 工作目录隔离</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> pathlib </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Path</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 限制 Agent 只能操作特定目录</span></span>
+<span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    cwd</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">Path(</span><span style="color:#9ECBFF">"/safe/sandbox/directory"</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#FFAB70">    allowed_tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"Read"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Write"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Edit"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<hr>
+<h2 id="八与你探索方向的关联">八、与你探索方向的关联</h2>
+<p>作为 AI Agent 方向的探索者，Claude Agent SDK 是一个<strong>重要的参考实现</strong>：</p>
+<h3 id="81-核心洞察">8.1 核心洞察</h3>
+<ol>
+<li>
+<p><strong>工具封装的艺术</strong></p>
+<ul>
+<li>9 个工具覆盖 80% 开发场景</li>
+<li>启发：好的 Agent 不需要无限工具，需要<strong>精选的高质量工具</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>循环管理的价值</strong></p>
+<ul>
+<li>SDK 最大价值是自动管理工具调用循环</li>
+<li>启发：Agent 框架的核心是<strong>决策-执行-反思循环</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>MCP 协议的威力</strong></p>
+<ul>
+<li>进程内 MCP + 外部 MCP 双模式</li>
+<li>启发：可扩展性通过<strong>标准协议</strong>实现</li>
+</ul>
+</li>
+</ol>
+<h3 id="82-与已学项目的关系">8.2 与已学项目的关系</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>与 Claude Agent SDK 的关系</th></tr></thead><tbody><tr><td><strong>Memvid</strong></td><td>可作为 Agent 的记忆后端</td></tr><tr><td><strong>Claude-Mem</strong></td><td>互补：SDK 负责执行，Mem 负责记忆</td></tr><tr><td><strong>LangGraph</strong></td><td>竞品/互补：LangGraph 更通用，SDK 更开箱即用</td></tr><tr><td><strong>MCP 协议</strong></td><td>SDK 是 MCP 协议的消费者</td></tr></tbody></table>
+<h3 id="83-可实践的下一步">8.3 可实践的下一步</h3>
+<ol>
+<li><strong>快速体验</strong>：用 SDK 构建一个代码审查 Agent</li>
+<li><strong>深入探索</strong>：尝试自定义工具和 Hooks</li>
+<li><strong>整合实践</strong>：将 SDK 与 Memvid 结合，构建有记忆的开发助手</li>
+</ol>
+<hr>
+<h2 id="九关键代码模式">九、关键代码模式</h2>
+<h3 id="91-流式处理消息">9.1 流式处理消息</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> claude_agent_sdk </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> query, AssistantMessage, TextBlock, ToolUseBlock</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> for</span><span style="color:#E1E4E8"> message </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> query(</span><span style="color:#FFAB70">prompt</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#79B8FF"> isinstance</span><span style="color:#E1E4E8">(message, AssistantMessage):</span></span>
+<span class="line"><span style="color:#F97583">        for</span><span style="color:#E1E4E8"> block </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> message.content:</span></span>
+<span class="line"><span style="color:#F97583">            if</span><span style="color:#79B8FF"> isinstance</span><span style="color:#E1E4E8">(block, TextBlock):</span></span>
+<span class="line"><span style="color:#79B8FF">                print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"Claude: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">block.text</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">            elif</span><span style="color:#79B8FF"> isinstance</span><span style="color:#E1E4E8">(block, ToolUseBlock):</span></span>
+<span class="line"><span style="color:#79B8FF">                print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"使用工具: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">block.name</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<h3 id="92-完整的审计日志">9.2 完整的审计日志</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> def</span><span style="color:#B392F0"> audit_logger</span><span style="color:#E1E4E8">(input_data, tool_use_id, context):</span></span>
+<span class="line"><span style="color:#E1E4E8">    log_entry </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "timestamp"</span><span style="color:#E1E4E8">: datetime.now().isoformat(),</span></span>
+<span class="line"><span style="color:#9ECBFF">        "tool"</span><span style="color:#E1E4E8">: input_data[</span><span style="color:#9ECBFF">"tool_name"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">        "input"</span><span style="color:#E1E4E8">: input_data[</span><span style="color:#9ECBFF">"tool_input"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">        "session"</span><span style="color:#E1E4E8">: context.get(</span><span style="color:#9ECBFF">"session_id"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#F97583">    with</span><span style="color:#79B8FF"> open</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"agent_audit.log"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"a"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> f:</span></span>
+<span class="line"><span style="color:#E1E4E8">        f.write(json.dumps(log_entry) </span><span style="color:#F97583">+</span><span style="color:#9ECBFF"> "</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">options </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ClaudeAgentOptions(</span></span>
+<span class="line"><span style="color:#FFAB70">    hooks</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#9ECBFF">        "PostToolUse"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">            HookMatcher(</span><span style="color:#FFAB70">matcher</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">".*"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">hooks</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[audit_logger]),</span></span>
+<span class="line"><span style="color:#E1E4E8">        ],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<hr>
+<h2 id="十总结">十、总结</h2>
+<h3 id="101-一句话评价">10.1 一句话评价</h3>
+<blockquote>
+<p><strong>Claude Agent SDK 是把 Claude Code 的「靠谱工程师」能力 API 化的产物</strong></p>
+</blockquote>
+<h3 id="102-核心价值">10.2 核心价值</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>价值</th><th>说明</th></tr></thead><tbody><tr><td><strong>降低门槛</strong></td><td>不用自己实现工具循环和文件操作</td></tr><tr><td><strong>开箱即用</strong></td><td>9 个内置工具覆盖开发常见场景</td></tr><tr><td><strong>可扩展</strong></td><td>MCP 协议支持无限扩展</td></tr><tr><td><strong>可控制</strong></td><td>Hooks + 权限模式保证安全</td></tr></tbody></table>
+<h3 id="103-nader-的观点是否成立">10.3 Nader 的观点是否成立？</h3>
+<blockquote>
+<p>“用 Claude Agent SDK 来构建自己的 Agent，会是未来 AI 开发中最有用的技能之一”</p>
+</blockquote>
+<p><strong>评估</strong>：</p>
+<ul>
+<li>✅ 方向正确：Agent 开发确实是重要趋势</li>
+<li>⚠️ 有点夸张：SDK 是工具之一，不是唯一</li>
+<li>✅ 值得学习：掌握 SDK 确实能快速构建有用的 Agent</li>
+</ul>
+<hr>
+<h2 id="参考资源">参考资源</h2>
+<ul>
+<li>GitHub（Python SDK）：<a href="https://github.com/anthropics/claude-agent-sdk-python">https://github.com/anthropics/claude-agent-sdk-python</a></li>
+<li>Claude Code：<a href="https://github.com/anthropics/claude-code">https://github.com/anthropics/claude-code</a></li>
+<li>Nader 原推文：<a href="https://x.com/dabit3/status/2009131298250428923">https://x.com/dabit3/status/2009131298250428923</a></li>
+<li>官方文档：<a href="https://code.claude.com/docs/en/overview">https://code.claude.com/docs/en/overview</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-17 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/claude-mem-analysis" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude-Mem 持久化记忆系统精读</div> </a> <a href="/blog/anthropic-agent-evals" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Anthropic 揭秘 AI Agents 评估</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一核心定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、核心定位</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#11-claude-code-是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1.1 Claude Code 是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#12-与直接调-api-的本质区别" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1.2 与直接调 API 的本质区别</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二内置-9-大工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、内置 9 大工具</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三快速上手" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、快速上手</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#31-安装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.1 安装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#32-最简示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.2 最简示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#33-实战示例代码审查-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.3 实战示例：代码审查 Agent</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四高级特性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、高级特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#41-自定义工具进程内-mcp-服务器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.1 自定义工具（进程内 MCP 服务器）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#42-hooks-系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.2 Hooks 系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#43-子-agentsubagents" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.3 子 Agent（Subagents）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#44-会话管理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.4 会话管理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#45-mcp-协议集成" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.5 MCP 协议集成</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五架构理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、架构理解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#51-工作流程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.1 工作流程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#52-与-langchainlanggraph-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.2 与 LangChain/LangGraph 对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六适用场景分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、适用场景分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#61-适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6.1 适合的场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#62-不适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6.2 不适合的场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、最佳实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#71-权限控制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.1 权限控制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#72-错误处理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.2 错误处理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#73-工作目录隔离" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.3 工作目录隔离</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八与你探索方向的关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、与你探索方向的关联</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#81-核心洞察" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.1 核心洞察</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#82-与已学项目的关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.2 与已学项目的关系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#83-可实践的下一步" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.3 可实践的下一步</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九关键代码模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、关键代码模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#91-流式处理消息" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.1 流式处理消息</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#92-完整的审计日志" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.2 完整的审计日志</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#101-一句话评价" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10.1 一句话评价</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#102-核心价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10.2 核心价值</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#103-nader-的观点是否成立" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10.3 Nader 的观点是否成立？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考资源</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

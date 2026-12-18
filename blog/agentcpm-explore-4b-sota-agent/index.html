@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="端侧智能体的性能瓶颈不在参数量，而在「持续深度探索」能力——4B 模型通过 100+ 轮交互和类人思考逻辑，可以解决 95% 以上的复杂任务。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/agentcpm-explore-4b-sota-agent/"><!-- Open Graph --><meta property="og:title" content="AgentCPM-Explore 精读笔记：4B 参数如何超越 30B 级 Agent - Peng Yu（于鹏）"><meta property="og:description" content="端侧智能体的性能瓶颈不在参数量，而在「持续深度探索」能力——4B 模型通过 100+ 轮交互和类人思考逻辑，可以解决 95% 以上的复杂任务。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/agentcpm-explore-4b-sota-agent/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AgentCPM-Explore 精读笔记：4B 参数如何超越 30B 级 Agent - Peng Yu（于鹏）"><meta name="twitter:description" content="端侧智能体的性能瓶颈不在参数量，而在「持续深度探索」能力——4B 模型通过 100+ 轮交互和类人思考逻辑，可以解决 95% 以上的复杂任务。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>AgentCPM-Explore 精读笔记：4B 参数如何超越 30B 级 Agent - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-25</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI Agent</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>模型</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> AgentCPM-Explore 精读笔记：4B 参数如何超越 30B 级 Agent </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 端侧智能体的性能瓶颈不在参数量，而在「持续深度探索」能力——4B 模型通过 100+ 轮交互和类人思考逻辑，可以解决 95% 以上的复杂任务。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 模型 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#问题本质" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题本质</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#传统小模型的-agent-困境" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>传统小模型的 Agent 困境</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#agentcpm-的突破" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AgentCPM 的突破</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三层开源基础设施" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三层开源基础设施</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心技术解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心技术解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-100-轮持续交互" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 100+ 轮持续交互</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-类人思考逻辑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 类人思考逻辑</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-mcp-协议统一工具调用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. MCP 协议统一工具调用</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-全异步训练-采样解耦" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 全异步训练-采样解耦</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#性能数据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>性能数据</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对-agent-开发的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对 Agent 开发的启示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对端侧部署的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对端侧部署的启示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速体验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速体验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸思考</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p><strong>项目</strong>：<a href="https://github.com/OpenBMB/AgentCPM">OpenBMB/AgentCPM</a>
+<strong>团队</strong>：清华大学 THUNLP + 中国人民大学 + 面壁智能 + OpenBMB
+<strong>日期</strong>：2026-01-25</p>
+</blockquote>
+<hr>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td><strong>模型基础</strong></td><td>Qwen3-4B-Thinking-2507 深度后训练</td></tr><tr><td><strong>核心价值</strong></td><td>4B 参数在 8 个高难度智能体任务上达到 SOTA，比肩 30B 级模型</td></tr><tr><td><strong>开源内容</strong></td><td>模型权重 + AgentDock + AgentRL + AgentToLeaP 全套基础设施</td></tr><tr><td><strong>协议</strong></td><td>Apache-2.0</td></tr></tbody></table>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>端侧智能体的性能瓶颈不在参数量，而在「持续深度探索」能力——4B 模型通过 100+ 轮交互和类人思考逻辑，可以解决 95% 以上的复杂任务。</strong></p>
+</blockquote>
+<hr>
+<h2 id="问题本质">问题本质</h2>
+<h3 id="传统小模型的-agent-困境">传统小模型的 Agent 困境</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统小模型问题</span></span>
+<span class="line"><span>├── 短视：只能做 1-2 步规划，无法处理长程任务</span></span>
+<span class="line"><span>├── 脆弱：工具调用失败后无法恢复</span></span>
+<span class="line"><span>├── 死记硬背：依赖训练数据模式匹配，缺乏真正推理</span></span>
+<span class="line"><span>└── 结果：GAIA 这类任务准确率 &#x3C; 30%</span></span></code></pre>
+<h3 id="agentcpm-的突破">AgentCPM 的突破</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>AgentCPM 解法</span></span>
+<span class="line"><span>├── 100+ 轮持续交互：不放弃，持续探索直到完成</span></span>
+<span class="line"><span>├── 多源交叉验证：质疑工具返回，追求原始数据</span></span>
+<span class="line"><span>├── 动态策略调整：一条路走不通，换另一条</span></span>
+<span class="line"><span>└── 结果：GAIA 95%+ 可解决（允许重试）</span></span></code></pre>
+<hr>
+<h2 id="三层开源基础设施">三层开源基础设施</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>AgentCPM 开源生态</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 🔧 AgentDock（工具层）</span></span>
+<span class="line"><span>│   ├── 统一 MCP 协议接口</span></span>
+<span class="line"><span>│   ├── Docker 容器化部署</span></span>
+<span class="line"><span>│   │   ├── agentdock-manager (8080)</span></span>
+<span class="line"><span>│   │   ├── agentdock-mongodb (27017)</span></span>
+<span class="line"><span>│   │   ├── agentdock-node-full (8004)</span></span>
+<span class="line"><span>│   │   └── agentdock-node-explore (8014)</span></span>
+<span class="line"><span>│   └── 一键启动：docker compose up -d</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 🎓 AgentRL（训练层）</span></span>
+<span class="line"><span>│   ├── 多轮交互训练：支持 Agent 训练中多轮工具调用</span></span>
+<span class="line"><span>│   ├── 全异步训练-采样解耦</span></span>
+<span class="line"><span>│   ├── 前缀合并加速：复用共享上下文</span></span>
+<span class="line"><span>│   └── 支持算法：MINIRL / GRPO</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└── 📊 AgentToLeaP（评测层）</span></span>
+<span class="line"><span>    └── 8 个基准测试一键评测</span></span>
+<span class="line"><span>        ├── GAIA：通用 AI 助手</span></span>
+<span class="line"><span>        ├── HLE：人类级别评估</span></span>
+<span class="line"><span>        ├── BrowseComp：网页理解</span></span>
+<span class="line"><span>        ├── Frames：框架理解</span></span>
+<span class="line"><span>        ├── WebWalkerQA：网页导航</span></span>
+<span class="line"><span>        ├── Seal-0：安全评估</span></span>
+<span class="line"><span>        ├── xbench-DeepSearch：深度搜索</span></span>
+<span class="line"><span>        └── BrowseComp-ZH：中文网页</span></span></code></pre>
+<hr>
+<h2 id="核心技术解析">核心技术解析</h2>
+<h3 id="1-100-轮持续交互">1. 100+ 轮持续交互</h3>
+<p><strong>问题</strong>：为什么大多数小模型只能做 3-5 轮工具调用？</p>
+<p><strong>原因</strong>：</p>
+<ul>
+<li>上下文溢出：每轮交互增加上下文长度，小模型窗口有限</li>
+<li>策略坍塌：多轮后模型开始重复之前动作，陷入死循环</li>
+</ul>
+<p><strong>AgentCPM 解法</strong>：</p>
+<ul>
+<li>前缀合并加速减少冗余计算</li>
+<li>训练时模拟多轮交互，让模型学会「如何不重复」</li>
+</ul>
+<h3 id="2-类人思考逻辑">2. 类人思考逻辑</h3>
+<p><strong>五种类人特征</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特征</th><th>说明</th><th>示例行为</th></tr></thead><tbody><tr><td>质疑工具</td><td>不盲信返回结果</td><td>搜索结果不完整时，换关键词重搜</td></tr><tr><td>追求原始数据</td><td>不满足于二手信息</td><td>找到引用来源，去看原始文档</td></tr><tr><td>灵活调整策略</td><td>一条路走不通就换</td><td>网页打不开，尝试其他来源</td></tr><tr><td>执着寻找信源</td><td>不轻易放弃</td><td>多次尝试不同搜索方式</td></tr><tr><td>多源验证</td><td>交叉确认信息</td><td>用多个独立来源验证答案</td></tr></tbody></table>
+<h3 id="3-mcp-协议统一工具调用">3. MCP 协议统一工具调用</h3>
+<p><strong>价值</strong>：</p>
+<ul>
+<li>统一接口：所有工具用同一种方式调用</li>
+<li>容器化部署：工具作为独立服务运行</li>
+<li>热插拔：新增工具不需要改训练代码</li>
+</ul>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 添加自定义工具只需 3 步</span></span>
+<span class="line"><span style="color:#6A737D"># 1. 创建 MCP 服务</span></span>
+<span class="line"><span style="color:#B392F0">@server.list_tools</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> def</span><span style="color:#B392F0"> list_tools</span><span style="color:#E1E4E8">():</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> [Tool(</span><span style="color:#FFAB70">name</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"my_tool"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">description</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">)]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 2. 注册到配置</span></span>
+<span class="line"><span style="color:#E1E4E8">[mcpServers.my_custom_tool]</span></span>
+<span class="line"><span style="color:#E1E4E8">command </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "python"</span></span>
+<span class="line"><span style="color:#E1E4E8">args </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">"mcp_servers/my_tool/server.py"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 3. 重启服务</span></span>
+<span class="line"><span style="color:#E1E4E8">docker compose restart agentdock</span><span style="color:#F97583">-</span><span style="color:#E1E4E8">node</span><span style="color:#F97583">-</span><span style="color:#E1E4E8">explore</span></span></code></pre>
+<h3 id="4-全异步训练-采样解耦">4. 全异步训练-采样解耦</h3>
+<p><strong>Agent 训练的特殊性</strong>：</p>
+<ul>
+<li>采样耗时长：一个任务可能需要 100 轮工具调用，每轮都有网络延迟</li>
+<li>工具不稳定：网页可能打不开，API 可能超时</li>
+<li>资源异构：采样主要是 IO 密集，训练主要是计算密集</li>
+</ul>
+<p><strong>解耦架构</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────┐     MongoDB     ┌─────────────┐</span></span>
+<span class="line"><span>│  采样集群    │ ───────────→   │  训练集群    │</span></span>
+<span class="line"><span>│ (IO 密集)   │    任务队列     │ (计算密集)   │</span></span>
+<span class="line"><span>└─────────────┘                └─────────────┘</span></span></code></pre>
+<hr>
+<h2 id="性能数据">性能数据</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>测试集</th><th>AgentCPM-4B</th><th>MiroThinker-8B</th><th>Tongyi-30B</th><th>Claude-3.5-Sonnet</th></tr></thead><tbody><tr><td>GAIA (text)</td><td>63.9%</td><td>66.4%</td><td>70.9%</td><td>71.2%</td></tr><tr><td>BrowseComp</td><td>24.1%</td><td>31.1%</td><td>43.4%</td><td>19.6%</td></tr><tr><td>HLE</td><td>19.1%</td><td>21.5%</td><td>32.9%</td><td>24.5%</td></tr><tr><td>Frames</td><td><strong>82.7%</strong></td><td>80.6%</td><td>90.6%</td><td>85.0%</td></tr><tr><td>WebWalkerQA</td><td><strong>68.1%</strong></td><td>60.6%</td><td>72.2%</td><td>/</td></tr><tr><td>xbench-Deep</td><td><strong>70.0%</strong></td><td>60.6%</td><td>75.0%</td><td>66.0%</td></tr></tbody></table>
+<p><strong>关键洞见</strong>：</p>
+<ul>
+<li>4B 在 Frames、WebWalkerQA、xbench-DeepSearch 上超越 8B 模型</li>
+<li>xbench-DeepResearch 上表现优于 Claude-3.5-Sonnet（70% vs 66%）</li>
+</ul>
+<hr>
+<h2 id="可迁移洞见">可迁移洞见</h2>
+<h3 id="对-agent-开发的启示">对 Agent 开发的启示</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>洞见</th><th>说明</th></tr></thead><tbody><tr><td><strong>参数不是瓶颈</strong></td><td>4B 足够，关键是训练方法和工具调用能力</td></tr><tr><td><strong>持续探索 > 单次准确</strong></td><td>允许重试，95% 的问题都能解决</td></tr><tr><td><strong>工具标准化至关重要</strong></td><td>MCP 协议让工具生态可扩展</td></tr><tr><td><strong>训练采样解耦</strong></td><td>Agent 训练的必然趋势</td></tr></tbody></table>
+<h3 id="对端侧部署的启示">对端侧部署的启示</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>策略</th></tr></thead><tbody><tr><td>手机/边缘设备</td><td>4B 模型 + 本地工具沙盒，实现本地 AI 助手</td></tr><tr><td>企业私有化</td><td>AgentCPM-Report (8B) 可比肩 Gemini Deep Research</td></tr><tr><td>二次开发</td><td>全套基础设施开源，支持自定义训练</td></tr></tbody></table>
+<hr>
+<h2 id="快速体验">快速体验</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 1. 克隆项目</span></span>
+<span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/OpenBMB/AgentCPM.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> AgentCPM/AgentCPM-Explore</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 2. 启动工具沙盒</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> AgentDock</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#B392F0">cp</span><span style="color:#9ECBFF"> .env.example</span><span style="color:#9ECBFF"> .env</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> compose</span><span style="color:#9ECBFF"> up</span><span style="color:#79B8FF"> -d</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 3. 拉取评测环境</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> yuyangfu/agenttoleap-eval:v2.0</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> -dit</span><span style="color:#79B8FF"> --name</span><span style="color:#9ECBFF"> agenttoleap</span><span style="color:#79B8FF"> --gpus</span><span style="color:#9ECBFF"> all</span><span style="color:#79B8FF"> --network</span><span style="color:#9ECBFF"> host</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -v</span><span style="color:#E1E4E8"> $(</span><span style="color:#79B8FF">pwd</span><span style="color:#E1E4E8">)</span><span style="color:#9ECBFF">:/workspace</span><span style="color:#9ECBFF"> yuyangfu/agenttoleap-eval:v2.0</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> exec</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> agenttoleap</span><span style="color:#9ECBFF"> /bin/bash</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 4. 配置并运行</span></span>
+<span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> quickstart.py</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 5. 查看结果</span></span>
+<span class="line"><span style="color:#B392F0">cat</span><span style="color:#9ECBFF"> outputs/quickstart_results/dialog.json</span></span></code></pre>
+<hr>
+<h2 id="延伸思考">延伸思考</h2>
+<ol>
+<li><strong>端侧 vs 云端权衡</strong>：4B 模型本地运行 vs API 调用大模型，哪种方案更实用？</li>
+<li><strong>工具生态建设</strong>：MCP 协议能否成为 Agent 工具调用的事实标准？</li>
+<li><strong>训练数据来源</strong>：如何获取高质量的 100+ 轮交互数据用于训练？</li>
+<li><strong>安全边界</strong>：Agent 具备「持续探索」能力后，如何防止越权行为？</li>
+</ol></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-25 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/anthropic-building-agents-with-skills" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Building Agents with Skills - 从构建专门 Agent 到构建技能的范式转变</div> </a> <a href="/blog/jina-reader-llm-friendly-web-content" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Jina Reader：将任何 URL 转换为 LLM 友好输入</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#问题本质" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题本质</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#传统小模型的-agent-困境" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>传统小模型的 Agent 困境</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#agentcpm-的突破" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AgentCPM 的突破</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三层开源基础设施" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三层开源基础设施</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心技术解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心技术解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-100-轮持续交互" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 100+ 轮持续交互</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-类人思考逻辑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 类人思考逻辑</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-mcp-协议统一工具调用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. MCP 协议统一工具调用</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-全异步训练-采样解耦" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 全异步训练-采样解耦</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#性能数据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>性能数据</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对-agent-开发的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对 Agent 开发的启示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对端侧部署的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对端侧部署的启示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速体验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速体验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸思考</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

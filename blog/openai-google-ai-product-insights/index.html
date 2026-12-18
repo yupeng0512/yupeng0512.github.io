@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/openai-google-ai-product-insights/"><!-- Open Graph --><meta property="og:title" content="多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河 - Peng Yu（于鹏）"><meta property="og:description" content="多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/openai-google-ai-product-insights/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河 - Peng Yu（于鹏）"><meta name="twitter:description" content="多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-25</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>行业洞察</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 多 Agent 协作是营销骗局，Eval 大多是自嗨，痛苦才是护城河 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 行业洞察 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心认知拆解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心认知拆解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#一ai-产品的两大本质差异" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、AI 产品的两大本质差异</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#二渐进式自主权演进最重要的方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、渐进式自主权演进（最重要的方法论）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三评估eval的真相" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、评估（Eval）的真相</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#四多-agent-协作的乌托邦骗局" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、多 Agent 协作的乌托邦骗局</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#五痛苦是新的护城河" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、痛苦是新的护城河</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#六持续校准与持续开发框架cccd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、持续校准与持续开发框架（CC/CD）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#七成功构建-ai-产品的三角形" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、成功构建 AI 产品的三角形</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#八2026-年-ai-产品趋势预测" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、2026 年 AI 产品趋势预测</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#九被低估-vs-被高估" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、被低估 vs 被高估</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#十ai-时代的核心技能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、AI 时代的核心技能</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句提炼" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句提炼</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移方法论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-限制自主性的多种方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 限制自主性的多种方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-信息来源筛选原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 信息来源筛选原则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-数据集构建的正确姿势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 数据集构建的正确姿势</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反模式警示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反模式警示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#学习收获自评" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>学习收获自评</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>来源：Lenny’s Podcast - Aishwarya Naresh Reganti (ex-OpenAI/Google/Amazon) &#x26; Kiriti Badam (OpenAI Kodex)
+原文：<a href="https://www.youtube.com/watch?v=z7T1pCxgvlA">Why most AI products fail: Lessons from 50+ AI deployments at OpenAI, Google &#x26; Amazon</a>
+日期：2026-01-25
+标签：#AIProduct #Agent #Evaluation #ProductManagement #IndustryInsight</p>
+</blockquote>
+<h2 id="根节点命题">根节点命题</h2>
+<p><strong>AI 产品成功的关键不在技术多牛，而在于「自主权是 AI 赢来的，不是给的」</strong>——你给 AI 越多决策权，就越要确信它「配得上」这份信任。</p>
+<hr>
+<h2 id="核心认知拆解">核心认知拆解</h2>
+<h3 id="一ai-产品的两大本质差异">一、AI 产品的两大本质差异</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>传统软件</th><th>AI 产品</th></tr></thead><tbody><tr><td><strong>确定性</strong></td><td>输入→确定输出</td><td>输入不确定 + 输出不确定 + 过程不确定</td></tr><tr><td><strong>控制权</strong></td><td>开发者完全掌控</td><td>Agency–Control Tradeoff</td></tr></tbody></table>
+<p><strong>非确定性的三重叠加</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>用户意图 → 无数种自然语言表达方式（输入端不确定）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>LLM 黑箱处理（过程不确定）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>对 prompt 措辞极度敏感（输出端不确定）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>最终要在确定性系统中产生确定性结果</span></span></code></pre>
+<p><strong>Agency–Control Tradeoff 核心公式</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>自主权 ↑ = 控制权 ↓ = 风险 ↑</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>关键洞察：自主权不是「给」的，是 AI「赢」回来的</span></span></code></pre>
+<hr>
+<h3 id="二渐进式自主权演进最重要的方法论">二、渐进式自主权演进（最重要的方法论）</h3>
+<p><strong>核心原则</strong>：如果你试图在第一天就让 AI 实现全自动化，离项目流产就不远了。</p>
+<h4 id="三阶段演进模型以客服为例">三阶段演进模型（以客服为例）</h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>自主性</th><th>控制性</th><th>功能</th><th>收获</th></tr></thead><tbody><tr><td><strong>V1 路由</strong></td><td>低</td><td>高</td><td>工单分类+分配</td><td>暴露数据问题、建立分类体系</td></tr><tr><td><strong>V2 辅助</strong></td><td>中</td><td>中</td><td>生成草稿供人审核</td><td>免费获得错误分析数据</td></tr><tr><td><strong>V3 端到端</strong></td><td>高</td><td>低</td><td>直接解决问题</td><td>需要前两阶段的信心积累</td></tr></tbody></table>
+<p><strong>演进判断标准</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>是否可以进入下一阶段？</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>每一两天校准一次，是否还有新的数据分布模式？</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>用户行为是否保持稳定？</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>获得的新信息是否有限？</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>如果以上都是 Yes → 可以进入下一阶段</span></span></code></pre>
+<p><strong>警告场景</strong>：</p>
+<ul>
+<li>模型切换（如 GPT-4o → GPT-5）→ 需要重新校准</li>
+<li>用户行为演变（用户发现系统好用后会提出更复杂需求）→ 需要重新校准</li>
+</ul>
+<hr>
+<h3 id="三评估eval的真相">三、评估（Eval）的真相</h3>
+<h4 id="评估被误解的三种形态">评估被误解的三种形态</h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>声称</th><th>实际含义</th><th>问题</th></tr></thead><tbody><tr><td>”专家在写评估”</td><td>数据标注/错误分析</td><td>≠ 构建 LLM Judge</td></tr><tr><td>”PM 写评估”</td><td>记录预期行为</td><td>≠ 可上线的反馈闭环</td></tr><tr><td>”我们在做评估”</td><td>看榜单选模型</td><td>根本不是评估</td></tr></tbody></table>
+<h4 id="评估-vs-生产监控的正确关系">评估 vs 生产监控的正确关系</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>评估：把对产品的理解编码进数据集</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>"哪些行为绝对不能做？哪些失败不可接受？"</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>用于部署前验证</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>生产监控：捕捉未知的失败模式</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>显性信号（点赞/点踩）+ 隐性信号（重新生成 = 不满意）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>用于部署后发现新问题</span></span></code></pre>
+<p><strong>关键结论</strong>：评估和生产监控各自捕捉不同类型问题，任何一种都无法覆盖全部风险。</p>
+<hr>
+<h3 id="四多-agent-协作的乌托邦骗局">四、多 Agent 协作的乌托邦骗局</h3>
+<p><strong>被误解的幻想</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>复杂问题 → 拆解给不同 Agent → 对等协议自主协作 → Agent 乌托邦</span></span></code></pre>
+<p><strong>现实</strong>：</p>
+<ul>
+<li>当前开发方式和模型能力不支持对等协作</li>
+<li>无法控制哪个 Agent 会回复用户</li>
+<li>需要在各环节设置防护措施，难度极大</li>
+</ul>
+<p><strong>可行的模式</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模式</th><th>可行性</th></tr></thead><tbody><tr><td>监督 Agent + 执行子 Agent</td><td>✅ 成功</td></tr><tr><td>人类协调员 + 多 Agent</td><td>✅ 成功</td></tr><tr><td>一个大 Agent 统筹所有工作</td><td>✅ 成功</td></tr><tr><td>Agent 通过对等协议自主通信</td><td>❌ 营销话术</td></tr></tbody></table>
+<hr>
+<h3 id="五痛苦是新的护城河">五、痛苦是新的护城河</h3>
+<p><strong>核心洞察</strong>：技术门槛在降低，但「折腾的痛苦」在升值。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>学习 → 实践 → 试错 → 再尝试</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>在数据屎山里反复校准</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>在非确定性陷阱里反复试错</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>积累出的「直觉」= 友商抄不走的钻石</span></span></code></pre>
+<p><strong>护城河的本质</strong>：</p>
+<ul>
+<li>不是先发优势</li>
+<li>不是花哨功能</li>
+<li>而是从痛苦中提炼的经验——可能是一套评估体系，也可能是某个定制化功能</li>
+</ul>
+<hr>
+<h3 id="六持续校准与持续开发框架cccd">六、持续校准与持续开发框架（CC/CD）</h3>
+<h4 id="框架全景">框架全景</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    持续开发（右侧）                      │</span></span>
+<span class="line"><span>│  明确功能范围 → 整理数据集 → 搭建应用 → 设计评估指标     │</span></span>
+<span class="line"><span>│                         ↓                               │</span></span>
+<span class="line"><span>│                      部署产品                            │</span></span>
+<span class="line"><span>│                         ↓                               │</span></span>
+<span class="line"><span>│                    持续校准（左侧）                      │</span></span>
+<span class="line"><span>│  发现新行为模式 → 分析错误 → 修复问题 → 设计新指标       │</span></span>
+<span class="line"><span>│                         ↓                               │</span></span>
+<span class="line"><span>│                    回到持续开发                          │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h4 id="为什么需要这个框架">为什么需要这个框架？</h4>
+<p><strong>反面教训</strong>：</p>
+<ul>
+<li>端到端 Agent 项目因紧急修复过多不得不停止</li>
+<li>加拿大航空 Agent 虚构退款政策，公司被迫法律赔偿</li>
+</ul>
+<p><strong>框架价值</strong>：</p>
+<ol>
+<li>降低风险：在完全自主前充分了解交互模式</li>
+<li>构建隐性日志系统：评估指标只能捕捉已知错误，新模式只有部署后才能发现</li>
+<li>避免「大量错误集中爆发」的困境</li>
+</ol>
+<hr>
+<h3 id="七成功构建-ai-产品的三角形">七、成功构建 AI 产品的三角形</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键点</th></tr></thead><tbody><tr><td><strong>领导力</strong></td><td>CEO 必须重建直觉体系，假设自己是会议室里最不懂 AI 的人</td></tr><tr><td><strong>文化</strong></td><td>赋能型文化（AI 放大你 10 倍）而非威胁型文化（不学 AI 就淘汰）</td></tr><tr><td><strong>技术能力</strong></td><td>深刻理解工作流，知道哪里用 AI、哪里必须有人</td></tr></tbody></table>
+<p><strong>领导力的具体实践</strong>（Rackspace CEO）：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>每天 4:00-6:00 标注为 "Catch up with AI"</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>不安排会议，专门听 AI 播客、看研究进展</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>周末组织白板讨论</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>渗透到公司后续决策中</span></span></code></pre>
+<hr>
+<h3 id="八2026-年-ai-产品趋势预测">八、2026 年 AI 产品趋势预测</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>趋势</th><th>描述</th></tr></thead><tbody><tr><td><strong>Proactive Agent</strong></td><td>不再等候指令，主动预判。上班前修复 5 个 Bug 发到邮箱</td></tr><tr><td><strong>多模态体验</strong></td><td>人类是多模态生物，语言只是进化后期产物</td></tr><tr><td><strong>编程 Agent</strong></td><td>仍被低估，非湾区公司使用率很低</td></tr></tbody></table>
+<hr>
+<h3 id="九被低估-vs-被高估">九、被低估 vs 被高估</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>被低估</th><th>被高估/误解</th></tr></thead><tbody><tr><td>专注问题本身和产品设计</td><td>盲目追逐工具、沉迷学习新工具</td></tr><tr><td>编程 Agent（非湾区渗透率低）</td><td>多 Agent 对等协作</td></tr><tr><td>80% 时间应该深入理解工作流</td><td>构建最复杂最酷炫的模型</td></tr></tbody></table>
+<hr>
+<h3 id="十ai-时代的核心技能">十、AI 时代的核心技能</h3>
+<p><strong>技能一：判断力与审美</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>产品实现成本 → 极低</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>竞争核心 → 设计、判断力、审美、独特视角</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>与资历深浅无关</span></span></code></pre>
+<p><strong>技能二：能动性与主人翁意识</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>新员工自己开发任务跟踪应用 → 全团队切换使用</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>敢于尝试、乐于重构体验</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>「忙碌却无价值」的时代即将结束</span></span></code></pre>
+<p><strong>技能三：毅力（痛苦即护城河）</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>获取信息的渠道 → 极其便捷</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>但构建 AI 产品 → 需要经历学习、实践、试错的痛苦</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>从痛苦中沉淀的能力 = 真正的决胜关键</span></span></code></pre>
+<hr>
+<h2 id="金句提炼">金句提炼</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>金句</th><th>含义</th></tr></thead><tbody><tr><td>”自主权不是给的，是 AI 自己赢回来的”</td><td>Agency 需要通过表现来证明</td></tr><tr><td>”非确定性是 AI 的魅力，也是它的诅咒”</td><td>在流动界面上构建确定性结果</td></tr><tr><td>”痛苦是新的护城河”</td><td>折腾出来的直觉抄不走</td></tr><tr><td>”评估很重要，但只靠评估解决所有问题站不住脚”</td><td>评估 + 生产监控缺一不可</td></tr><tr><td>”一键 Agent 是营销话术”</td><td>4-6 个月才能产生可观 ROI</td></tr><tr><td>”80% 时间应该深入理解工作流”</td><td>而非构建最酷炫的模型</td></tr><tr><td>”混日子的末日来了”</td><td>AI 是照妖镜，低效行为瞬间透明</td></tr></tbody></table>
+<hr>
+<h2 id="可迁移方法论">可迁移方法论</h2>
+<h3 id="1-限制自主性的多种方式">1. 限制自主性的多种方式</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方式</th><th>示例</th></tr></thead><tbody><tr><td>按操作步骤限制</td><td>V1 只能路由，V2 只能建议，V3 才能执行</td></tr><tr><td>按主题/领域限制</td><td>低风险领域自主，高风险领域必须人工</td></tr><tr><td>按风险等级限制</td><td>血检 MRI 可自动，侵入性手术必须人工</td></tr></tbody></table>
+<h3 id="2-信息来源筛选原则">2. 信息来源筛选原则</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>信息环境混乱，人人皆有观点</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>选择 2-3 个可信赖的固定来源</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>带着问题与专家交流</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>思考会渗透到后续决策中</span></span></code></pre>
+<h3 id="3-数据集构建的正确姿势">3. 数据集构建的正确姿势</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>不是：跑几个 Benchmark 走过场</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>而是：把 PM 的判断力编码进数据集</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>"哪些行为绝对不能做？哪些失败不可接受？"</span></span></code></pre>
+<hr>
+<h2 id="反模式警示">反模式警示</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>反模式</th><th>问题</th><th>正确做法</th></tr></thead><tbody><tr><td>第一天就全自动化</td><td>复杂度失控、项目流产</td><td>从最小版本迭代</td></tr><tr><td>把聊天界面贴到数据上就叫 AI 产品</td><td>没有重构工作流</td><td>先拆解再重建</td></tr><tr><td>只做评估或只做监控</td><td>无法覆盖全部风险</td><td>两者结合</td></tr><tr><td>追逐一键 Agent</td><td>4-6 个月才能见效</td><td>构建能学习的飞轮</td></tr><tr><td>威胁型文化推 AI</td><td>领域专家不愿参与</td><td>赋能型文化</td></tr></tbody></table>
+<hr>
+<h2 id="学习收获自评">学习收获自评</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 理解了 AI 产品的两大本质差异（非确定性 + Agency–Control Tradeoff）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 掌握了渐进式自主权演进的三阶段模型</li>
+<li class="task-list-item"><input type="checkbox" disabled> 明白了评估和生产监控的正确关系</li>
+<li class="task-list-item"><input type="checkbox" disabled> 识别了多 Agent 协作的乌托邦骗局</li>
+<li class="task-list-item"><input type="checkbox" disabled> 认同「痛苦是新的护城河」的核心洞察</li>
+<li class="task-list-item"><input type="checkbox" disabled> 理解了持续校准与持续开发框架的价值</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-25 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/feishu-to-wechat-chrome-extension" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>飞书文档转微信公众号格式 Chrome 插件</div> </a> <a href="/blog/claude-code-10b-arr-phenomenon" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude Code 6个月 10亿美元：AI编程工具的现象级增长</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心认知拆解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心认知拆解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#一ai-产品的两大本质差异" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、AI 产品的两大本质差异</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#二渐进式自主权演进最重要的方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、渐进式自主权演进（最重要的方法论）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三评估eval的真相" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、评估（Eval）的真相</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#四多-agent-协作的乌托邦骗局" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、多 Agent 协作的乌托邦骗局</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#五痛苦是新的护城河" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、痛苦是新的护城河</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#六持续校准与持续开发框架cccd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、持续校准与持续开发框架（CC/CD）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#七成功构建-ai-产品的三角形" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、成功构建 AI 产品的三角形</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#八2026-年-ai-产品趋势预测" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、2026 年 AI 产品趋势预测</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#九被低估-vs-被高估" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、被低估 vs 被高估</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#十ai-时代的核心技能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、AI 时代的核心技能</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句提炼" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句提炼</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移方法论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-限制自主性的多种方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 限制自主性的多种方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-信息来源筛选原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 信息来源筛选原则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-数据集构建的正确姿势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 数据集构建的正确姿势</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反模式警示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反模式警示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#学习收获自评" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>学习收获自评</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

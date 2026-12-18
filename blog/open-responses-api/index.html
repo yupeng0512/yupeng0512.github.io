@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Open Responses API - 下一代 LLM API 调用规范"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/open-responses-api/"><!-- Open Graph --><meta property="og:title" content="Open Responses API - 下一代 LLM API 调用规范 - Peng Yu（于鹏）"><meta property="og:description" content="Open Responses API - 下一代 LLM API 调用规范"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/open-responses-api/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Open Responses API - 下一代 LLM API 调用规范 - Peng Yu（于鹏）"><meta name="twitter:description" content="Open Responses API - 下一代 LLM API 调用规范"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Open Responses API - 下一代 LLM API 调用规范 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-17</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Open Responses API - 下一代 LLM API 调用规范 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> API </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenAI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Responses API </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Chat Completions </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 行业标准 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#文章结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>文章结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键概念必须理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键概念（必须理解）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见作者独特见解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见（作者独特见解）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-实用技巧可直接应用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 实用技巧（可直接应用）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-常见误区需要避免" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区（需要避免）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-深度讲解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 深度讲解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么-chat-completions-已经跟不上节奏" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么 Chat Completions 已经”跟不上节奏”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-items-是什么为什么重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Items 是什么？为什么重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-semantic-events-如何解决前端渲染痛点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Semantic Events 如何解决前端渲染痛点？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-open-responses-规范的行业意义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Open Responses 规范的行业意义</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期准备持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期准备（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>精读日期：2026-01-17
+来源：技术社区分享 + OpenAI 官方发布</p>
+</blockquote>
+<hr>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>标题</strong></td><td>Open Responses API - 下一代 LLM API 调用规范</td></tr><tr><td><strong>来源</strong></td><td>技术社区分享 + OpenAI 官方发布</td></tr><tr><td><strong>类型</strong></td><td>技术趋势分析（行业洞察）</td></tr><tr><td><strong>核心主题</strong></td><td>从 Chat Completions 到 Responses API 的范式转变</td></tr><tr><td><strong>目标读者</strong></td><td>AI 应用开发者、Agent 构建者</td></tr><tr><td><strong>阅读价值</strong></td><td>⭐⭐⭐⭐⭐ 这是 Agent 时代的 API 基础设施变革</td></tr></tbody></table>
+<blockquote>
+<p>💡 <strong>一句话总结</strong>：Chat Completions 是”回合制对话”，Responses API 是”Agent 循环”——从 Chat 到 Loop 的范式转变，将重塑整个 AI 应用开发生态。</p>
+</blockquote>
+<hr>
+<h2 id="️-知识地图">🗺️ 知识地图</h2>
+<h3 id="文章结构">文章结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Open Responses API 演进史</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 历史回顾：Chat Completions 的诞生</span></span>
+<span class="line"><span>│   └── 周末赶工产物 → 适配 ChatGPT</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 中间探索：Assistants API 的尝试</span></span>
+<span class="line"><span>│   └── Stateful Agent → 体验不佳 → 未能铺开</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 当前痛点</span></span>
+<span class="line"><span>│   └── 需要 Chat 的易用性 + Assistants 的 Agent 能力</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└── 未来方向：Responses API</span></span>
+<span class="line"><span>    ├── 核心转变：Chat → Loop</span></span>
+<span class="line"><span>    ├── 三大革新：Items / Semantic Events / Agent 循环</span></span>
+<span class="line"><span>    └── 行业标准化：Open Responses 规范</span></span></code></pre>
+<h3 id="-关键概念必须理解">🔑 关键概念（必须理解）</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>类比</th></tr></thead><tbody><tr><td><strong>Chat Completions</strong></td><td>OpenAI 当前主流 API，回合制对话模式（User/Assistant 轮流）</td><td>打乒乓球——你一拍我一拍</td></tr><tr><td><strong>Responses API</strong></td><td>新一代 Agent API，支持感知-推理-行动循环</td><td>委托专业助理——你给任务，他全程处理</td></tr><tr><td><strong>Items</strong></td><td>输入输出的原子单位（消息、工具调用、推理状态都是 Item）</td><td>乐高积木——标准化的可组合单元</td></tr><tr><td><strong>Semantic Events</strong></td><td>语义化的流式事件，直接告诉你”发生了什么”</td><td>足球解说——不是告诉你球的坐标，而是告诉你”进球了！”</td></tr></tbody></table>
+<h3 id="-核心洞见作者独特见解">💡 核心洞见（作者独特见解）</h3>
+<ol>
+<li>
+<p><strong>Chat Completions 是”草台班子作品”</strong></p>
+<ul>
+<li>OpenAI 自己承认是周末赶工的产物</li>
+<li>本质是为适配 ChatGPT 聊天界面设计的</li>
+<li>Function Calling 只是后来”打补丁”加上的能力</li>
+</ul>
+</li>
+<li>
+<p><strong>Assistants API 是失败的中间尝试</strong></p>
+<ul>
+<li>想做 Stateful Agent，但过于封闭和复杂</li>
+<li>价格贵、开发体验差</li>
+<li>将在 2026 年中期被 Responses API 取代</li>
+</ul>
+</li>
+<li>
+<p><strong>从 Chat 到 Loop 是范式转变</strong></p>
+<ul>
+<li>Chat：你一句我一句的回合制</li>
+<li>Loop：给任务 → 模型进入 Perceive → Reason → Act 循环</li>
+</ul>
+</li>
+<li>
+<p><strong>GPT-5 默认采用 Responses API</strong></p>
+<ul>
+<li>这意味着未来的主流模型都会朝这个方向演进</li>
+</ul>
+</li>
+</ol>
+<h3 id="️-实用技巧可直接应用">🛠️ 实用技巧（可直接应用）</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>技巧</th><th>应用场景</th><th>效果</th></tr></thead><tbody><tr><td><strong>理解 Items 概念</strong></td><td>设计 Agent 数据结构</td><td>统一处理消息、工具调用、推理状态</td></tr><tr><td><strong>使用 Semantic Events</strong></td><td>前端 UI 渲染</td><td>直接根据事件类型渲染组件，无需解析 token</td></tr><tr><td><strong>关注 Open Responses 规范</strong></td><td>多模型切换</td><td>一套代码适配 OpenAI、Ollama、vLLM 等</td></tr></tbody></table>
+<h3 id="️-常见误区需要避免">⚠️ 常见误区（需要避免）</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>误区</th><th>正确认知</th></tr></thead><tbody><tr><td>❌ Chat Completions 是精心设计的</td><td>✅ 是周末赶工适配 ChatGPT 的临时方案</td></tr><tr><td>❌ Function Calling 足以构建 Agent</td><td>✅ 它只是”回合制”对话的补丁，不是原生 Agent 能力</td></tr><tr><td>❌ Assistants API 是 Agent 的未来</td><td>✅ 它将被 Responses API 取代</td></tr><tr><td>❌ 只有 OpenAI 支持新 API</td><td>✅ Ollama、vLLM、Vercel、HuggingFace 已响应支持</td></tr></tbody></table>
+<hr>
+<h2 id="-深度讲解">📚 深度讲解</h2>
+<h3 id="1-为什么-chat-completions-已经跟不上节奏">1. 为什么 Chat Completions 已经”跟不上节奏”？</h3>
+<p><strong>本质问题</strong>：Chat Completions 是<strong>回合制</strong>设计。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Chat Completions 的交互模式：</span></span>
+<span class="line"><span>User    → 发送消息</span></span>
+<span class="line"><span>Assistant → 返回响应（可能包含 function_call）</span></span>
+<span class="line"><span>User    → 执行函数，发送结果</span></span>
+<span class="line"><span>Assistant → 继续响应</span></span>
+<span class="line"><span>...</span></span></code></pre>
+<p>这种模式的局限：</p>
+<ol>
+<li><strong>控制权在客户端</strong>：每次模型想调用工具，都要把控制权交回给客户端</li>
+<li><strong>无法连续推理</strong>：模型不能自主决定”我需要先搜索，再分析，再写代码”</li>
+<li><strong>状态管理复杂</strong>：开发者要自己维护对话历史、工具调用状态</li>
+</ol>
+<p><strong>Responses API 的模式</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Responses API 的交互模式：</span></span>
+<span class="line"><span>User    → 给出任务</span></span>
+<span class="line"><span>Model   → 进入 Agent 循环</span></span>
+<span class="line"><span>         ├── Perceive（感知环境）</span></span>
+<span class="line"><span>         ├── Reason（推理决策）</span></span>
+<span class="line"><span>         └── Act（执行动作）</span></span>
+<span class="line"><span>         ... 循环直到任务完成</span></span>
+<span class="line"><span>User    ← 收到最终结果</span></span></code></pre>
+<p><strong>类比理解</strong>：</p>
+<ul>
+<li>Chat Completions = 远程指挥机器人（每走一步要等你指令）</li>
+<li>Responses API = 委托自主 Agent（告诉目标，它自己规划执行）</li>
+</ul>
+<hr>
+<h3 id="2-items-是什么为什么重要">2. Items 是什么？为什么重要？</h3>
+<p><strong>传统 API 的问题</strong>：输入输出类型不统一</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># Chat Completions 的输出结构（混乱）</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#9ECBFF">  "choices"</span><span style="color:#E1E4E8">: [{</span></span>
+<span class="line"><span style="color:#9ECBFF">    "message"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">      "role"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"assistant"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">      "content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">,          </span><span style="color:#6A737D"># 可能是文本</span></span>
+<span class="line"><span style="color:#9ECBFF">      "function_call"</span><span style="color:#E1E4E8">: {</span><span style="color:#79B8FF">...</span><span style="color:#E1E4E8">}     </span><span style="color:#6A737D"># 也可能是函数调用</span></span>
+<span class="line"><span style="color:#9ECBFF">      "tool_calls"</span><span style="color:#E1E4E8">: [</span><span style="color:#79B8FF">...</span><span style="color:#E1E4E8">]        </span><span style="color:#6A737D"># 或者是多个工具调用</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Items 的设计</strong>：一切皆 Item</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># Responses API 的输出结构（统一）</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#9ECBFF">  "output"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"message"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"role"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"assistant"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"function_call"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"search"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"arguments"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"reasoning"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"..."</span><span style="color:#E1E4E8">}  </span><span style="color:#6A737D"># 推理状态也是 Item！</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>核心价值</strong>：</p>
+<ol>
+<li><strong>统一处理逻辑</strong>：前端/后端用相同代码处理所有输出类型</li>
+<li><strong>可观测性</strong>：推理过程、工具调用都是 Item，便于调试和追踪</li>
+<li><strong>组合性</strong>：Items 可以自由组合，构建复杂的 Agent 行为</li>
+</ol>
+<p><strong>Item 的生命周期状态</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>in_progress → completed（正常完成）</span></span>
+<span class="line"><span>           → incomplete（token 耗尽）</span></span></code></pre>
+<hr>
+<h3 id="3-semantic-events-如何解决前端渲染痛点">3. Semantic Events 如何解决前端渲染痛点？</h3>
+<p><strong>传统流式输出的痛点</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="javascript"><code><span class="line"><span style="color:#6A737D">// Chat Completions 流式输出（你收到的是这样）</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"choices"</span><span style="color:#E1E4E8">:[{</span><span style="color:#9ECBFF">"delta"</span><span style="color:#E1E4E8">:{</span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">:</span><span style="color:#9ECBFF">"你"</span><span style="color:#E1E4E8">}}]}</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"choices"</span><span style="color:#E1E4E8">:[{</span><span style="color:#9ECBFF">"delta"</span><span style="color:#E1E4E8">:{</span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">:</span><span style="color:#9ECBFF">"好"</span><span style="color:#E1E4E8">}}]}</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"choices"</span><span style="color:#E1E4E8">:[{</span><span style="color:#9ECBFF">"delta"</span><span style="color:#E1E4E8">:{</span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">:</span><span style="color:#9ECBFF">"！"</span><span style="color:#E1E4E8">}}]}</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"choices"</span><span style="color:#E1E4E8">:[{</span><span style="color:#9ECBFF">"delta"</span><span style="color:#E1E4E8">:{</span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">:</span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">,</span><span style="color:#9ECBFF">"function_call"</span><span style="color:#E1E4E8">:{</span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">:</span><span style="color:#9ECBFF">"search"</span><span style="color:#F97583">...</span><span style="color:#E1E4E8">}}]}</span></span></code></pre>
+<p>前端要做的事：</p>
+<ol>
+<li>解析每个 delta</li>
+<li>猜测当前状态（是在输出文本？还是在调用函数？）</li>
+<li>自己拼接内容</li>
+<li>判断什么时候一个”段落”结束</li>
+</ol>
+<p><strong>Semantic Events 的设计</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="javascript"><code><span class="line"><span style="color:#6A737D">// Responses API 流式输出（你收到的是这样）</span></span>
+<span class="line"><span style="color:#B392F0">event</span><span style="color:#E1E4E8">: response.output_item.added      </span><span style="color:#6A737D">// 新 Item 开始</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"message"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"msg_1"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">event</span><span style="color:#E1E4E8">: response.output_text.delta      </span><span style="color:#6A737D">// 文本增量</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"text"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"你好！"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">event</span><span style="color:#E1E4E8">: response.output_item.done       </span><span style="color:#6A737D">// Item 完成</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"msg_1"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"status"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"completed"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">event</span><span style="color:#E1E4E8">: response.output_item.added      </span><span style="color:#6A737D">// 新的工具调用开始</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#E1E4E8">: {</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"function_call"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"fc_1"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"search"</span><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>前端渲染变得简单</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="javascript"><code><span class="line"><span style="color:#E1E4E8">stream.</span><span style="color:#B392F0">on</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'event'</span><span style="color:#E1E4E8">, (</span><span style="color:#FFAB70">event</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  switch</span><span style="color:#E1E4E8">(event.type) {</span></span>
+<span class="line"><span style="color:#F97583">    case</span><span style="color:#9ECBFF"> 'response.output_item.added'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D">      // 创建新组件</span></span>
+<span class="line"><span style="color:#F97583">      if</span><span style="color:#E1E4E8"> (event.data.type </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> 'message'</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">renderMessageBubble</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#F97583">      if</span><span style="color:#E1E4E8"> (event.data.type </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> 'function_call'</span><span style="color:#E1E4E8">) </span><span style="color:#B392F0">renderToolCard</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#F97583">      break</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">    case</span><span style="color:#9ECBFF"> 'response.output_text.delta'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D">      // 追加文本</span></span>
+<span class="line"><span style="color:#B392F0">      appendText</span><span style="color:#E1E4E8">(event.data.text);</span></span>
+<span class="line"><span style="color:#F97583">      break</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">    case</span><span style="color:#9ECBFF"> 'response.output_item.done'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D">      // 标记完成，显示状态</span></span>
+<span class="line"><span style="color:#B392F0">      markComplete</span><span style="color:#E1E4E8">(event.data.id);</span></span>
+<span class="line"><span style="color:#F97583">      break</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p><strong>类比理解</strong>：</p>
+<ul>
+<li>传统流式 = 收到一堆字母，你自己拼单词和句子</li>
+<li>Semantic Events = 直接告诉你”这是一句话开始”、“这是工具调用”</li>
+</ul>
+<hr>
+<h3 id="4-open-responses-规范的行业意义">4. Open Responses 规范的行业意义</h3>
+<p><strong>背景</strong>：当前的”统一 API”困境</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 现状：大家都在模仿 OpenAI Chat Completions</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> openai</span></span>
+<span class="line"><span style="color:#E1E4E8">openai.ChatCompletion.create(</span><span style="color:#FFAB70">model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"gpt-4"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">messages</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#79B8FF">...</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 但这是个"草台班子"设计，不适合 Agent 时代</span></span></code></pre>
+<p><strong>OpenAI 的战略</strong>：</p>
+<ol>
+<li><strong>主导下一代标准</strong>：与其让其他人定义 Agent API 标准，不如自己来</li>
+<li><strong>生态绑定</strong>：所有跟随 Open Responses 的厂商，本质上在跟随 OpenAI 的设计</li>
+<li><strong>降低迁移成本</strong>：用户可以无缝切换提供商，但 API 风格还是 OpenAI 定义的</li>
+</ol>
+<p><strong>已响应支持的厂商</strong>：</p>
+<ul>
+<li><strong>OpenRouter</strong>：多模型路由平台</li>
+<li><strong>Ollama</strong>：本地模型运行</li>
+<li><strong>vLLM</strong>：高性能推理引擎</li>
+<li><strong>Vercel</strong>：AI SDK</li>
+<li><strong>HuggingFace</strong>：开源模型平台</li>
+</ul>
+<p><strong>对开发者的意义</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 未来：一套代码，多处运行</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> open_responses </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Client</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 用 OpenAI</span></span>
+<span class="line"><span style="color:#E1E4E8">client </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Client(</span><span style="color:#FFAB70">provider</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"openai"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 换成本地 Ollama</span></span>
+<span class="line"><span style="color:#E1E4E8">client </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Client(</span><span style="color:#FFAB70">provider</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"ollama"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># API 调用方式完全相同！</span></span>
+<span class="line"><span style="color:#E1E4E8">response </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> client.create(</span></span>
+<span class="line"><span style="color:#FFAB70">    model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"gpt-5"</span><span style="color:#E1E4E8">,  </span><span style="color:#6A737D"># 或 "llama-3"</span></span>
+<span class="line"><span style="color:#FFAB70">    input</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[{</span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"message"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"帮我分析这个数据"</span><span style="color:#E1E4E8">}],</span></span>
+<span class="line"><span style="color:#FFAB70">    tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#79B8FF">...</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 理解核心概念：Items、Semantic Events、Agent Loop（⏱️ 10分钟）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 阅读 <a href="https://www.openresponses.org/">Open Responses 规范</a>（⏱️ 20分钟）</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 对比 Chat Completions 和 Responses API 的代码结构差异</li>
+<li class="task-list-item"><input type="checkbox" disabled> 关注你使用的 SDK（如 Vercel AI SDK）对 Open Responses 的支持进度</li>
+</ul>
+<h3 id="长期准备持续">长期准备（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 重构现有 Agent 代码，为迁移到 Responses API 做准备</li>
+<li class="task-list-item"><input type="checkbox" disabled> 关注 GPT-5 发布后的 API 变化</li>
+</ul>
+<hr>
+<h2 id="-一页纸总结">📋 一页纸总结</h2>
+<h3 id="核心要点5-条">核心要点（5 条）</h3>
+<ol>
+<li><strong>Chat Completions 是历史产物</strong>：周末赶工适配 ChatGPT 的临时方案，不是为 Agent 设计</li>
+<li><strong>Responses API 是范式转变</strong>：从”回合制对话”到”Agent 循环”（Perceive → Reason → Act）</li>
+<li><strong>Items 统一一切</strong>：消息、工具调用、推理状态都是 Item，简化数据处理</li>
+<li><strong>Semantic Events 革新流式输出</strong>：直接告诉你发生了什么，不用自己拼 token</li>
+<li><strong>Open Responses 将成为行业标准</strong>：OpenRouter、Ollama、vLLM、Vercel、HuggingFace 已支持</li>
+</ol>
+<h3 id="金句摘录">金句摘录</h3>
+<blockquote>
+<p>“API 调用不再是你一句我一句，而是你给任务，模型进入一个类似 Agent 的循环：Perceive（感知） → Reason（推理） → Act（行动）。”</p>
+</blockquote>
+<blockquote>
+<p>“它直接告诉你发生了什么’有意义’的状态流转，这对前端 UI 极其友好。”</p>
+</blockquote>
+<blockquote>
+<p>“做好淘汰 Chat Completion API 的准备吧。“</p>
+</blockquote>
+<h3 id="延伸阅读">延伸阅读</h3>
+<ul>
+<li><a href="https://www.openresponses.org/">Open Responses 官方规范</a></li>
+<li><a href="https://platform.openai.com/docs/api-reference/responses">OpenAI Responses API 官方文档</a></li>
+<li><a href="https://github.com/openai/openai-agents-python">OpenAI Agents SDK</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-17 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/quest-self-evolving-agent" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Quest 自进化自主编程 Agent 精读</div> </a> <a href="/blog/memvid-ai-memory" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Memvid：AI Agent 单文件记忆层</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#文章结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>文章结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键概念必须理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键概念（必须理解）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见作者独特见解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见（作者独特见解）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-实用技巧可直接应用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 实用技巧（可直接应用）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-常见误区需要避免" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区（需要避免）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-深度讲解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 深度讲解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么-chat-completions-已经跟不上节奏" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么 Chat Completions 已经”跟不上节奏”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-items-是什么为什么重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Items 是什么？为什么重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-semantic-events-如何解决前端渲染痛点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Semantic Events 如何解决前端渲染痛点？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-open-responses-规范的行业意义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Open Responses 规范的行业意义</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期准备持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期准备（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

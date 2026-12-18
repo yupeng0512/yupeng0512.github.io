@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/humanizer-zh-remove-ai-writing-traces/"><!-- Open Graph --><meta property="og:title" content="Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式 - Peng Yu（于鹏）"><meta property="og:description" content="Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/humanizer-zh-remove-ai-writing-traces/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式 - Peng Yu（于鹏）"><meta name="twitter:description" content="Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-24</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>写作</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 写作 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#问题本质llm-的统计陷阱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题本质：LLM 的统计陷阱</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#24-种-ai-写作模式图谱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>24 种 AI 写作模式图谱</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#四大类别结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四大类别结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心模式详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心模式详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1过度强调意义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：过度强调意义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-7ai-高频词汇" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 7：AI 高频词汇</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-9否定式排比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 9：否定式排比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-10三段式法则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 10：三段式法则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-22-24结尾三连" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 22-24：结尾三连</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心心法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心心法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#五条规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五条规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快速检查清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速检查清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#无灵魂vs有灵魂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>「无灵魂」vs「有灵魂」</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#示例对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>示例对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#质量评分体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>质量评分体系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对写作的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对写作的启示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对-ai-使用的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对 AI 使用的启示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考资料" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考资料</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p><strong>来源</strong>: <a href="https://github.com/op7418/Humanizer-zh">op7418/Humanizer-zh</a>
+<strong>类型</strong>: Claude Code Skill
+<strong>精读日期</strong>: 2026-01-24</p>
+</blockquote>
+<h2 id="核心命题">核心命题</h2>
+<blockquote>
+<p><strong>AI 写作的本质问题不是「不对」，而是「太平均」——它总是选择统计上最可能的表达，而人类写作的魅力恰恰在于那些「不太可能」的选择。</strong></p>
+</blockquote>
+<h2 id="问题本质llm-的统计陷阱">问题本质：LLM 的统计陷阱</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>LLM 写作机制</span></span>
+<span class="line"><span>    │</span></span>
+<span class="line"><span>    ├─→ 输入：上下文</span></span>
+<span class="line"><span>    ├─→ 计算：下一个 token 的概率分布</span></span>
+<span class="line"><span>    ├─→ 输出：统计上「最安全」的选择</span></span>
+<span class="line"><span>    └─→ 结果：平滑、泛泛、无锋芒</span></span></code></pre>
+<p><strong>关键洞见</strong>：LLM 使用统计算法猜测下一个 token，结果倾向于适用最广泛情况的统计上最可能结果。</p>
+<p>这解释了为什么 AI 文本：</p>
+<ul>
+<li>总是用「此外」「至关重要」这些高频连接词</li>
+<li>总是凑成三段式（训练数据中最常见的结构）</li>
+<li>总是给模糊的「未来展望」（最安全的结尾方式）</li>
+</ul>
+<hr>
+<h2 id="24-种-ai-写作模式图谱">24 种 AI 写作模式图谱</h2>
+<h3 id="四大类别结构">四大类别结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>AI 写作痕迹 (24种)</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 📝 内容模式 (6种)</span></span>
+<span class="line"><span>│   ├── 1. 过度强调意义/遗产</span></span>
+<span class="line"><span>│   ├── 2. 过度强调知名度</span></span>
+<span class="line"><span>│   ├── 3. -ing 结尾的肤浅分析</span></span>
+<span class="line"><span>│   ├── 4. 宣传式语言</span></span>
+<span class="line"><span>│   ├── 5. 模糊归因</span></span>
+<span class="line"><span>│   └── 6. 提纲式「挑战与展望」</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 🔤 语言语法模式 (6种)</span></span>
+<span class="line"><span>│   ├── 7. AI 高频词汇</span></span>
+<span class="line"><span>│   ├── 8. 系动词回避</span></span>
+<span class="line"><span>│   ├── 9. 否定式排比</span></span>
+<span class="line"><span>│   ├── 10. 三段式法则</span></span>
+<span class="line"><span>│   ├── 11. 同义词循环</span></span>
+<span class="line"><span>│   └── 12. 虚假范围（从X到Y）</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── 🎨 风格模式 (6种)</span></span>
+<span class="line"><span>│   ├── 13. 破折号过度使用</span></span>
+<span class="line"><span>│   ├── 14. 粗体过度使用</span></span>
+<span class="line"><span>│   ├── 15. 内联标题列表</span></span>
+<span class="line"><span>│   ├── 16. 标题大写</span></span>
+<span class="line"><span>│   ├── 17. 表情符号装饰</span></span>
+<span class="line"><span>│   └── 18. 弯引号</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└── 💬 交流模式 (6种)</span></span>
+<span class="line"><span>    ├── 19. 协作对话痕迹</span></span>
+<span class="line"><span>    ├── 20. 知识截止免责</span></span>
+<span class="line"><span>    ├── 21. 谄媚语气</span></span>
+<span class="line"><span>    ├── 22. 填充短语</span></span>
+<span class="line"><span>    ├── 23. 过度限定</span></span>
+<span class="line"><span>    └── 24. 通用积极结论</span></span></code></pre>
+<hr>
+<h2 id="核心模式详解">核心模式详解</h2>
+<h3 id="模式-1过度强调意义">模式 1：过度强调意义</h3>
+<p><strong>AI 思维</strong>：「我要让这段话显得很重要」→ 堆砌「关键」「至关重要」「里程碑」</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>改写前</th><th>改写后</th></tr></thead><tbody><tr><td>加泰罗尼亚统计局于 1989 年正式成立，<strong>标志着</strong>西班牙区域统计演变史上的<strong>关键时刻</strong></td><td>加泰罗尼亚统计局成立于 1989 年，负责收集和发布区域统计数据</td></tr></tbody></table>
+<p><strong>规则</strong>：删掉「标志着」「关键时刻」「里程碑」「深远影响」，直接说事实。</p>
+<h3 id="模式-7ai-高频词汇">模式 7：AI 高频词汇</h3>
+<p><strong>AI 思维</strong>：「我需要一个连接词」→ 选择训练数据中出现频率最高的那个</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>高频 AI 词汇</th><th>人类替代方案</th></tr></thead><tbody><tr><td>此外</td><td>直接删除，或用「还」</td></tr><tr><td>至关重要</td><td>重要</td></tr><tr><td>深入探讨</td><td>分析、讨论</td></tr><tr><td>不断演变的格局</td><td>具体说什么在变</td></tr><tr><td>充满活力的</td><td>删除或用具体描述</td></tr></tbody></table>
+<p><strong>检测技巧</strong>：如果一篇文章「此外」出现 3 次以上，大概率是 AI 写的。</p>
+<h3 id="模式-9否定式排比">模式 9：否定式排比</h3>
+<p><strong>AI 思维</strong>：「我要强调重要性」→ 「不仅仅是 X，而是 Y」</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>改写前</th><th>改写后</th></tr></thead><tbody><tr><td><strong>这不仅仅是</strong>一次更新，<strong>而是</strong>我们思考生产力方式的<strong>革命</strong></td><td>更新添加了批处理和键盘快捷键</td></tr></tbody></table>
+<p><strong>问题本质</strong>：用句式的气势掩盖内容的贫乏。真正重要的事不需要宣布「这很重要」。</p>
+<h3 id="模式-10三段式法则">模式 10：三段式法则</h3>
+<p><strong>AI 思维</strong>：「我要显得全面」→ 「A、B 和 C」</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>改写前</th><th>改写后</th></tr></thead><tbody><tr><td>它提供了<strong>无缝、直观和强大的</strong>用户体验</td><td>它比旧版快，界面也更简洁</td></tr></tbody></table>
+<p><strong>规则</strong>：两个具体比三个抽象更有说服力。</p>
+<h3 id="模式-22-24结尾三连">模式 22-24：结尾三连</h3>
+<p><strong>AI 标准结尾公式</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>「尽管存在挑战」+「未来依然光明」+「期待进一步发展」</span></span></code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>改写前</th><th>改写后</th></tr></thead><tbody><tr><td>公司的未来看起来光明。激动人心的时代即将到来</td><td>该公司计划明年再开设两个地点</td></tr></tbody></table>
+<p><strong>规则</strong>：删掉所有「展望」「期待」「光明」，用具体计划或数据收尾。</p>
+<hr>
+<h2 id="核心心法">核心心法</h2>
+<h3 id="五条规则">五条规则</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>规则</th><th>说明</th><th>检测方法</th></tr></thead><tbody><tr><td><strong>删除填充短语</strong></td><td>「为了实现这一目标」→「为了」</td><td>数连接词数量</td></tr><tr><td><strong>打破公式结构</strong></td><td>避免三段式、否定排比</td><td>检查并列结构</td></tr><tr><td><strong>变化节奏</strong></td><td>长短句交错</td><td>数连续句子长度</td></tr><tr><td><strong>信任读者</strong></td><td>不解释隐喻，不软化观点</td><td>删除「换句话说」</td></tr><tr><td><strong>删除金句</strong></td><td>听起来像名言的就重写</td><td>问「能发朋友圈吗」</td></tr></tbody></table>
+<h3 id="快速检查清单">快速检查清单</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>✓ 连续三个句子长度相同？ → 打断一个</span></span>
+<span class="line"><span>✓ 段落以简洁单行结尾？ → 变换方式</span></span>
+<span class="line"><span>✓ 揭示前有破折号？ → 删除</span></span>
+<span class="line"><span>✓ 使用了「此外」「然而」？ → 考虑删除</span></span>
+<span class="line"><span>✓ 三段式列举？ → 改为两项或四项</span></span></code></pre>
+<hr>
+<h2 id="无灵魂vs有灵魂">「无灵魂」vs「有灵魂」</h2>
+<blockquote>
+<p><strong>避免 AI 模式只是工作的一半。无菌、没有声音的写作和机器生成的内容一样明显。</strong></p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>无灵魂的写作</th><th>有灵魂的写作</th></tr></thead><tbody><tr><td>每个句子结构相同</td><td>长短交错，节奏变化</td></tr><tr><td>只报道事实，没有观点</td><td>对事实有反应、有态度</td></tr><tr><td>不承认不确定性</td><td>「我真的不知道该怎么看」</td></tr><tr><td>从不用第一人称</td><td>适当用「我」「让我困扰的是」</td></tr><tr><td>没有幽默、没有锋芒</td><td>允许一些混乱和跑题</td></tr></tbody></table>
+<h3 id="示例对比">示例对比</h3>
+<p><strong>无灵魂</strong>：</p>
+<blockquote>
+<p>实验产生了有趣的结果。智能体生成了 300 万行代码。一些开发者印象深刻，另一些则持怀疑态度。影响尚不明确。</p>
+</blockquote>
+<p><strong>有灵魂</strong>：</p>
+<blockquote>
+<p>我真的不知道该怎么看待这件事。300 万行代码，在人类大概睡觉的时候生成的。开发社区有一半人疯了，另一半人在解释为什么这不算数。真相可能在无聊的中间某处——但我一直在想那些通宵工作的智能体。</p>
+</blockquote>
+<hr>
+<h2 id="质量评分体系">质量评分体系</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>评估标准</th><th>满分</th></tr></thead><tbody><tr><td><strong>直接性</strong></td><td>直接陈述 vs 绕圈宣告</td><td>10</td></tr><tr><td><strong>节奏</strong></td><td>句子长度是否变化</td><td>10</td></tr><tr><td><strong>信任度</strong></td><td>是否尊重读者智慧</td><td>10</td></tr><tr><td><strong>真实性</strong></td><td>听起来像真人吗</td><td>10</td></tr><tr><td><strong>精炼度</strong></td><td>还有可删减的吗</td><td>10</td></tr><tr><td><strong>总分</strong></td><td>45+ 优秀，35-44 良好，&#x3C;35 需修订</td><td>50</td></tr></tbody></table>
+<hr>
+<h2 id="可迁移洞见">可迁移洞见</h2>
+<h3 id="对写作的启示">对写作的启示</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>启示</th><th>说明</th></tr></thead><tbody><tr><td><strong>具体胜过抽象</strong></td><td>「批处理功能」比「强大的用户体验」有力</td></tr><tr><td><strong>承认比回避好</strong></td><td>「我不确定」比假装全知更可信</td></tr><tr><td><strong>两个比三个好</strong></td><td>并列两项比强凑三项更自然</td></tr><tr><td><strong>删除比添加好</strong></td><td>每个「此外」都可以删</td></tr></tbody></table>
+<h3 id="对-ai-使用的启示">对 AI 使用的启示</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>策略</th></tr></thead><tbody><tr><td>写初稿</td><td>用 AI 生成，然后人工「去味」</td></tr><tr><td>写正式文档</td><td>用这个 Skill 检查一遍</td></tr><tr><td>训练自己</td><td>对照 24 种模式，提升写作敏感度</td></tr></tbody></table>
+<hr>
+<h2 id="延伸思考">延伸思考</h2>
+<ol>
+<li><strong>AI 检测的攻防</strong>：如果所有人都用 Humanizer，AI 检测器会失效吗？</li>
+<li><strong>风格迁移</strong>：除了「去 AI 味」，能否「加人味」——模仿某个作家的风格？</li>
+<li><strong>中英差异</strong>：中文特有的 AI 痕迹是什么？</li>
+<li><strong>逆向工程</strong>：如果想让 AI 写得更像人，应该怎么 prompt？</li>
+</ol>
+<hr>
+<h2 id="参考资料">参考资料</h2>
+<ul>
+<li><a href="https://github.com/op7418/Humanizer-zh">Humanizer-zh GitHub</a></li>
+<li><a href="https://github.com/blader/humanizer">原版 Humanizer</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing">Wikipedia: Signs of AI writing</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-24 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/acp-agent-client-protocol-spec" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>ACP 协议详解 - Agent 与编辑器的通用通信标准</div> </a> <a href="/blog/happy-coder-mobile-ai-coding-assistant" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Happy Coder：把 AI 编程助手装进口袋</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#问题本质llm-的统计陷阱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题本质：LLM 的统计陷阱</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#24-种-ai-写作模式图谱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>24 种 AI 写作模式图谱</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#四大类别结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四大类别结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心模式详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心模式详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1过度强调意义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：过度强调意义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-7ai-高频词汇" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 7：AI 高频词汇</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-9否定式排比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 9：否定式排比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-10三段式法则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 10：三段式法则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-22-24结尾三连" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 22-24：结尾三连</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心心法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心心法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#五条规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五条规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快速检查清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速检查清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#无灵魂vs有灵魂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>「无灵魂」vs「有灵魂」</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#示例对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>示例对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#质量评分体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>质量评分体系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对写作的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对写作的启示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对-ai-使用的启示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对 AI 使用的启示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考资料" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考资料</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

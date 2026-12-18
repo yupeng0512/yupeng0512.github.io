@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="📖 原文：[Agentic Design Patterns](https://github.com/sarwarbeing-ai/Agentic_Design_Patterns)"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/agentic-design-patterns-guide/"><!-- Open Graph --><meta property="og:title" content="Agentic Design Patterns: A Hands-On Guide to Building Intelligent Systems - Peng Yu（于鹏）"><meta property="og:description" content="📖 原文：[Agentic Design Patterns](https://github.com/sarwarbeing-ai/Agentic_Design_Patterns)"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/agentic-design-patterns-guide/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agentic Design Patterns: A Hands-On Guide to Building Intelligent Systems - Peng Yu（于鹏）"><meta name="twitter:description" content="📖 原文：[Agentic Design Patterns](https://github.com/sarwarbeing-ai/Agentic_Design_Patterns)"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Agentic Design Patterns: A Hands-On Guide to Building Intelligent Systems - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-07</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Agentic Design Patterns: A Hands-On Guide to Building Intelligent Systems </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 📖 原文：[Agentic Design Patterns](https://github.com/sarwarbeing-ai/Agentic_Design_Patterns) </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 智能体 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 设计模式 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LangChain </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> CrewAI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Google ADK </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> MCP </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 多智能体协作 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-资源概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 资源概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-中文翻译版亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔥 中文翻译版亮点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#翻译质量" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>翻译质量</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#独特增值内容" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>独特增值内容</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#翻译进度截至-2026-01-07" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>翻译进度（截至 2026-01-07）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#21-种设计模式全景图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>21 种设计模式全景图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#基础层-foundation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>基础层 (Foundation)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#协作层-collaboration" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>协作层 (Collaboration)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#通信层-communication" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>通信层 (Communication)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#运维层-operations" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>运维层 (Operations)</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心模式深度解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 核心模式深度解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-提示链-prompt-chaining" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 提示链 (Prompt Chaining)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-反思模式-reflection" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 反思模式 (Reflection)</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实用技巧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实用技巧</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#技术栈推荐" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈推荐</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#模式选择决策树" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式选择决策树</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🚀 立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-短期学习本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 短期学习（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-中期实践本月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🏗️ 中期实践（本月）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-学习路径建议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 学习路径建议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#初学者路径0-1-个月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>初学者路径（0-1 个月）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#进阶路径1-3-个月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>进阶路径（1-3 个月）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#专家路径3-个月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>专家路径（3+ 个月）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#常见误区与最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>常见误区与最佳实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#官方资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方资源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#中文学习资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>中文学习资源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#相关项目" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>相关项目</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-社区参与" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤝 社区参与</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#贡献方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>贡献方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#版权说明" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>版权说明</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h1 id="agentic-design-patterns-智能体设计模式完整指南">Agentic Design Patterns: 智能体设计模式完整指南</h1>
+<blockquote>
+<p>📖 原文：<a href="https://github.com/sarwarbeing-ai/Agentic_Design_Patterns">Agentic Design Patterns</a><br>
+🇨🇳 中文版：<a href="https://jimmysong.io/zh/book/agentic-design-patterns/">Jimmy Song 翻译版</a> | <a href="https://github.com/ginobefun/agentic-design-patterns-cn">GitHub 中文仓库</a><br>
+📅 学习日期：2026-01-07<br>
+🏷️ 分类：AI 工具与效率</p>
+</blockquote>
+<hr>
+<h2 id="一句话总结">一句话总结</h2>
+<p>这是一本将 AI 智能体设计模式系统化的实战指南，从基础的提示链到复杂的多智能体协作，涵盖 21 种核心模式，配套完整的 Python 代码实现。中文翻译版提供了双语对照和本土化的代码示例，大大降低了学习门槛。</p>
+<h2 id="-资源概览">📚 资源概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>资源类型</th><th>链接</th><th>特点</th><th>推荐指数</th></tr></thead><tbody><tr><td><strong>原版英文</strong></td><td><a href="https://github.com/sarwarbeing-ai/Agentic_Design_Patterns">GitHub 仓库</a></td><td>最新内容，Jupyter 代码</td><td>⭐⭐⭐⭐⭐</td></tr><tr><td><strong>中文在线版</strong></td><td><a href="https://jimmysong.io/zh/book/agentic-design-patterns/">Jimmy Song 网站</a></td><td>专业排版，目录导航</td><td>⭐⭐⭐⭐⭐</td></tr><tr><td><strong>中文 GitHub</strong></td><td><a href="https://github.com/ginobefun/agentic-design-patterns-cn">ginobefun 仓库</a></td><td>双语对照，可运行代码</td><td>⭐⭐⭐⭐⭐</td></tr><tr><td><strong>PDF 下载</strong></td><td><a href="https://jimmysong.io/zh/book/agentic-design-patterns/">在线版 PDF</a></td><td>离线阅读，完整内容</td><td>⭐⭐⭐⭐</td></tr></tbody></table>
+<hr>
+<h2 id="核心要点">核心要点</h2>
+<ol>
+<li><strong>模式可组合</strong>：21 种模式不是孤立的，可以像乐高积木一样组合使用</li>
+<li><strong>反思是关键</strong>：Reflection 模式是 Agent 从”工具”升级为”智能体”的核心能力</li>
+<li><strong>安全不可缺</strong>：Guardrails 必须在设计阶段就考虑，而非事后补丁</li>
+<li><strong>标准化趋势</strong>：MCP 和 A2A 正在成为 Agent 生态的”USB 标准”</li>
+<li><strong>渐进式采用</strong>：从简单模式（Prompt Chaining）开始，逐步引入复杂模式</li>
+<li><strong>中文生态</strong>：高质量的中文翻译版本为国内开发者提供了完整的学习路径</li>
+</ol>
+<h2 id="-中文翻译版亮点">🔥 中文翻译版亮点</h2>
+<h3 id="翻译质量">翻译质量</h3>
+<ul>
+<li><strong>专业术语精准</strong>：Prompt Chaining → 提示链，Context Engineering → 上下文工程</li>
+<li><strong>双语对照结构</strong>：英文段落 + 中文段落逐段对照，便于理解细微差别</li>
+<li><strong>本土化处理</strong>：角色名称、案例场景适配中文语境</li>
+</ul>
+<h3 id="独特增值内容">独特增值内容</h3>
+<ul>
+<li><strong>代码运行结果</strong>：译者补充了具体的 JSON 输出示例，便于验证学习效果</li>
+<li><strong>环境配置指南</strong>：详细的 Python 环境搭建和依赖安装说明</li>
+<li><strong>在线运行支持</strong>：提供 Google Colab 链接，无需本地配置即可实践</li>
+</ul>
+<h3 id="翻译进度截至-2026-01-07">翻译进度（截至 2026-01-07）</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>部分</th><th>章节范围</th><th>完成状态</th><th>说明</th></tr></thead><tbody><tr><td><strong>核心模式</strong></td><td>第 1-7 章</td><td>✅ 已完成</td><td>提示链、路由、并行化、反思等</td></tr><tr><td><strong>高级模式</strong></td><td>第 8-11 章</td><td>⏳ 部分完成</td><td>记忆管理、MCP 等</td></tr><tr><td><strong>集成模式</strong></td><td>第 12-14 章</td><td>⏳ 交叉评审中</td><td>异常处理、HITL、RAG</td></tr><tr><td><strong>生产模式</strong></td><td>第 15-21 章</td><td>⏳ 进行中</td><td>A2A 通信、安全护栏等</td></tr></tbody></table>
+<hr>
+<h2 id="21-种设计模式全景图">21 种设计模式全景图</h2>
+<h3 id="基础层-foundation">基础层 (Foundation)</h3>
+<ul>
+<li><strong>Ch1. Prompt Chaining</strong>：线性链式调用，将复杂任务分解为多个提示序列</li>
+<li><strong>Ch2. Routing</strong>：动态任务分发，根据输入特征智能路由到专业处理器</li>
+<li><strong>Ch3. Parallelization</strong>：并行执行，同时处理多个独立任务</li>
+<li><strong>Ch4. Reflection</strong>：自我反思改进，生成→评估→改进的迭代循环</li>
+<li><strong>Ch5. Tool Use</strong>：工具调用扩展，通过外部 API 扩展能力边界</li>
+</ul>
+<h3 id="协作层-collaboration">协作层 (Collaboration)</h3>
+<ul>
+<li><strong>Ch6. Planning</strong>：任务规划分解，将目标拆解为可执行的步骤</li>
+<li><strong>Ch7. Multi-Agent</strong>：多智能体协作，不同角色的 Agent 分工合作</li>
+<li><strong>Ch8. Memory Management</strong>：状态与记忆管理，短期和长期记忆的协同</li>
+<li><strong>Ch9. Adaptation</strong>：动态适应调整，根据反馈调整行为策略</li>
+</ul>
+<h3 id="通信层-communication">通信层 (Communication)</h3>
+<ul>
+<li><strong>Ch10. MCP</strong>：模型上下文协议，标准化的工具接口</li>
+<li><strong>Ch11. Goal Monitoring</strong>：目标设定与监控，追踪任务进度和完成度</li>
+<li><strong>Ch12. Exception Handling</strong>：异常处理恢复，容错和降级机制</li>
+<li><strong>Ch13. Human-in-the-Loop</strong>：人机协作介入，关键决策点的人工确认</li>
+<li><strong>Ch14. Knowledge Retrieval</strong>：RAG 知识增强，外部知识库的检索整合</li>
+<li><strong>Ch15. A2A Communication</strong>：智能体间通信，Agent 之间的标准化协议</li>
+</ul>
+<h3 id="运维层-operations">运维层 (Operations)</h3>
+<ul>
+<li><strong>Ch16. Resource Optimization</strong>：资源成本优化，性能与成本的平衡</li>
+<li><strong>Ch17. Reasoning Techniques</strong>：推理技术增强，CoT、自纠正等方法</li>
+<li><strong>Ch18. Guardrails/Safety</strong>：安全护栏边界，输入输出的安全验证</li>
+<li><strong>Ch19. Evaluation/Monitoring</strong>：评估与监控，质量评估和可观测性</li>
+<li><strong>Ch20. Prioritization</strong>：任务优先级调度，资源分配和任务排序</li>
+<li><strong>Ch21. Exploration</strong>：自主探索发现，创新和自主学习能力</li>
+</ul>
+<hr>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>应用场景</th><th>中文版补充</th></tr></thead><tbody><tr><td><strong>Prompt Chaining</strong></td><td>将复杂任务分解为多个提示的线性序列</td><td>信息提取→格式转换→结果输出</td><td>强调结构化输出（JSON/XML）的重要性</td></tr><tr><td><strong>Routing</strong></td><td>根据输入特征将请求动态分发到专业处理器</td><td>客服系统、多领域问答</td><td>使用 LLM 作为语义路由器的最佳实践</td></tr><tr><td><strong>Reflection</strong></td><td>Agent 对自身输出进行批判性评估并迭代改进</td><td>代码生成、文章写作</td><td>生产者-评论者双角色模型详解</td></tr><tr><td><strong>Multi-Agent</strong></td><td>多个专业 Agent 协作完成复杂任务</td><td>内容创作团队、研发流程</td><td>CrewAI 框架的角色定义和任务协作</td></tr><tr><td><strong>Guardrails</strong></td><td>输入验证、输出校验、行为约束的安全机制</td><td>生产环境部署</td><td>Pydantic 结构验证的具体实现</td></tr><tr><td><strong>MCP</strong></td><td>Anthropic 提出的工具标准化协议</td><td>文件系统、数据库访问</td><td>与传统 API 集成的对比分析</td></tr><tr><td><strong>Memory Management</strong></td><td>短期（对话）和长期（持久化）记忆的管理</td><td>有状态对话、知识积累</td><td>记忆摘要和淘汰策略的实现</td></tr></tbody></table>
+<h2 id="-核心模式深度解析">🎯 核心模式深度解析</h2>
+<h3 id="1-提示链-prompt-chaining">1. 提示链 (Prompt Chaining)</h3>
+<p><strong>中文版独特见解</strong>：</p>
+<ul>
+<li><strong>上下文工程</strong>：从简单的”问答”向高级”智能体”演进的关键概念</li>
+<li><strong>结构化传递</strong>：强烈推荐在步骤间使用 JSON/XML 格式，减少自然语言解析的歧义</li>
+<li><strong>模块化角色</strong>：在链的不同阶段为 LLM 分配不同角色（分析师→撰稿人）</li>
+</ul>
+<p><strong>7 大应用场景</strong>：</p>
+<ol>
+<li>信息处理工作流（提取→总结→查库→生成报告）</li>
+<li>复杂问答（拆解问题→分步检索→综合回答）</li>
+<li>数据提取与转换（OCR→规范化→外部计算）</li>
+<li>内容生成工作流（构思→大纲→起草→润色）</li>
+<li>有状态对话智能体（维护对话历史）</li>
+<li>代码生成与优化（伪代码→草稿→分析→修正）</li>
+<li>多模态推理（图像文本→关联标签→表格解读）</li>
+</ol>
+<h3 id="2-反思模式-reflection">2. 反思模式 (Reflection)</h3>
+<p><strong>核心架构</strong>：生产者与评论者双智能体模型</p>
+<ul>
+<li><strong>生产者</strong>：专注生成内容（写代码、写文章、做计划）</li>
+<li><strong>评论者</strong>：作为”高级工程师”、“事实核查员”挑刺并提出改进建议</li>
+</ul>
+<p><strong>技术实现要点</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># LangChain 实现核心</span></span>
+<span class="line"><span style="color:#E1E4E8">message_history </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> []  </span><span style="color:#6A737D"># 维护对话历史</span></span>
+<span class="line"><span style="color:#F97583">while</span><span style="color:#F97583"> not</span><span style="color:#E1E4E8"> is_perfect(output):</span></span>
+<span class="line"><span style="color:#E1E4E8">    feedback </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> reflector_prompt.invoke(output)</span></span>
+<span class="line"><span style="color:#E1E4E8">    message_history.append(feedback)</span></span>
+<span class="line"><span style="color:#E1E4E8">    output </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> generator.invoke(message_history)</span></span></code></pre>
+<p><strong>适用原则</strong>：当质量比速度和成本更重要时使用</p>
+<ul>
+<li>✅ 长文写作、代码开发、复杂规划</li>
+<li>❌ 简单问答、实时对话、成本敏感场景</li>
+</ul>
+<hr>
+<h2 id="实用技巧">实用技巧</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模式</th><th>技巧</th><th>操作方法</th><th>效果</th></tr></thead><tbody><tr><td><strong>提示链</strong></td><td>使用 LCEL 构建管道</td><td><code>prompt1 | llm | parser | prompt2</code></td><td>可调试、可复用</td></tr><tr><td><strong>路由</strong></td><td>LLM 作为 Router</td><td>定义子 Agent 描述，协调器自动分发</td><td>智能分发、易扩展</td></tr><tr><td><strong>反思</strong></td><td>设置最大迭代次数</td><td>生成→评估→改进，max_iterations=3</td><td>质量提升、避免死循环</td></tr><tr><td><strong>多智能体</strong></td><td>定义角色+目标+背景</td><td>CrewAI 的 Agent 和 Task 定义</td><td>专业分工、交叉验证</td></tr><tr><td><strong>安全护栏</strong></td><td>Pydantic 结构验证</td><td>输入过滤+输出验证+业务规则检查</td><td>安全可靠、格式规范</td></tr><tr><td><strong>MCP</strong></td><td>标准化工具接口</td><td>MCPToolset 连接各种 MCP Server</td><td>一次开发、多处复用</td></tr></tbody></table>
+<hr>
+<h2 id="技术栈推荐">技术栈推荐</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>推荐框架</th><th>说明</th></tr></thead><tbody><tr><td>快速原型</td><td>LangChain</td><td>丰富的组件和社区支持</td></tr><tr><td>复杂工作流</td><td>LangGraph</td><td>状态机和条件分支</td></tr><tr><td>多智能体</td><td>CrewAI</td><td>角色定义和任务协作</td></tr><tr><td>Google 生态</td><td>Google ADK</td><td>与 Gemini 深度集成</td></tr><tr><td>工具标准化</td><td>MCP</td><td>未来的工具协议标准</td></tr></tbody></table>
+<hr>
+<h2 id="模式选择决策树">模式选择决策树</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>需要构建 Agent 系统？</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 任务可分解？ ─────────────→ Prompt Chaining</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 需要动态分发？ ───────────→ Routing</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 需要自我改进？ ───────────→ Reflection</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 需要多角色协作？ ─────────→ Multi-Agent</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 需要调用外部工具？ ───────→ Tool Use / MCP</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 需要记住历史？ ───────────→ Memory Management</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 需要人工确认？ ───────────→ Human-in-the-Loop</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└─ 需要安全控制？ ───────────→ Guardrails</span></span></code></pre>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="-立即可做今天">🚀 立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <strong>克隆原版仓库</strong>：<code>git clone https://github.com/sarwarbeing-ai/Agentic_Design_Patterns.git</code></li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>克隆中文仓库</strong>：<code>git clone https://github.com/ginobefun/agentic-design-patterns-cn.git</code></li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>环境配置</strong>：
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> agentic-design-patterns-cn</span></span>
+<span class="line"><span style="color:#B392F0">python3</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> venv</span></span>
+<span class="line"><span style="color:#79B8FF">source</span><span style="color:#9ECBFF"> venv/bin/activate</span><span style="color:#6A737D">  # Windows: venv\Scripts\activate</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> langchain</span><span style="color:#9ECBFF"> langchain-community</span><span style="color:#9ECBFF"> langchain-openai</span><span style="color:#9ECBFF"> langgraph</span></span></code></pre>
+</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>配置 API 密钥</strong>：创建 <code>.env</code> 文件并添加 <code>OPENAI_API_KEY</code></li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>运行第一个示例</strong>：<code>python codes/Chapter-01-Prompt-Chaining-Example.py</code></li>
+</ul>
+<h3 id="-短期学习本周">📖 短期学习（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <strong>精读核心模式</strong>：完成第 1-7 章的中文版学习</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>对比学习</strong>：英文原版 + 中文翻译双语对照</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>实践验证</strong>：
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 实现一个提示链 Agent（信息提取→格式转换→输出）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 构建反思模式 Agent（代码生成→评审→改进）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 尝试路由 Agent（多领域问答分发）</li>
+</ul>
+</li>
+</ul>
+<h3 id="️-中期实践本月">🏗️ 中期实践（本月）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <strong>多智能体协作</strong>：使用 CrewAI 搭建团队协作系统</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>安全护栏</strong>：集成 Pydantic 验证和异常处理</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>记忆管理</strong>：实现对话历史和知识积累</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>工具集成</strong>：连接外部 API 和数据库</li>
+</ul>
+<h3 id="-长期提升持续">🎯 长期提升（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <strong>完整项目</strong>：构建个人 Agent 系统（组合多种模式）</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>生产部署</strong>：添加监控、评估和资源优化</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>社区贡献</strong>：参与中文翻译项目的改进</li>
+<li class="task-list-item"><input type="checkbox" disabled> <strong>前沿跟踪</strong>：关注 MCP/A2A 生态发展</li>
+</ul>
+<h2 id="-学习路径建议">💡 学习路径建议</h2>
+<h3 id="初学者路径0-1-个月">初学者路径（0-1 个月）</h3>
+<ol>
+<li><strong>基础概念</strong>：阅读介绍和第 1-4 章（提示链、路由、并行、反思）</li>
+<li><strong>动手实践</strong>：运行所有基础模式的代码示例</li>
+<li><strong>项目练习</strong>：构建一个简单的多步骤 Agent</li>
+</ol>
+<h3 id="进阶路径1-3-个月">进阶路径（1-3 个月）</h3>
+<ol>
+<li><strong>高级模式</strong>：学习第 5-11 章（工具使用、规划、多智能体、记忆）</li>
+<li><strong>框架对比</strong>：LangChain vs CrewAI vs Google ADK</li>
+<li><strong>生产考虑</strong>：安全、监控、资源优化</li>
+</ol>
+<h3 id="专家路径3-个月">专家路径（3+ 个月）</h3>
+<ol>
+<li><strong>完整系统</strong>：设计和实现复杂的多智能体系统</li>
+<li><strong>标准协议</strong>：深入 MCP 和 A2A 协议的实现</li>
+<li><strong>创新探索</strong>：结合最新研究，探索新的设计模式</li>
+</ol>
+<hr>
+<h2 id="常见误区与最佳实践">常见误区与最佳实践</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>误区</th><th>正确做法</th></tr></thead><tbody><tr><td>❌ 一个 Agent 做所有事情</td><td>✅ 按职责拆分多个专业 Agent</td></tr><tr><td>❌ 忽略错误处理</td><td>✅ 实现异常处理和 Fallback 机制</td></tr><tr><td>❌ 无限制调用 LLM</td><td>✅ 设置反思循环的最大迭代次数</td></tr><tr><td>❌ 输出直接使用</td><td>✅ 通过 Pydantic 验证输出结构</td></tr><tr><td>❌ 硬编码路由规则</td><td>✅ 使用 LLM 进行语义路由</td></tr><tr><td>❌ 记忆无限增长</td><td>✅ 实现记忆摘要和淘汰策略</td></tr></tbody></table>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>这个项目最大的价值在于：</p>
+<ol>
+<li><strong>系统化</strong>：将分散的 Agent 技术整理成完整的设计模式体系</li>
+<li><strong>实战性</strong>：每个模式都有完整的代码实现，可直接运行学习</li>
+<li><strong>前瞻性</strong>：涵盖了 MCP、A2A 等最新的标准化协议</li>
+<li><strong>可组合性</strong>：模式之间可以自由组合，构建复杂系统</li>
+</ol>
+<p>未来 Agent 开发的趋势：</p>
+<ul>
+<li>标准化协议（MCP/A2A）将成为主流</li>
+<li>多智能体协作将是复杂任务的标准解决方案</li>
+<li>安全和可观测性将成为生产部署的必备要素</li>
+</ul>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<h3 id="官方资源">官方资源</h3>
+<ul>
+<li><a href="https://python.langchain.com/">LangChain 官方文档</a> - 链式调用和 Agent 构建</li>
+<li><a href="https://docs.crewai.com/">CrewAI 文档</a> - 多智能体框架</li>
+<li><a href="https://google.github.io/adk-docs/">Google ADK</a> - Google 的 Agent 开发套件</li>
+<li><a href="https://modelcontextprotocol.io/">MCP 规范</a> - Anthropic 的工具协议标准</li>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building Effective Agents (Anthropic)</a> - Anthropic 官方 Agent 构建指南</li>
+</ul>
+<h3 id="中文学习资源">中文学习资源</h3>
+<ul>
+<li><a href="https://jimmysong.io/zh/book/agentic-design-patterns/">Jimmy Song 在线版</a> - 专业排版的中文翻译</li>
+<li><a href="https://github.com/ginobefun/agentic-design-patterns-cn">GitHub 中文仓库</a> - 可运行的双语代码</li>
+<li><a href="https://github.com/ginobefun/agentic-design-patterns-cn/discussions">中文技术社区</a> - 学习讨论和问题解答</li>
+</ul>
+<h3 id="相关项目">相关项目</h3>
+<ul>
+<li><a href="https://langchain-ai.github.io/langgraph/">LangGraph 教程</a> - 复杂工作流构建</li>
+<li><a href="https://microsoft.github.io/autogen/">AutoGen 框架</a> - 微软的多智能体框架</li>
+<li><a href="https://learn.microsoft.com/en-us/semantic-kernel/">Semantic Kernel</a> - 微软的 AI 编排框架</li>
+</ul>
+<h2 id="-社区参与">🤝 社区参与</h2>
+<h3 id="贡献方式">贡献方式</h3>
+<ul>
+<li><strong>翻译改进</strong>：Fork <a href="https://github.com/ginobefun/agentic-design-patterns-cn">中文仓库</a>，提交 PR</li>
+<li><strong>错误反馈</strong>：在 GitHub Issues 中报告翻译错误或技术问题</li>
+<li><strong>经验分享</strong>：在 Discussions 中分享实践经验和项目案例</li>
+<li><strong>代码贡献</strong>：补充更多的实践示例和应用场景</li>
+</ul>
+<h3 id="版权说明">版权说明</h3>
+<ul>
+<li><strong>原书版权</strong>：Springer 出版社，版税捐赠给救助儿童会</li>
+<li><strong>翻译协议</strong>：CC BY-NC 4.0（署名-非商业性使用）</li>
+<li><strong>使用限制</strong>：允许学习交流，禁止商业使用</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-07 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/antigravity-app-development-case-study" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>八千字长文复盘「中国故事」诞生过程</div> </a> <a href="/blog/openbb-open-finance-platform" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>OpenBB - 开源金融数据平台</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-资源概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 资源概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-中文翻译版亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔥 中文翻译版亮点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#翻译质量" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>翻译质量</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#独特增值内容" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>独特增值内容</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#翻译进度截至-2026-01-07" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>翻译进度（截至 2026-01-07）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#21-种设计模式全景图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>21 种设计模式全景图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#基础层-foundation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>基础层 (Foundation)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#协作层-collaboration" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>协作层 (Collaboration)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#通信层-communication" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>通信层 (Communication)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#运维层-operations" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>运维层 (Operations)</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心模式深度解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 核心模式深度解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-提示链-prompt-chaining" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 提示链 (Prompt Chaining)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-反思模式-reflection" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 反思模式 (Reflection)</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实用技巧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实用技巧</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#技术栈推荐" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈推荐</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#模式选择决策树" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式选择决策树</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🚀 立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-短期学习本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 短期学习（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-中期实践本月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🏗️ 中期实践（本月）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-学习路径建议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 学习路径建议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#初学者路径0-1-个月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>初学者路径（0-1 个月）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#进阶路径1-3-个月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>进阶路径（1-3 个月）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#专家路径3-个月" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>专家路径（3+ 个月）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#常见误区与最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>常见误区与最佳实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#官方资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方资源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#中文学习资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>中文学习资源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#相关项目" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>相关项目</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-社区参与" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤝 社区参与</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#贡献方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>贡献方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#版权说明" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>版权说明</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

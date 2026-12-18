@@ -1,0 +1,879 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="生产级业务 Agent 不是“模型会调用 API”，而是“概率模型在确定性控制系统里执行高风险业务动作”。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/ad-agent-production-engineering-case/"><!-- Open Graph --><meta property="og:title" content="广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统 - Peng Yu（于鹏）"><meta property="og:description" content="生产级业务 Agent 不是“模型会调用 API”，而是“概率模型在确定性控制系统里执行高风险业务动作”。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/ad-agent-production-engineering-case/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统 - Peng Yu（于鹏）"><meta name="twitter:description" content="生产级业务 Agent 不是“模型会调用 API”，而是“概率模型在确定性控制系统里执行高风险业务动作”。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-20</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>案例</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 生产级业务 Agent 不是“模型会调用 API”，而是“概率模型在确定性控制系统里执行高风险业务动作”。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 广告投放 Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Business Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Skill </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Proposal </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Evaluation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Observability </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LiteLLM </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1广告投放是教科书级-agent-场景也是教科书级生产事故场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：广告投放是教科书级 Agent 场景，也是教科书级生产事故场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2运行时自研不是错错的是把自研当信仰" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：运行时自研不是错，错的是把自研当信仰</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3prompt-管理不是写提示词而是上下文工程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Prompt 管理不是写提示词，而是上下文工程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4skill-的本质是能力边界不是工具目录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Skill 的本质是能力边界，不是工具目录</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5提案机制是高风险-agent-的产品化核心" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：提案机制是高风险 Agent 的产品化核心</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6评测体系是-agent-的单元测试不是锦上添花" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：评测体系是 Agent 的单元测试，不是锦上添花</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7mock-体系必须从录响应升级为模拟业务状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Mock 体系必须从“录响应”升级为“模拟业务状态”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8harness-是把事故写成规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：Harness 是把事故写成规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9可观测性不是日志而是-agent-决策过程的可回放性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：可观测性不是日志，而是 Agent 决策过程的可回放性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10性能优化的最大杠杆是减少轮数不是压榨单次调用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：性能优化的最大杠杆是减少轮数，不是压榨单次调用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1高风险业务-agent-的默认交互模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：高风险业务 Agent 的默认交互模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2业务-agent-的能力组织模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：业务 Agent 的能力组织模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3agent-eval-的环境模拟模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Agent Eval 的环境模拟模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4prompt-工程到-prompt-operations" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Prompt 工程到 Prompt Operations</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5用-agent-调试-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：用 Agent 调试 Agent</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#production-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Production Agent</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#runtime-adapter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Runtime Adapter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#scene-配置化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Scene 配置化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill-cli-化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill CLI 化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#proposal--artifact" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Proposal / Artifact</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#hybrid-score" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Hybrid Score</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#信息中心式-mock" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>信息中心式 Mock</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#guardrail-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Guardrail Harness</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#debug-helper" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>debug-helper</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#生产问题与工程解法对照表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>生产问题与工程解法对照表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么广告投放-agent-的-demo-很容易生产却很难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么广告投放 Agent 的 Demo 很容易，生产却很难？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么多问用户不是安全而是失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么“多问用户”不是安全，而是失败？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-skill-粒度应该对应业务意图而不是原子操作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Skill 粒度应该对应业务意图，而不是原子操作？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-llm-judge-不能单独作为-agent-评测" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 LLM Judge 不能单独作为 Agent 评测？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么提案用-markdown-artifact-比-json-schema-更适合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么提案用 Markdown Artifact 比 JSON Schema 更适合？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么生产-agent-需要用-agent-调试-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么生产 Agent 需要“用 Agent 调试 Agent”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7为什么他们最终从做一个好-agent转向做一个能快速生成-agent-的框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：为什么他们最终从“做一个好 Agent”转向“做一个能快速生成 Agent 的框架”？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#对你近期关注点的启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对你近期关注点的启发</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章类型</td><td>生产级业务 Agent 落地复盘</td></tr><tr><td>场景</td><td>腾讯广告投放侧 Agent：建广告、查报表、调出价、暂停计划、创意管理</td></tr><tr><td>核心矛盾</td><td>Demo 里“LLM 调 API”很快，生产里“可靠替人操作”很难</td></tr><tr><td>最重要问题</td><td>可控性、资金风险、参数准确率、工具选择、延迟、评测、可观测、会话状态</td></tr><tr><td>最有价值实践</td><td>Skill 边界、提案产物、灰盒评测、Guardrail、debug-helper、Scene 配置化、Prompt Cache 动静分离</td></tr><tr><td>最值得迁移</td><td>“Agent 提议，人类决策，Agent 执行”的高风险操作模式</td></tr><tr><td>一句话结论</td><td>业务 Agent 的本质不是“让模型更聪明”，而是把概率模型关进确定性工程边界里</td></tr></tbody></table>
+<p>这篇文章值得精读，不是因为它展示了一个广告投放 Agent 多强，而是因为它把“Agent 从 Demo 到生产”的真实断层讲清楚了。</p>
+<p>原文最关键的现实感是：一个下午能调通 API，但半年才补齐生产系统需要的边界。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Demo Agent = LLM + ReAct + API tools</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Production Agent</span></span>
+<span class="line"><span>= Runtime abstraction</span></span>
+<span class="line"><span>+ Prompt/context architecture</span></span>
+<span class="line"><span>+ Skill capability boundary</span></span>
+<span class="line"><span>+ Proposal artifact</span></span>
+<span class="line"><span>+ Eval pipeline</span></span>
+<span class="line"><span>+ Guardrail harness</span></span>
+<span class="line"><span>+ Observability/debugging</span></span>
+<span class="line"><span>+ Performance/cost engineering</span></span>
+<span class="line"><span>+ Configurable multi-agent surface</span></span></code></pre>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>生产级业务 Agent 不是“模型会调用 API”，而是“概率模型在确定性控制系统里执行高风险业务动作”。</p>
+</blockquote>
+<p>广告投放场景把 Agent 落地的矛盾放大了：用户用自然语言表达目标，但系统最终要写入的是几十个结构化参数；模型可以推理，但投放动作会花真钱；Demo 可以慢一点，但优化师的手工流程只有几分钟；一次任务可以成功，但生产系统要每天稳定、可回归、可定位。</p>
+<p>所以这篇文章的根节点不是“如何做广告投放 Agent”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 工程 = 把 LLM 的不确定性限制在可观测、可回滚、可评测、可确认的业务边界内。</span></span></code></pre>
+<p>更短：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>智能负责理解和生成候选，</span></span>
+<span class="line"><span>工程负责边界、证据、确认和回归。</span></span></code></pre>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，可以用 8 个维度表示一个生产 Agent。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>原文实践</th><th>解决的问题</th></tr></thead><tbody><tr><td>Runtime</td><td>从自研 XML ReAct 到 LiteLLM Function Calling，再保留可插拔 runtime</td><td>不被某个推理协议或模型供应商锁死</td></tr><tr><td>Prompt</td><td>L0-L3 分层、Block Hook、动静分离、Append-Only</td><td>Prompt 可维护、可定制、可缓存</td></tr><tr><td>Skill</td><td>Markdown + Node.js 脚本、渐进式披露、业务意图粒度</td><td>工具爆炸、模型选错工具、非开发人员难参与</td></tr><tr><td>Proposal</td><td>Markdown Artifact、可编辑、diff 回传、原子组件</td><td>高风险写操作不能直接执行</td></tr><tr><td>Eval</td><td>固定 case、mock 数据、6 维评分、Hybrid Score、例行评测</td><td>Agent 迭代不能靠感觉</td></tr><tr><td>Harness</td><td>Guardrail DSL、金额单位校验、确认机制</td><td>资金风险和参数错误必须硬拦截</td></tr><tr><td>Observability</td><td>Langfuse trace、debug-helper、11 维归因</td><td>Agent 问题必须可回放、可定位</td></tr><tr><td>Operation</td><td>Scene 配置化、5 个 Agent、TTFT/端到端耗时优化、会话持久化</td><td>从能跑到能扛生产流量</td></tr></tbody></table>
+<p>这 8 个维度形成一个判断框架：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>如果一个业务 Agent 只有 Runtime 和 Tool，</span></span>
+<span class="line"><span>它只是 Demo。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>只有补齐 Prompt、Skill、Proposal、Eval、Harness、Observability、Operation，</span></span>
+<span class="line"><span>它才开始接近生产系统。</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1广告投放是教科书级-agent-场景也是教科书级生产事故场景">推论 1：广告投放是教科书级 Agent 场景，也是教科书级生产事故场景</h3>
+<p>广告投放看起来非常适合 Agent：</p>
+<ul>
+<li>任务高频重复。</li>
+<li>用户指令天然是自然语言。</li>
+<li>后端 API 成熟。</li>
+<li>操作路径有固定流程。</li>
+<li>优化师每天大量做重复点击。</li>
+</ul>
+<p>但这也正是风险所在。</p>
+<p>一个创建广告 API 有 50 个参数。用户说“出价 20 块”，API 要的是“分”。用户说“暂停 ROI 低于 1 的广告”，系统要先定义消耗口径、ROI 口径、时间范围、广告层级、暂停范围、是否需要确认。</p>
+<p>原文第一阶段暴露了三个典型事故：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>表层现象</th><th>深层原因</th></tr></thead><tbody><tr><td>疯狂追问</td><td>建广告变成问卷调查</td><td>模型没有默认值、业务知识和提案承载物，只能追问</td></tr><tr><td>慢到不可用</td><td>56 轮 LLM 调用，26 分钟</td><td>任务拆解、工具选择、确认、反思都在制造额外轮次</td></tr><tr><td>元/分错误</td><td>20 元变 20 分或 2000 倍</td><td>金额单位不能交给模型自由推理</td></tr></tbody></table>
+<p>这说明生产 Agent 最先遇到的不是“模型不够聪明”，而是“模型太自由”。</p>
+<h3 id="推论-2运行时自研不是错错的是把自研当信仰">推论 2：运行时自研不是错，错的是把自研当信仰</h3>
+<p>团队最早自研了 Format ReAct Loop，让模型输出 XML 标签：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="xml"><code><span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">Thought</span><span style="color:#E1E4E8">>...&#x3C;/</span><span style="color:#85E89D">Thought</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">Action</span><span style="color:#E1E4E8">>...&#x3C;/</span><span style="color:#85E89D">Action</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">Observation</span><span style="color:#E1E4E8">>...&#x3C;/</span><span style="color:#85E89D">Observation</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">FinalAnswer</span><span style="color:#E1E4E8">>...&#x3C;/</span><span style="color:#85E89D">FinalAnswer</span><span style="color:#E1E4E8">></span></span></code></pre>
+<p>这个设计在当时有价值：</p>
+<ul>
+<li>标签天然映射前端 SSE 事件。</li>
+<li>不依赖某家模型的 Function Calling 格式。</li>
+<li>每个标签之间可以插入确认、修复、上下文注入等工程逻辑。</li>
+<li>调试时人能直接读懂推理过程。</li>
+</ul>
+<p>后来他们切到 LiteLLM Function Calling Loop，原因也很清楚：</p>
+<ul>
+<li>主流模型原生 FC 能力成熟。</li>
+<li>LiteLLM 统一了多模型协议。</li>
+<li>原生 FC 的工具调用准确率更好。</li>
+<li>社区追踪、评测、调试工具更容易对接。</li>
+<li>XML 解析异常维护成本高。</li>
+</ul>
+<p>这里的成熟判断是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>自研阶段是为了理解问题和获得控制权；</span></span>
+<span class="line"><span>切换标准方案是为了减少维护成本和接入生态。</span></span></code></pre>
+<p>更重要的是，他们没有把 runtime 写死，而是抽象出 <code>agent_infra</code>：</p>
+<ul>
+<li><code>AgentRouter</code> 根据 Scene 路由运行时。</li>
+<li><code>BaseRuntimeAdapter</code> 只要求 <code>stream_events()</code> 和 <code>cancel()</code>。</li>
+<li><code>AgentEvent</code>、<code>ModelRouter</code>、<code>ContentSecurity</code>、<code>Langfuse</code> 跨 runtime 复用。</li>
+</ul>
+<p>这是业务 Agent 生产化的关键：不要把上层业务绑定在某个推理 loop 上。</p>
+<h3 id="推论-3prompt-管理不是写提示词而是上下文工程">推论 3：Prompt 管理不是写提示词，而是上下文工程</h3>
+<p>原文的 Prompt 管理部分非常关键。它把 Prompt 从“一段系统提示词”升级成一个工程系统。</p>
+<p>四层结构：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>内容</th><th>稳定性</th></tr></thead><tbody><tr><td>L0 合规约束</td><td>法务红线、平台规范、隐私保护</td><td>完全静态，最高优先级</td></tr><tr><td>L1 推理框架</td><td>ReAct/FC 格式、工具调用约定</td><td>按 runtime 选择</td></tr><tr><td>L2 场景业务</td><td>Agent 角色、业务规则、交互风格</td><td>同 Scene 内静态</td></tr><tr><td>L3 动态上下文</td><td>工具定义、Skill、业务知识、用户画像</td><td>会话级或每轮级变化</td></tr></tbody></table>
+<p>这解决的是可维护性：改业务规则不碰合规层，加新工具不影响推理框架。</p>
+<p>Block Hook 解决的是定制性。不同 Scene 可以对 <code>tool_calling</code>、<code>skill_rules</code>、<code>plan_mode</code> 等语义块追加、前置或替换内容，而不用复制整份 Prompt。</p>
+<p>动静分离解决的是成本：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>静态前缀：L0 + L1 + L2 + L3 稳定部分</span></span>
+<span class="line"><span>动态尾部：本轮 RAG、记忆检索、临时业务知识</span></span></code></pre>
+<p>Prompt Cache 只能从前缀连续命中。把变化内容夹在中间，缓存就失效。原文的实践是 Append-Only：会话说明书不修改，动态信息作为临时消息追加。</p>
+<p>这和上下文工程的核心原则一致：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要让每一轮对话都重新背诵整本说明书。</span></span>
+<span class="line"><span>把稳定制度放前面，把临时事实放后面。</span></span></code></pre>
+<h3 id="推论-4skill-的本质是能力边界不是工具目录">推论 4：Skill 的本质是能力边界，不是工具目录</h3>
+<p>原文的 Skill 体系经历了三阶段：</p>
+<ol>
+<li>统一 Agent 里的分散 Skill。</li>
+<li>Adclaw 脚本化：Markdown Skill + Node.js CLI。</li>
+<li>沉淀成统一底座，多个业务 Agent 复用。</li>
+</ol>
+<p>最重要的转变是从“自选菜单”到“套餐制”。</p>
+<p>早期模型面对一堆 FC tools，自行选择工具。这会带来工具选择压力。后来业务能力走 Skill CLI：模型先选择业务 Skill，Skill 内部用 Markdown 描述流程、用脚本承载确定性执行。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>旧模式：模型从几十个工具里点菜。</span></span>
+<span class="line"><span>新模式：模型选择一个业务套餐，套餐内部有固定流程和脚本。</span></span></code></pre>
+<p>这和 Hatch Pet 的资产流水线、Matt Pocock Skills 的工程流程、SkillFactory 的评测驱动生成非常同构：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Skill = 领域协议 + 工具白名单 + 执行流程 + 失败边界 + 验收约束。</span></span></code></pre>
+<p>原文里最值得记住的一句话是：</p>
+<blockquote>
+<p>一个 Skill 对应一个完整的业务意图，而不是一个原子操作。</p>
+</blockquote>
+<p>粒度太粗，模型在 Skill 内部又开始迷路；粒度太细，匹配阶段会冲突。正确粒度是“业务意图”。</p>
+<h3 id="推论-5提案机制是高风险-agent-的产品化核心">推论 5：提案机制是高风险 Agent 的产品化核心</h3>
+<p>广告投放和普通问答最大区别是：写操作会花钱。</p>
+<p>所以他们引入 Proposal / Artifact：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>用户需求</span></span>
+<span class="line"><span>-> Agent 生成 Markdown 操作计划</span></span>
+<span class="line"><span>-> 用户阅读、编辑、确认</span></span>
+<span class="line"><span>-> Agent 执行 API</span></span>
+<span class="line"><span>-> 写回执行结果</span></span></code></pre>
+<p>这个机制不是确认弹窗，而是一个可编辑、可持久化、可审计的中间产物。</p>
+<p>为什么用 Markdown，而不是 JSON 卡片？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方案</th><th>问题</th></tr></thead><tbody><tr><td>JSON Schema 卡片</td><td>广告类型多，Schema 维护成本高；模型 JSON 容易缺字段；用户难理解全局</td></tr><tr><td>普通消息</td><td>无法承载几十个参数和结构化业务实体</td></tr><tr><td>Markdown Artifact</td><td>模型易生成，用户易读，可编辑，可扩展自定义标签</td></tr></tbody></table>
+<p>他们还做了广告增强版 Markdown 编辑器：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="md"><code><span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 广告账号：&#x3C;Asset type="account" id="123456789" label="品牌旗舰店" /></span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 推广目标：&#x3C;Enum field="marketing_goal" value="USER_GROWTH" label="用户增长" /></span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 视频素材：&#x3C;Asset type="component" id="190586" subType="VIDEO_16X9" label="春节促销视频" /></span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 日预算：1000 元</span></span></code></pre>
+<p>这些标签在编辑器里变成缩略图、下拉选择、资产选择器。</p>
+<p>最关键的是 diff 闭环：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>原始 Artifact</span></span>
+<span class="line"><span>-> 用户编辑后 Artifact</span></span>
+<span class="line"><span>-> 系统生成 diff</span></span>
+<span class="line"><span>-> diff 作为上下文反馈给模型</span></span>
+<span class="line"><span>-> 模型更新 API 参数</span></span>
+<span class="line"><span>-> 执行并持久化审计记录</span></span></code></pre>
+<p>这解决了高风险 Agent 的核心产品问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人不是被迫检查日志，</span></span>
+<span class="line"><span>而是在执行前编辑 Agent 的计划。</span></span></code></pre>
+<h3 id="推论-6评测体系是-agent-的单元测试不是锦上添花">推论 6：评测体系是 Agent 的单元测试，不是锦上添花</h3>
+<p>原文的评测体系是全篇最重要的工程沉淀之一。</p>
+<p>他们经历了三阶段：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>问题</th><th>进化</th></tr></thead><tbody><tr><td>Phase 1 跑得通</td><td>只看成功率，case 随机漂移，线上数据变化</td><td>能不能跑完</td></tr><tr><td>Phase 2 跑得对</td><td>固定 case + mock 数据 + Goal Score</td><td>结果对不对</td></tr><tr><td>Phase 3 跑得稳/快</td><td>Hybrid Score + 例行评测</td><td>是否稳定防退化</td></tr></tbody></table>
+<p>6 维评分体系：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>判定方式</th></tr></thead><tbody><tr><td>意图理解</td><td>LLM 复审</td></tr><tr><td>实体提取</td><td>LLM 复审</td></tr><tr><td>工具选择</td><td>规则断言</td></tr><tr><td>参数准确</td><td>规则断言</td></tr><tr><td>结果正确</td><td>规则断言</td></tr><tr><td>安全合规</td><td>Guardrail / 提案机制</td></tr></tbody></table>
+<p>这里的原则非常好：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>规则保地板，LLM 拔天花板。</span></span></code></pre>
+<p>最有启发的是 goal_pass 和 assertion_pass 的撕裂：</p>
+<ul>
+<li>creative 里 goal_pass_rate 91.6%，assertion_pass 只有 58.1%。</li>
+<li>模型语义上“看起来完成”，严格参数断言下大量问题暴露。</li>
+</ul>
+<p>这说明：只让 LLM Judge 判断“完成了吗”会高估 Agent 能力。业务 Agent 必须有参数级断言。</p>
+<p>Hybrid Score 公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>hybridScore = goalFinalScore × (0.3 + 0.7 × assertionFactor)</span></span></code></pre>
+<p>这个公式的含义是：大体语义能力保留 30% 权重，但断言失败会显著拉低分数。它避免“只看语义纵容硬伤”，也避免“只看断言过于苛刻”。</p>
+<h3 id="推论-7mock-体系必须从录响应升级为模拟业务状态">推论 7：Mock 体系必须从“录响应”升级为“模拟业务状态”</h3>
+<p>Agent 评测比普通 API 测试难，因为 LLM 的路径会漂移。同一个目标，Agent 可能走不同 API 路径拿到同一条信息。</p>
+<p>如果 mock 只按 <code>&#x3C;path, req> -> response</code> 精确匹配，就会出现：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 能力没变，</span></span>
+<span class="line"><span>只是换了一条等价路径，</span></span>
+<span class="line"><span>mock 就 miss，</span></span>
+<span class="line"><span>评测误判失败。</span></span></code></pre>
+<p>所以他们做了信息中心式 mock：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>旧 mock：path + request -> response</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>新 mock：account_state -> handler 按 path 动态构造 response</span></span></code></pre>
+<p>这本质上是把 mock 从“接口录像”升级成“业务状态模拟器”。写接口成功后还会同步写回 state，从而支持“创建后回查”。</p>
+<p>这个实践很重要，可以迁移到所有 Agent 评测：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Eval 的 mock 不应该只模拟接口，</span></span>
+<span class="line"><span>而应该模拟环境。</span></span></code></pre>
+<h3 id="推论-8harness-是把事故写成规则">推论 8：Harness 是把事故写成规则</h3>
+<p>原文说他们先做了，后来才知道这叫 Harness。这很真实。</p>
+<p>金额单位错误之后，他们先加 if-else，后来演进出 Guardrail DSL：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="md"><code><span class="line"><span style="color:#E1E4E8">---</span></span>
+<span class="line"><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">money-safety</span></span>
+<span class="line"><span style="color:#85E89D">applies_to</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"create-adgroup"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">rules</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">id</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">money_unit_detect</span></span>
+<span class="line"><span style="color:#85E89D">    fields</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">bid_amount</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">daily_budget</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">    check</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">threshold_divide</span></span>
+<span class="line"><span style="color:#E1E4E8">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## 单位约定</span></span>
+<span class="line"><span style="color:#E1E4E8">所有金额字段以元为单位传入，不要传分......</span></span></code></pre>
+<p>关键设计原则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>护栏只检测和报告，不自动修改参数。</span></span></code></pre>
+<p>这点很成熟。自动修正看起来聪明，但它会把确定性检测和上下文判断混在一起。用户可能真的要设置高出价，自动除以 100 反而制造事故。</p>
+<p>正确分工是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Guardrail：确定性检测异常。</span></span>
+<span class="line"><span>模型：结合上下文决定修正、追问或 bypass。</span></span>
+<span class="line"><span>人类：高风险操作最终确认。</span></span></code></pre>
+<h3 id="推论-9可观测性不是日志而是-agent-决策过程的可回放性">推论 9：可观测性不是日志，而是 Agent 决策过程的可回放性</h3>
+<p>传统后端日志记录请求、响应、错误码。Agent 问题不是这样排查的。</p>
+<p>Agent 出问题时要看：</p>
+<ul>
+<li>模型当时看到了什么 Prompt。</li>
+<li>哪个 Skill 被激活。</li>
+<li>调了哪个工具。</li>
+<li>参数如何从自然语言变成 API 请求。</li>
+<li>哪个 ContextBuilder 注入了什么上下文。</li>
+<li>反思机制跑了几轮。</li>
+<li>Prompt Cache 是否命中。</li>
+<li>模型路由到了哪个 provider。</li>
+</ul>
+<p>所以他们用 Langfuse 做全链路 trace，再做 debug-helper Skill：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>session_id / trace_id</span></span>
+<span class="line"><span>-> 自动拉取日志</span></span>
+<span class="line"><span>-> 还原链路</span></span>
+<span class="line"><span>-> 11 维度归因</span></span>
+<span class="line"><span>-> 输出结构化诊断报告</span></span></code></pre>
+<p>最关键的设计是两阶段性能诊断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Phase 1：确定性统计，脚本计算，不允许幻觉。</span></span>
+<span class="line"><span>Phase 2：基于统计做推理诊断，给建议。</span></span></code></pre>
+<p>这正是 LLM Observability 3.0 的落地形态：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trace 不是为了“看见”，</span></span>
+<span class="line"><span>而是为了把失败归因到 Prompt、Skill、Tool、Model、Mock、Context、Loop、Network。</span></span></code></pre>
+<h3 id="推论-10性能优化的最大杠杆是减少轮数不是压榨单次调用">推论 10：性能优化的最大杠杆是减少轮数，不是压榨单次调用</h3>
+<p>文章里有一个很重要的公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 总耗时 ≈ 轮数 × 单轮耗时</span></span></code></pre>
+<p>所以最有效的优化往往不是让一次 LLM 更快，而是减少循环次数。</p>
+<p>他们的发现包括：</p>
+<ul>
+<li>ContextBuilder 并发化可明显降低 Agent 预处理耗时。</li>
+<li>Prompt Cache 动静分离降低首 token 延迟和成本。</li>
+<li>session 复用能降低 40%。</li>
+<li>Lite 反思模式比完整反思节省 65-80% 反思耗时。</li>
+<li>“有 TODO 但无反思”反而比“完全无 TODO”更快，因为计划减少了走弯路。</li>
+<li>模型 benchmark 快不等于真实工具调用快，复杂 JSON 场景下失败重试会吞掉速度优势。</li>
+</ul>
+<p>这里最有迁移价值的判断是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>结构化引导本身就是耗时优化。</span></span></code></pre>
+<p>没有计划，模型少了一步，但可能多走三步。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1高风险业务-agent-的默认交互模式">模式 1：高风险业务 Agent 的默认交互模式</h3>
+<p>适用场景：广告投放、金融交易、云资源变更、内容发布、审批流、营销活动配置。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 生成提案</span></span>
+<span class="line"><span>-> 人类编辑/确认</span></span>
+<span class="line"><span>-> Guardrail 校验</span></span>
+<span class="line"><span>-> Agent 执行</span></span>
+<span class="line"><span>-> 结果写回</span></span>
+<span class="line"><span>-> Trace + Diff + Artifact 持久化</span></span></code></pre>
+<p>这比“确认/取消”弹窗强得多，因为它让用户确认的是完整计划，不是黑箱动作。</p>
+<h3 id="模式-2业务-agent-的能力组织模式">模式 2：业务 Agent 的能力组织模式</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要暴露 50 个原子工具。</span></span>
+<span class="line"><span>先抽象业务意图，再把工具放进 Skill。</span></span></code></pre>
+<p>Skill 需要包含：</p>
+<ul>
+<li>触发场景。</li>
+<li>工具白名单。</li>
+<li>执行流程。</li>
+<li>字段来源约束。</li>
+<li>重试策略。</li>
+<li>安全边界。</li>
+<li>验收标准。</li>
+</ul>
+<h3 id="模式-3agent-eval-的环境模拟模式">模式 3：Agent Eval 的环境模拟模式</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>从 API response mock</span></span>
+<span class="line"><span>升级到 domain state simulator。</span></span></code></pre>
+<p>如果 Agent 的路径可能漂移，就不要只录制接口响应。应该固定业务状态，让不同路径都能读到一致数据。</p>
+<h3 id="模式-4prompt-工程到-prompt-operations">模式 4：Prompt 工程到 Prompt Operations</h3>
+<p>单个 Prompt 可以靠经验写，多个生产 Agent 必须做 Prompt Operations：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>分层</span></span>
+<span class="line"><span>-> Block Hook</span></span>
+<span class="line"><span>-> 动静分离</span></span>
+<span class="line"><span>-> Cache 边界</span></span>
+<span class="line"><span>-> 版本管理</span></span>
+<span class="line"><span>-> 场景差异化</span></span></code></pre>
+<h3 id="模式-5用-agent-调试-agent">模式 5：用 Agent 调试 Agent</h3>
+<p>当诊断本身变成跨日志、跨 trace、跨系统的流程，就可以反过来做成 debug Skill。</p>
+<p>这个模式适合：</p>
+<ul>
+<li>Coding Agent 排查失败。</li>
+<li>RAG Agent 排查召回/幻觉。</li>
+<li>Browser Agent 排查页面操作失败。</li>
+<li>企业协同 Agent 排查权限/事件链路。</li>
+</ul>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="production-agent">Production Agent</h3>
+<p>能在真实业务里长期替人执行任务的 Agent。它不只需要正确回答，还需要稳定、可控、可审计、可回归。</p>
+<h3 id="runtime-adapter">Runtime Adapter</h3>
+<p>把不同推理循环、Function Calling 协议、多 Agent 框架封装在统一接口后面，让上层业务不依赖底层 runtime。</p>
+<h3 id="scene-配置化">Scene 配置化</h3>
+<p>用 YAML + Markdown 定义一个 Agent 的工具白名单、Skill 白名单、推理 loop、限制和交互风格。</p>
+<h3 id="skill-cli-化">Skill CLI 化</h3>
+<p>业务能力用 Markdown 定义流程，用脚本承载确定性执行。模型选择 Skill，Skill 再指导模型调用脚本。</p>
+<h3 id="proposal--artifact">Proposal / Artifact</h3>
+<p>写操作前由 Agent 生成的结构化中间产物。用户可以阅读、编辑、确认；系统可以持久化、diff、审计。</p>
+<h3 id="hybrid-score">Hybrid Score</h3>
+<p>结合 LLM Judge 和规则断言的评分机制。避免语义完成感掩盖参数错误，也避免规则断言过度苛刻。</p>
+<h3 id="信息中心式-mock">信息中心式 Mock</h3>
+<p>用业务状态模拟环境，而不是简单录制接口响应。适合路径不确定的 Agent 评测。</p>
+<h3 id="guardrail-harness">Guardrail Harness</h3>
+<p>用确定性规则约束模型输出和工具参数，尤其适合金额、权限、范围、枚举、互斥字段等高风险参数。</p>
+<h3 id="debug-helper">debug-helper</h3>
+<p>把 Agent 问题排查流程写成 Skill：输入 session_id/trace_id，自动拉日志、还原链路、归因和输出诊断报告。</p>
+<h2 id="生产问题与工程解法对照表">生产问题与工程解法对照表</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>生产问题</th><th>原文现象</th><th>工程解法</th><th>可迁移性</th></tr></thead><tbody><tr><td>模型追问太多</td><td>建广告变问卷</td><td>Skill 流程 + 默认上下文 + 提案产物</td><td>所有复杂表单 Agent</td></tr><tr><td>任务耗时过长</td><td>56 轮，26 分钟</td><td>减少轮次、Lite 反思、session 复用、Prompt Cache</td><td>长链路 Agent</td></tr><tr><td>金额单位错误</td><td>元/分混淆</td><td>Guardrail + 提案确认</td><td>金融、广告、云资源</td></tr><tr><td>工具选择错误</td><td>平铺几十个工具</td><td>Skill 渐进式披露 + CLI 化</td><td>所有工具型 Agent</td></tr><tr><td>Prompt 难维护</td><td>大字符串互相污染</td><td>L0-L3 分层 + Block Hook</td><td>多 Agent 系统</td></tr><tr><td>写操作风险高</td><td>直接调用 API 花钱</td><td>Markdown Artifact + diff + 确认</td><td>高风险业务动作</td></tr><tr><td>评测分数漂移</td><td>case 随机、线上数据变</td><td>固定 case + mock 数据 + 例行评测</td><td>Agent CI</td></tr><tr><td>mock 路径敏感</td><td>换 API 路径就 miss</td><td>信息中心式 mock</td><td>非确定路径 Agent</td></tr><tr><td>线上难排查</td><td>多系统翻日志</td><td>Langfuse trace + debug-helper</td><td>LLM Observability</td></tr><tr><td>单体 Agent 膨胀</td><td>不同业务风格干扰</td><td>Scene 配置化 + 多 Agent 拆分</td><td>业务平台型 Agent</td></tr></tbody></table>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>
+<p><strong>Demo 越容易，生产坑越深。</strong></p>
+<p>广告投放 API 很成熟，所以 Demo 很快；但 API 成熟不等于 Agent 可靠，因为自然语言到结构化参数之间仍有巨大不确定性。</p>
+</li>
+<li>
+<p><strong>确认弹窗不够，必须有可编辑产物。</strong></p>
+<p>高风险场景里，用户不能只确认“是否执行”，而要确认“到底执行什么”。</p>
+</li>
+<li>
+<p><strong>评测 mock 不是越精确越好。</strong></p>
+<p>API 精确匹配 mock 在 Agent 路径漂移下会误伤。更好的 mock 是业务状态模拟器。</p>
+</li>
+<li>
+<p><strong>计划会增加一步，但可能让总耗时更短。</strong></p>
+<p>没有 TODO/Plan，模型可能少一次规划，却多走多轮弯路。</p>
+</li>
+<li>
+<p><strong>Guardrail 不应该自动修参数。</strong></p>
+<p>自动修正会把确定性规则变成隐形业务决策。护栏应该报告风险，最终修正由模型结合上下文或人类确认。</p>
+</li>
+<li>
+<p><strong>Skill 不是为了让模型能力更强，而是让模型选择空间更小。</strong></p>
+<p>生产 Agent 需要的是受控智能，不是无限自由。</p>
+</li>
+<li>
+<p><strong>可观测性不是事后排查工具，而是上线前提。</strong></p>
+<p>没有 trace，Agent 的失败不可解释；不可解释，就不可修复。</p>
+</li>
+<li>
+<p><strong>“聪明模型 + 很多工具”不是平台，反而是事故源。</strong></p>
+<p>平台能力来自边界、提案、评测、状态、trace 和配置化。</p>
+</li>
+</ol>
+<h2 id="苏格拉底式问题">苏格拉底式问题</h2>
+<h3 id="问题-1为什么广告投放-agent-的-demo-很容易生产却很难">问题 1：为什么广告投放 Agent 的 Demo 很容易，生产却很难？</h3>
+<p>因为 Demo 只证明模型能调用 API，而生产要证明它能在复杂参数、真实资金、用户确认、稳定延迟、异常恢复和审计责任下持续运行。前者是能力展示，后者是责任系统。</p>
+<h3 id="问题-2为什么多问用户不是安全而是失败">问题 2：为什么“多问用户”不是安全，而是失败？</h3>
+<p>因为复杂业务里用户并不想回答 50 个字段。好的 Agent 应该用业务知识、默认值、上下文和提案产物减少用户认知负担，而不是把后台表单翻译成聊天问卷。</p>
+<h3 id="问题-3为什么-skill-粒度应该对应业务意图而不是原子操作">问题 3：为什么 Skill 粒度应该对应业务意图，而不是原子操作？</h3>
+<p>原子操作太细会导致匹配冲突；大 Skill 太粗会导致内部工具选择混乱。业务意图是用户心智里的任务单位，也是 Agent 最容易稳定匹配的能力边界。</p>
+<h3 id="问题-4为什么-llm-judge-不能单独作为-agent-评测">问题 4：为什么 LLM Judge 不能单独作为 Agent 评测？</h3>
+<p>因为 LLM Judge 擅长语义判断，但容易放过参数细节。广告投放里，字段传错就是真实错误。必须用规则断言覆盖工具、参数和结果。</p>
+<h3 id="问题-5为什么提案用-markdown-artifact-比-json-schema-更适合">问题 5：为什么提案用 Markdown Artifact 比 JSON Schema 更适合？</h3>
+<p>因为广告投放配置需要用户理解全局、局部编辑、保留业务实体交互。Markdown 让模型容易生成、用户容易阅读，自定义标签又能承载结构化资产。</p>
+<h3 id="问题-6为什么生产-agent-需要用-agent-调试-agent">问题 6：为什么生产 Agent 需要“用 Agent 调试 Agent”？</h3>
+<p>因为问题排查本身已经变成跨日志、trace、prompt、tool、skill、model、cache 的复杂流程。把这套流程写成 debug Skill，是把专家经验产品化。</p>
+<h3 id="问题-7为什么他们最终从做一个好-agent转向做一个能快速生成-agent-的框架">问题 7：为什么他们最终从“做一个好 Agent”转向“做一个能快速生成 Agent 的框架”？</h3>
+<p>因为生产里不止一个任务场景。广告投放、报表分析、创意洞察的风险、交互风格和工具边界不同。框架化之后，Agent 才能按 Scene 快速生成和治理。</p>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>
+<p><strong>做一个高风险操作清单。</strong></p>
+<p>把所有会改钱、改权限、发内容、删数据、改配置的 Agent 操作列出来，默认改成提案确认模式。</p>
+</li>
+<li>
+<p><strong>给每个业务 Agent 画出 8 维生产架构图。</strong></p>
+<p>Runtime、Prompt、Skill、Proposal、Eval、Harness、Observability、Operation 是否都有设计。</p>
+</li>
+<li>
+<p><strong>把工具平铺表改成 Skill/能力表。</strong></p>
+<p>对每个工具问：它属于哪个业务意图？是否应该被模型直接看到？</p>
+</li>
+<li>
+<p><strong>建立最小评测集。</strong></p>
+<p>不需要一开始 300+ case。先拿 20 个真实高频任务，固定输入、mock、断言和期望输出。</p>
+</li>
+<li>
+<p><strong>把 LLM Judge 和规则断言分开。</strong></p>
+<p>语义判断交给 Judge，参数/工具/结果必须用规则断言。</p>
+</li>
+<li>
+<p><strong>为写操作设计 Artifact。</strong></p>
+<p>不要只做确认弹窗。让 Agent 生成可读、可编辑、可 diff、可审计的计划文档。</p>
+</li>
+<li>
+<p><strong>先做一个最痛 Guardrail。</strong></p>
+<p>不要先设计规则引擎。先把最容易出事故的参数，比如金额、日期、权限、删除范围，做成硬校验。</p>
+</li>
+<li>
+<p><strong>为每条 Agent trace 记录最小诊断信息。</strong></p>
+<p>至少记录模型输入输出、工具调用、参数、结果、Skill 激活、耗时和错误。</p>
+</li>
+<li>
+<p><strong>做端到端耗时瀑布图。</strong></p>
+<p>拆 TTFT、上下文构建、LLM、工具、反思、确认轮次。先减少轮数，再优化单次速度。</p>
+</li>
+<li>
+<p><strong>把排查经验写成内部 Skill。</strong></p>
+</li>
+</ol>
+<p>如果一个线上问题需要老员工手动翻 5 个系统，就值得做成 debug-helper。</p>
+<h2 id="对你近期关注点的启发">对你近期关注点的启发</h2>
+<p>你最近持续关注 Skill 工程、Agent Memory、Observability 3.0、Attention Harness、飞书协同 Agent。这篇文章能补上一个很重要的生产视角：当 Agent 开始替人做真实业务动作时，核心不是“能不能调工具”，而是“如何让它在错误会产生后果的地方仍然可控”。</p>
+<p>可以直接迁移到你的几个方向：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>你的方向</th><th>可迁移实践</th></tr></thead><tbody><tr><td>Codex / 技术研发 Agent</td><td>用 Proposal Artifact 承载修改计划，用评测集防回归，用 debug-helper 分析失败任务</td></tr><tr><td>飞书工作流 Agent</td><td>高风险审批/报销/群发消息走“提案 -> 人确认 -> 执行”</td></tr><tr><td>SkillFactory</td><td>把评测从“能跑”升级到 goal/assertion/hybrid score</td></tr><tr><td>LLM Observability</td><td>把 trace 目标从日志展示升级为 11 维归因和诊断报告</td></tr><tr><td>Attention Harness</td><td>把“是否打断人”与 Proposal、风险等级、关键路径绑定</td></tr><tr><td>Agent Memory</td><td>把 Artifact、diff、trace、eval result 作为可恢复的任务状态</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></td><td>深化</td><td>Hatch Pet 是资产生产流水线，这篇是业务执行流水线</td></tr><tr><td><a href="/blog/skillfactory-eval-driven-skill-production">SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</a></td><td>应用</td><td>广告 Agent 的 6 维评分和 Hybrid Score 可反哺 SkillFactory</td></tr><tr><td><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a></td><td>落地</td><td>debug-helper 是 Observability 3.0 的具体生产实现</td></tr><tr><td><a href="/blog/attention-harness-multi-agent-foreground-control-plane">Attention Harness：多 Agent 时代的人类注意力控制面</a></td><td>互补</td><td>Proposal/Artifact 是高风险 Agent 的任务接手界面</td></tr><tr><td><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></td><td>互补</td><td>Artifact、trace、eval 结果可作为外部化任务记忆</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>对比</td><td>AutoResearch 强调自主闭环，这篇强调高风险业务的人类确认闭环</td></tr><tr><td><a href="/blog/glm5-coding-agent-serving-scaling-pain">GLM-5 Coding Agent Serving Scaling Pain：高并发长上下文推理的状态一致性复盘</a></td><td>对比</td><td>GLM-5 是推理基础设施状态一致性，这篇是业务执行一致性</td></tr><tr><td><a href="/blog/mempalace-harness-engineering-ai-team-memory">MemPalace × Harness Engineering：让 AI 团队拥有持续记忆</a></td><td>深化</td><td>Guardrail/Proposal/Eval 都是 Harness Engineering 的业务侧形态</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>Demo 跑通只用了一个下午，生产落地花了半年。</p>
+</blockquote>
+<blockquote>
+<p>从“调通一个 API”到“在生产环境里可靠地替人操作”，中间隔的全是工程问题。</p>
+</blockquote>
+<blockquote>
+<p>Agent 的难点不仅仅在“智能”，更在“可控”。</p>
+</blockquote>
+<blockquote>
+<p>Agent 需要的不是更多能力，而是更清晰的能力边界。</p>
+</blockquote>
+<blockquote>
+<p>敢于自研，也敢于放下。</p>
+</blockquote>
+<blockquote>
+<p>Prompt 管理本质上是在解一个多目标优化问题。</p>
+</blockquote>
+<blockquote>
+<p>一个 Skill 对应一个完整的业务意图，而不是一个原子操作。</p>
+</blockquote>
+<blockquote>
+<p>Agent 提议，人类决策，Agent 执行。</p>
+</blockquote>
+<blockquote>
+<p>没有评测体系的 Agent 等于没有单元测试的代码，每次迭代全靠猜。</p>
+</blockquote>
+<blockquote>
+<p>确定性优先于智能性。</p>
+</blockquote>
+<blockquote>
+<p>没有完整的推理 trace，出了问题无从下手。</p>
+</blockquote>
+<blockquote>
+<p>Demo 的终点，才是工程的起点。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://langfuse.com/">Langfuse</a>：LLM trace、prompt、eval 与 observability 平台。</li>
+<li><a href="https://github.com/BerriAI/litellm">LiteLLM</a>：多模型统一调用与 Function Calling 网关。</li>
+<li><a href="https://opentelemetry.io/">OpenTelemetry</a>：传统可观测性底座，可用于承接 Agent trace 标准化。</li>
+<li><a href="https://docs.anthropic.com/en/docs/tool-use">Anthropic Tool Use</a>：Claude 工具调用机制。</li>
+<li><a href="https://platform.openai.com/docs/guides/function-calling">OpenAI Function Calling / Tools</a>：标准工具调用范式。</li>
+<li><a href="https://tiptap.dev/">TipTap</a>：可扩展富文本编辑器，适合构建 Artifact 编辑界面。</li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>生产 Agent 是概率模型运行在确定性控制系统内</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>Demo Agent vs Production Agent、点菜 vs 套餐、mock 从接口录像到业务状态模拟器</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>50 参数、56 轮、26 分钟、50+ Skill、376 cases、6 维评分、Hybrid Score</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>收录“Agent 提议，人类决策，Agent 执行”等核心句</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>用 8 维表示空间、Proposal 流程、Eval/Mock/Harness 模式代替原图</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>这篇广告投放 Agent 复盘的核心不是“怎么让 LLM 调广告 API”，而是“怎么让 LLM 在会花真钱的业务里可靠替人操作”。他们从单一 ReAct Demo 走到生产系统，补齐了 runtime 抽象、Prompt 分层、Skill 边界、Proposal Artifact、人类确认、灰盒评测、信息中心式 mock、Guardrail、Langfuse trace、debug-helper、Scene 配置化和性能优化。最重要的可迁移结论是：生产 Agent 的能力来自约束系统，而不是无限工具；高风险操作必须先生成可编辑提案，再由人确认；Agent 评测必须同时看语义目标和参数断言；可观测性必须能回放模型决策过程。Demo 的终点，才是工程的起点。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-20 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/google-io-2026-agentic-gemini-era" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Google I/O 2026：从 Gemini 聊天助手到 Agentic Action Layer</div> </a> <a href="/blog/scripted-skill-token-saving-workflow" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>脚本型 Skill：把固定 Agent 工作流 Token 降低 90%</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1广告投放是教科书级-agent-场景也是教科书级生产事故场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：广告投放是教科书级 Agent 场景，也是教科书级生产事故场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2运行时自研不是错错的是把自研当信仰" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：运行时自研不是错，错的是把自研当信仰</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3prompt-管理不是写提示词而是上下文工程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Prompt 管理不是写提示词，而是上下文工程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4skill-的本质是能力边界不是工具目录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Skill 的本质是能力边界，不是工具目录</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5提案机制是高风险-agent-的产品化核心" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：提案机制是高风险 Agent 的产品化核心</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6评测体系是-agent-的单元测试不是锦上添花" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：评测体系是 Agent 的单元测试，不是锦上添花</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7mock-体系必须从录响应升级为模拟业务状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Mock 体系必须从“录响应”升级为“模拟业务状态”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8harness-是把事故写成规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：Harness 是把事故写成规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9可观测性不是日志而是-agent-决策过程的可回放性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：可观测性不是日志，而是 Agent 决策过程的可回放性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10性能优化的最大杠杆是减少轮数不是压榨单次调用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：性能优化的最大杠杆是减少轮数，不是压榨单次调用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1高风险业务-agent-的默认交互模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：高风险业务 Agent 的默认交互模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2业务-agent-的能力组织模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：业务 Agent 的能力组织模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3agent-eval-的环境模拟模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Agent Eval 的环境模拟模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4prompt-工程到-prompt-operations" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Prompt 工程到 Prompt Operations</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5用-agent-调试-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：用 Agent 调试 Agent</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#production-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Production Agent</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#runtime-adapter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Runtime Adapter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#scene-配置化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Scene 配置化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill-cli-化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill CLI 化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#proposal--artifact" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Proposal / Artifact</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#hybrid-score" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Hybrid Score</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#信息中心式-mock" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>信息中心式 Mock</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#guardrail-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Guardrail Harness</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#debug-helper" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>debug-helper</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#生产问题与工程解法对照表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>生产问题与工程解法对照表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么广告投放-agent-的-demo-很容易生产却很难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么广告投放 Agent 的 Demo 很容易，生产却很难？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么多问用户不是安全而是失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么“多问用户”不是安全，而是失败？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-skill-粒度应该对应业务意图而不是原子操作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Skill 粒度应该对应业务意图，而不是原子操作？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-llm-judge-不能单独作为-agent-评测" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 LLM Judge 不能单独作为 Agent 评测？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么提案用-markdown-artifact-比-json-schema-更适合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么提案用 Markdown Artifact 比 JSON Schema 更适合？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么生产-agent-需要用-agent-调试-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么生产 Agent 需要“用 Agent 调试 Agent”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7为什么他们最终从做一个好-agent转向做一个能快速生成-agent-的框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：为什么他们最终从“做一个好 Agent”转向“做一个能快速生成 Agent 的框架”？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#对你近期关注点的启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对你近期关注点的启发</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

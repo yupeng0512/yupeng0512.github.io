@@ -1,0 +1,634 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **Coding Agent 的控制问题，本质是上下文生命周期管理：事实常驻、流程按需、约束按路径、脏活隔离、硬护栏外置、复杂编排脚本化。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/claude-code-steering-context-injection/"><!-- Open Graph --><meta property="og:title" content="Claude Code Steering：从 CLAUDE.md 到 Dynamic Workflows 的上下文注入分层 - Peng Yu（于鹏）"><meta property="og:description" content="> **Coding Agent 的控制问题，本质是上下文生命周期管理：事实常驻、流程按需、约束按路径、脏活隔离、硬护栏外置、复杂编排脚本化。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/claude-code-steering-context-injection/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Claude Code Steering：从 CLAUDE.md 到 Dynamic Workflows 的上下文注入分层 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **Coding Agent 的控制问题，本质是上下文生命周期管理：事实常驻、流程按需、约束按路径、脏活隔离、硬护栏外置、复杂编排脚本化。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Claude Code Steering：从 CLAUDE.md 到 Dynamic Workflows 的上下文注入分层 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-21</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Claude Code</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Claude Code Steering：从 CLAUDE.md 到 Dynamic Workflows 的上下文注入分层 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **Coding Agent 的控制问题，本质是上下文生命周期管理：事实常驻、流程按需、约束按路径、脏活隔离、硬护栏外置、复杂编排脚本化。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Claude Code </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Context Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> CLAUDE.md </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AGENTS.md </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Rules </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Subagents </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1把绝对不要做-x写进-claudemd本质上是把硬约束降级成软提醒" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：把“绝对不要做 X”写进 CLAUDE.md，本质上是把硬约束降级成软提醒</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2claudemd-膨胀不是文档问题而是上下文预算问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：CLAUDE.md 膨胀不是文档问题，而是上下文预算问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3skills-的价值不是提示词复用而是渐进式披露" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Skills 的价值不是“提示词复用”，而是渐进式披露</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4subagents-解决的不是更聪明而是上下文隔离" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Subagents 解决的不是“更聪明”，而是“上下文隔离”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5dynamic-workflows-是把编排从对话迁移到代码" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Dynamic Workflows 是把“编排”从对话迁移到代码</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1指令分层审计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：指令分层审计</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2上下文成本会计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：上下文成本会计</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3从软规则到硬门禁的升级路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：从软规则到硬门禁的升级路径</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#context-injection" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Context Injection</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#context-lifetime" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Context Lifetime</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#soft-constraint" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Soft Constraint</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#hard-guardrail" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Hard Guardrail</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#progressive-disclosure" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Progressive Disclosure</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#main-context-pollution" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Main Context Pollution</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#orchestration-as-code" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Orchestration as Code</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么规则越多反而可能让-agent-更差" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“规则越多”反而可能让 Agent 更差？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-skill-比一段斜杠命令更像能力资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 Skill 比一段斜杠命令更像“能力资产”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-hook-是-agent-工程化的分水岭" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Hook 是 Agent 工程化的分水岭？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4什么时候应该用-subagent而不是-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：什么时候应该用 Subagent，而不是 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5dynamic-workflow-和-subagent-的关键差异是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Dynamic Workflow 和 Subagent 的关键差异是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#覆盖检查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>覆盖检查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/claude-code/2026-06-21-claude-code-steering-context-injection.assets/mindmap.png" alt="Claude Code Steering 核心脑图：不同指令要有不同生命周期"></p>
+<p>这张图的读法：中心是“生命周期匹配”，外围是常驻事实、路径规则、按需流程、隔离任务、确定护栏和脚本编排。它强调的不是“多写提示词”，而是把不同性质的指令放到不同的注入层，让需要时出现、不需要时消失。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>原文主题</td><td>如何用 <code>CLAUDE.md</code>、Rules、Skills、Subagents、Hooks、Output Styles、System Prompt Append 和 Dynamic Workflows 控制 Claude Code / Codex 类 Coding Agent</td></tr><tr><td>官方原文</td><td><a href="https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more">Steering Claude Code</a></td></tr><tr><td>关键补充</td><td><a href="https://code.claude.com/docs/en/skills">Skills</a>、<a href="https://code.claude.com/docs/en/sub-agents">Subagents</a>、<a href="https://code.claude.com/docs/en/hooks">Hooks</a>、<a href="https://code.claude.com/docs/en/workflows">Dynamic Workflows</a></td></tr><tr><td>最强洞见</td><td>Agent Steering 的本质不是写更长规则，而是给每类上下文安排正确的生命周期、作用域和执行强度</td></tr><tr><td>我的判断</td><td><code>CLAUDE.md</code> / <code>AGENTS.md</code> 只能让模型“知道”，Hooks / Permissions / CI 才能让错误“不能发生”；Skills / Subagents / Workflows 则负责把低频复杂工作从主上下文中移走</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>Coding Agent 的控制问题，本质是上下文生命周期管理：事实常驻、流程按需、约束按路径、脏活隔离、硬护栏外置、复杂编排脚本化。</strong></p>
+</blockquote>
+<p>可以写成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Steering =</span></span>
+<span class="line"><span>  Context placement</span></span>
+<span class="line"><span>+ Context scope</span></span>
+<span class="line"><span>+ Context lifetime</span></span>
+<span class="line"><span>+ Execution determinism</span></span>
+<span class="line"><span>+ Verification boundary</span></span></code></pre>
+<p>这篇文章最值得学的地方，不是列出了一堆 Claude Code 功能，而是把一个经常被混淆的问题拆开了：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>同样一句“让 Agent 这样做”，</span></span>
+<span class="line"><span>它到底应该是常驻提示词、路径规则、技能、子 Agent、Hook，还是可复跑的 workflow？</span></span></code></pre>
+<h2 id="官方校准">官方校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原文说法</th><th>官方核对</th><th>学习时要注意的边界</th></tr></thead><tbody><tr><td><code>CLAUDE.md</code> 是项目说明书，类似 Codex 的 <code>AGENTS.md</code></td><td>Anthropic 官方把 <code>CLAUDE.md</code> 定位为 Claude Code 的 memory / instruction；OpenAI Codex 官方使用 <code>AGENTS.md</code> 作为仓库级指导文件</td><td>这类文件是模型上下文，不是强制执行层</td></tr><tr><td>Skills 只在被调用时加载完整内容</td><td>Claude Code Skills 文档明确：不同于 <code>CLAUDE.md</code>，Skill body 只有使用时加载；Skill 可自动触发或用 <code>/skill-name</code> 调用</td><td>Skill 描述本身非常关键，它决定是否会被想起来</td></tr><tr><td>Subagents 用独立上下文处理脏活累活</td><td>Subagents 文档明确：每个 subagent 有独立 context window、系统提示、工具和权限，适合避免主会话被搜索结果、日志和文件内容淹没</td><td>主会话只拿到总结，细节可追溯性要靠要求 worker 输出证据</td></tr><tr><td>Hooks 是确定性执行机制</td><td>Hooks 文档明确：hooks 是 lifecycle 事件上的用户定义 shell / HTTP / MCP / prompt / agent handlers，可在工具前后、会话事件、压缩、停止等时机执行</td><td>当前官方 Hook 事件已经远多于文章中“八种”的简化说法</td></tr><tr><td>Dynamic Workflows 让 Claude 写编排脚本</td><td>官方 Dynamic Workflows 文档定义为 Claude 写出的 JavaScript workflow，运行时在后台编排大量 subagents；计划、循环、分支和中间结果在脚本里，而不是都塞进对话上下文</td><td>它适合大规模、长时、可并行的任务；官方也提醒 usage / token 成本明显更高</td></tr><tr><td>Output Styles / System Prompt Append 权重很高</td><td>官方文档支持 output style 和追加系统提示这类 system-level steering</td><td>这类机制影响面大，适合临时风格或全局输出方式，不适合塞具体项目流程</td></tr><tr><td>Codex 也能类比这套分层</td><td>Codex 有 <code>AGENTS.md</code>、Skills、subagents、生命周期 harness / hooks 类机制，但语法和产品能力不与 Claude 完全同构</td><td>迁移的是分层原则，不是照抄配置文件</td></tr></tbody></table>
+<h2 id="根节点命题">根节点命题</h2>
+<p>这篇文章的根节点命题是：</p>
+<blockquote>
+<p><strong>Agent 之所以“跑偏”，很多时候不是缺规则，而是规则被放错了层：该常驻的没常驻，该按需的常驻了，该硬拦截的写成了软提醒，该隔离的污染了主上下文。</strong></p>
+</blockquote>
+<p>ChatBot 的核心模式是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人构建上下文 -> 模型补全答案</span></span></code></pre>
+<p>Agent 的核心模式变成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人给目标和边界 -> Agent 自己读文件、调工具、搜索、验证、压缩、继续构建上下文</span></span></code></pre>
+<p>因此，Agent Steering 的核心问题不再只是“prompt 怎么写”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>哪类上下文应该什么时候出现？</span></span>
+<span class="line"><span>出现多久？</span></span>
+<span class="line"><span>进入哪个窗口？</span></span>
+<span class="line"><span>是否能被压缩丢失？</span></span>
+<span class="line"><span>是否必须确定性执行？</span></span>
+<span class="line"><span>是否需要人类确认？</span></span>
+<span class="line"><span>是否应该被复用和分发？</span></span></code></pre>
+<p>这就是文章里所有机制的共同底层逻辑。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，只需要抓住 8 个维度。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机制</th><th>生命周期</th><th>作用域</th><th>上下文成本</th><th>强制性</th><th>适合放什么</th><th>不适合放什么</th></tr></thead><tbody><tr><td><code>CLAUDE.md</code> / <code>AGENTS.md</code></td><td>会话常驻；压缩后重读或持续注入</td><td>项目 / 用户 / 组织</td><td>高，持续占 token</td><td>软约束</td><td>构建命令、目录结构、团队共识、项目坑点</td><td>长流程、教程、低频 checklist、绝对禁止项</td></tr><tr><td>Path-scoped Rules</td><td>触碰匹配文件时加载</td><td>文件路径 / 目录 / glob</td><td>中低，按路径触发</td><td>软约束</td><td>API handler 约束、migration 规则、测试文件约定</td><td>不加路径限定的泛规则</td></tr><tr><td>Skills</td><td>用到时加载完整内容</td><td>任务 / 流程 / 能力包</td><td>低，平时只暴露名称和描述</td><td>软到半结构化</td><td>发布流程、review 清单、脚本、模板、参考资料</td><td>每次都需要知道的项目事实</td></tr><tr><td>Subagents</td><td>子任务期间存在</td><td>独立上下文窗口</td><td>主会话成本低</td><td>由工具权限和任务定义约束</td><td>大量搜索、日志分析、依赖审计、独立验证</td><td>需要主线程实时看每一步的工作</td></tr><tr><td>Hooks</td><td>生命周期事件触发</td><td>工具调用 / 会话事件 / 压缩 / 停止</td><td>不占模型上下文或只回填结果</td><td>可硬约束</td><td>格式化、阻断危险命令、注入状态、验证完成度</td><td>需要复杂语义判断但没有外部判据的事</td></tr><tr><td>Output Styles</td><td>system 级常驻</td><td>整个会话输出行为</td><td>高影响面</td><td>高权重软约束</td><td>教学风格、解释风格、输出习惯</td><td>项目特定流程和临时任务细节</td></tr><tr><td>System Prompt Append</td><td>当次调用常驻</td><td>单次 CLI / 会话</td><td>中</td><td>高权重软约束</td><td>临时语言、格式、风格、轻量规则</td><td>大量互相冲突的附加规则</td></tr><tr><td>Dynamic Workflows</td><td>长任务 run 期间，可保存复跑</td><td>脚本化编排</td><td>高，但上下文污染低</td><td>由脚本和 runtime 约束</td><td>大迁移、大审计、跨源研究、对抗验证</td><td>小修小改、一次性简单搜索</td></tr></tbody></table>
+<p>从这个表示空间看，正确问题不是“哪种机制更强”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这条指令的生命周期是什么？</span></span>
+<span class="line"><span>它是事实、流程、约束、护栏，还是编排？</span></span></code></pre>
+<h2 id="架构图示">架构图示</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">  A["用户目标"] --> B["常驻上下文&#x3C;br/>CLAUDE.md / AGENTS.md"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  A --> C["路径触发规则&#x3C;br/>Rules"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  A --> D["按需能力包&#x3C;br/>Skills"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  A --> E["隔离工作者&#x3C;br/>Subagents"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  A --> F["生命周期门禁&#x3C;br/>Hooks"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  A --> G["系统级语气与模式&#x3C;br/>Output Style / Append"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  A --> H["脚本化编排&#x3C;br/>Dynamic Workflows"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  B --> I["主 Agent 上下文"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  C --> I</span></span>
+<span class="line"><span style="color:#E1E4E8">  D --> I</span></span>
+<span class="line"><span style="color:#E1E4E8">  G --> I</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  E --> J["独立上下文窗口"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  H --> K["Workflow Runtime&#x3C;br/>loop / branch / parallel"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> L["外部确定性执行层"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  J --> M["摘要 + 证据"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  K --> M</span></span>
+<span class="line"><span style="color:#E1E4E8">  L --> N["允许 / 阻断 / 继续 / 警告"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  M --> I</span></span>
+<span class="line"><span style="color:#E1E4E8">  N --> I</span></span></code></pre>
+<p>这张图的关键，是把“模型看到什么”和“系统强制什么”分开：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>上下文层负责影响模型判断；</span></span>
+<span class="line"><span>执行层负责让关键行为不能绕过；</span></span>
+<span class="line"><span>编排层负责让复杂任务不被长会话拖垮。</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1把绝对不要做-x写进-claudemd本质上是把硬约束降级成软提醒">推论 1：把“绝对不要做 X”写进 <code>CLAUDE.md</code>，本质上是把硬约束降级成软提醒</h3>
+<p><code>CLAUDE.md</code> / <code>AGENTS.md</code> 进入模型上下文后，能提高模型遵守概率，但它不是权限系统，也不是拦截器。</p>
+<p>如果你写：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>永远不要执行 rm -rf</span></span></code></pre>
+<p>模型可能在短会话里记得，但在长会话、压缩、工具噪声、prompt injection、冲突指令、紧急修复压力下，遵守率会下降。</p>
+<p>正确分层应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>让模型知道：CLAUDE.md / AGENTS.md</span></span>
+<span class="line"><span>让行为不能发生：PreToolUse hook / permissions / shell wrapper / CI / policy</span></span></code></pre>
+<p>这也是文章最重要的工程化判断：提示词不是护栏，护栏必须在模型外部。</p>
+<h3 id="推论-2claudemd-膨胀不是文档问题而是上下文预算问题">推论 2：<code>CLAUDE.md</code> 膨胀不是文档问题，而是上下文预算问题</h3>
+<p>很多团队会把每次 Agent 犯错后的纠正都追加到 <code>CLAUDE.md</code>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要这样写测试</span></span>
+<span class="line"><span>不要那样改文件</span></span>
+<span class="line"><span>遇到 A 要先做 B</span></span>
+<span class="line"><span>输出格式必须长这样</span></span>
+<span class="line"><span>这个目录不能动</span></span></code></pre>
+<p>短期有效，长期会出现三个问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. 常驻 token 变多，所有任务都背负无关规则；</span></span>
+<span class="line"><span>2. 规则互相冲突，模型不知道谁优先；</span></span>
+<span class="line"><span>3. 真正关键规则被淹没，遵循率下降。</span></span></code></pre>
+<p>所以 <code>CLAUDE.md</code> 的删除测试是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>如果删除这一条，Agent 在大多数任务里是否真的变差？</span></span></code></pre>
+<p>如果答案是否，应该迁移：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>路径约束 -> Rules</span></span>
+<span class="line"><span>长流程 -> Skills</span></span>
+<span class="line"><span>高风险 -> Hooks / permissions</span></span>
+<span class="line"><span>大量检查 -> Subagents</span></span>
+<span class="line"><span>多阶段编排 -> Dynamic Workflow</span></span></code></pre>
+<h3 id="推论-3skills-的价值不是提示词复用而是渐进式披露">推论 3：Skills 的价值不是“提示词复用”，而是渐进式披露</h3>
+<p>Skill 经常被误解成“一段高级 prompt”。更准确地说，它是一个任务能力包：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>SKILL.md</span></span>
+<span class="line"><span>references/</span></span>
+<span class="line"><span>scripts/</span></span>
+<span class="line"><span>templates/</span></span>
+<span class="line"><span>assets/</span></span>
+<span class="line"><span>examples/</span></span>
+<span class="line"><span>config/</span></span></code></pre>
+<p>官方文档也强调：Skill body 用到时才加载，长参考资料平时几乎不消耗上下文。</p>
+<p>因此 Skill 的根本价值是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>把低频、复杂、可复用的流程移出常驻上下文；</span></span>
+<span class="line"><span>让 Agent 先看名字和 description；</span></span>
+<span class="line"><span>需要时再加载完整材料。</span></span></code></pre>
+<p>这解释了为什么 description 是 Skill 最重要的字段之一。它不是摘要，而是触发条件。</p>
+<h3 id="推论-4subagents-解决的不是更聪明而是上下文隔离">推论 4：Subagents 解决的不是“更聪明”，而是“上下文隔离”</h3>
+<p>Subagent 不是神奇的多脑协作，它首先是一种上下文卫生机制。</p>
+<p>主会话最怕被这些内容污染：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>大量搜索结果</span></span>
+<span class="line"><span>几百行日志</span></span>
+<span class="line"><span>依赖版本列表</span></span>
+<span class="line"><span>全仓库 grep</span></span>
+<span class="line"><span>重复测试输出</span></span>
+<span class="line"><span>候选方案草稿</span></span></code></pre>
+<p>这些内容对中间推理有用，但最终未必需要长期保留。Subagent 的价值是让它们进入独立窗口：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>子 Agent 做脏活；</span></span>
+<span class="line"><span>主 Agent 只接收结论、证据和建议。</span></span></code></pre>
+<p>但这也带来风险：主会话看不到完整过程。所以 subagent prompt 必须要求输出：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>结论</span></span>
+<span class="line"><span>证据路径</span></span>
+<span class="line"><span>检查范围</span></span>
+<span class="line"><span>未覆盖范围</span></span>
+<span class="line"><span>失败命令</span></span>
+<span class="line"><span>置信度</span></span></code></pre>
+<p>否则你得到的只是另一个模型自信摘要。</p>
+<h3 id="推论-5dynamic-workflows-是把编排从对话迁移到代码">推论 5：Dynamic Workflows 是把“编排”从对话迁移到代码</h3>
+<p>Dynamic Workflows 的关键不是“更多 subagents”，而是“谁持有计划”。</p>
+<p>普通 subagent 模式里：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Claude 每一轮决定下一步；</span></span>
+<span class="line"><span>中间结果进入上下文；</span></span>
+<span class="line"><span>长任务容易 goal drift；</span></span>
+<span class="line"><span>压缩会损失边缘约束。</span></span></code></pre>
+<p>Workflow 模式里：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Claude 写一段 JavaScript 编排脚本；</span></span>
+<span class="line"><span>runtime 执行 loop / branch / parallel；</span></span>
+<span class="line"><span>中间状态在脚本变量和运行记录里；</span></span>
+<span class="line"><span>最后只把协调后的结果返回。</span></span></code></pre>
+<p>这从结构上缓解三类问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agentic laziness: 脚本可以枚举检查项，不靠模型记得查到第几项；</span></span>
+<span class="line"><span>Self-preferential bias: 可以给执行结果配独立 verifier；</span></span>
+<span class="line"><span>Goal drift: 目标和终止条件写进脚本，不随压缩不断漂移。</span></span></code></pre>
+<p>但它也不是万能解。官方提醒 workflow 会消耗显著更多 usage。小任务用 workflow 只是在把简单问题复杂化。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1指令分层审计">模式 1：指令分层审计</h3>
+<p>任何 Agent 项目都可以拿现有规则跑一遍分类：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>规则类型</th><th>应该迁移到哪里</th></tr></thead><tbody><tr><td>每次都需要的项目事实</td><td><code>CLAUDE.md</code> / <code>AGENTS.md</code></td></tr><tr><td>只对某些文件有效</td><td>Path-scoped Rules</td></tr><tr><td>多步骤流程</td><td>Skills</td></tr><tr><td>重复搜索 / 分析 / 验证</td><td>Subagents</td></tr><tr><td>必须零例外执行或禁止</td><td>Hooks / permissions / CI</td></tr><tr><td>临时风格 / 输出模式</td><td>System Prompt Append / Output Style</td></tr><tr><td>大规模并行任务</td><td>Dynamic Workflow</td></tr></tbody></table>
+<p>这比继续“写一条更强的 prompt”更可靠。</p>
+<h3 id="模式-2上下文成本会计">模式 2：上下文成本会计</h3>
+<p>每条规则都应该问三个问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这条规则每次任务都值得占 token 吗？</span></span>
+<span class="line"><span>它是否可以等触发条件出现再加载？</span></span>
+<span class="line"><span>它是否应该完全不进模型上下文，而由程序执行？</span></span></code></pre>
+<p>当团队开始做 Agent 平台，这会变成真正的成本治理：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>常驻上下文预算</span></span>
+<span class="line"><span>按需加载预算</span></span>
+<span class="line"><span>子 Agent token 预算</span></span>
+<span class="line"><span>workflow token 预算</span></span>
+<span class="line"><span>人工审核预算</span></span>
+<span class="line"><span>失败回滚预算</span></span></code></pre>
+<h3 id="模式-3从软规则到硬门禁的升级路径">模式 3：从软规则到硬门禁的升级路径</h3>
+<p>一条规则刚出现时，通常可以先写进 instructions。等它反复失败，就应该升级：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>提醒 -> Rule</span></span>
+<span class="line"><span>流程 -> Skill</span></span>
+<span class="line"><span>反复检查 -> Subagent</span></span>
+<span class="line"><span>高风险 -> Hook / Permission</span></span>
+<span class="line"><span>跨阶段 -> Workflow</span></span>
+<span class="line"><span>团队通用 -> Plugin / Marketplace</span></span></code></pre>
+<p>这条路径可以防止 <code>CLAUDE.md</code> 变成垃圾场。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="context-injection">Context Injection</h3>
+<p>把特定信息、规则、流程、状态或工具结果放进模型可见上下文的机制。不同注入机制的差异在于：何时注入、注入多久、注入到哪个上下文窗口。</p>
+<h3 id="context-lifetime">Context Lifetime</h3>
+<p>上下文的生命周期。常驻、路径触发、按需加载、子会话隔离、压缩前后重注入，都是不同生命周期。</p>
+<h3 id="soft-constraint">Soft Constraint</h3>
+<p>模型可见但不保证执行的约束。<code>CLAUDE.md</code>、Rules、Skills 大多属于这一类。</p>
+<h3 id="hard-guardrail">Hard Guardrail</h3>
+<p>模型无法绕过的外部约束。典型是 hooks、permissions、CI、沙箱、审批流、wrapper。</p>
+<h3 id="progressive-disclosure">Progressive Disclosure</h3>
+<p>渐进式披露。启动时只暴露索引、名字、description，真正需要时才加载完整材料。</p>
+<h3 id="main-context-pollution">Main Context Pollution</h3>
+<p>主会话被大量一次性中间材料污染，导致任务目标、关键规则和长期状态被淹没。Subagents 和 Workflows 都是在缓解这个问题。</p>
+<h3 id="orchestration-as-code">Orchestration as Code</h3>
+<p>把编排逻辑写成脚本，而不是藏在长对话里。Dynamic Workflows 的本质就是让计划、循环、分支和聚合进入可读、可复跑的代码。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么规则越多反而可能让-agent-更差">问题 1：为什么“规则越多”反而可能让 Agent 更差？</h3>
+<p>因为模型不是规则引擎。它通过上下文里的模式和权重生成下一步行动。规则越多，噪声越高；规则越冲突，局部遵循越不稳定。</p>
+<p>更糟的是，很多规则本来不该常驻：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>部署 checklist 不该陪着文档编辑任务；</span></span>
+<span class="line"><span>API handler 规则不该陪着样式调整任务；</span></span>
+<span class="line"><span>危险命令禁止不该靠模型记忆；</span></span>
+<span class="line"><span>日志分析中间结果不该污染主线。</span></span></code></pre>
+<p>所以提升不是加规则，而是让规则在正确时刻出现。</p>
+<h3 id="问题-2为什么-skill-比一段斜杠命令更像能力资产">问题 2：为什么 Skill 比一段斜杠命令更像“能力资产”？</h3>
+<p>因为 Skill 可以包含文件夹，而不是只有一段 prompt。它可以把流程、脚本、模板、参考文档、示例、配置放在一起。</p>
+<p>这让能力从“口头提醒”变成“可分发材料包”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人能读；</span></span>
+<span class="line"><span>Agent 能读；</span></span>
+<span class="line"><span>Git 能版本管理；</span></span>
+<span class="line"><span>团队能 review；</span></span>
+<span class="line"><span>插件系统能分发；</span></span>
+<span class="line"><span>调用时能按需加载。</span></span></code></pre>
+<p>这就是为什么 Anthropic 内部会把 Skills 当作团队能力操作系统，而不只是 prompt 模板。</p>
+<h3 id="问题-3为什么-hook-是-agent-工程化的分水岭">问题 3：为什么 Hook 是 Agent 工程化的分水岭？</h3>
+<p>Hook 代表一个边界：从“希望模型这样做”变成“系统在这个点一定执行”。</p>
+<p>例如：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>写文件后跑 formatter；</span></span>
+<span class="line"><span>提交前跑 lint；</span></span>
+<span class="line"><span>危险 bash 命令直接阻断；</span></span>
+<span class="line"><span>上下文压缩前保存状态；</span></span>
+<span class="line"><span>Stop 时检查任务是否真的完成；</span></span>
+<span class="line"><span>权限弹窗前自动批准低风险命令。</span></span></code></pre>
+<p>这类事情如果靠模型自觉，就会变成概率事件。Hook 把它变成生命周期事件。</p>
+<h3 id="问题-4什么时候应该用-subagent而不是-skill">问题 4：什么时候应该用 Subagent，而不是 Skill？</h3>
+<p>判断标准很简单：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>你是否需要看每一步中间过程？</span></span></code></pre>
+<p>如果需要，比如正在调试一个复杂函数，应该用 Skill 或主会话，因为你要持续介入。</p>
+<p>如果不需要，比如让它扫日志、搜资料、查依赖、审计全仓库，应该用 Subagent，因为主会话不该背负大量一次性材料。</p>
+<h3 id="问题-5dynamic-workflow-和-subagent-的关键差异是什么">问题 5：Dynamic Workflow 和 Subagent 的关键差异是什么？</h3>
+<p>Subagent 是 worker，workflow 是编排脚本。</p>
+<p>官方文档给出的本质差异是“谁持有计划”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Subagents: Claude 一轮一轮决定下一步；</span></span>
+<span class="line"><span>Skills: Claude 按提示执行流程；</span></span>
+<span class="line"><span>Agent teams: lead agent 监督 peers；</span></span>
+<span class="line"><span>Workflows: script runtime 执行计划。</span></span></code></pre>
+<p>一旦任务需要几十到几百个 subagents、可中断恢复、独立验证和可复跑编排，就应该考虑 workflow。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong><code>CLAUDE.md</code> 写得越完整，越可能变差。</strong> 因为它全程占上下文，低频规则会稀释高频事实。</li>
+<li><strong>“永远不要”不是提示词问题，而是权限问题。</strong> 绝对禁止必须外置到 hook、permission、CI 或沙箱。</li>
+<li><strong>Skill 的核心不是 prompt，而是文件系统里的任务材料包。</strong> <code>SKILL.md</code> 只是入口，不是全部。</li>
+<li><strong>Subagent 的第一价值不是并行，而是隔离。</strong> 它让主会话不被中间材料淹没。</li>
+<li><strong>Hook 是最不像 AI 的能力，却是最工程化的能力。</strong> 可靠系统靠确定性边界，而不是模型自觉。</li>
+<li><strong>Output Style 的权重越高，越不该滥用。</strong> 它适合风格，不适合塞项目细节。</li>
+<li><strong>Dynamic Workflow 的本质不是“超级 Agent”，而是“计划写成代码”。</strong></li>
+<li><strong>Codex 与 Claude 不需要配置同构，但需要分层同构。</strong> <code>AGENTS.md</code>、Skills、hooks、subagents、验证脚本可以承接同一套思想。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>审计当前仓库的 <code>AGENTS.md</code> / <code>CLAUDE.md</code>。</strong> 标出事实、流程、护栏、个人偏好、路径规则五类。</li>
+<li><strong>删除不该常驻的规则。</strong> 低频流程不要留在常驻上下文。</li>
+<li><strong>把长流程迁移成 Skill。</strong> 发布、review、迁移、排障、验收都适合拆成 Skill。</li>
+<li><strong>给 Rules 加路径限定。</strong> 没有路径限定的 Rule 等于另一个全局 <code>CLAUDE.md</code>。</li>
+<li><strong>把“绝对禁止”升级为 Hook 或 permission。</strong> 不要靠自然语言提醒保护生产环境。</li>
+<li><strong>为高噪声任务定义 subagent。</strong> 日志、搜索、依赖审计、测试失败归因都适合隔离。</li>
+<li><strong>要求 subagent 输出证据。</strong> 结论必须附文件、命令、覆盖范围和未覆盖范围。</li>
+<li><strong>为长任务尝试 workflow。</strong> 大迁移、大审计、跨源研究、对抗验证可以用脚本化编排。</li>
+<li><strong>建立 context budget。</strong> 明确常驻、按需、子 Agent 和 workflow 的 token 成本边界。</li>
+<li><strong>把成熟配置打包成 plugin 或团队模板。</strong> 让规则、Skill、Hook 和 subagent 可分发、可审计、可更新。</li>
+</ol>
+<p>Top 3 立即动作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. 拿一个真实项目，把所有 Agent 规则按“事实 / 流程 / 护栏 / 隔离任务 / 编排”重分层。</span></span>
+<span class="line"><span>2. 选一个最常见长流程，拆成 Skill，而不是继续写进 AGENTS.md。</span></span>
+<span class="line"><span>3. 选一个高风险命令或目录，用 Hook / permission 做硬拦截。</span></span></code></pre>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/claude-md-context-budget-rules">CLAUDE.md 不是说明书：Agent 配置的上下文预算与规则分层</a></td><td>深化</td><td>本文把 <code>CLAUDE.md</code> 放入更完整的 steering 分层</td></tr><tr><td><a href="/blog/claude-code-self-healing-hooks-codex-harness">Claude Code 自修复配置：把 CLAUDE.md、Hooks 和记忆迁移成 Codex Harness</a></td><td>互补</td><td>本文讲分层，前文讲如何迁移成 Codex harness</td></tr><tr><td><a href="/blog/fable5-claude-code-agent-native-workflows">Fable 5 与 Claude Code 新工作流</a></td><td>互补</td><td>Fable 5 笔记强调长任务验证；本文解释背后的控制机制</td></tr><tr><td><a href="/blog/anthropic-claude-code-skills-internal-lessons">Anthropic 内部 Claude Code Skills 复盘</a></td><td>深化</td><td>本文从 Steering 全局解释 Skills 为什么不该只是提示词</td></tr><tr><td><a href="/blog/agent-harness-subagent-survey">Agent Harness SubAgent 横向比较</a></td><td>深化</td><td>本文给出 subagent 的上下文隔离定位</td></tr><tr><td><a href="/blog/agent-harness-context-compaction-survey">Agent Harness Context 压缩横向比较</a></td><td>互补</td><td>Subagents / Workflows 是避免主上下文膨胀的非摘要路线</td></tr><tr><td><a href="/blog/scripted-skill-token-saving-workflow">脚本型 Skill：把固定 Agent 工作流 Token 降低 90%</a></td><td>应用</td><td>把流程从常驻上下文迁移到脚本和 Skill 是同一原则</td></tr><tr><td><a href="/blog/open-knowledge-format-okf-agent-knowledge-interchange">Open Knowledge Format</a></td><td>互补</td><td>OKF 处理知识交换层，本文处理 Agent 控制层</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>下面是对原文和官方资料的学习化改写，不做长段原文摘抄：</p>
+<ol>
+<li>Agent 和 ChatBot 的根本差异，是谁来构建上下文。</li>
+<li>需要时出现，不需要时消失，是上下文工程的第一原则。</li>
+<li><code>CLAUDE.md</code> 是常驻事实层，不是流程垃圾桶。</li>
+<li>Rule 如果没有路径限定，就只是另一个全局提示词。</li>
+<li>Skill 不是提示词，而是围绕任务组织的一组材料。</li>
+<li>Subagent 做脏活累活，主会话只接结论和证据。</li>
+<li>Hook 绕过模型判断，直接进入确定性执行层。</li>
+<li>Output Style 权重高，所以影响面也大。</li>
+<li>Dynamic Workflow 把计划、循环和分支从长对话迁移到脚本。</li>
+<li>事实放常驻，流程放 Skill，护栏放 Hook，脏活给 Subagent，大规模用 Workflow。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more">Anthropic: Steering Claude Code</a></li>
+<li><a href="https://code.claude.com/docs/en/skills">Claude Code Docs: Extend Claude with skills</a></li>
+<li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code Docs: Create custom subagents</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks-guide">Claude Code Docs: Automate actions with hooks</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks">Claude Code Docs: Hooks reference</a></li>
+<li><a href="https://code.claude.com/docs/en/workflows">Claude Code Docs: Dynamic workflows</a></li>
+<li><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Anthropic: Introducing dynamic workflows in Claude Code</a></li>
+<li><a href="https://developers.openai.com/codex/concepts/subagents">OpenAI Codex: Subagents concepts</a></li>
+</ul>
+<h2 id="覆盖检查">覆盖检查</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>是否覆盖</th><th>说明</th></tr></thead><tbody><tr><td>上下文即一切 / Agent 自构建上下文</td><td>是</td><td>写入根节点命题和表示空间</td></tr><tr><td><code>CLAUDE.md</code> / <code>AGENTS.md</code></td><td>是</td><td>区分常驻事实与软约束边界</td></tr><tr><td>Rules</td><td>是</td><td>强调 path-scoped rule 的上下文预算价值</td></tr><tr><td>Skills</td><td>是</td><td>覆盖按需加载、文件夹能力包、description 触发</td></tr><tr><td>Subagents</td><td>是</td><td>覆盖独立上下文、隔离噪声、证据输出</td></tr><tr><td>Hooks</td><td>是</td><td>覆盖确定性执行、官方事件范围已扩展、硬护栏</td></tr><tr><td>Output Styles / System Prompt Append</td><td>是</td><td>覆盖高权重和影响面风险</td></tr><tr><td>Dynamic Workflows</td><td>是</td><td>覆盖脚本化编排、并行 subagents、成本和适用边界</td></tr><tr><td>Codex 迁移</td><td>是</td><td>写为原则迁移，而非配置语法照抄</td></tr></tbody></table>
+<h2 id="我的最终理解">我的最终理解</h2>
+<p>这篇文章真正讲的不是 Claude Code 的功能清单，而是 Agent 控制系统的分层设计。</p>
+<p>过去我们遇到 Agent 跑偏，第一反应是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>再写一句规则。</span></span></code></pre>
+<p>但更成熟的工程反应应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这条规则属于哪一层？</span></span>
+<span class="line"><span>它应该什么时候出现？</span></span>
+<span class="line"><span>它能不能被模型绕过？</span></span>
+<span class="line"><span>它会不会污染主上下文？</span></span>
+<span class="line"><span>它是否应该脚本化、隔离化、门禁化？</span></span></code></pre>
+<p>如果回答清楚，整个 Agent 系统就会从“提示词堆叠”进化成“上下文调度 + 确定性护栏 + 多 Agent 编排”。</p>
+<p>这也是我认为最可迁移的结论：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要追求一个万能 CLAUDE.md / AGENTS.md。</span></span>
+<span class="line"><span>要追求一套能持续把规则放回正确生命周期的 Agent Harness。</span></span></code></pre>
+<p>把所有规则都塞进常驻上下文，是最低成本的开始，但不是可以长期扩展的工程方案。真正可扩展的做法，是让事实、流程、约束、护栏、隔离任务和编排分别长在它们该在的位置。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-21 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/ai-native-organization-amdahl-parallel-agent-network" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI Native 组织：用阿姆达尔定律压缩人机协作的串行瓶颈</div> </a> <a href="/blog/industrial-skill-self-evolution-infra" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>工业级 Skill 自进化体系：从提示词文件到可治理能力资产</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1把绝对不要做-x写进-claudemd本质上是把硬约束降级成软提醒" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：把“绝对不要做 X”写进 CLAUDE.md，本质上是把硬约束降级成软提醒</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2claudemd-膨胀不是文档问题而是上下文预算问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：CLAUDE.md 膨胀不是文档问题，而是上下文预算问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3skills-的价值不是提示词复用而是渐进式披露" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Skills 的价值不是“提示词复用”，而是渐进式披露</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4subagents-解决的不是更聪明而是上下文隔离" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Subagents 解决的不是“更聪明”，而是“上下文隔离”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5dynamic-workflows-是把编排从对话迁移到代码" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Dynamic Workflows 是把“编排”从对话迁移到代码</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1指令分层审计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：指令分层审计</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2上下文成本会计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：上下文成本会计</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3从软规则到硬门禁的升级路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：从软规则到硬门禁的升级路径</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#context-injection" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Context Injection</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#context-lifetime" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Context Lifetime</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#soft-constraint" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Soft Constraint</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#hard-guardrail" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Hard Guardrail</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#progressive-disclosure" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Progressive Disclosure</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#main-context-pollution" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Main Context Pollution</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#orchestration-as-code" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Orchestration as Code</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么规则越多反而可能让-agent-更差" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“规则越多”反而可能让 Agent 更差？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-skill-比一段斜杠命令更像能力资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 Skill 比一段斜杠命令更像“能力资产”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-hook-是-agent-工程化的分水岭" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Hook 是 Agent 工程化的分水岭？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4什么时候应该用-subagent而不是-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：什么时候应该用 Subagent，而不是 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5dynamic-workflow-和-subagent-的关键差异是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Dynamic Workflow 和 Subagent 的关键差异是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#覆盖检查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>覆盖检查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

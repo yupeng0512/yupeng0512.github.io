@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="实践场景：创建技术架构评审 Skill"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/skill-from-masters-%E4%B8%89%E6%9D%A1%E8%B7%AF%E5%BE%84%E6%96%B9%E6%B3%95%E8%AE%BA/"><!-- Open Graph --><meta property="og:title" content="Skill From Masters 三条路径方法论 - Peng Yu（于鹏）"><meta property="og:description" content="实践场景：创建技术架构评审 Skill"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/skill-from-masters-%E4%B8%89%E6%9D%A1%E8%B7%AF%E5%BE%84%E6%96%B9%E6%B3%95%E8%AE%BA/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Skill From Masters 三条路径方法论 - Peng Yu（于鹏）"><meta name="twitter:description" content="实践场景：创建技术架构评审 Skill"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Skill From Masters 三条路径方法论 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-02-03</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Skill From Masters 三条路径方法论 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 实践场景：创建技术架构评审 Skill </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> skill-creation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> methodology </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> decision-framework </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1成本递增原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：成本递增原则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2知识提取--工具包装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：知识提取 &gt; 工具包装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3任务收窄到专家级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：任务收窄到「专家级」</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4三层方法论搜索" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：三层方法论搜索</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5融合优于单一" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：融合优于单一</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1三层决策树适用于任何创造性工作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：三层决策树（适用于任何创造性工作）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2roi-驱动的投入决策" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：ROI 驱动的投入决策</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3知识收窄漏斗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：知识收窄漏斗</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#盈亏平衡点break-even-point" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>盈亏平衡点（Break-even Point）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方法论数据库methodology-database" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方法论数据库（Methodology Database）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#质量门禁quality-gate" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>质量门禁（Quality Gate）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#黄金案例--反模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>黄金案例 + 反模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可行top-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可行（Top 3）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整清单10-项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整清单（10 项）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#互补关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>互补关系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#应用关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>应用关系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对比关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对比关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#原版项目" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>原版项目</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方法论来源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方法论来源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#实践产出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实践产出</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>学习时间：2026-02-03<br>
+实践场景：创建技术架构评审 Skill<br>
+核心价值：站在巨人肩膀上创建 Skill，而非从零开始</p>
+</blockquote>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<p><strong>创建 Skill 的难点不在格式，而在方法论</strong>。</p>
+<p>三条路径（市场搜索 → GitHub 学习 → 专家方法论）构成一个<strong>成本递增但质量可控的决策树</strong>：</p>
+<ul>
+<li>先复用市场现成的（最快）</li>
+<li>再从开源项目学习知识（学习 > 包装工具）</li>
+<li>最后从专家方法论创造（最深入）</li>
+</ul>
+<p>核心公式：<strong>ROI = 单次收益 / 创建成本 × 预期使用次数</strong></p>
+<hr>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>路径 1: search-skill</th><th>路径 2: skill-from-github</th><th>路径 3: skill-from-masters</th></tr></thead><tbody><tr><td><strong>时间成本</strong></td><td>10-30 分钟</td><td>1-2 小时</td><td>3-5 小时</td></tr><tr><td><strong>适用场景</strong></td><td>常见通用任务</td><td>技术类 Skill</td><td>非技术类 Skill</td></tr><tr><td><strong>产出质量</strong></td><td>★★★★★（如果找到）</td><td>★★★★</td><td>★★★★★</td></tr><tr><td><strong>盈亏平衡点</strong></td><td>0.1 次回本</td><td>0.5 次回本</td><td>2 次回本</td></tr><tr><td><strong>核心能力</strong></td><td>搜索和筛选</td><td>提取原理</td><td>融合方法论</td></tr></tbody></table>
+<hr>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1成本递增原则">推论 1：成本递增原则</h3>
+<p><strong>「先看轮子，再造轮子」</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>决策流程：</span></span>
+<span class="line"><span>市场搜索（10分钟）→ 找到 → 直接用 ✓</span></span>
+<span class="line"><span>                   → 没找到 ↓</span></span>
+<span class="line"><span>判断类型：技术类 → skill-from-github（1-2h）</span></span>
+<span class="line"><span>         非技术类 → skill-from-masters（3-5h）</span></span></code></pre>
+<p><strong>ROI 阈值</strong>：</p>
+<ul>
+<li>通用高频（>10 次/年）→ 路径 1</li>
+<li>技术中频（3-10 次/年）→ 路径 2</li>
+<li>专业低频（&#x3C;3 次/年）→ 路径 3</li>
+</ul>
+<h3 id="推论-2知识提取--工具包装">推论 2：知识提取 > 工具包装</h3>
+<p><strong>路径 2 的核心不是调用工具，而是学习原理</strong></p>
+<ul>
+<li>❌ 错误：创建调用 <code>kubectl</code> 的 Skill</li>
+<li>✅ 正确：学习 K8s 运维最佳实践，编码为诊断 Skill</li>
+</ul>
+<p><strong>可迁移 vs 依赖</strong>：</p>
+<ul>
+<li>工具会升级、API 会变化 → 包装脆弱</li>
+<li>原理和模式相对稳定 → 知识持久</li>
+</ul>
+<h3 id="推论-3任务收窄到专家级">推论 3：任务收窄到「专家级」</h3>
+<p><strong>路径 3 的 5 层收窄框架</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>问题</th><th>停止条件</th></tr></thead><tbody><tr><td>L1</td><td>哪个领域？</td><td>明确主题</td></tr><tr><td>L2</td><td>谁用？输出什么？</td><td>清晰用户和交付物</td></tr><tr><td>L3</td><td>具体场景？</td><td>举出真实案例</td></tr><tr><td>L4</td><td>不包含什么？</td><td>划清边界</td></tr><tr><td>L5</td><td>真实案例？</td><td><strong>专家会有独特建议</strong> ✓</td></tr></tbody></table>
+<p>停止收窄的信号：专家对这个任务有独特的方法论，而非泛泛而谈。</p>
+<h3 id="推论-4三层方法论搜索">推论 4：三层方法论搜索</h3>
+<p><strong>深度优先，直到「非常清晰」</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Layer 1: 本地数据库 → 快速定位领域专家</span></span>
+<span class="line"><span>Layer 2: Web 搜索专家 → "[domain] best practices framework"</span></span>
+<span class="line"><span>Layer 3: 深挖一手资源 → "[expert] white paper PDF"</span></span></code></pre>
+<p>停止条件：</p>
+<ul>
+<li>✅ 找到 2-3 个专家方法论</li>
+<li>✅ 方法论足够具体（有步骤、有案例）</li>
+<li>✅ 能清楚解释每个步骤</li>
+</ul>
+<h3 id="推论-5融合优于单一">推论 5：融合优于单一</h3>
+<p><strong>实践案例：技术架构评审 Skill</strong></p>
+<p>融合三个框架：</p>
+<ol>
+<li><strong>Azure 5 大支柱</strong>（结构化维度）→ 评审框架</li>
+<li><strong>ATAM 风险分析</strong>（深度方法）→ 识别风险/敏感点/权衡点</li>
+<li><strong>Martin Fowler 演进视角</strong>（长期视角）→ 技术债务评估</li>
+</ol>
+<p>结果：用时 5 小时，创建融合世界级方法论的 Skill</p>
+<hr>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1三层决策树适用于任何创造性工作">模式 1：三层决策树（适用于任何创造性工作）</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>创建任何知识资产时：</span></span>
+<span class="line"><span>1. 先复用（搜索现成的）</span></span>
+<span class="line"><span>2. 再学习（从优质案例提取）</span></span>
+<span class="line"><span>3. 最后创造（从第一性原理）</span></span></code></pre>
+<p><strong>应用场景</strong>：</p>
+<ul>
+<li>写技术文档 → 先找模板、再学优秀案例、最后原创</li>
+<li>设计系统架构 → 先看参考架构、再学经典案例、最后定制</li>
+<li>制定流程规范 → 先看业界标准、再学标杆企业、最后结合实际</li>
+</ul>
+<h3 id="模式-2roi-驱动的投入决策">模式 2：ROI 驱动的投入决策</h3>
+<p><strong>公式</strong>：投入 = f(使用频率, 质量要求, 复用性)</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>频率</th><th>投入策略</th></tr></thead><tbody><tr><td>一次性任务</td><td>1 次</td><td>最小化投入（快速复用）</td></tr><tr><td>低频专项</td><td>&#x3C;3 次/年</td><td>中等投入（学习精髓）</td></tr><tr><td>高频通用</td><td>>10 次/年</td><td>高质量投入（深度定制）</td></tr></tbody></table>
+<h3 id="模式-3知识收窄漏斗">模式 3：知识收窄漏斗</h3>
+<p><strong>从宽到窄的五层收窄</strong>（非技术类工作适用）</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>领域（宽） → 约束条件 → 具体场景 → 边界 → 真实案例（窄）</span></span></code></pre>
+<p>停止信号：<strong>专家会有独特建议</strong>（而非常识性建议）</p>
+<hr>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="盈亏平衡点break-even-point">盈亏平衡点（Break-even Point）</h3>
+<p>创建成本 / 单次收益 = 最少使用次数</p>
+<p><strong>示例</strong>：</p>
+<ul>
+<li>路径 1（0.2h）/ 单次节省（2h）= 0.1 次 → 立即回本</li>
+<li>路径 3（4h）/ 单次节省（2h）= 2 次 → 用 3 次才值得</li>
+</ul>
+<h3 id="方法论数据库methodology-database">方法论数据库（Methodology Database）</h3>
+<p><strong>定义</strong>：领域专家的核心框架和最佳实践库</p>
+<p><strong>结构</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>领域（15+）→ 专家（80+）→ 核心框架 → 参考资源</span></span></code></pre>
+<p><strong>价值</strong>：路径 3 的起点，避免从零搜索</p>
+<h3 id="质量门禁quality-gate">质量门禁（Quality Gate）</h3>
+<p><strong>路径 1 筛选标准</strong>：</p>
+<ul>
+<li>Stars &#x3C; 10 → 过滤</li>
+<li>6 个月未更新 → 谨慎</li>
+<li>无 SKILL.md → 不用</li>
+</ul>
+<p><strong>路径 2 筛选标准</strong>：</p>
+<ul>
+<li>Stars &#x3C; 100 → 不考虑</li>
+<li>最近 12 月无更新 → 谨慎</li>
+<li>无文档 → 不用</li>
+</ul>
+<h3 id="黄金案例--反模式">黄金案例 + 反模式</h3>
+<p><strong>黄金案例</strong>：定义「什么叫做得好」
+<strong>反模式</strong>：编码「千万别这么干」</p>
+<p><strong>示例（PRD 写作）</strong>：</p>
+<ul>
+<li>黄金案例：Amazon 6-pager, Intercom PRD 模板</li>
+<li>反模式：没定义问题就跳方案、缺少成功指标</li>
+</ul>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="立即可行top-3">立即可行（Top 3）</h3>
+<ol>
+<li>
+<p><strong>创建 Skill 前先搜索 10 分钟</strong></p>
+<ul>
+<li>搜索关键词：<code>[skill name] Claude skills marketplace</code></li>
+<li>筛选标准：Stars > 10, 6 个月内更新</li>
+<li>找到即用，节省 3-5 小时</li>
+</ul>
+</li>
+<li>
+<p><strong>技术类 Skill 优先路径 2</strong></p>
+<ul>
+<li>在 GitHub 搜索：<code>site:github.com [domain] stars:>100</code></li>
+<li>阅读 README 和核心代码</li>
+<li><strong>提取原理而非包装工具</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>建立个人方法论数据库</strong></p>
+<ul>
+<li>创建 <code>methodology-database.md</code></li>
+<li>按领域收录专家和核心框架</li>
+<li>定期补充（季度审查）</li>
+</ul>
+</li>
+</ol>
+<h3 id="完整清单10-项">完整清单（10 项）</h3>
+<ol start="4">
+<li>
+<p><strong>非技术 Skill 用 5 层收窄</strong></p>
+<ul>
+<li>从宽泛领域收窄到具体场景</li>
+<li>停止条件：专家会有独特建议</li>
+</ul>
+</li>
+<li>
+<p><strong>用 ROI 思维决定投入</strong></p>
+<ul>
+<li>高频通用 → 低成本快速复用</li>
+<li>中频专用 → 中成本深度学习</li>
+<li>低频定制 → 高成本精细创造</li>
+</ul>
+</li>
+<li>
+<p><strong>路径 2 重点：学知识不包装工具</strong></p>
+<ul>
+<li>理解算法原理、设计模式</li>
+<li>编码为可迁移的 Skill</li>
+</ul>
+</li>
+<li>
+<p><strong>路径 3 搜索到「非常清晰」</strong></p>
+<ul>
+<li>三层搜索：本地 → Web → 一手资源</li>
+<li>找到 2-3 个专家方法论</li>
+<li>能清楚解释每个步骤</li>
+</ul>
+</li>
+<li>
+<p><strong>融合优于单一</strong></p>
+<ul>
+<li>多个方法论各取所长</li>
+<li>例：Azure（结构）+ ATAM（深度）+ Fowler（长期）</li>
+</ul>
+</li>
+<li>
+<p><strong>黄金案例 + 反模式</strong></p>
+<ul>
+<li>先找「做得好的例子」定义质量标准</li>
+<li>编码「千万别这么干」</li>
+</ul>
+</li>
+<li>
+<p><strong>设置质量门禁</strong></p>
+<ul>
+<li>市场：Stars &#x3C; 10 过滤</li>
+<li>GitHub：Stars &#x3C; 100, 12 月无更新谨慎</li>
+<li>方法论：无具体步骤和案例不用</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="知识网络关联">知识网络关联</h2>
+<h3 id="互补关系">互补关系</h3>
+<ul>
+<li>
+<p><strong><a href="/blog/skill-from-masters-trinity-skill-generator">2026-01-25-skill-from-masters-trinity-skill-generator.md</a></strong></p>
+<ul>
+<li>关系：理论 → 实践</li>
+<li>价值：精读笔记提供理论基础，本笔记提供实践验证</li>
+</ul>
+</li>
+<li>
+<p><strong><a href="/skills/command-creator/">command-skill-creator</a></strong></p>
+<ul>
+<li>关系：方法论 → 格式规范</li>
+<li>价值：skill-from-masters 负责内容，command-skill-creator 负责格式</li>
+</ul>
+</li>
+</ul>
+<h3 id="应用关系">应用关系</h3>
+<ul>
+<li><strong><a href="/skills/tech-review/">tech-review SKILL</a></strong>
+<ul>
+<li>关系：方法论 → 产出</li>
+<li>价值：本次实践创建的架构评审 Skill，融合 ATAM + AWS + Fowler</li>
+</ul>
+</li>
+</ul>
+<h3 id="对比关系">对比关系</h3>
+<ul>
+<li><strong>article-tutor vs skill-from-masters</strong>
+<ul>
+<li>article-tutor：学习现有知识（输入：文章/书籍）</li>
+<li>skill-from-masters：创造新 Skill（输入：方法论）</li>
+<li>协同：用 article-tutor 深度学习 → 提取方法论 → 用 skill-from-masters 生成 Skill</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>“站在巨人肩膀上，而非从零开始”</p>
+</blockquote>
+<blockquote>
+<p>“质量不是写出来的，而是选择出来的”</p>
+</blockquote>
+<blockquote>
+<p>“任务收窄到「专家会有独特建议」的粒度”</p>
+</blockquote>
+<blockquote>
+<p>“学知识，不包装工具”</p>
+</blockquote>
+<blockquote>
+<p>“三层搜索，直到方法论「非常清晰」”</p>
+</blockquote>
+<blockquote>
+<p>“先市场、再开源、最后自创——成本递增原则”</p>
+</blockquote>
+<blockquote>
+<p>“黄金案例定义「什么叫做得好」，反模式编码「千万别这么干」“</p>
+</blockquote>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<h3 id="原版项目">原版项目</h3>
+<ul>
+<li><a href="https://github.com/GBSOSS/skill-from-masters">GitHub - GBSOSS/skill-from-masters</a></li>
+<li><a href="/blog/skill-from-masters-trinity-skill-generator">精读笔记：2026-01-25</a></li>
+</ul>
+<h3 id="方法论来源">方法论来源</h3>
+<ul>
+<li><a href="https://sei.cmu.edu/library/atam">ATAM 方法论</a> - CMU SEI 架构评审</li>
+<li><a href="https://aws.amazon.com/architecture/well-architected/">AWS Well-Architected</a> - 云架构评审框架</li>
+<li><a href="https://martinfowler.com/architecture">Martin Fowler - Architecture</a> - 架构原则和演进</li>
+</ul>
+<h3 id="实践产出">实践产出</h3>
+<ul>
+<li>本次创建的 Skill：<code>~/.cursor/skills/tech-review/SKILL.md</code></li>
+<li>方法论数据库：<code>~/.cursor/skills/skill-from-masters/references/methodology-database.md</code></li>
+<li>Skill 分类体系：<code>~/.cursor/skills/skill-from-masters/references/skill-taxonomy.md</code></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 02-03 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/anthropic-building-effective-agents" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Anthropic：构建有效 AI Agent 的实践指南</div> </a> <a href="/blog/rss-to-feishu-solution" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>RSS 订阅自动推送飞书的完整方案</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1成本递增原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：成本递增原则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2知识提取--工具包装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：知识提取 &gt; 工具包装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3任务收窄到专家级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：任务收窄到「专家级」</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4三层方法论搜索" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：三层方法论搜索</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5融合优于单一" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：融合优于单一</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1三层决策树适用于任何创造性工作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：三层决策树（适用于任何创造性工作）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2roi-驱动的投入决策" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：ROI 驱动的投入决策</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3知识收窄漏斗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：知识收窄漏斗</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#盈亏平衡点break-even-point" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>盈亏平衡点（Break-even Point）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方法论数据库methodology-database" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方法论数据库（Methodology Database）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#质量门禁quality-gate" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>质量门禁（Quality Gate）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#黄金案例--反模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>黄金案例 + 反模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可行top-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可行（Top 3）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整清单10-项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整清单（10 项）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#互补关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>互补关系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#应用关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>应用关系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#对比关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对比关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#原版项目" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>原版项目</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方法论来源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方法论来源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#实践产出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实践产出</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

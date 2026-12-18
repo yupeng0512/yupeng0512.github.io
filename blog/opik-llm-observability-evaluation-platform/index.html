@@ -1,0 +1,1059 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **Opik 把 LLM 应用从“能看到调用过程”推进到“能证明改动变好”：Trace 是证据，Dataset 是记忆，Metric 是判断标准，Experiment 是回归测试，Online Rule 是线上哨兵，Optimizer / Guardrail 是改进与防线。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/opik-llm-observability-evaluation-platform/"><!-- Open Graph --><meta property="og:title" content="Opik：把 LLM 应用从 Trace 调试推进到 EvalOps 与 Agent 优化平台 - Peng Yu（于鹏）"><meta property="og:description" content="> **Opik 把 LLM 应用从“能看到调用过程”推进到“能证明改动变好”：Trace 是证据，Dataset 是记忆，Metric 是判断标准，Experiment 是回归测试，Online Rule 是线上哨兵，Optimizer / Guardrail 是改进与防线。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/opik-llm-observability-evaluation-platform/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Opik：把 LLM 应用从 Trace 调试推进到 EvalOps 与 Agent 优化平台 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **Opik 把 LLM 应用从“能看到调用过程”推进到“能证明改动变好”：Trace 是证据，Dataset 是记忆，Metric 是判断标准，Experiment 是回归测试，Online Rule 是线上哨兵，Optimizer / Guardrail 是改进与防线。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Opik：把 LLM 应用从 Trace 调试推进到 EvalOps 与 Agent 优化平台 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-27</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Opik：把 LLM 应用从 Trace 调试推进到 EvalOps 与 Agent 优化平台 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **Opik 把 LLM 应用从“能看到调用过程”推进到“能证明改动变好”：Trace 是证据，Dataset 是记忆，Metric 是判断标准，Experiment 是回归测试，Online Rule 是线上哨兵，Optimizer / Guardrail 是改进与防线。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Opik </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLM Observability </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLM Evaluation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> EvalOps </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLMOps </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Observability </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> RAG Evaluation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Prompt Optimization </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方事实校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方事实校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-启动服务端" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 启动服务端</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-接入-python-sdk" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 接入 Python SDK</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-理解-trace--span--thread" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 理解 Trace / Span / Thread</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-加入-llm-as-judge-metric" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 加入 LLM-as-judge Metric</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-用-dataset--experiment-做回归" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 用 Dataset / Experiment 做回归</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-线上评估规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 线上评估规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-agent-optimizer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. Agent Optimizer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-guardrails" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. Guardrails</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#逻辑架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>逻辑架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术栈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这么重" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这么重？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#规模参考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>规模参考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1trace-是入口不是终点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Trace 是入口，不是终点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2生产失败是最好的评测集来源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：生产失败是最好的评测集来源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3线上评估把抽样复盘变成持续哨兵" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：线上评估把“抽样复盘”变成“持续哨兵”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4agent-评测必须从最终答案下沉到步骤" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Agent 评测必须从最终答案下沉到步骤</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5optimizer-的本质是用-metric-驱动搜索不是自动变聪明" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Optimizer 的本质是“用 metric 驱动搜索”，不是自动变聪明</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6guardrail-和-eval-是两种不同防线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Guardrail 和 Eval 是两种不同防线</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7self-host-是企业吸引力也是运维成本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Self-host 是企业吸引力，也是运维成本</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么只做-tracing-不够" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么只做 tracing 不够？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-为什么生产失败应该进入-dataset" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 为什么生产失败应该进入 dataset？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-为什么-llm-as-judge-既关键又危险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 为什么 LLM-as-judge 既关键又危险？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-opik-和-promptfoo-的区别是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Opik 和 Promptfoo 的区别是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-opik-和-dspy-的关系是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Opik 和 DSPy 的关系是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-为什么-clickhouse-是-opik-架构里的关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 为什么 ClickHouse 是 Opik 架构里的关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-为什么-guardrail-不能替代-online-evaluation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 为什么 Guardrail 不能替代 Online Evaluation？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-什么时候不应该上-opik" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 什么时候不应该上 Opik？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目成熟度与风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目成熟度与风险</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>亮点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>风险</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与其他工具的对照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与其他工具的对照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可复用表述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可复用表述</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-自检" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 自检</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/agent-architecture/2026-06-27-opik-llm-observability-evaluation-platform.assets/mindmap.png" alt="Opik 核心脑图：把 Trace、Dataset、Metric、Experiment、Online Rule、Optimizer 和 Guardrail 串成 LLM 质量反馈系统"></p>
+<p>这张图的读法：中心不是“Trace 面板”，而是“LLM 质量反馈系统”。外围节点对应 Opik 把一次 LLM / Agent 调用变成可追踪、可评分、可回放、可实验、可线上监控、可优化的工程闭环。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>项目</td><td><a href="https://github.com/comet-ml/opik">comet-ml/opik</a></td></tr><tr><td>官方定位</td><td>Open-source AI observability, evaluation, and optimization platform</td></tr><tr><td>当前快照</td><td>Apache-2.0；Python 为主；约 19.9K stars / 1.56K forks；最新 release <code>2.1.5</code> 发布于 2026-06-26</td></tr><tr><td>官方文档</td><td><a href="https://www.comet.com/docs/opik/">Comet Opik Docs</a></td></tr><tr><td>核心能力</td><td>Tracing、feedback scores、datasets、experiments、test suites、LLM-as-judge metrics、online evaluation rules、prompt playground、agent optimizer、guardrails</td></tr><tr><td>适用场景</td><td>RAG、客服 Agent、代码助手、多工具 Agent、需要线上质量监控和回归评测的 LLM 应用</td></tr><tr><td>不适合场景</td><td>一次性 Demo、没有评测数据/指标的“凭感觉调 prompt”、不愿意维护 ClickHouse/MySQL/Redis/MinIO 等基础设施的轻量小项目</td></tr><tr><td>我最看重的洞见</td><td>Opik 的价值不在于“记录一次调用”，而在于把生产失败转化为评测资产，再让评测资产驱动 prompt、模型、检索、工具和 guardrail 的持续改进</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>Opik 把 LLM 应用从“能看到调用过程”推进到“能证明改动变好”：Trace 是证据，Dataset 是记忆，Metric 是判断标准，Experiment 是回归测试，Online Rule 是线上哨兵，Optimizer / Guardrail 是改进与防线。</strong></p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>LLM Quality Loop</span></span>
+<span class="line"><span>= Trace / Span / Thread</span></span>
+<span class="line"><span>+ Prompt / Model / Tool Version</span></span>
+<span class="line"><span>+ Feedback Score / Human Annotation</span></span>
+<span class="line"><span>+ Dataset / Test Suite</span></span>
+<span class="line"><span>+ Metric / LLM Judge</span></span>
+<span class="line"><span>+ Experiment / CI Gate</span></span>
+<span class="line"><span>+ Online Evaluation / Dashboard / Alert</span></span>
+<span class="line"><span>+ Optimizer / Guardrail</span></span></code></pre>
+<h2 id="官方事实校准">官方事实校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>事实</th><th>当前核对结果</th><th>怎么理解</th></tr></thead><tbody><tr><td>仓库状态</td><td><code>comet-ml/opik</code>，Apache-2.0，2026-06-27 快照约 19.9K stars</td><td>开源成熟度较高，但仍应按生产平台审慎评估</td></tr><tr><td>最新版本</td><td><code>2.1.5</code>，2026-06-26 发布</td><td>项目迭代很活跃，注意版本漂移</td></tr><tr><td>主要用途</td><td>Debug、evaluate、monitor LLM apps、RAG systems、agentic workflows</td><td>不只是 tracing，还覆盖 eval 和 production monitoring</td></tr><tr><td>服务架构</td><td>Java 25 + Dropwizard 后端；Flask + Gunicorn Python 后端；React + Vite 前端；Python/TypeScript SDK</td><td>已经是多服务平台，不是一个轻量 SDK</td></tr><tr><td>数据层</td><td>ClickHouse 存 traces/spans/experiments/feedback；MySQL 存 workspace/project/dataset/prompt 等事务数据；Redis 做 cache/locks/streams/job queue；MinIO/S3 存附件和 artifact</td><td>这解释了它为什么能支撑高吞吐，也解释了 self-host 的运维成本</td></tr><tr><td>SDK</td><td>Python、TypeScript；Ruby 通过 OpenTelemetry</td><td>采集层比较开放</td></tr><tr><td>集成生态</td><td>OpenAI、Anthropic、LangChain、LangGraph、LlamaIndex、DSPy、CrewAI、Autogen、OpenAI Agents、OpenClaw、OpenTelemetry、Vercel AI SDK 等大量集成</td><td>生态策略是“接入所有主流 LLM/Agent 框架”，降低迁移成本</td></tr><tr><td>规模声明</td><td>README 写到 <code>40M+ traces/day</code>；self-host scaling 文档给出 4-6M traces/day 的真实部署参考</td><td>Opik 的设计目标是生产级高吞吐，而非只服务本地调试</td></tr><tr><td>Guardrails</td><td>当前文档标注 self-host 可用，managed deployment support coming soon；Topic/PII guardrail 目前有语言和输入长度限制</td><td>安全能力值得关注，但不能误认为已经覆盖所有生产风险</td></tr><tr><td>最新 release 信号</td><td>2.1.5 聚焦 online scoring、trace attachments、assertion scoring UI、base64 检测性能</td><td>最近迭代重点正围绕在线评估、附件、多模态和评测 UI 细节展开</td></tr></tbody></table>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>实践类项目先跑起来，再理解架构。Opik 有两条路径：用云端 Comet Opik，或 self-host。</p>
+<h3 id="1-启动服务端">1. 启动服务端</h3>
+<p>云端：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>https://www.comet.com/opik</span></span></code></pre>
+<p>本地 Docker Compose：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/comet-ml/opik.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> opik</span></span>
+<span class="line"><span style="color:#B392F0">./opik.sh</span></span></code></pre>
+<p>常用 profile：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">./opik.sh</span><span style="color:#6A737D">                  # 完整本地套件</span></span>
+<span class="line"><span style="color:#B392F0">./opik.sh</span><span style="color:#79B8FF"> --infra</span><span style="color:#6A737D">          # 只起基础设施</span></span>
+<span class="line"><span style="color:#B392F0">./opik.sh</span><span style="color:#79B8FF"> --backend</span><span style="color:#6A737D">        # 基础设施 + 后端</span></span>
+<span class="line"><span style="color:#B392F0">./opik.sh</span><span style="color:#79B8FF"> --guardrails</span><span style="color:#6A737D">     # Guardrails + 完整套件</span></span>
+<span class="line"><span style="color:#B392F0">./opik.sh</span><span style="color:#79B8FF"> --backend</span><span style="color:#79B8FF"> --guardrails</span></span></code></pre>
+<p>启动后访问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>http://localhost:5173</span></span></code></pre>
+<p>生产或团队部署走 Kubernetes / Helm。这里要提前意识到：Opik 的生产形态会涉及 ClickHouse、MySQL、Redis、MinIO/S3、Java backend、Python backend、frontend 等多个组件。</p>
+<h3 id="2-接入-python-sdk">2. 接入 Python SDK</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> opik</span></span>
+<span class="line"><span style="color:#B392F0">opik</span><span style="color:#9ECBFF"> configure</span></span></code></pre>
+<p>如果连接本地 self-host：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> opik</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">opik.configure(</span><span style="color:#FFAB70">use_local</span><span style="color:#F97583">=</span><span style="color:#79B8FF">True</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>最小追踪：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> opik</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">opik.configure(</span><span style="color:#FFAB70">use_local</span><span style="color:#F97583">=</span><span style="color:#79B8FF">True</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">@opik.track</span></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> my_llm_function</span><span style="color:#E1E4E8">(user_question: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">) -> </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D">    # Your LLM code here</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#9ECBFF"> "Hello"</span></span></code></pre>
+<p>如果已经用 OpenAI SDK：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> opik.integrations.openai </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> track_openai</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> openai </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> OpenAI</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">client </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> track_openai(OpenAI())</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">completion </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> client.chat.completions.create(</span></span>
+<span class="line"><span style="color:#FFAB70">    model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"gpt-4o"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    messages</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[{</span><span style="color:#9ECBFF">"role"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"user"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Hello, how are you?"</span><span style="color:#E1E4E8">}],</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<h3 id="3-理解-trace--span--thread">3. 理解 Trace / Span / Thread</h3>
+<p>Opik 的 tracing 核心对象很简单：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trace  = 一次完整用户交互或业务操作</span></span>
+<span class="line"><span>Span   = Trace 里的某个步骤：LLM call、tool call、retrieval、function call</span></span>
+<span class="line"><span>Thread = 多轮会话或长工作流里的相关 Trace 集合</span></span></code></pre>
+<p>一个客服 Agent 的 span tree 可以这样理解：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trace: Customer Support Chat</span></span>
+<span class="line"><span>├── Parse User Intent</span></span>
+<span class="line"><span>├── Query Knowledge Base</span></span>
+<span class="line"><span>│   ├── Search Vector Database</span></span>
+<span class="line"><span>│   └── Rank Results</span></span>
+<span class="line"><span>├── Generate Response</span></span>
+<span class="line"><span>│   ├── LLM Call</span></span>
+<span class="line"><span>│   └── Post-process Response</span></span>
+<span class="line"><span>└── Log Interaction</span></span></code></pre>
+<p>这里的关键不是“树好不好看”，而是每个 span 都能挂输入、输出、耗时、token、模型、工具参数、反馈分数和错误信息。</p>
+<h3 id="4-加入-llm-as-judge-metric">4. 加入 LLM-as-judge Metric</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> opik.evaluation.metrics </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Hallucination</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">metric </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Hallucination()</span></span>
+<span class="line"><span style="color:#E1E4E8">score </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> metric.score(</span></span>
+<span class="line"><span style="color:#FFAB70">    input</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"What is the capital of France?"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    output</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"Paris"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    context</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"France is a country in Europe."</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(score)</span></span></code></pre>
+<p>Opik 同时支持 heuristic metrics 和 LLM-as-judge metrics。官方文档里列出的指标覆盖 hallucination、moderation、answer relevance、context precision / recall、conversation metrics、trajectory accuracy、tool correctness 等。</p>
+<h3 id="5-用-dataset--experiment-做回归">5. 用 Dataset / Experiment 做回归</h3>
+<p>Opik 的评测有两套互补方式：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方式</th><th>核心对象</th><th>最适合</th></tr></thead><tbody><tr><td>Test Suites</td><td>自然语言 assertion + LLM judge + pass/fail</td><td>行为回归、特定错误防复发</td></tr><tr><td>Datasets &#x26; Metrics</td><td>Dataset + task function + metrics + experiment scores</td><td>大规模质量测量、prompt/model 对比、RAG 指标</td></tr></tbody></table>
+<p>官方强调一个很重要的实践：<strong>最有效的 test suite 不是一开始拍脑袋写全，而是从真实生产失败逐步积累。</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>发现线上 bad trace</span></span>
+<span class="line"><span>-> 加入 test suite / dataset</span></span>
+<span class="line"><span>-> 修改 prompt / retrieval / tool / model</span></span>
+<span class="line"><span>-> 跑 experiment</span></span>
+<span class="line"><span>-> 和 baseline 对比</span></span>
+<span class="line"><span>-> 通过后再上线</span></span></code></pre>
+<h3 id="6-线上评估规则">6. 线上评估规则</h3>
+<p>线上 trace 太多，不可能人工逐条看。Opik 的 Online Evaluation Rules 允许你配置：</p>
+<ul>
+<li>sampling rate</li>
+<li>judge model</li>
+<li>judge prompt</li>
+<li>variable mapping</li>
+<li>score definition</li>
+<li>trace-level 或 thread-level 评估</li>
+</ul>
+<p>这意味着你可以让 hallucination、answer relevance、moderation、custom judge 持续跑在生产流量上，并把结果写回 feedback scores。</p>
+<h3 id="7-agent-optimizer">7. Agent Optimizer</h3>
+<p>如果你已经有 dataset 和 metric，可以进入 Opik Agent Optimizer：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> --upgrade</span><span style="color:#9ECBFF"> opik</span><span style="color:#9ECBFF"> opik-optimizer</span></span>
+<span class="line"><span style="color:#B392F0">opik</span><span style="color:#9ECBFF"> configure</span></span></code></pre>
+<p>最小例子：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> opik_optimizer </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> MetaPromptOptimizer, ChatPrompt</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">prompt </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ChatPrompt(</span></span>
+<span class="line"><span style="color:#FFAB70">    messages</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span></span>
+<span class="line"><span style="color:#E1E4E8">        {</span><span style="color:#9ECBFF">"role"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"system"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"You are a precise assistant."</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">        {</span><span style="color:#9ECBFF">"role"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"user"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"content"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">{question}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">    ],</span></span>
+<span class="line"><span style="color:#FFAB70">    model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"openai/gpt-5-nano"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">optimizer </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> MetaPromptOptimizer(</span><span style="color:#FFAB70">model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"openai/gpt-5-nano"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> optimizer.optimize_prompt(</span></span>
+<span class="line"><span style="color:#FFAB70">    prompt</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">prompt,</span></span>
+<span class="line"><span style="color:#FFAB70">    dataset</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">dataset,</span></span>
+<span class="line"><span style="color:#FFAB70">    metric</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">answer_quality,</span></span>
+<span class="line"><span style="color:#FFAB70">    max_trials</span><span style="color:#F97583">=</span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    n_samples</span><span style="color:#F97583">=</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>这里要注意一个边界：Optimizer 不是魔法。它只是根据你的 metric、dataset 和候选策略搜索更优 prompt / agent configuration。如果 metric 很弱，优化出来的也是“更会钻弱指标漏洞”的版本。</p>
+<h3 id="8-guardrails">8. Guardrails</h3>
+<p>Guardrails 当前主要服务 self-host 场景：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">./opik.sh</span><span style="color:#79B8FF"> --guardrails</span></span></code></pre>
+<p>Python SDK 示例：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> opik.guardrails </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Guardrail, </span><span style="color:#79B8FF">PII</span><span style="color:#E1E4E8">, Topic</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> opik </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> exceptions</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">guardrail </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Guardrail(</span></span>
+<span class="line"><span style="color:#FFAB70">    guards</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span></span>
+<span class="line"><span style="color:#E1E4E8">        Topic(</span><span style="color:#FFAB70">restricted_topics</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"finance"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"health"</span><span style="color:#E1E4E8">], </span><span style="color:#FFAB70">threshold</span><span style="color:#F97583">=</span><span style="color:#79B8FF">0.9</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">        PII(</span><span style="color:#FFAB70">blocked_entities</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"CREDIT_CARD"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"PERSON"</span><span style="color:#E1E4E8">]),</span></span>
+<span class="line"><span style="color:#E1E4E8">    ]</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">try</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    guardrail.validate(</span><span style="color:#9ECBFF">"You should buy some NVIDIA stocks!"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">except</span><span style="color:#E1E4E8"> exceptions.GuardrailValidationFailed </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> e:</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(e)</span></span></code></pre>
+<p>Guardrail 和 Online Evaluation 的区别：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Guardrail: 阻断路径，失败就让应用处理异常</span></span>
+<span class="line"><span>Online Eval: 监控路径，评估结果写成分数用于分析和趋势</span></span></code></pre>
+<h2 id="根节点命题">根节点命题</h2>
+<p>Opik 的根节点不是“LLM observability”，而是更具体的一句话：</p>
+<blockquote>
+<p><strong>把每次 LLM / Agent 行为转化为可追踪证据，再把证据沉淀为可复用评测资产，最后用评测资产驱动线上监控、回归门禁、优化和安全防线。</strong></p>
+</blockquote>
+<p>传统软件的生产闭环是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Log / Metric / Trace</span></span>
+<span class="line"><span>-> Alert</span></span>
+<span class="line"><span>-> Debug</span></span>
+<span class="line"><span>-> Fix code</span></span>
+<span class="line"><span>-> Test</span></span>
+<span class="line"><span>-> Deploy</span></span></code></pre>
+<p>LLM / Agent 应用的问题是：很多失败不会表现成异常。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>HTTP 200，但答案幻觉</span></span>
+<span class="line"><span>工具调用成功，但选错工具</span></span>
+<span class="line"><span>检索成功，但引用错上下文</span></span>
+<span class="line"><span>prompt 没报错，但业务约束丢失</span></span>
+<span class="line"><span>Agent 完成任务，但路径不可审计</span></span></code></pre>
+<p>所以 Opik 把闭环扩展成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trace behavior</span></span>
+<span class="line"><span>-> Score quality</span></span>
+<span class="line"><span>-> Promote failures to datasets / test suites</span></span>
+<span class="line"><span>-> Run experiments on prompt / model / tool / retriever changes</span></span>
+<span class="line"><span>-> Compare versions</span></span>
+<span class="line"><span>-> Monitor production with online rules</span></span>
+<span class="line"><span>-> Optimize prompts / agents</span></span>
+<span class="line"><span>-> Guard risky inputs and outputs</span></span></code></pre>
+<p>这就是为什么 Opik 同时做 tracing、evaluation、prompt playground、datasets、experiments、online evaluation、optimizer 和 guardrails。它们不是功能堆叠，而是同一条质量反馈链上的不同节点。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解 Opik，可以用 8 个维度建立最小表示空间：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>问题</th><th>Opik 的选择</th></tr></thead><tbody><tr><td>行为采集</td><td>LLM / Agent 到底做了什么？</td><td>Trace / Span / Thread，支持 nested function calls、tool calls、agent graphs、多模态 trace</td></tr><tr><td>质量信号</td><td>这次行为好不好？</td><td>Feedback scores、human annotation、heuristic metrics、LLM-as-judge metrics</td></tr><tr><td>评测资产</td><td>坏例子如何防复发？</td><td>Production traces 可沉淀成 datasets / test suites</td></tr><tr><td>版本比较</td><td>改 prompt / model / tool 后是否更好？</td><td>Experiments、baseline 对比、dashboard / leaderboard</td></tr><tr><td>线上监控</td><td>生产流量太多如何持续评估？</td><td>Online Evaluation Rules、sampling、thread cooldown、dashboard、alerts</td></tr><tr><td>优化闭环</td><td>如何从“发现差”走到“变好”？</td><td>Agent Optimizer、Prompt Playground、Optimization Runs</td></tr><tr><td>安全防线</td><td>如何拦截高风险输入输出？</td><td>Guardrails：PII、Topic、Custom guardrails</td></tr><tr><td>部署与规模</td><td>企业能不能自己部署、横向扩展？</td><td>Docker Compose、Kubernetes / Helm、ClickHouse + MySQL + Redis + MinIO</td></tr></tbody></table>
+<h2 id="架构分析">架构分析</h2>
+<h3 id="逻辑架构">逻辑架构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Application / Agent / RAG</span></span>
+<span class="line"><span>  │</span></span>
+<span class="line"><span>  ├─ SDK / Integration / OpenTelemetry</span></span>
+<span class="line"><span>  │     └─ capture trace, span, thread, token, cost, metadata</span></span>
+<span class="line"><span>  │</span></span>
+<span class="line"><span>  ▼</span></span>
+<span class="line"><span>Opik API / Backend</span></span>
+<span class="line"><span>  │</span></span>
+<span class="line"><span>  ├─ ClickHouse: traces, spans, experiment items, feedback scores</span></span>
+<span class="line"><span>  ├─ MySQL: workspaces, projects, datasets, prompts, rules, metadata</span></span>
+<span class="line"><span>  ├─ Redis: cache, locks, streams, online scoring, job queue</span></span>
+<span class="line"><span>  └─ MinIO/S3: attachments, artifacts, file uploads</span></span>
+<span class="line"><span>  │</span></span>
+<span class="line"><span>  ▼</span></span>
+<span class="line"><span>UI / Dashboard / Playground / Prompt Library</span></span>
+<span class="line"><span>  │</span></span>
+<span class="line"><span>  ├─ human feedback</span></span>
+<span class="line"><span>  ├─ datasets / test suites</span></span>
+<span class="line"><span>  ├─ experiments</span></span>
+<span class="line"><span>  ├─ online evaluation rules</span></span>
+<span class="line"><span>  ├─ optimizer runs</span></span>
+<span class="line"><span>  └─ guardrails results</span></span></code></pre>
+<h3 id="技术栈">技术栈</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>技术选型</th><th>设计含义</th></tr></thead><tbody><tr><td>主后端</td><td>Java 25 + Dropwizard</td><td>负责 REST API、认证授权、核心业务逻辑、数据库迁移</td></tr><tr><td>Python 后端</td><td>Flask + Gunicorn</td><td>执行自定义 evaluator、sandboxed code execution、optimization workflows</td></tr><tr><td>前端</td><td>TypeScript + React + Vite + Nginx</td><td>单页应用和 API reverse proxy</td></tr><tr><td>SDK</td><td>Python / TypeScript；Ruby via OpenTelemetry</td><td>负责异步批量发送 telemetry</td></tr><tr><td>OLAP</td><td>ClickHouse</td><td>高吞吐 traces/spans/feedback/experiment 查询</td></tr><tr><td>OLTP</td><td>MySQL</td><td>workspace、project、prompt、dataset 等事务状态</td></tr><tr><td>Async / Cache</td><td>Redis</td><td>cache、rate limit、distributed locks、streams、RQ jobs</td></tr><tr><td>Object Store</td><td>MinIO / S3</td><td>附件、截图、CSV、experiment artifacts、自定义代码</td></tr></tbody></table>
+<h3 id="为什么这么重">为什么这么重？</h3>
+<p>如果只做本地 trace viewer，SQLite + 单进程就够了。Opik 之所以重，是因为它要支撑三类负载：</p>
+<ol>
+<li><strong>写入量大</strong>：trace/span 是高频事件，生产环境可能每天数百万甚至千万级。</li>
+<li><strong>查询复杂</strong>：按项目、时间、score、tag、model、cost、thread、span tree 做筛选和聚合。</li>
+<li><strong>后台任务多</strong>：online judge、experiment aggregation、optimizer、custom evaluator、guardrails 都是异步任务。</li>
+</ol>
+<p>所以它的架构更像“AI 质量数据平台”，而不是“SDK 附带的调试 UI”。</p>
+<h3 id="规模参考">规模参考</h3>
+<p>官方 self-host scaling 文档给了一个真实高流量部署参考：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>参考值</th></tr></thead><tbody><tr><td>日活用户</td><td>约 600</td></tr><tr><td>每日 trace 写入</td><td>4-6 million</td></tr><tr><td>每周数据写入</td><td>约 100 GB</td></tr><tr><td>总 trace</td><td>40 million，约 400 GB</td></tr><tr><td>总 span</td><td>250 million，约 3.1 TB</td></tr><tr><td>总磁盘</td><td>约 5 TB</td></tr><tr><td>Backend</td><td>10 pods，每个 3 CPU / 5 GB</td></tr><tr><td>Python Backend</td><td>12 pods，每个 1.5 CPU / 2 GB</td></tr><tr><td>ClickHouse</td><td>2 replicas / 1 shard，每副本 30 CPU / 230 GB / 15 TB SSD</td></tr></tbody></table>
+<p>这组数据的学习价值是：<strong>LLM observability 到生产级以后，成本中心不是 UI，而是 trace 数据量、judge 调用量和 ClickHouse 查询/存储。</strong></p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1trace-是入口不是终点">推论 1：Trace 是入口，不是终点</h3>
+<p>Trace 只能回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>发生了什么？</span></span>
+<span class="line"><span>每一步输入输出是什么？</span></span>
+<span class="line"><span>在哪里慢、哪里错、哪里贵？</span></span></code></pre>
+<p>但 LLM 应用更关键的问题是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这次输出是否可信？</span></span>
+<span class="line"><span>它和业务标准是否一致？</span></span>
+<span class="line"><span>这个错误以后会不会复发？</span></span>
+<span class="line"><span>新的 prompt 是否比旧 prompt 更好？</span></span>
+<span class="line"><span>线上质量趋势是否退化？</span></span></code></pre>
+<p>所以 Opik 必须把 trace 接到 feedback score、dataset、experiment、online evaluation。否则 trace 只是“案发现场录像”，不是质量工程系统。</p>
+<h3 id="推论-2生产失败是最好的评测集来源">推论 2：生产失败是最好的评测集来源</h3>
+<p>Opik evaluation overview 里最值得重视的一点是：test suite 应从真实失败逐步长出来。</p>
+<p>这和传统测试不同。传统系统里很多边界条件可以提前枚举；LLM / Agent 的失败模式往往要在线上才暴露：</p>
+<ul>
+<li>用户问法很奇怪</li>
+<li>检索上下文刚好误导</li>
+<li>多轮对话把模型带偏</li>
+<li>工具返回了边界数据</li>
+<li>prompt 在某类语境下被误读</li>
+</ul>
+<p>因此最正确的动作不是“先设计一个完美 eval set”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>每发现一个 bad trace</span></span>
+<span class="line"><span>就把它变成一个 test item / dataset item</span></span>
+<span class="line"><span>并写清楚 assertion 或 metric</span></span></code></pre>
+<p>这会让评测集越来越贴近真实业务，而不是停留在实验室样例。</p>
+<h3 id="推论-3线上评估把抽样复盘变成持续哨兵">推论 3：线上评估把“抽样复盘”变成“持续哨兵”</h3>
+<p>手工 review trace 的上限很低。Opik 的 Online Evaluation Rules 把 LLM-as-judge 放到生产流量上，允许按采样率、变量映射、score definition 执行 judge。</p>
+<p>这会带来两个工程变化：</p>
+<ol>
+<li><strong>线上质量变成时间序列</strong>：hallucination、answer relevance、moderation、custom score 不再是离线报告，而是 dashboard 上的趋势。</li>
+<li><strong>thread 也能被评分</strong>：多轮对话可以等 cooldown 后整体评估 coherence、user frustration、custom conversation quality。</li>
+</ol>
+<p>但也要看到代价：每个在线 judge 都是另一次模型调用，意味着成本、延迟、隐私和 judge 偏差都要进入架构设计。</p>
+<h3 id="推论-4agent-评测必须从最终答案下沉到步骤">推论 4：Agent 评测必须从最终答案下沉到步骤</h3>
+<p>Agent 的失败往往不是最终答案突然坏掉，而是中间步骤早已偏了：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>步骤</th><th>可能失败</th></tr></thead><tbody><tr><td>Tool selection</td><td>选错工具</td></tr><tr><td>Tool arguments</td><td>参数错、缺字段、权限不对</td></tr><tr><td>Memory retrieval</td><td>找到无关记忆或过期记忆</td></tr><tr><td>Plan</td><td>计划不可执行或漏关键步骤</td></tr><tr><td>Intermediate messages</td><td>自我解释貌似合理但事实不对</td></tr><tr><td>Trajectory</td><td>ReAct 路径绕远、重复、偏题</td></tr></tbody></table>
+<p>Opik 的 agent evaluation 文档强调 step-level evaluation，这一点非常关键。只看最终答案，就像只看 PR 是否能编译，不看测试、diff、日志和依赖变更。</p>
+<h3 id="推论-5optimizer-的本质是用-metric-驱动搜索不是自动变聪明">推论 5：Optimizer 的本质是“用 metric 驱动搜索”，不是自动变聪明</h3>
+<p>Opik Agent Optimizer 支持 MetaPrompt、HRPO、Evolutionary、GEPA 等策略，但它们的共同前提是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>你有 dataset</span></span>
+<span class="line"><span>你有 metric</span></span>
+<span class="line"><span>你能区分 train / validation</span></span>
+<span class="line"><span>你能承受优化试验的成本</span></span>
+<span class="line"><span>你能检查候选 prompt 是否过拟合或引入新风险</span></span></code></pre>
+<p>所以 Optimizer 的正确位置不是线上请求链路，而是研发/评测链路：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>收集失败样本</span></span>
+<span class="line"><span>-> 定义 metric</span></span>
+<span class="line"><span>-> 跑 optimizer</span></span>
+<span class="line"><span>-> 保存 candidate</span></span>
+<span class="line"><span>-> 在 held-out set 上验证</span></span>
+<span class="line"><span>-> 人审关键变更</span></span>
+<span class="line"><span>-> 发布 prompt 版本</span></span></code></pre>
+<p>如果没有 held-out dataset，优化器可能只是把 prompt 调成“更会讨好当前 judge”的版本。</p>
+<h3 id="推论-6guardrail-和-eval-是两种不同防线">推论 6：Guardrail 和 Eval 是两种不同防线</h3>
+<p>Guardrail 是阻断机制：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>风险高 -> 抛异常 / 阻止继续</span></span></code></pre>
+<p>Online Eval 是观测机制：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>风险或质量信号 -> 写成 score -> 监控趋势 / 回溯分析</span></span></code></pre>
+<p>这两个不应该互相替代：</p>
+<ul>
+<li>PII、明显越界、强业务禁区，适合 guardrail。</li>
+<li>幻觉率、回答相关性、对话挫败感、工具选择质量，更适合 eval score。</li>
+<li>高风险但不确定的场景，可能先 eval + human annotation，再逐步固化成 guardrail。</li>
+</ul>
+<h3 id="推论-7self-host-是企业吸引力也是运维成本">推论 7：Self-host 是企业吸引力，也是运维成本</h3>
+<p>Opik 的开源和 self-host 能力很适合企业级 LLM 平台，因为 trace 里经常包含用户输入、业务上下文、工具参数、RAG 文档片段、附件甚至截图。</p>
+<p>但 self-host 并不等于“轻松部署”。它要求团队理解：</p>
+<ul>
+<li>ClickHouse 容量、TTL、async inserts、query limits</li>
+<li>MySQL / Redis / MinIO 的备份与恢复</li>
+<li>online scoring 带来的模型调用成本</li>
+<li>API key、workspace、RBAC 和敏感数据过滤</li>
+<li>evaluator / optimizer 的 sandbox 边界</li>
+<li>Open issue 中暴露的迁移、定价、provider、查询性能风险</li>
+</ul>
+<p>所以更准确的判断是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>个人或小团队：优先 Cloud / local trial</span></span>
+<span class="line"><span>企业平台：self-host 值得评估，但要按数据平台投入运维能力</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原场景</th><th>迁移场景</th><th>如何应用</th></tr></thead><tbody><tr><td>Opik Trace / Span / Thread</td><td>内部 Coding Agent</td><td>把每次任务拆成计划、读文件、改代码、跑测试、提交等 spans，之后按失败路径做回归</td></tr><tr><td>Production trace -> test suite</td><td>客服/审核/知识库 Agent</td><td>每次答错或漏判都变成 test item，持续积累真实失败集</td></tr><tr><td>Online Evaluation Rules</td><td>内容生成与审核平台</td><td>对线上样本持续打 hallucination、policy compliance、brand safety 分数</td></tr><tr><td>Agent Optimizer</td><td>企业 Prompt Library</td><td>用 held-out dataset 驱动 prompt 版本迭代，而不是靠 PM/运营手感改词</td></tr><tr><td>Guardrails</td><td>SaaS 内嵌 AI 助手</td><td>对 PII、越权话题、竞品泄露、合规风险做阻断或降级</td></tr><tr><td>ClickHouse-backed trace analytics</td><td>AI Native 研发平台</td><td>把 AI 任务行为当作组织级工程数据，做质量、成本、速度、回归趋势分析</td></tr></tbody></table>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>与根节点的关系</th></tr></thead><tbody><tr><td>Trace</td><td>一次完整 LLM / Agent 交互的执行记录</td><td>质量闭环的原始证据</td></tr><tr><td>Span</td><td>Trace 中的一个具体步骤</td><td>让问题定位下沉到工具、检索、模型调用、后处理</td></tr><tr><td>Thread</td><td>多轮对话或长工作流中的相关 traces</td><td>支撑 conversation-level / workflow-level 评估</td></tr><tr><td>Feedback Score</td><td>人工或自动打出的质量分数</td><td>把“好不好”变成可查询字段</td></tr><tr><td>Test Suite</td><td>自然语言 assertion + LLM judge 的 pass/fail 测试</td><td>适合防止具体行为回归</td></tr><tr><td>Dataset</td><td>输入样本、期望输出和元数据集合</td><td>离线评测、实验和优化的基础</td></tr><tr><td>Experiment</td><td>对同一 dataset 跑 task + metrics 后形成的结果记录</td><td>支撑版本对比和发布门禁</td></tr><tr><td>Online Evaluation Rule</td><td>对生产 traces / threads 自动执行 judge 或 metric 的规则</td><td>把质量监控从人工抽样变成持续机制</td></tr><tr><td>Prompt Library</td><td>版本化管理 prompt 和 agent configuration</td><td>让 prompt 成为一等工程资产</td></tr><tr><td>Agent Optimizer</td><td>基于 dataset / metric 搜索更优 prompt 或 agent configuration 的 SDK</td><td>从观测走向改进</td></tr><tr><td>Guardrail</td><td>输入/输出风险检测和阻断机制</td><td>从事后评分走向事前防线</td></tr><tr><td>OpenTelemetry</td><td>中立 telemetry 标准和采集方式</td><td>降低跨语言/框架接入成本</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="1-为什么只做-tracing-不够">1. 为什么只做 tracing 不够？</h3>
+<p>因为 tracing 只能证明“这个答案是怎么来的”，不能证明“这个答案是对的”。</p>
+<p>LLM 应用里最常见的失败是语义失败，而不是系统失败。一个 trace 可以完整显示模型调用、检索结果和工具参数，但如果没有 score / metric / assertion，你仍然不知道输出是否满足业务标准。</p>
+<p>所以 trace 必须接到 eval：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>trace = evidence</span></span>
+<span class="line"><span>score = judgment</span></span>
+<span class="line"><span>dataset = memory</span></span>
+<span class="line"><span>experiment = proof of improvement</span></span></code></pre>
+<h3 id="2-为什么生产失败应该进入-dataset">2. 为什么生产失败应该进入 dataset？</h3>
+<p>因为真实失败天然包含模型没有学会、prompt 没覆盖、检索没处理好的边界条件。</p>
+<p>如果 bad case 只停留在 Slack、issue、飞书群或某个人脑子里，它就不会防止下一次回归。进入 dataset 后，它才变成系统资产：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一次事故</span></span>
+<span class="line"><span>-> 一个测试样本</span></span>
+<span class="line"><span>-> 一条长期防线</span></span></code></pre>
+<h3 id="3-为什么-llm-as-judge-既关键又危险">3. 为什么 LLM-as-judge 既关键又危险？</h3>
+<p>它关键，是因为很多 LLM 输出无法用 exact match 判断。幻觉、相关性、连贯性、用户挫败感、工具路径合理性，都需要语义判断。</p>
+<p>它危险，是因为 judge 本身也是模型：</p>
+<ul>
+<li>会偏</li>
+<li>会贵</li>
+<li>会被 prompt 影响</li>
+<li>可能与真实用户标准不一致</li>
+<li>可能被优化器过拟合</li>
+</ul>
+<p>所以 judge 不应该被当成真理，而应被当成可版本化、可审计、可抽样复核的评审器。</p>
+<h3 id="4-opik-和-promptfoo-的区别是什么">4. Opik 和 Promptfoo 的区别是什么？</h3>
+<p>Promptfoo 更像轻量、文件驱动、CLI 友好的 prompt / model eval 与 red teaming 工具，适合本地和 CI 中快速做测试矩阵。</p>
+<p>Opik 更像生产平台：</p>
+<ul>
+<li>持续收集线上 traces</li>
+<li>管理 datasets / experiments / dashboards</li>
+<li>做 online evaluation</li>
+<li>处理高吞吐 traces/spans</li>
+<li>支持 self-host / Kubernetes</li>
+<li>接 optimizer / guardrails</li>
+</ul>
+<p>两者不是严格替代关系。一个团队可以用 Promptfoo 做本地红队和小型矩阵，用 Opik 做生产可观测和评测资产沉淀。</p>
+<h3 id="5-opik-和-dspy-的关系是什么">5. Opik 和 DSPy 的关系是什么？</h3>
+<p>DSPy 的核心是把 LM 程序变成可优化对象：Signature、Module、Metric、Optimizer。</p>
+<p>Opik 的核心是把 LLM / Agent 行为变成可观测、可评测、可实验、可线上监控的质量数据。</p>
+<p>两者可以互补：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>DSPy 定义和优化 LM Program</span></span>
+<span class="line"><span>Opik 记录运行过程、评测结果和线上反馈</span></span>
+<span class="line"><span>生产 bad traces 又反哺 DSPy / Optimizer 的 dataset</span></span></code></pre>
+<h3 id="6-为什么-clickhouse-是-opik-架构里的关键">6. 为什么 ClickHouse 是 Opik 架构里的关键？</h3>
+<p>Trace/span 是典型的高写入、低更新、强聚合分析数据。你会频繁问：</p>
+<ul>
+<li>过去 24 小时哪个模型成本最高？</li>
+<li>哪个 prompt version hallucination score 变差？</li>
+<li>哪类 thread user frustration 上升？</li>
+<li>某个 release 后 latency / token / error / score 是否变化？</li>
+<li>某类 tag 下的 tool failure 是否集中？</li>
+</ul>
+<p>这些查询更像 OLAP，而不是传统事务查询。ClickHouse 适合这类数据；MySQL 则适合 workspace、prompt、dataset metadata 这种事务对象。</p>
+<h3 id="7-为什么-guardrail-不能替代-online-evaluation">7. 为什么 Guardrail 不能替代 Online Evaluation？</h3>
+<p>Guardrail 是高置信阻断。它适合“错了就不能放行”的规则。</p>
+<p>Online Evaluation 是质量观测。它适合“我需要知道趋势和风险，但不一定当场阻断”的指标。</p>
+<p>如果把所有东西都做成 guardrail，系统会过度保守、延迟高、误杀多。如果所有东西都只做 eval，严重风险又可能已经放出去了。</p>
+<p>成熟系统通常是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>high-confidence / high-risk -> guardrail</span></span>
+<span class="line"><span>low-confidence / trend-quality -> online evaluation</span></span>
+<span class="line"><span>uncertain / domain-heavy -> annotation queue + human review</span></span></code></pre>
+<h3 id="8-什么时候不应该上-opik">8. 什么时候不应该上 Opik？</h3>
+<p>如果你的项目还没有以下任何东西，先不用急：</p>
+<ul>
+<li>稳定用户场景</li>
+<li>可复现失败样本</li>
+<li>至少一两个核心 metric</li>
+<li>prompt/model/tool 版本变更需求</li>
+<li>生产 trace 审计需求</li>
+<li>安全或合规压力</li>
+</ul>
+<p>这时先用简单日志、Promptfoo、手工 dataset、少量 eval 可能更划算。Opik 的价值会在系统开始复杂、线上失败变多、评测资产需要长期沉淀时放大。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>Opik 的护城河不是 trace UI，而是 failure-to-eval 的闭环。</strong> Trace UI 容易被复制，真实生产失败集和评测流程不容易复制。</li>
+<li><strong>最值钱的数据不是所有 trace，而是被评分、被标注、被转成 test item 的 trace。</strong> 原始 trace 没有 judgment，只是材料。</li>
+<li><strong>Online evaluation 会创造新的成本中心。</strong> 线上 judge 是模型调用，不是免费 dashboard 计算。</li>
+<li><strong>Optimizer 会放大你的 metric。</strong> metric 好，它帮你提效；metric 差，它帮你更快过拟合。</li>
+<li><strong>开源 self-host 不是轻量，反而更像数据平台。</strong> ClickHouse、Redis Streams、MinIO、MySQL、K8s、Helm 这些组件决定了 Opik 面向的是生产级 LLMOps。</li>
+<li><strong>Guardrail 不是越多越好。</strong> 防线过硬可能误杀业务，过软又挡不住风险；真正关键是按风险置信度分层。</li>
+<li><strong>Agent 评测的核心不是最终回答，而是轨迹。</strong> Tool selection、memory retrieval、plan、trajectory 才是很多 agent bug 的源头。</li>
+</ol>
+<h2 id="项目成熟度与风险">项目成熟度与风险</h2>
+<h3 id="亮点">亮点</h3>
+<ul>
+<li>Apache-2.0，开源友好。</li>
+<li>release 和 PR 活跃，最近迭代集中在 online scoring、attachment、多模态 scoring、SDK 性能和 UI 细节。</li>
+<li>integrations 覆盖面极广，减少框架迁移成本。</li>
+<li>文档明确给出了 self-host architecture 和 scaling 参考，不回避生产部署复杂度。</li>
+<li>同时覆盖 dev eval、prod monitoring、optimizer、guardrails，闭环完整。</li>
+</ul>
+<h3 id="风险">风险</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>风险</th><th>说明</th><th>应对</th></tr></thead><tbody><tr><td>基础设施重</td><td>ClickHouse/MySQL/Redis/MinIO/Java/Python backend 都要维护</td><td>小团队先用 Cloud 或单机试点；企业 self-host 要当数据平台运维</td></tr><tr><td>Judge 成本</td><td>Online evaluation 会持续消耗模型调用</td><td>先采样、再分层；关键指标 100%，弱指标抽样</td></tr><tr><td>Judge 偏差</td><td>LLM-as-judge 不是绝对真理</td><td>保留 human annotation、golden set、定期抽检</td></tr><tr><td>Guardrails 范围</td><td>当前 self-host 可用；Topic/PII 有语言和长度限制</td><td>不把它当完整安全方案，先用于明确场景</td></tr><tr><td>部署/迁移问题</td><td>开源 issue 里有 ClickHouse migration、查询性能、provider routing、cost 统计等问题</td><td>生产前做版本 pin、备份、压测、升级演练</td></tr><tr><td>敏感数据</td><td>Trace 可能含 PII、业务文档、工具参数、附件</td><td>数据过滤、脱敏、RBAC、self-host、保留策略必须前置</td></tr></tbody></table>
+<h2 id="与其他工具的对照">与其他工具的对照</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>工具</th><th>更像什么</th><th>Opik 的相对位置</th></tr></thead><tbody><tr><td>Langfuse</td><td>开源 LLM observability + prompt/eval 平台</td><td>Opik 类似，但更强调 optimizer / guardrails / Comet 生态</td></tr><tr><td>Braintrust</td><td>Eval-first AI engineering workflow</td><td>Opik 与其在 dataset/experiment/online eval 上相似，Opik self-host 架构和集成生态很突出</td></tr><tr><td>Phoenix</td><td>开源 AI observability / evaluation / OTLP trace</td><td>Phoenix 更偏开放 telemetry / eval 工作台，Opik 更像完整 LLMOps 产品</td></tr><tr><td>LangSmith</td><td>LangChain 生态深绑定的 tracing/eval 平台</td><td>如果团队深用 LangChain/LangGraph，LangSmith 原生体验强；Opik 更框架中立</td></tr><tr><td>Promptfoo</td><td>CLI eval / red teaming / prompt test matrix</td><td>Promptfoo 更轻、更 CI 友好；Opik 更适合长期生产 traces 和评测资产沉淀</td></tr><tr><td>Datadog LLM Observability</td><td>传统 APM 平台扩展 GenAI 语义</td><td>Datadog 强在统一基础设施观测；Opik 强在 LLM eval / experiment / optimizer 闭环</td></tr></tbody></table>
+<h2 id="行动清单">行动清单</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 先用 Cloud 或本地 <code>./opik.sh</code> 跑通一次最小 trace，不要一开始就上 K8s。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 给一个真实 RAG / Agent 函数加 <code>@opik.track</code>，确认 trace/span/thread 的粒度是否合理。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 选择 3 个核心质量指标：例如 hallucination、answer relevance、tool correctness。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 从已有线上失败、人工反馈或测试样例里整理 20-50 条 dataset items。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用同一 dataset 对比两个 prompt / model / retriever 版本，观察 Experiment 差异。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把一个真实 bad trace 转成 test suite assertion，验证它能防止回归。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 配一条低采样率 Online Evaluation Rule，先观察成本和 score 稳定性。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 如果要用 Optimizer，先拆出 train / validation，不要只在一个小集合上看分数。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 如果要 self-host，先评估 ClickHouse 存储增长、备份、TTL、query limits 和 API key/RBAC。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把 Opik 接到现有 CI/CD 或发布流程里，形成“评测不过不发布”的最小门禁。</li>
+</ul>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>为什么相关</th></tr></thead><tbody><tr><td><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a></td><td>深化</td><td>Opik 是这套趋势的具体开源实现之一</td></tr><tr><td><a href="/blog/dspy-programming-not-prompting-lm-programs">DSPy：把 Prompt 工程升级为可编译、可优化的语言模型程序</a></td><td>互补</td><td>DSPy 负责定义/优化 LM program，Opik 负责观察、评测和沉淀反馈</td></tr><tr><td><a href="/blog/anthropic-agent-evals">Anthropic Agent Evals：从 Demo 到生产级 Agent 的评测体系</a></td><td>对照</td><td>Anthropic 讲 Agent 评测原则，Opik 提供工程化平台</td></tr><tr><td><a href="/blog/agent-harness-memory-design-survey">Agent Harness Memory 横向比较：Claude Code、Codex 与 OpenClaw 的记忆工程</a></td><td>应用</td><td>Agent memory 的变化需要 trace/eval 来证明是否变好</td></tr><tr><td><a href="/blog/agent-harness-context-compaction-survey">Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文</a></td><td>应用</td><td>context 压缩会影响输出质量，Opik 可作为回归观测层</td></tr><tr><td><a href="/blog/promptfoo-llm-evals-red-teaming">Promptfoo：LLM Evals 与 Red Teaming 的工程化入口</a></td><td>对照</td><td>Promptfoo 偏轻量测试矩阵，Opik 偏生产级质量数据平台</td></tr><tr><td><a href="/blog/enterprise-knowledge-base-agentic-rag-graphrag">企业级知识库：从审核知识沉淀到 Agentic RAG / GraphRAG 架构</a></td><td>应用</td><td>企业知识库 Agent 上线后需要 RAG 指标、trace 和 online eval</td></tr><tr><td>（内部案例已省略）</td><td>类比</td><td>AI Native 研发强调验证闭环，Opik 是 LLM/Agent 运行时层面的验证闭环</td></tr></tbody></table>
+<h2 id="可复用表述">可复用表述</h2>
+<p>这些不是逐字引用，而是把官方文档和项目设计压缩成便于复述的学习表达：</p>
+<ol>
+<li>Trace 负责解释“发生了什么”，Eval 负责判断“这件事好不好”。</li>
+<li>生产失败如果不进入 dataset，就只是一次事故；进入 dataset 后才变成长期资产。</li>
+<li>LLM-as-judge 是评审器，不是真理机。</li>
+<li>Online evaluation 的本质是把线上质量变成时间序列。</li>
+<li>Agent 评测不能只看最终答案，必须看工具选择、记忆检索、计划和轨迹。</li>
+<li>Optimizer 不是自动变聪明，而是按 metric 搜索更优候选。</li>
+<li>Guardrail 是阻断，Eval 是观测，Annotation 是校准。</li>
+<li>Opik 的开源价值在于数据可控，但生产 self-host 需要数据平台级运维能力。</li>
+<li>Prompt 一旦进入生产，就应该像代码一样被版本化、评测、对比和回滚。</li>
+<li>真正的 LLMOps 不是“多一块 dashboard”，而是“每次质量退化都能被发现、复现、修复和防复发”。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/comet-ml/opik">comet-ml/opik GitHub</a></li>
+<li><a href="https://www.comet.com/docs/opik/">Opik 官方文档</a></li>
+<li><a href="https://www.comet.com/docs/opik/quickstart/">Opik Quickstart</a></li>
+<li><a href="https://www.comet.com/docs/opik/tracing/concepts/">Tracing Core Concepts</a></li>
+<li><a href="https://www.comet.com/docs/opik/evaluation/overview/">Evaluation Overview</a></li>
+<li><a href="https://www.comet.com/docs/opik/evaluation/concepts/">Evaluation Concepts</a></li>
+<li><a href="https://www.comet.com/docs/opik/production/online-evaluation/rules/">Online Evaluation Rules</a></li>
+<li><a href="https://www.comet.com/docs/opik/self-host/architecture/">Self-host Platform Architecture</a></li>
+<li><a href="https://www.comet.com/docs/opik/self-host/scaling/">Scaling Opik</a></li>
+<li><a href="https://www.comet.com/docs/opik/development/optimization-runs/quickstart/">Opik Agent Optimizer Quickstart</a></li>
+<li><a href="https://www.comet.com/docs/opik/production/gateway-guardrails/guardrails/">Opik Guardrails</a></li>
+<li><a href="https://github.com/comet-ml/opik/releases/tag/2.1.5">Release 2.1.5</a></li>
+</ul>
+<h2 id="reflexion-自检">Reflexion 自检</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>✅</td><td>从功能列表收敛到 LLM quality loop</td></tr><tr><td>关键数据</td><td>✅</td><td>补充 stars/release/license、架构组件、scale 参考、release 信号</td></tr><tr><td>架构/流程</td><td>✅</td><td>给出逻辑架构、技术栈、数据层和质量闭环</td></tr><tr><td>精彩洞见</td><td>✅</td><td>强调 failure-to-eval、online eval 成本、optimizer metric 风险</td></tr><tr><td>可上手</td><td>✅</td><td>覆盖 self-host、SDK、trace、metric、optimizer、guardrail</td></tr><tr><td>知识网络</td><td>✅</td><td>已关联 LLM Observability、DSPy、Promptfoo、Agent eval 等历史笔记</td></tr></tbody></table>
+<h2 id="个人思考">个人思考</h2>
+<p>留给后续实践补充：可以找一个真实 RAG / Agent 项目接入 Opik，观察从 bad trace 到 dataset / experiment / online rule 的完整闭环是否顺手，以及 judge 成本和 trace 数据量在真实团队里是否可控。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-27 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/feifei-li-spatial-intelligence-world-models" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>李飞飞空间智能：从语言模型到可交互世界模型的 AI 下一前沿</div> </a> <a href="/blog/fable5-model-revenue-token-bifurcation" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Fable 5 争议：高价值任务、模型收入分化与 Tokenmaxxing 下半场</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方事实校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方事实校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-启动服务端" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 启动服务端</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-接入-python-sdk" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 接入 Python SDK</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-理解-trace--span--thread" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 理解 Trace / Span / Thread</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-加入-llm-as-judge-metric" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 加入 LLM-as-judge Metric</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-用-dataset--experiment-做回归" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 用 Dataset / Experiment 做回归</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-线上评估规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 线上评估规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-agent-optimizer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. Agent Optimizer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-guardrails" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. Guardrails</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#逻辑架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>逻辑架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术栈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这么重" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这么重？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#规模参考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>规模参考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1trace-是入口不是终点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Trace 是入口，不是终点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2生产失败是最好的评测集来源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：生产失败是最好的评测集来源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3线上评估把抽样复盘变成持续哨兵" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：线上评估把“抽样复盘”变成“持续哨兵”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4agent-评测必须从最终答案下沉到步骤" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Agent 评测必须从最终答案下沉到步骤</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5optimizer-的本质是用-metric-驱动搜索不是自动变聪明" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Optimizer 的本质是“用 metric 驱动搜索”，不是自动变聪明</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6guardrail-和-eval-是两种不同防线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Guardrail 和 Eval 是两种不同防线</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7self-host-是企业吸引力也是运维成本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Self-host 是企业吸引力，也是运维成本</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么只做-tracing-不够" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么只做 tracing 不够？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-为什么生产失败应该进入-dataset" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 为什么生产失败应该进入 dataset？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-为什么-llm-as-judge-既关键又危险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 为什么 LLM-as-judge 既关键又危险？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-opik-和-promptfoo-的区别是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Opik 和 Promptfoo 的区别是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-opik-和-dspy-的关系是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Opik 和 DSPy 的关系是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-为什么-clickhouse-是-opik-架构里的关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 为什么 ClickHouse 是 Opik 架构里的关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-为什么-guardrail-不能替代-online-evaluation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 为什么 Guardrail 不能替代 Online Evaluation？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-什么时候不应该上-opik" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 什么时候不应该上 Opik？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目成熟度与风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目成熟度与风险</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>亮点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#风险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>风险</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与其他工具的对照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与其他工具的对照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可复用表述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可复用表述</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-自检" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 自检</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **OKF 的本质，是把 Agent 所需的组织知识表示为一个可复制的 Markdown bundle，用极少的强制字段固定互通边界，把复杂的知识治理留给生产者、消费者和版本控制系统。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/open-knowledge-format-okf-agent-knowledge-interchange/"><!-- Open Graph --><meta property="og:title" content="Open Knowledge Format：把 Agent 知识库从私有 Wiki 变成可交换 Markdown Bundle - Peng Yu（于鹏）"><meta property="og:description" content="> **OKF 的本质，是把 Agent 所需的组织知识表示为一个可复制的 Markdown bundle，用极少的强制字段固定互通边界，把复杂的知识治理留给生产者、消费者和版本控制系统。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/open-knowledge-format-okf-agent-knowledge-interchange/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Open Knowledge Format：把 Agent 知识库从私有 Wiki 变成可交换 Markdown Bundle - Peng Yu（于鹏）"><meta name="twitter:description" content="> **OKF 的本质，是把 Agent 所需的组织知识表示为一个可复制的 Markdown bundle，用极少的强制字段固定互通边界，把复杂的知识治理留给生产者、消费者和版本控制系统。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Open Knowledge Format：把 Agent 知识库从私有 Wiki 变成可交换 Markdown Bundle - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-16</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Open Knowledge Format：把 Agent 知识库从私有 Wiki 变成可交换 Markdown Bundle </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **OKF 的本质，是把 Agent 所需的组织知识表示为一个可复制的 Markdown bundle，用极少的强制字段固定互通边界，把复杂的知识治理留给生产者、消费者和版本控制系统。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OKF </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Open Knowledge Format </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Knowledge </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLM Wiki </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Context Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Knowledge Catalog </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Markdown </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> YAML Frontmatter </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键事实" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键事实</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1okf-把-agent-context-从-prompt-片段升级为可管理资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：OKF 把 Agent Context 从 Prompt 片段升级为可管理资产</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2最小约束不是偷懒而是标准能扩散的前提" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：最小约束不是偷懒，而是标准能扩散的前提</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3path-identity-让知识可迁移也让重构成为治理问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：path identity 让知识可迁移，也让重构成为治理问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4indexmd-是给-agent-的注意力控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：index.md 是给 Agent 的注意力控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5消费者宽容是-llm-时代知识格式的核心设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：消费者宽容是 LLM 时代知识格式的核心设计</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1把内部知识导出为-agent-可读中间表示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：把“内部知识”导出为 Agent 可读中间表示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2把agent-记忆从私有状态迁移到可审计文件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：把“Agent 记忆”从私有状态迁移到可审计文件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3把团队-specrunbookskill-统一到知识-bundle" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：把团队 Spec、Runbook、Skill 统一到知识 bundle</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#knowledge-bundle" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Knowledge Bundle</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#concept" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Concept</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#concept-id" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Concept ID</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#frontmatter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Frontmatter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#body" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Body</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#link" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Link</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#citation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Citation</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么不是直接用数据库或知识图谱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么不是直接用数据库或知识图谱？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-type-是唯一强制字段" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 type 是唯一强制字段？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么用-markdown-链接而不是强类型关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么用 Markdown 链接而不是强类型关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4okf-和-rag-是什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：OKF 和 RAG 是什么关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5okf-会不会变成又一个写得很好但没人维护的-wiki" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：OKF 会不会变成又一个“写得很好但没人维护”的 Wiki？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#覆盖检查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>覆盖检查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/agent-architecture/2026-06-16-open-knowledge-format-okf-agent-knowledge-interchange.assets/mindmap.png" alt="Open Knowledge Format 核心脑图：把智能体知识变成可交换文件包"></p>
+<p>这张图的读法：中心是“知识文件包”，外围是 OKF 的四个关键设计：路径即身份、结构化边界、链接成图谱、宽容消费方。它强调 OKF 的价值不是再造知识平台，而是把智能体上下文知识变成可迁移、可版本化、可被多方读取的交换层。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>原文</td><td><a href="https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing/">Introducing the Open Knowledge Format</a></td></tr><tr><td>规范与代码</td><td><a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">GoogleCloudPlatform/knowledge-catalog/okf</a></td></tr><tr><td>规范文件</td><td><a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md">SPEC.md</a></td></tr><tr><td>发布时间</td><td>2026-06-12</td></tr><tr><td>当前版本</td><td>OKF 0.1 Draft</td></tr><tr><td>核心主题</td><td>用 Markdown 目录、YAML frontmatter、文件路径和 Markdown 链接，为 Agent 知识建立开放交换格式</td></tr><tr><td>最小强制约束</td><td>每个非保留 <code>.md</code> 概念文件必须有可解析 YAML frontmatter，并且 <code>type</code> 非空</td></tr><tr><td>最强洞见</td><td>OKF 不是再造一个知识平台，而是把 Agent 上下文知识降到 Git、文件系统和 Markdown 都能承载的交换层</td></tr><tr><td>我的判断</td><td>OKF 的价值不在“格式多复杂”，而在它把组织知识从私有数据目录和临时 Prompt 里释放出来，变成可版本化、可审计、可迁移、可被多个 Agent 消费的知识资产</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>OKF 的本质，是把 Agent 所需的组织知识表示为一个可复制的 Markdown bundle，用极少的强制字段固定互通边界，把复杂的知识治理留给生产者、消费者和版本控制系统。</strong></p>
+</blockquote>
+<p>可以把它写成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>OKF = Markdown files</span></span>
+<span class="line"><span>    + YAML frontmatter</span></span>
+<span class="line"><span>    + path-as-identity</span></span>
+<span class="line"><span>    + Markdown links as graph edges</span></span>
+<span class="line"><span>    + index.md progressive disclosure</span></span>
+<span class="line"><span>    + permissive consumer contract</span></span></code></pre>
+<p>这篇文章最值得精读的地方，是它没有把问题定义为“再做一个更智能的知识库”，而是定义为：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>当 Agent 需要组织知识时，什么样的最小文件格式可以让知识跨工具、跨平台、跨模型流动？</span></span></code></pre>
+<h2 id="官方校准">官方校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>主题</th><th>官方原文 / 规范要点</th><th>需要注意的边界</th></tr></thead><tbody><tr><td>目标</td><td>OKF 要把开发者已经在用的 LLM wiki / Markdown 知识库模式形式化为可携带、可互操作的格式</td><td>它不是完整知识管理产品，也不是一套 SaaS</td></tr><tr><td>基本形态</td><td>一个 OKF bundle 是 Markdown 文件目录；每个文件是一个 concept；路径就是 concept identity</td><td>文件路径成为身份后，重命名和迁移需要链接治理</td></tr><tr><td>文件结构</td><td>顶部 YAML frontmatter，下面自由 Markdown body</td><td>规范只要求 <code>type</code>，其他字段是推荐而非强制</td></tr><tr><td>推荐字段</td><td><code>title</code>、<code>description</code>、<code>resource</code>、<code>tags</code>、<code>timestamp</code></td><td>消费者不能因为缺少这些字段拒绝文档</td></tr><tr><td>链接</td><td>概念之间用普通 Markdown 链接互引；推荐使用 bundle-root absolute path</td><td>链接语义由周围文字表达，默认不是强类型边</td></tr><tr><td><code>index.md</code></td><td>可以出现在任意目录，用来做渐进式导航和局部目录</td><td>SPEC 里一处说 <code>index.md</code> 不应有 frontmatter，版本声明段又允许根 <code>index.md</code> 放 <code>okf_version</code>，这是 0.1 draft 的一个细小张力</td></tr><tr><td><code>log.md</code></td><td>可选的时间线文件，用 ISO 日期标题记录 bundle 变化</td><td>更像 changelog 约定，不是数据库级审计日志</td></tr><tr><td>引用</td><td>推荐在 <code># Citations</code> 下列编号引用</td><td>引用是 SHOULD，不是 MUST，所以真实性治理还要靠工具链补强</td></tr><tr><td>兼容性</td><td>消费者必须容忍未知 type、未知 key、缺失 optional 字段、断链、缺少 index</td><td>这让 OKF 很适合 LLM 生成和持续演化，但也意味着消费者要做质量评分</td></tr><tr><td>参考实现</td><td>BigQuery enrichment agent、静态 HTML visualizer、三个样例 bundle</td><td>官方明确这些是概念验证，不是唯一实现方式</td></tr></tbody></table>
+<h2 id="关键事实">关键事实</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>事实</th><th>学习价值</th></tr></thead><tbody><tr><td>OKF v0.1 规范非常短，核心规则集中在 bundle、concept、frontmatter、links、index、log、citations 和 conformance</td><td>它故意选择“小规范”，避免变成另一套复杂平台</td></tr><tr><td>非保留 <code>.md</code> 文件即 concept，文件路径去掉 <code>.md</code> 就是 Concept ID</td><td>身份系统直接复用文件系统，而不是引入中央注册表</td></tr><tr><td><code>type</code> 是唯一强制 frontmatter 字段</td><td>最小约束降低生产者接入成本，也把类型体系留给生态演化</td></tr><tr><td><code>index.md</code> 被定义为 progressive disclosure 入口</td><td>这对 Agent 很重要：先看目录和局部摘要，再按需读完整概念</td></tr><tr><td>链接是 Markdown 原生链接，图视图可以把链接当作有向边</td><td>OKF 把文件目录升级成弱知识图谱，但不强制 RDF / property graph 复杂度</td></tr><tr><td>Google Cloud Knowledge Catalog 已支持摄入 OKF</td><td>说明它不是纯粹论文式提案，而是 Google 自己目录产品的输入格式之一</td></tr><tr><td>README 给出的 enrichment agent 先读 BigQuery 元数据，再用 LLM 做网页补充</td><td>这是“机器生成初稿 + LLM 丰富 + 人/工具校验”的典型知识生产链</td></tr><tr><td>静态 visualizer 生成单个自包含 HTML，不需要后端，数据不离开页面</td><td>这说明 OKF 天然适合离线、内网、审计场景</td></tr></tbody></table>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>最小实践不是先部署 Google Cloud，而是手写一个 bundle。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>my-okf/</span></span>
+<span class="line"><span>├── index.md</span></span>
+<span class="line"><span>├── datasets/</span></span>
+<span class="line"><span>│   └── sales_warehouse.md</span></span>
+<span class="line"><span>├── tables/</span></span>
+<span class="line"><span>│   ├── orders.md</span></span>
+<span class="line"><span>│   └── customers.md</span></span>
+<span class="line"><span>└── metrics/</span></span>
+<span class="line"><span>    └── weekly_active_users.md</span></span></code></pre>
+<p>一个最小 concept 文件：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">---</span></span>
+<span class="line"><span style="color:#85E89D">type</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Metric</span></span>
+<span class="line"><span style="color:#85E89D">title</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Weekly Active Users</span></span>
+<span class="line"><span style="color:#85E89D">description</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Count of users active at least once in the last seven days.</span></span>
+<span class="line"><span style="color:#85E89D">tags</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">growth</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">activation</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">timestamp</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2026-06-16T10:00:00Z</span></span>
+<span class="line"><span style="color:#E1E4E8">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Definition</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">Weekly active users count distinct users with at least one qualifying activity event.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Inputs</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">events</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">/tables/events.md</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">users</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">/tables/users.md</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Caveats</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">Exclude internal test accounts and synthetic monitoring traffic.</span></span></code></pre>
+<p>如果想跑官方参考实现，README 给出的方向是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/GoogleCloudPlatform/knowledge-catalog.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> knowledge-catalog/okf</span></span>
+<span class="line"><span style="color:#B392F0">python3.13</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> venv</span><span style="color:#9ECBFF"> .venv</span></span>
+<span class="line"><span style="color:#B392F0">.venv/bin/pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> --index-url</span><span style="color:#9ECBFF"> https://pypi.org/simple/</span><span style="color:#79B8FF"> -e</span><span style="color:#9ECBFF"> .[dev]</span></span></code></pre>
+<p>BigQuery enrichment 需要 GCP / Gemini 相关凭证。命令形态大致是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">.venv/bin/python</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> enrichment_agent</span><span style="color:#9ECBFF"> enrich</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --source</span><span style="color:#9ECBFF"> bq</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --dataset</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">projec</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span><span style="color:#9ECBFF">.</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">datase</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --web-seed-file</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">pat</span><span style="color:#E1E4E8">h</span><span style="color:#F97583">></span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --out</span><span style="color:#9ECBFF"> ./bundles/</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">nam</span><span style="color:#E1E4E8">e</span><span style="color:#F97583">></span></span></code></pre>
+<p>对任意已有 bundle，可以尝试生成静态可视化：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">.venv/bin/python</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> enrichment_agent</span><span style="color:#9ECBFF"> visualize</span><span style="color:#79B8FF"> --bundle</span><span style="color:#9ECBFF"> ./bundles/</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">nam</span><span style="color:#E1E4E8">e</span><span style="color:#F97583">></span></span></code></pre>
+<p>验证官方实现：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">.venv/bin/pytest</span></span></code></pre>
+<h2 id="根节点命题">根节点命题</h2>
+<p>OKF 的根节点命题是：</p>
+<blockquote>
+<p><strong>Agent 知识层最缺的不是又一个知识库产品，而是一个足够简单、可版本化、可链接、可被人和模型共同维护的开放交换格式。</strong></p>
+</blockquote>
+<p>它解决的是一个在 Agent 系统里越来越明显的问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>模型能力提升</span></span>
+<span class="line"><span>  -> 对上下文知识的依赖更强</span></span>
+<span class="line"><span>  -> 企业内部知识散落在数据目录、Wiki、代码注释、Runbook、Slack、资深员工经验里</span></span>
+<span class="line"><span>  -> 每个 Agent 团队重复做连接器、RAG 索引、字段解释、指标定义</span></span>
+<span class="line"><span>  -> 知识被锁在创建它的平台里，无法跨 Agent 和工具复用</span></span></code></pre>
+<p>OKF 给出的答案很克制：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要先统一所有知识系统。</span></span>
+<span class="line"><span>先统一知识在 Agent 面前的最小交换形态。</span></span></code></pre>
+<p>这就是它和传统数据目录、企业 Wiki、向量数据库、RAG 平台的区别。它不试图成为知识的唯一存储层，而是成为这些系统之间的中间表示。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解 OKF，抓住 10 个维度就够了。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>OKF 的选择</th><th>设计含义</th></tr></thead><tbody><tr><td>知识容器</td><td>Knowledge Bundle</td><td>一个目录就是一个可复制的知识包</td></tr><tr><td>知识单元</td><td>Concept</td><td>表、指标、API、Runbook、系统、数据集都可以是概念</td></tr><tr><td>身份</td><td>文件路径</td><td>不引入中央 ID 服务，Git 和链接即可定位</td></tr><tr><td>结构化部分</td><td>YAML frontmatter</td><td>给搜索、过滤、查询、分类留下稳定入口</td></tr><tr><td>非结构化部分</td><td>Markdown body</td><td>保留说明、表格、示例、限制、背景等富文本知识</td></tr><tr><td>最小字段</td><td><code>type</code></td><td>用最低接入成本换生态扩散</td></tr><tr><td>关系</td><td>Markdown link</td><td>关系天然可读、可点击、可被图工具抽取</td></tr><tr><td>导航</td><td><code>index.md</code></td><td>让 Agent 先读目录，再按需读细节</td></tr><tr><td>历史</td><td><code>log.md</code></td><td>用轻量约定沉淀变更时间线</td></tr><tr><td>兼容性</td><td>容忍未知和不完整</td><td>适配 LLM 生成、渐进补全和跨工具消费</td></tr></tbody></table>
+<p>从这个表示空间可以看出，OKF 的设计目标不是“表达所有知识语义”，而是“让不同知识生产者和消费者有一个共同落点”。</p>
+<h2 id="架构图示">架构图示</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">  A["Data catalogs"] --> P["OKF producers"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  B["Internal wiki"] --> P</span></span>
+<span class="line"><span style="color:#E1E4E8">  C["Code comments and specs"] --> P</span></span>
+<span class="line"><span style="color:#E1E4E8">  D["Runbooks and APIs"] --> P</span></span>
+<span class="line"><span style="color:#E1E4E8">  E["Human edits"] --> P</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  P --> F["OKF bundle&#x3C;br/>Markdown + YAML + links"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  F --> G["Git / review / versioning"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> H["Static visualizer"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> I["Search / graph index"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> J["RAG pipeline"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> K["Coding agents"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> L["Data agents"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> M["Governance tools"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  K --> F</span></span>
+<span class="line"><span style="color:#E1E4E8">  L --> F</span></span></code></pre>
+<p>这个图的关键，是 OKF bundle 位于生产系统和 Agent 消费系统之间。它不是数据库，不是模型，不是运行时，而是知识交换和治理的中间层。</p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1okf-把-agent-context-从-prompt-片段升级为可管理资产">推论 1：OKF 把 Agent Context 从 Prompt 片段升级为可管理资产</h3>
+<p>很多团队现在给 Agent 喂知识，有三种常见方式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. 临时 prompt 里粘贴背景</span></span>
+<span class="line"><span>2. RAG 从文档库里检索片段</span></span>
+<span class="line"><span>3. 在代码库里放 AGENTS.md / CLAUDE.md / README</span></span></code></pre>
+<p>这些方式都能工作，但缺一个共同问题：知识边界不稳定。哪些内容是结构化字段，哪些是说明，哪些能被索引，哪些是概念之间的关系，往往由每个团队自己约定。</p>
+<p>OKF 的升级点在于，它把知识变成一个“可交接对象”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一个数据团队可以导出 OKF；</span></span>
+<span class="line"><span>一个 Agent 可以读取 OKF；</span></span>
+<span class="line"><span>另一个 Agent 可以更新 OKF；</span></span>
+<span class="line"><span>一个可视化工具可以浏览 OKF；</span></span>
+<span class="line"><span>一个 Git review 可以审查 OKF diff。</span></span></code></pre>
+<p>这比“写一段更好的 Prompt”更接近工程资产。</p>
+<h3 id="推论-2最小约束不是偷懒而是标准能扩散的前提">推论 2：最小约束不是偷懒，而是标准能扩散的前提</h3>
+<p>OKF 只强制 <code>type</code>，这看起来弱，但恰恰是关键。</p>
+<p>如果它一开始就定义完整类型体系，比如 table、metric、dashboard、pipeline、service、API、runbook 每个都有强 schema，标准会立刻陷入争论：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>哪个行业的指标定义算标准？</span></span>
+<span class="line"><span>数据表和视图要不要分类型？</span></span>
+<span class="line"><span>业务术语和物理表的关系如何建模？</span></span>
+<span class="line"><span>API schema 是否复用 OpenAPI？</span></span></code></pre>
+<p>OKF 的策略是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先让大家都能产出和读取。</span></span>
+<span class="line"><span>再让生态在具体 domain 上叠加更强约束。</span></span></code></pre>
+<p>这和 Markdown、YAML、OpenAPI、dbt docs 的演化逻辑类似：基础格式要小，领域规范可以长在上面。</p>
+<h3 id="推论-3path-identity-让知识可迁移也让重构成为治理问题">推论 3：path identity 让知识可迁移，也让重构成为治理问题</h3>
+<p>文件路径就是概念 ID，优点非常直接：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不用注册中心；</span></span>
+<span class="line"><span>不用数据库 ID；</span></span>
+<span class="line"><span>Git diff 友好；</span></span>
+<span class="line"><span>链接和文件系统天然可读；</span></span>
+<span class="line"><span>bundle 可以被复制、打包、clone。</span></span></code></pre>
+<p>但代价也明确：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>移动文件就是改 ID；</span></span>
+<span class="line"><span>重命名目录可能造成大量断链；</span></span>
+<span class="line"><span>同一个概念跨 bundle 引用还没有完整命名空间机制；</span></span>
+<span class="line"><span>路径命名会变成信息架构设计问题。</span></span></code></pre>
+<p>所以实践 OKF 时，第一件事不是写很多文档，而是设计目录边界：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>按业务域？</span></span>
+<span class="line"><span>按系统？</span></span>
+<span class="line"><span>按数据资产类型？</span></span>
+<span class="line"><span>按团队 ownership？</span></span>
+<span class="line"><span>按访问权限？</span></span></code></pre>
+<p>如果目录边界错了，后面会用大量链接重构来偿还。</p>
+<h3 id="推论-4indexmd-是给-agent-的注意力控制面">推论 4：<code>index.md</code> 是给 Agent 的注意力控制面</h3>
+<p>对人类来说，<code>index.md</code> 是目录。对 Agent 来说，它更像一个 context router。</p>
+<p>Agent 不应该一开始就读完整 bundle，而应该：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先读根 index.md</span></span>
+<span class="line"><span>  -> 判断相关子目录</span></span>
+<span class="line"><span>  -> 读局部 index.md</span></span>
+<span class="line"><span>  -> 再加载具体 concept</span></span>
+<span class="line"><span>  -> 需要时沿链接继续探索</span></span></code></pre>
+<p>这就是 progressive disclosure。它把上下文装载从“全量喂给模型”改成“按需遍历知识图”。</p>
+<p>这和 Claude Skills、Agent Skill、AGENTS.md、CLAUDE.md 的优秀实践是一致的：入口文件不应该是大杂烩，而应该是路标。</p>
+<h3 id="推论-5消费者宽容是-llm-时代知识格式的核心设计">推论 5：消费者宽容是 LLM 时代知识格式的核心设计</h3>
+<p>传统 schema 常常要求严格验证。但 OKF 的消费者规则反过来很宽容：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要因为缺 optional 字段拒绝；</span></span>
+<span class="line"><span>不要因为未知 type 拒绝；</span></span>
+<span class="line"><span>不要因为未知 frontmatter key 拒绝；</span></span>
+<span class="line"><span>不要因为 broken link 拒绝；</span></span>
+<span class="line"><span>不要因为缺 index.md 拒绝。</span></span></code></pre>
+<p>这不是降低质量要求，而是承认 LLM 维护的知识库会长期处于半结构化、渐进补全、局部不一致的状态。</p>
+<p>正确做法不是拒绝读取，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>能读就读；</span></span>
+<span class="line"><span>能评分就评分；</span></span>
+<span class="line"><span>能提示修复就提示修复；</span></span>
+<span class="line"><span>能自动补全就自动补全；</span></span>
+<span class="line"><span>不能自动修复时再进入人工 review。</span></span></code></pre>
+<p>这会催生一类新的工具：OKF linter、OKF link checker、OKF citation verifier、OKF freshness auditor。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1把内部知识导出为-agent-可读中间表示">模式 1：把“内部知识”导出为 Agent 可读中间表示</h3>
+<p>适用对象：</p>
+<ul>
+<li>数据目录</li>
+<li>指标平台</li>
+<li>API 网关</li>
+<li>Feature Flag 系统</li>
+<li>内部 Wiki</li>
+<li>监控告警 Runbook</li>
+<li>代码库文档</li>
+</ul>
+<p>通用模式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>source system -> producer -> OKF bundle -> consumer / agent / visualizer</span></span></code></pre>
+<p>这让每个系统不用分别适配每个 Agent。只要都能导入导出 OKF，生态连接成本会明显下降。</p>
+<h3 id="模式-2把agent-记忆从私有状态迁移到可审计文件">模式 2：把“Agent 记忆”从私有状态迁移到可审计文件</h3>
+<p>很多 Agent 框架都有 memory，但 memory 常常藏在数据库、向量库或专有服务里。OKF 提供了另一种路径：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>重要记忆 = concept file</span></span>
+<span class="line"><span>关系记忆 = markdown links</span></span>
+<span class="line"><span>变更记忆 = log.md</span></span>
+<span class="line"><span>证据来源 = # Citations</span></span>
+<span class="line"><span>审计与回滚 = Git</span></span></code></pre>
+<p>这并不替代向量检索，但给了长期知识一个更透明的源格式。</p>
+<h3 id="模式-3把团队-specrunbookskill-统一到知识-bundle">模式 3：把团队 Spec、Runbook、Skill 统一到知识 bundle</h3>
+<p>OKF 与现有 Skill / Spec / Runbook 并不冲突。更好的做法是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Skill 负责“怎么执行”</span></span>
+<span class="line"><span>Spec 负责“系统应该是什么”</span></span>
+<span class="line"><span>Runbook 负责“出问题怎么处理”</span></span>
+<span class="line"><span>OKF 负责“这些知识如何被识别、链接、交换和消费”</span></span></code></pre>
+<p>因此 OKF 更像知识资产层，不是执行层。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="knowledge-bundle">Knowledge Bundle</h3>
+<p>一个目录树，包含若干 Markdown 概念文件和可选的 <code>index.md</code>、<code>log.md</code>、引用资源。它应该能被 Git clone、tarball 或子目录分发。</p>
+<h3 id="concept">Concept</h3>
+<p>知识单元。可以是数据表、数据集、指标、API、操作手册、业务术语、系统组件。OKF 不限制类型，只要求 <code>type</code> 存在。</p>
+<h3 id="concept-id">Concept ID</h3>
+<p>通常由文件路径表达。比如：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>tables/orders.md -> /tables/orders</span></span>
+<span class="line"><span>metrics/weekly_active_users.md -> /metrics/weekly_active_users</span></span></code></pre>
+<h3 id="frontmatter">Frontmatter</h3>
+<p>机器优先读取的结构化字段。最小字段是 <code>type</code>，推荐字段包括 <code>title</code>、<code>description</code>、<code>resource</code>、<code>tags</code>、<code>timestamp</code>。</p>
+<h3 id="body">Body</h3>
+<p>人和模型共同读取的 Markdown 正文。可以包含 schema 表格、示例、限制、SQL、引用、操作步骤。</p>
+<h3 id="link">Link</h3>
+<p>Markdown 链接。它既是阅读跳转，也是图边。OKF 推荐 bundle-root absolute links，但也支持相对链接。</p>
+<h3 id="citation">Citation</h3>
+<p>用于标注知识来源。它不是硬性验证机制，但为后续事实核查、溯源和审计提供入口。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么不是直接用数据库或知识图谱">问题 1：为什么不是直接用数据库或知识图谱？</h3>
+<p>因为 OKF 解决的第一层问题不是查询性能，而是交换和可维护性。</p>
+<p>数据库和知识图谱很适合消费端：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>索引</span></span>
+<span class="line"><span>搜索</span></span>
+<span class="line"><span>权限过滤</span></span>
+<span class="line"><span>图遍历</span></span>
+<span class="line"><span>相似度召回</span></span>
+<span class="line"><span>质量评分</span></span></code></pre>
+<p>但它们不一定适合作为开放源格式。OKF 的定位更接近：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>source of exchange -> compiled into indexes and graphs</span></span></code></pre>
+<p>就像源代码不是最终二进制，Markdown bundle 也不一定是最终检索形态。它是可读、可审、可迁移的源材料。</p>
+<h3 id="问题-2为什么-type-是唯一强制字段">问题 2：为什么 <code>type</code> 是唯一强制字段？</h3>
+<p>因为 <code>type</code> 是消费端最小路由信号。Agent 至少需要知道这是表、指标、API、Runbook 还是别的概念。</p>
+<p>其他字段虽然有用，但强制之后会带来两个副作用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>生产者接入成本上升；</span></span>
+<span class="line"><span>老系统和不完整知识无法进入生态。</span></span></code></pre>
+<p>OKF 选择先保证入口打开，再让质量工具推动字段补全。</p>
+<h3 id="问题-3为什么用-markdown-链接而不是强类型关系">问题 3：为什么用 Markdown 链接而不是强类型关系？</h3>
+<p>强类型关系当然更适合机器推理，但成本更高。OKF 的选择是先把关系表达降到最低门槛：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">Joined with [</span><span style="color:#DBEDFF;text-decoration:underline">customers</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">/tables/customers.md</span><span style="color:#E1E4E8">) on </span><span style="color:#79B8FF">`customer_id`</span><span style="color:#E1E4E8">.</span></span></code></pre>
+<p>这里的关系类型藏在自然语言里。图工具可以先抽取一条弱边，LLM 或后续工具再从上下文推断这是 join、depends_on、defines、owned_by 还是 deprecated_by。</p>
+<p>这很符合 0.1 阶段：先让图出现，再逐步增强边语义。</p>
+<h3 id="问题-4okf-和-rag-是什么关系">问题 4：OKF 和 RAG 是什么关系？</h3>
+<p>OKF 是 RAG 的上游源格式，不是 RAG 的替代品。</p>
+<p>更合理的链路是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>OKF bundle</span></span>
+<span class="line"><span>  -> lint / validate / link check</span></span>
+<span class="line"><span>  -> chunk / embed / graph index</span></span>
+<span class="line"><span>  -> retrieve</span></span>
+<span class="line"><span>  -> agent reasoning</span></span>
+<span class="line"><span>  -> write back proposed updates</span></span>
+<span class="line"><span>  -> human or automated review</span></span>
+<span class="line"><span>  -> Git merge</span></span></code></pre>
+<p>RAG 负责召回，OKF 负责把召回对象变成可治理知识。</p>
+<h3 id="问题-5okf-会不会变成又一个写得很好但没人维护的-wiki">问题 5：OKF 会不会变成又一个“写得很好但没人维护”的 Wiki？</h3>
+<p>风险存在。OKF 真正成立，需要三个闭环：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Producer loop: 系统自动导出或 Agent 自动起草</span></span>
+<span class="line"><span>Review loop: 人或工具审查变更、引用和断链</span></span>
+<span class="line"><span>Consumer loop: Agent 真实使用这些知识并暴露缺口</span></span></code></pre>
+<p>如果只有手工写文档，OKF 会和传统 Wiki 一样衰减。它的真正优势，是 LLM 可以参与更新、补链、重构、补引用和生成索引。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>OKF 的“弱”正是它的强。</strong> 它不定义完整知识模型，反而让更多系统能先接入。</li>
+<li><strong>文件路径是知识治理，不只是命名。</strong> 一旦路径是概念 ID，目录结构就是信息架构。</li>
+<li><strong>Markdown 链接已经足够启动知识图。</strong> 强类型边可以后补，但没有链接就没有图。</li>
+<li><strong><code>index.md</code> 对 Agent 比对人更重要。</strong> 人可以浏览目录，Agent 需要入口文件控制上下文装载顺序。</li>
+<li><strong>消费者容忍不完整，是为了让知识持续演化。</strong> LLM 维护的知识库不会天然一次正确，格式必须接受渐进修复。</li>
+<li><strong>OKF 最像“知识源代码”，不是“知识数据库”。</strong> 它的价值在 diff、review、clone、merge、rollback。</li>
+<li><strong>引用机制比正文更重要。</strong> 对 Agent 来说，能否追溯来源决定知识能否进入高风险决策。</li>
+<li><strong>Google 发布的是格式，不是平台，这是关键。</strong> 知识标准的价值来自生态互操作，而不是单点控制。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>读一遍 SPEC.md。</strong> 它很短，重点看 §2 goals/non-goals、§4 concept、§5 links、§9 conformance。</li>
+<li><strong>给自己的一个领域手写 5 个 OKF concept。</strong> 例如指标、数据表、API、Runbook、业务术语各一个。</li>
+<li><strong>先设计目录边界，再批量生成。</strong> 决定按业务域、系统、资产类型还是 ownership 分目录。</li>
+<li><strong>把 <code>index.md</code> 当作 Agent 路由文件写。</strong> 不要堆全文，写清楚入口、分组和何时读取哪个文件。</li>
+<li><strong>给每个关键概念补 <code># Caveats</code>。</strong> Agent 最需要的是人类默认知道、模型默认不知道的限制条件。</li>
+<li><strong>给高风险知识补 <code># Citations</code>。</strong> 尤其是指标定义、API 废弃、权限边界、生产操作。</li>
+<li><strong>写一个 link checker。</strong> 先保证 bundle 内部链接不烂，再谈图推理。</li>
+<li><strong>写一个 producer，而不是只手工维护。</strong> 从数据目录、OpenAPI、dbt、代码注释或 Wiki 自动导出初稿。</li>
+<li><strong>写一个 consumer。</strong> 让 Agent 在执行任务前先读根 <code>index.md</code>，再按链接按需加载。</li>
+<li><strong>把 OKF 放进 Git review。</strong> 每次知识变更都能审查 diff、回滚、追踪责任。</li>
+</ol>
+<p>Top 3 立即动作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. 用 30 分钟读 SPEC.md，确认最小约束。</span></span>
+<span class="line"><span>2. 选一个真实业务域手写 5 个 concept，验证目录和链接是否自然。</span></span>
+<span class="line"><span>3. 写一个简单 linter：检查 type、断链、timestamp、citations。</span></span></code></pre>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/agent-harness-memory-design-survey">Agent Harness Memory 横向比较</a></td><td>深化</td><td>OKF 可以作为长期记忆的开放源格式，和框架私有 memory 形成对比</td></tr><tr><td><a href="/blog/agent-harness-context-compaction-survey">Agent Harness Context 压缩横向比较</a></td><td>互补</td><td><code>index.md</code> 和链接遍历是 context 压缩前的选择性加载机制</td></tr><tr><td><a href="/blog/databricks-omnigent-meta-harness">Databricks Omnigent</a></td><td>对比</td><td>Omnigent 统一 Agent harness 控制面，OKF 统一 Agent 知识交换面</td></tr><tr><td><a href="/blog/mirage-unified-vfs-agent-data-plane">Mirage：统一虚拟文件系统</a></td><td>互补</td><td>Mirage 把工具数据虚拟成文件系统，OKF 把知识资产规范成文件系统</td></tr><tr><td><a href="/blog/gbrain-compiled-truth-timeline-second-brain">GBrain：个人长期知识编译</a></td><td>对比</td><td>GBrain 更像个人知识编译系统，OKF 更像跨工具知识包格式</td></tr><tr><td><a href="/blog/karpathy-local-ai-knowledge-base-filesystem-schema-workflow">Karpathy 风格 AI 知识库</a></td><td>直接来源脉络</td><td>Google 原文明确把 OKF 放在 LLM wiki / Markdown 知识库模式之后</td></tr><tr><td><a href="/blog/claude-md-context-budget-rules">CLAUDE.md 不是说明书</a></td><td>互补</td><td>CLAUDE.md 是 Agent 行为上下文，OKF 是领域知识上下文</td></tr><tr><td><a href="/blog/anthropic-claude-code-skills-internal-lessons">Anthropic 内部 Claude Code Skills</a></td><td>互补</td><td>Skill 关注任务执行材料，OKF 关注知识概念和关系的交换</td></tr><tr><td>（内部案例已省略）</td><td>应用</td><td>Spec、API、Feature、Runbook 都可以被导出成 OKF bundle 供 Conductor 读取</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>下面不是长段原文摘抄，而是对官方博客和规范核心句子的学习化改写：</p>
+<ol>
+<li>AI 越强，越依赖正确、完整、可定位的上下文知识。</li>
+<li>当前组织知识的问题不是没有写下来，而是散落在互不兼容的系统里。</li>
+<li>OKF 要的是一个格式，不是又一个平台。</li>
+<li>一个 bundle 就是一个 Markdown 文件目录。</li>
+<li>每个概念文件的路径就是它的身份。</li>
+<li>Frontmatter 给机器查询，Markdown 正文给人和模型共同阅读。</li>
+<li>链接让目录树变成关系图。</li>
+<li>最小约束让生产者和消费者可以独立演化。</li>
+<li>消费者应该容忍未知字段和断链，因为知识会持续生长。</li>
+<li>知识格式的价值来自有多少工具愿意生产和消费它。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing/">Google Cloud Blog: Introducing the Open Knowledge Format</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">GoogleCloudPlatform/knowledge-catalog okf README</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md">OKF SPEC.md</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf/bundles">OKF sample bundles</a></li>
+<li><a href="https://google.github.io/adk-docs/">Google Agent Development Kit</a></li>
+</ul>
+<h2 id="覆盖检查">覆盖检查</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>是否覆盖</th><th>说明</th></tr></thead><tbody><tr><td>原文博客核心论点</td><td>是</td><td>覆盖知识碎片化、LLM wiki 模式、格式而非平台、参考实现</td></tr><tr><td>GitHub README 实践信息</td><td>是</td><td>覆盖安装、BigQuery enrichment、visualizer、测试</td></tr><tr><td>SPEC 规范细节</td><td>是</td><td>覆盖 bundle、concept、frontmatter、links、index、log、citations、conformance、versioning</td></tr><tr><td>关键反直觉点</td><td>是</td><td>最小约束、路径身份、消费者宽容、源格式而非数据库</td></tr><tr><td>与历史笔记连接</td><td>是</td><td>连接 Memory、Context、Skill、Meta-Harness、VFS、GBrain 等主题</td></tr><tr><td>可执行行动</td><td>是</td><td>给出手写 bundle、producer、consumer、linter、Git review 路线</td></tr></tbody></table>
+<h2 id="我的最终理解">我的最终理解</h2>
+<p>OKF 的里程碑意义不在“Google 又发了一个数据格式”，而在它抓住了 Agent 时代一个很底层的问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 真正需要的不是更多上下文，</span></span>
+<span class="line"><span>而是可识别、可链接、可审计、可迁移、可按需装载的知识。</span></span></code></pre>
+<p>过去的知识系统默认服务人类浏览，所以要 UI、搜索、权限、收藏、评论、页面层级。Agent 时代的知识系统还要额外服务模型消费，所以需要：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>稳定身份</span></span>
+<span class="line"><span>结构化摘要</span></span>
+<span class="line"><span>原文解释</span></span>
+<span class="line"><span>可遍历关系</span></span>
+<span class="line"><span>来源证据</span></span>
+<span class="line"><span>版本历史</span></span>
+<span class="line"><span>宽容解析</span></span>
+<span class="line"><span>增量更新</span></span></code></pre>
+<p>OKF 没有一次性解决所有问题，但它给出了一个非常好的最小公共层。它像 Agent 知识世界里的“Markdown + package layout”：不够强，但足够开放；不够语义化，但足够可迁移；不够自动治理，但足够让工具在上面生长。</p>
+<p>如果说 Claude Skills、AGENTS.md、CLAUDE.md、Runbook、Spec 都是在回答“单个 Agent 如何更好完成任务”，那么 OKF 回答的是更上游的问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这些任务所依赖的知识，如何离开原平台，成为整个 Agent 生态都能读写和交换的资产？</span></span></code></pre>
+<p>这也是我认为 OKF 值得跟踪的原因。它可能不会以 0.1 的形态成为最终标准，但它代表了一个方向：Agent 的核心基础设施会从模型、工具、记忆，继续下沉到“知识表示格式”这一层。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-16 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/fable5-claude-code-agent-native-workflows" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Fable 5 与 Claude Code 新工作流：从提示词过时到 Agent Native 软件生产</div> </a> <a href="/blog/ai-native-organization-amdahl-parallel-agent-network" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI Native 组织：用阿姆达尔定律压缩人机协作的串行瓶颈</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键事实" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键事实</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1okf-把-agent-context-从-prompt-片段升级为可管理资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：OKF 把 Agent Context 从 Prompt 片段升级为可管理资产</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2最小约束不是偷懒而是标准能扩散的前提" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：最小约束不是偷懒，而是标准能扩散的前提</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3path-identity-让知识可迁移也让重构成为治理问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：path identity 让知识可迁移，也让重构成为治理问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4indexmd-是给-agent-的注意力控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：index.md 是给 Agent 的注意力控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5消费者宽容是-llm-时代知识格式的核心设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：消费者宽容是 LLM 时代知识格式的核心设计</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1把内部知识导出为-agent-可读中间表示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：把“内部知识”导出为 Agent 可读中间表示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2把agent-记忆从私有状态迁移到可审计文件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：把“Agent 记忆”从私有状态迁移到可审计文件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3把团队-specrunbookskill-统一到知识-bundle" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：把团队 Spec、Runbook、Skill 统一到知识 bundle</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#knowledge-bundle" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Knowledge Bundle</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#concept" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Concept</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#concept-id" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Concept ID</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#frontmatter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Frontmatter</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#body" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Body</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#link" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Link</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#citation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Citation</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么不是直接用数据库或知识图谱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么不是直接用数据库或知识图谱？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-type-是唯一强制字段" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 type 是唯一强制字段？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么用-markdown-链接而不是强类型关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么用 Markdown 链接而不是强类型关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4okf-和-rag-是什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：OKF 和 RAG 是什么关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5okf-会不会变成又一个写得很好但没人维护的-wiki" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：OKF 会不会变成又一个“写得很好但没人维护”的 Wiki？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#覆盖检查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>覆盖检查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

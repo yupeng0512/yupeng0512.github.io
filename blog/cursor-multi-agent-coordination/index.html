@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/cursor-multi-agent-coordination/"><!-- Open Graph --><meta property="og:title" content="Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验 - Peng Yu（于鹏）"><meta property="og:description" content="Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/cursor-multi-agent-coordination/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验 - Peng Yu（于鹏）"><meta name="twitter:description" content="Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-16</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI IDE</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Cursor 多 Agent 并发编码：数百个 Agent 协同工作数周的经验 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI IDE </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#文章结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>文章结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心问题单个-agent-的局限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 核心问题：单个 Agent 的局限</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-协调方案演进三次迭代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔄 协调方案演进：三次迭代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案一扁平结构--锁机制-" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案一：扁平结构 + 锁机制 ❌</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案二乐观并发控制-️" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案二：乐观并发控制 ⚠️</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案三规划者-执行者架构-" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案三：规划者-执行者架构 ✅</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-实战验证震撼的数据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📊 实战验证：震撼的数据</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#案例一从零构建浏览器fastrender" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>案例一：从零构建浏览器（FastRender）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#案例二cursor-代码库迁移-solid--react" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>案例二：Cursor 代码库迁移 Solid → React</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#案例三视频渲染优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>案例三：视频渲染优化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#其他进行中的实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>其他进行中的实验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键经验总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 关键经验总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验一模型选择至关重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验一：模型选择至关重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验二减法比加法更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验二：减法比加法更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验三结构化程度的平衡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验三：结构化程度的平衡</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验四提示词比框架更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验四：提示词比框架更重要</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-当前局限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 当前局限</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心要点总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 核心要点总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句收录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💬 金句收录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-设计原则提炼" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 设计原则提炼</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-相关链接" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔗 相关链接</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>学习日期：2026-01-16
+来源：Cursor 团队内部分享
+标签：#MultiAgent #Cursor #并发编程 #Agent协调 #架构设计</p>
+</blockquote>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>标题</strong></td><td>Cursor 多 Agent 并发编码：如何让数百个 Agent 协同工作数周</td></tr><tr><td><strong>作者</strong></td><td>Cursor 团队（AI 编程工具先驱）</td></tr><tr><td><strong>类型</strong></td><td>技术博客（前沿实践经验分享）</td></tr><tr><td><strong>核心主题</strong></td><td>探索多 Agent 并发协作的架构演进与实战经验</td></tr><tr><td><strong>目标读者</strong></td><td>AI Agent 开发者、系统架构师、对 AI 自主编程感兴趣的技术人员</td></tr><tr><td><strong>阅读价值</strong></td><td>⭐⭐⭐⭐⭐ 极其稀缺的一手实战经验，揭示了 Agent 大规模协作的核心挑战与解法</td></tr></tbody></table>
+<blockquote>
+<p><strong>一句话总结</strong>：通过”规划者-执行者”分层架构，Cursor 实现了上百个 Agent 在同一代码库协同工作数周，这标志着<strong>从”单 Agent 辅助”到”多 Agent 自主”的范式跃迁</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="️-知识地图">🗺️ 知识地图</h2>
+<h3 id="文章结构">文章结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│           Cursor 多 Agent 并发编码探索                          │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                                 │</span></span>
+<span class="line"><span>│  ┌──────────────┐                                               │</span></span>
+<span class="line"><span>│  │ 问题起点     │  单 Agent 局限 → 需要并行化                    │</span></span>
+<span class="line"><span>│  └──────┬───────┘                                               │</span></span>
+<span class="line"><span>│         │                                                       │</span></span>
+<span class="line"><span>│         ▼                                                       │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────────────────────────┐       │</span></span>
+<span class="line"><span>│  │               协调方案演进（三次迭代）                │       │</span></span>
+<span class="line"><span>│  │  ┌────────────┐  ┌────────────┐  ┌────────────┐      │       │</span></span>
+<span class="line"><span>│  │  │ 方案一    │→│ 方案二    │→│ 方案三    │      │       │</span></span>
+<span class="line"><span>│  │  │ 扁平+锁   │  │ 乐观并发  │  │ 规划-执行 │      │       │</span></span>
+<span class="line"><span>│  │  │   ❌      │  │   ⚠️      │  │   ✅      │      │       │</span></span>
+<span class="line"><span>│  │  └────────────┘  └────────────┘  └────────────┘      │       │</span></span>
+<span class="line"><span>│  └──────────────────────────────────────────────────────┘       │</span></span>
+<span class="line"><span>│         │                                                       │</span></span>
+<span class="line"><span>│         ▼                                                       │</span></span>
+<span class="line"><span>│  ┌──────────────┐                                               │</span></span>
+<span class="line"><span>│  │ 实战验证     │  FastRender / Solid→React / 视频渲染          │</span></span>
+<span class="line"><span>│  └──────┬───────┘                                               │</span></span>
+<span class="line"><span>│         │                                                       │</span></span>
+<span class="line"><span>│         ▼                                                       │</span></span>
+<span class="line"><span>│  ┌──────────────┐                                               │</span></span>
+<span class="line"><span>│  │ 关键经验     │  模型选择 / 减法思维 / 结构平衡 / 提示词       │</span></span>
+<span class="line"><span>│  └──────────────┘                                               │</span></span>
+<span class="line"><span>│                                                                 │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h2 id="-核心问题单个-agent-的局限">📚 核心问题：单个 Agent 的局限</h2>
+<p>如今的 Agent 在执行专注的小任务时表现不错，但在复杂项目上却显得缓慢。自然而然的下一步是并行运行多个 Agent，但要搞清楚如何协调它们却并不容易。</p>
+<p>最初的直觉是，事先规划会过于僵化。推进一个大型项目的路径往往并不明确，合理的工作拆分在一开始也并不清晰。于是从动态协调入手，让 Agent 根据其他 Agent 此刻正在做的事情来决定自己的下一步。</p>
+<hr>
+<h2 id="-协调方案演进三次迭代">🔄 协调方案演进：三次迭代</h2>
+<h3 id="方案一扁平结构--锁机制-">方案一：扁平结构 + 锁机制 ❌</h3>
+<p><strong>设计思路</strong>：</p>
+<ul>
+<li>所有 agent 具有同等地位，通过共享文件自行协同</li>
+<li>每个 agent 检查其他 agent 在做什么、认领任务并更新状态</li>
+<li>使用锁机制防止两个 agent 抢占同一任务</li>
+</ul>
+<p><strong>失败原因</strong>：</p>
+<ol>
+<li><strong>锁持有过久</strong>：Agent 不像程序，操作时间不可预测</li>
+<li><strong>忘记释放锁</strong>：Agent 可能中途失败或走神</li>
+<li><strong>吞吐量坍塌</strong>：20 个 Agent 的效率等于 2-3 个</li>
+<li><strong>系统脆弱</strong>：Agent 可能在持有锁时失败、尝试获取已持有的锁</li>
+</ol>
+<h3 id="方案二乐观并发控制-️">方案二：乐观并发控制 ⚠️</h3>
+<p><strong>设计思路</strong>：</p>
+<ul>
+<li>Agent 可以自由读取状态</li>
+<li>如果状态已变化则写入失败，需要重试</li>
+<li>更简单、更健壮</li>
+</ul>
+<p><strong>新问题</strong>：</p>
+<ul>
+<li>在没有层级结构的情况下，Agent 变得<strong>非常规避风险</strong></li>
+<li>它们回避困难任务，转而做小而安全的修改</li>
+<li>没有任何一个 Agent 承担起解决难题或端到端实现的责任</li>
+<li>结果是工作长时间空转，却没有实质性进展</li>
+</ul>
+<h3 id="方案三规划者-执行者架构-">方案三：规划者-执行者架构 ✅</h3>
+<p><strong>设计思路</strong>：将不同角色拆分开来，搭建职责清晰的流水线</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                     评审 Agent                         │</span></span>
+<span class="line"><span>│                   (周期性检查)                          │</span></span>
+<span class="line"><span>│                        ▲                               │</span></span>
+<span class="line"><span>│                        │                               │</span></span>
+<span class="line"><span>│  ┌─────────────────────┴─────────────────────────┐     │</span></span>
+<span class="line"><span>│  │               规划者层 (Planners)              │     │</span></span>
+<span class="line"><span>│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐    │     │</span></span>
+<span class="line"><span>│  │  │主规划者   │──│子规划者A │──│子规划者B │    │     │</span></span>
+<span class="line"><span>│  │  └────┬─────┘  └────┬─────┘  └────┬─────┘    │     │</span></span>
+<span class="line"><span>│  │       │             │             │          │     │</span></span>
+<span class="line"><span>│  │  创建任务       创建任务       创建任务        │     │</span></span>
+<span class="line"><span>│  └───────┼─────────────┼─────────────┼──────────┘     │</span></span>
+<span class="line"><span>│          │             │             │                │</span></span>
+<span class="line"><span>│          ▼             ▼             ▼                │</span></span>
+<span class="line"><span>│  ┌────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │              执行者层 (Workers)                 │   │</span></span>
+<span class="line"><span>│  │   ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐   │   │</span></span>
+<span class="line"><span>│  │   │W1  │ │W2  │ │W3  │ │W4  │ │W5  │ │...│   │   │</span></span>
+<span class="line"><span>│  │   └────┘ └────┘ └────┘ └────┘ └────┘ └────┘   │   │</span></span>
+<span class="line"><span>│  │   专注执行，不协调，完成即提交                   │   │</span></span>
+<span class="line"><span>│  └────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────┘</span></span></code></pre>
+<p><strong>三种角色的职责</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>角色</th><th>职责</th><th>特点</th></tr></thead><tbody><tr><td><strong>规划者 (Planners)</strong></td><td>持续探索代码库并创建任务，可派生子规划者</td><td>递归、并行、全局视野</td></tr><tr><td><strong>执行者 (Workers)</strong></td><td>领取任务并专注于把任务完成到底</td><td>不与其他执行者协调，只管执行</td></tr><tr><td><strong>评审 Agent</strong></td><td>在每个周期结束时判断是否继续</td><td>下一轮从干净状态重新开始</td></tr></tbody></table>
+<p><strong>为什么有效</strong>：</p>
+<ol>
+<li><strong>责任清晰</strong>：规划者负责”做什么”，执行者负责”怎么做”</li>
+<li><strong>消除协调开销</strong>：执行者之间不需要互相知道对方</li>
+<li><strong>可扩展</strong>：规划者可递归派生，执行者可无限扩展</li>
+<li><strong>容错性强</strong>：单个执行者失败不影响整体</li>
+</ol>
+<hr>
+<h2 id="-实战验证震撼的数据">📊 实战验证：震撼的数据</h2>
+<h3 id="案例一从零构建浏览器fastrender">案例一：从零构建浏览器（FastRender）</h3>
+<ul>
+<li><strong>持续时间</strong>：将近一周</li>
+<li><strong>代码规模</strong>：在 1,000 个文件中写出超过 100 万行代码</li>
+<li><strong>并发规模</strong>：成百上千个 worker 并发运行</li>
+<li><strong>冲突率</strong>：向同一个分支推送代码，几乎没有冲突</li>
+<li><strong>GitHub</strong>: <a href="https://github.com/wilsonzlin/fastrender">https://github.com/wilsonzlin/fastrender</a></li>
+</ul>
+<h3 id="案例二cursor-代码库迁移-solid--react">案例二：Cursor 代码库迁移 Solid → React</h3>
+<ul>
+<li><strong>持续时间</strong>：3 周多</li>
+<li><strong>代码变更</strong>：+266K/-193K</li>
+<li><strong>评估</strong>：认为有可能合并这次大规模改动</li>
+</ul>
+<h3 id="案例三视频渲染优化">案例三：视频渲染优化</h3>
+<ul>
+<li><strong>性能提升</strong>：通过高效的 Rust 实现，让视频渲染速度提升 25 倍</li>
+<li><strong>新功能</strong>：平滑缩放和平移能力（弹簧过渡和运动模糊效果）</li>
+<li><strong>状态</strong>：代码已合并，即将上线生产环境</li>
+</ul>
+<h3 id="其他进行中的实验">其他进行中的实验</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>提交次数</th><th>代码行数</th></tr></thead><tbody><tr><td>Java LSP</td><td>7.4K 次提交</td><td>55 万行</td></tr><tr><td>Windows 7 模拟器</td><td>14.6K 次提交</td><td>120 万行</td></tr><tr><td>Excel</td><td>12K 次提交</td><td>160 万行</td></tr></tbody></table>
+<hr>
+<h2 id="-关键经验总结">💡 关键经验总结</h2>
+<h3 id="经验一模型选择至关重要">经验一：模型选择至关重要</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模型</th><th>特点</th><th>适合角色</th></tr></thead><tbody><tr><td><strong>GPT-5.2 系列</strong></td><td>更能遵循指令、保持专注、避免偏离，实现更精确完整</td><td>规划者、长时间自主工作</td></tr><tr><td><strong>Opus 4.5</strong></td><td>倾向于更早结束、走捷径，更快把控制权交还用户</td><td>短期任务</td></tr><tr><td><strong>GPT-5.1-codex</strong></td><td>专门为编码训练</td><td>执行者</td></tr></tbody></table>
+<p><strong>关键洞见</strong>：针对每个角色选择最适合的模型，而不是依赖单一通用模型。</p>
+<h3 id="经验二减法比加法更重要">经验二：减法比加法更重要</h3>
+<p><strong>案例</strong>：</p>
+<ul>
+<li>最初设计了”集成者”角色来解决质量控制和冲突</li>
+<li>后来发现它制造的瓶颈多于解决的问题</li>
+<li>去掉后，让 Worker 自行处理冲突，系统反而更好</li>
+</ul>
+<p><strong>深层原因</strong>：每增加一个协调层，就增加了通信开销、决策延迟、单点故障风险。</p>
+<blockquote>
+<p><strong>金句</strong>：“最好的系统往往比你想的更简单。“</p>
+</blockquote>
+<h3 id="经验三结构化程度的平衡">经验三：结构化程度的平衡</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        ◄─────────────────────────────────────────►</span></span>
+<span class="line"><span>        太少                                    太多</span></span>
+<span class="line"><span>        ┌───────────────────────────────────────────┐</span></span>
+<span class="line"><span>        │ 互相冲突                         系统脆弱 │</span></span>
+<span class="line"><span>        │ 重复劳动           最佳区间       难以适应 │</span></span>
+<span class="line"><span>        │ 不断偏离           ◀──▶         过度僵化 │</span></span>
+<span class="line"><span>        └───────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="经验四提示词比框架更重要">经验四：提示词比框架更重要</h3>
+<ul>
+<li>系统行为很大程度上取决于如何设计提示</li>
+<li>让 Agent 良好协作、避免异常行为、长时间保持专注，需要大量实验</li>
+<li>运行框架和模型本身固然重要，但<strong>提示词更重要</strong></li>
+</ul>
+<hr>
+<h2 id="️-当前局限">⚠️ 当前局限</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>性质</th><th>可能的解决方向</th></tr></thead><tbody><tr><td>规划者不会自动醒来</td><td>工程问题</td><td>事件驱动架构</td></tr><tr><td>Agent 运行时间过长</td><td>技术+模型问题</td><td>更好的终止条件判断</td></tr><tr><td>需要定期重启对抗漂移</td><td>根本性挑战</td><td>模型长期记忆能力提升</td></tr><tr><td>思维视野狭窄</td><td>根本性挑战</td><td>更强的自我反思能力</td></tr></tbody></table>
+<hr>
+<h2 id="-核心要点总结">📋 核心要点总结</h2>
+<ol>
+<li><strong>单 Agent 有天花板</strong> → 复杂项目需要多 Agent 并行</li>
+<li><strong>扁平结构会导致责任模糊</strong> → 没人愿意承担困难任务</li>
+<li><strong>规划者-执行者分层是有效解法</strong> → 认知负荷分离 + 松耦合</li>
+<li><strong>减法比加法更重要</strong> → 协调层可能是瓶颈而非助力</li>
+<li><strong>提示词比框架更重要</strong> → 系统行为取决于 prompt 设计</li>
+</ol>
+<hr>
+<h2 id="-金句收录">💬 金句收录</h2>
+<blockquote>
+<p>“对于’能否通过向问题投入更多 Agent 来扩展自主编码能力’，答案比预期更乐观。”</p>
+</blockquote>
+<blockquote>
+<p>“最好的系统往往比你想的更简单。”</p>
+</blockquote>
+<blockquote>
+<p>“不同模型在不同角色上各有所长——不是依赖单一通用模型。”</p>
+</blockquote>
+<blockquote>
+<p>“运行框架和模型本身固然重要，但提示词更重要。”</p>
+</blockquote>
+<hr>
+<h2 id="-设计原则提炼">🎯 设计原则提炼</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原则</th><th>说明</th></tr></thead><tbody><tr><td><strong>单一职责</strong></td><td>每种 Agent 只做一件事</td></tr><tr><td><strong>层次分明</strong></td><td>规划和执行明确分层</td></tr><tr><td><strong>松耦合</strong></td><td>执行者之间无需协调</td></tr><tr><td><strong>可递归</strong></td><td>复杂问题可分解为子问题</td></tr><tr><td><strong>周期重置</strong></td><td>定期清理上下文保持新鲜</td></tr></tbody></table>
+<hr>
+<h2 id="-相关链接">🔗 相关链接</h2>
+<ul>
+<li><a href="https://github.com/wilsonzlin/fastrender">FastRender GitHub</a> - Cursor 多 Agent 构建的浏览器</li>
+<li><a href="https://github.com/wilsonzlin/aero">Aero (Windows 7 模拟器)</a></li>
+<li><a href="https://github.com/wilson-anysphere/indonesia">Indonesia (Java LSP)</a></li>
+<li><a href="https://github.com/wilson-anysphere/formula">Formula (Excel)</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-16 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/opencode-terminal-ai-agent" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>OpenCode - 终端图形界面的 AI 编程 Agent</div> </a> <a href="/blog/claude-code-simplifier" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude Code code-simplifier 插件精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#文章结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>文章结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心问题单个-agent-的局限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 核心问题：单个 Agent 的局限</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-协调方案演进三次迭代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔄 协调方案演进：三次迭代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案一扁平结构--锁机制-" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案一：扁平结构 + 锁机制 ❌</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案二乐观并发控制-️" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案二：乐观并发控制 ⚠️</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案三规划者-执行者架构-" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案三：规划者-执行者架构 ✅</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-实战验证震撼的数据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📊 实战验证：震撼的数据</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#案例一从零构建浏览器fastrender" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>案例一：从零构建浏览器（FastRender）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#案例二cursor-代码库迁移-solid--react" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>案例二：Cursor 代码库迁移 Solid → React</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#案例三视频渲染优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>案例三：视频渲染优化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#其他进行中的实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>其他进行中的实验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键经验总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 关键经验总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验一模型选择至关重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验一：模型选择至关重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验二减法比加法更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验二：减法比加法更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验三结构化程度的平衡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验三：结构化程度的平衡</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#经验四提示词比框架更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>经验四：提示词比框架更重要</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-当前局限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 当前局限</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心要点总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 核心要点总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句收录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💬 金句收录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-设计原则提炼" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 设计原则提炼</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-相关链接" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔗 相关链接</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

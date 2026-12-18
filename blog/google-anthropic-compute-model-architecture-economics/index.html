@@ -1,0 +1,613 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **这篇文章的根本洞见是：AI 模型公司已经进入“算力供给约束下的架构经济学”阶段，最强模型不是单靠更大参数赢，而是靠合适架构吸收长程反馈数据，并把稀缺算力更高效地兑换成收入。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/google-anthropic-compute-model-architecture-economics/"><!-- Open Graph --><meta property="og:title" content="Google 内部大模型调研精读：算力供给、模型架构与 AI 收入分化 - Peng Yu（于鹏）"><meta property="og:description" content="> **这篇文章的根本洞见是：AI 模型公司已经进入“算力供给约束下的架构经济学”阶段，最强模型不是单靠更大参数赢，而是靠合适架构吸收长程反馈数据，并把稀缺算力更高效地兑换成收入。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/google-anthropic-compute-model-architecture-economics/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Google 内部大模型调研精读：算力供给、模型架构与 AI 收入分化 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **这篇文章的根本洞见是：AI 模型公司已经进入“算力供给约束下的架构经济学”阶段，最强模型不是单靠更大参数赢，而是靠合适架构吸收长程反馈数据，并把稀缺算力更高效地兑换成收入。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Google 内部大模型调研精读：算力供给、模型架构与 AI 收入分化 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-07-05</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>行业洞察</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Google 内部大模型调研精读：算力供给、模型架构与 AI 收入分化 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **这篇文章的根本洞见是：AI 模型公司已经进入“算力供给约束下的架构经济学”阶段，最强模型不是单靠更大参数赢，而是靠合适架构吸收长程反馈数据，并把稀缺算力更高效地兑换成收入。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Anthropic </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Google TPU </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenAI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> MoE </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Compute </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Frontier Models </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Token Economy </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI Infrastructure </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#事实边界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>事实边界</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1企业省-token-不等于-ai-需求见顶" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：企业省 token 不等于 AI 需求见顶</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2短期-arr-斜率由算力供给决定" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：短期 ARR 斜率由算力供给决定</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3模型架构之争本质是训练数据范式变了" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：模型架构之争，本质是训练数据范式变了</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4openai-是否落后不该只看发布文案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：OpenAI 是否落后，不该只看发布文案</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5tpu-的战略价值不只是性能而是成本控制权" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：TPU 的战略价值不只是性能，而是成本控制权</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-62026-2027-的约束可能是电和空间不是有没有卡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：2026-2027 的约束可能是“电和空间”，不是“有没有卡”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7存储不是边缘问题而是-agent-时代的第二算力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：存储不是边缘问题，而是 Agent 时代的第二算力</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么企业省-token不是利空" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“企业省 token”不是利空？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么架构错了后训练很难补" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么架构错了，后训练很难补？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-coding-成了前沿模型的收入突破口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 coding 成了前沿模型的收入突破口？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可观察信号" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可观察信号</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小心智模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小心智模型</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/industry/2026-07-05-google-anthropic-compute-model-architecture-economics.assets/mindmap.png" alt="Google 内部大模型调研核心脑图：前沿模型竞争由算力供给、架构选择、长程反馈和单位算力收入共同决定"></p>
+<p>这张图的读法：中心不是“某家模型公司强不强”，而是“算力供给约束下的架构经济学”。外围六个分支把需求、算力、架构、反馈数据、成本控制和企业行动连成一条产业因果链。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章类型</td><td>内部访谈式产业调研，混合了算力供给、模型架构、收入增长、云厂商资源调度和存储瓶颈</td></tr><tr><td>核心对象</td><td>Anthropic / Claude Fable 5、OpenAI GPT-5.6、Google TPU、NVIDIA GB300、Cerebras、DRAM / HBM / Blob Storage</td></tr><tr><td>最强主张</td><td>前沿模型的收入上限短期由算力供给决定；长期由模型架构能否吸收高质量长程反馈数据决定</td></tr><tr><td>根节点问题</td><td>AI 公司竞争不再只是“谁模型聪明”，而是“谁能把算力、架构、数据反馈、产品需求和收入转化效率闭合成飞轮”</td></tr><tr><td>最值得学习</td><td>把 token、算力、模型架构和收入放在同一张因果图里看，而不是单独讨论 benchmark 或 API 价格</td></tr><tr><td>最大风险</td><td>原文有大量非公开口径和推测性数字，应按“访谈假说”处理，不应直接当审计事实</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>这篇文章的根本洞见是：AI 模型公司已经进入“算力供给约束下的架构经济学”阶段，最强模型不是单靠更大参数赢，而是靠合适架构吸收长程反馈数据，并把稀缺算力更高效地兑换成收入。</strong></p>
+</blockquote>
+<p>如果用一个公式表示：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Frontier AI Revenue Capacity</span></span>
+<span class="line"><span>= 可用算力</span></span>
+<span class="line"><span>× 模型架构吸收反馈数据的效率</span></span>
+<span class="line"><span>× 高价值任务需求厚度</span></span>
+<span class="line"><span>× 产品限额/路由/定价能力</span></span>
+<span class="line"><span>÷ 训练成本、推理成本、电力与存储瓶颈</span></span></code></pre>
+<p>这篇文章不是在讲一个简单结论：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Anthropic 强，OpenAI 弱，Google 有 TPU。</span></span></code></pre>
+<p>它真正讲的是一条产业链因果：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高价值任务需求暴涨</span></span>
+<span class="line"><span>-> token 总量继续上升</span></span>
+<span class="line"><span>-> 算力和电力成为收入上限</span></span>
+<span class="line"><span>-> 模型架构决定单位算力产出</span></span>
+<span class="line"><span>-> 长程反馈数据改变训练范式</span></span>
+<span class="line"><span>-> 大专家/小专家路线分化</span></span>
+<span class="line"><span>-> 能把算力转成收入的公司获得资本市场溢价</span></span></code></pre>
+<h2 id="事实边界">事实边界</h2>
+<p>这篇文章的阅读姿势必须谨慎：它有价值，但不是公开审计材料。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原文信息类型</th><th>证据强度</th><th>本笔记处理方式</th></tr></thead><tbody><tr><td>Anthropic 与 Google Cloud / TPU 扩容合作</td><td>强：Anthropic 与 Google Cloud 有公开公告</td><td>作为事实背景采纳</td></tr><tr><td>Anthropic ARR 30B、45B 等数字</td><td>中：30B 来自 Anthropic 公告，45B 来自媒体引用 The Information 报道</td><td>标注为公开报道/公司口径，不当作审计财报</td></tr><tr><td>Anthropic 在 GCP 上占用 TPU 比例、V6/V7 内部分配、工作日暂停 Google 服务</td><td>弱到中：访谈口径，外部难验证</td><td>作为内部访谈假说，用于推导，不当作事实</td></tr><tr><td>GPT-5.6 不如 Fable 5、小专家太多</td><td>弱：原文判断，与 OpenAI 官方宣传存在张力</td><td>作为“架构竞争假说”，不当作定论</td></tr><tr><td>TPU V8i 单卡性能超过 GB300、BOM 成本等</td><td>弱到中：部分有行业报道，具体测试口径不可核验</td><td>作为成本结构推断，不直接采纳数字</td></tr><tr><td>DRAM/HBM 配比、Blob Storage 分层调度</td><td>中：符合云基础设施常识，但具体比例不可外部验证</td><td>作为理解框架采纳，数字保留问号</td></tr></tbody></table>
+<p>可公开核对的支点：</p>
+<ul>
+<li>Anthropic 2025 年 10 月宣布计划使用最多 100 万颗 Google TPU，带来超过 1GW 的 2026 年算力容量。</li>
+<li>Anthropic 2026 年 4 月宣布与 Google / Broadcom 扩大下一代 TPU 容量合作，并公开称 run-rate revenue 已超过 300 亿美元。</li>
+<li>Google Cloud 文档显示 TPU7x / Ironwood 是第七代 TPU，单 Pod 9216 芯片，面向大规模训练与推理。</li>
+<li>Google Cloud 2026 年 4 月发布 TPU 8t / 8i 技术文章，明确把第八代 TPU 拆成训练型与推理型系统，以适配 MoE、reasoning-heavy 和 agentic workloads。</li>
+<li>OpenAI 官方 GPT-5.6 Sol 预览称其是当前最强模型，并引入 max reasoning effort 与 ultra subagents 模式；这和原文“提升很小”的评价并不一致，说明原文是特定评测视角，不是全局事实。</li>
+</ul>
+<h2 id="根节点命题">根节点命题</h2>
+<p>这篇文章的根节点不是“算力紧缺”，也不是“MoE 大小专家之争”，而是：</p>
+<blockquote>
+<p><strong>当高价值 AI 任务需求超过可用算力时，模型公司的竞争焦点会从“模型能力排名”转向“单位算力变现效率”。架构、训练数据、推理成本、电力和产品限额都会被同一套经济约束重新排序。</strong></p>
+</blockquote>
+<p>这解释了原文的几个看似分散的判断：</p>
+<ol>
+<li>企业“省 token”不等于总需求下降。</li>
+<li>Anthropic ARR 斜率受限于 Google 可供 TPU 增速。</li>
+<li>Fable 5 与 GPT-5.6 的差距被解释为架构路线差异。</li>
+<li>TPU / GB300 / Cerebras 的比较最终落到单位成本。</li>
+<li>DRAM、HBM、电力、IDC 空间成为模型收入的隐形上限。</li>
+</ol>
+<p>换句话说，前沿模型公司的经营问题可以压缩成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我有多少可上线算力？</span></span>
+<span class="line"><span>这些算力能服务什么高价值任务？</span></span>
+<span class="line"><span>我的模型架构能不能把用户反馈数据吃进去？</span></span>
+<span class="line"><span>我能否在不牺牲毛利的情况下继续降价？</span></span></code></pre>
+<p>如果答案是 yes，收入继续上行。
+如果答案是 no，再强的需求也会被限额、排队、提价和用户流失吸收掉。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，只需要抓住 8 个变量。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>变量</th><th>核心问题</th><th>原文给出的判断</th></tr></thead><tbody><tr><td>Token 总需求</td><td>企业省 token 后，总盘子是否下降？</td><td>没观察到下降，单价下降与总量上升可以同时发生</td></tr><tr><td>可用算力</td><td>ARR 增长是否被芯片/电力/机房压住？</td><td>Anthropic 需求被 GCP TPU 供给约束</td></tr><tr><td>模型架构</td><td>小专家 MoE 还是大专家？</td><td>早期 LongCOT 适合小专家多样性，长程反馈数据成熟后大专家更占优</td></tr><tr><td>反馈数据</td><td>Codex / Claude Code 等产品 trace 能否进入训练？</td><td>数据本身不够，架构要能吸收</td></tr><tr><td>单位算力收入</td><td>每 1 美元算力换回多少收入？</td><td>Anthropic 被认为高于 OpenAI，但训练成本口径会显著改变结论</td></tr><tr><td>供给调度</td><td>老卡拆除、新卡替换、外租数据中心</td><td>2026-2027 更像“换卡 + 找电”，2028 才可能更大规模释放</td></tr><tr><td>存储层级</td><td>HBM、DRAM、SSD、Blob Storage 如何协同？</td><td>DRAM 可能成为更紧缺资源，冷热分层调度降低成本</td></tr><tr><td>定价与限额</td><td>提价、限额、白名单如何影响增长？</td><td>供给不够时，产品策略从促增长变成筛客户</td></tr></tbody></table>
+<p>这 8 个变量构成一个飞轮：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">  A["高价值任务需求"] --> B["Token 与推理量增长"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  B --> C["算力 / 电力 / IDC 约束"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  C --> D["限额、提价、客户筛选"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  D --> E["收入增长斜率"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  E --> F["采购下一代算力"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> G["模型架构与训练数据"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  G --> H["单位算力能力与效率"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  H --> A</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1企业省-token-不等于-ai-需求见顶">推论 1：企业省 token 不等于 AI 需求见顶</h3>
+<p>原文第一条很重要：市场上出现“企业省 token”的讨论，但专家没有观察到总需求下降。</p>
+<p>这两件事可以同时成立：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>单位任务 token 消耗下降</span></span>
+<span class="line"><span>× 可自动化任务数量上升</span></span>
+<span class="line"><span>× 更高价值任务开始释放</span></span>
+<span class="line"><span>= 总 token 需求继续上升</span></span></code></pre>
+<p>这就是 Jevons paradox 在 AI 推理上的版本：效率提升会让更多任务变得可运行，最后总消耗反而变大。</p>
+<p>对企业来说，“省 token”的正确目标不是把总用量压低，而是把 token 从低价值任务迁移到高价值任务。</p>
+<p>错误 KPI：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>本月 AI token 总量下降 30%</span></span></code></pre>
+<p>更好的 KPI：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>每 1M token 支撑了多少有效任务闭环？</span></span>
+<span class="line"><span>多少 token 花在研发、销售、客服、风控里的 P0/P1 workflow？</span></span>
+<span class="line"><span>高价值任务的成功率、节省人时、收入增量是多少？</span></span></code></pre>
+<p>所以这篇文章和之前“Tokenmaxxing → Valuemaxxing”的判断一致：AI 成熟后不会只看 token 数，而会看 token 的资本效率。</p>
+<h3 id="推论-2短期-arr-斜率由算力供给决定">推论 2：短期 ARR 斜率由算力供给决定</h3>
+<p>原文把 Anthropic 的收入斜率和 GCP TPU 供给绑定，这是一个值得学习的产业分析方法。</p>
+<p>如果模型需求持续供不应求，那么：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>可服务请求量 ≈ 可用推理算力</span></span>
+<span class="line"><span>可服务请求量 × 单位价格 ≈ 收入上限</span></span></code></pre>
+<p>此时“卡的用量趋势约等于收入趋势”并不夸张。</p>
+<p>公开资料能支撑这个大方向：Anthropic 自己强调客户需求增长和算力扩容；Google/Anthropic 多次公告 TPU 容量合作。原文更进一步说 Google 内部已经把可给的都给了，这部分外部无法验证，但它提供了一个分析框架：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>供给变量</th><th>对收入的影响</th></tr></thead><tbody><tr><td>TPU / GPU 数量</td><td>决定可服务 token 上限</td></tr><tr><td>电力可用性</td><td>决定卡能否真正上线</td></tr><tr><td>机房空间</td><td>决定新卡能否部署</td></tr><tr><td>老卡替换速度</td><td>决定性能密度提升速度</td></tr><tr><td>限额策略</td><td>决定供给分配给谁</td></tr><tr><td>长约客户 vs 按量客户</td><td>决定价格弹性</td></tr></tbody></table>
+<p>如果电力和 IDC 是瓶颈，那么模型能力再强，也会出现三个现象：</p>
+<ol>
+<li>用户侧限额变严格。</li>
+<li>高价值客户优先。</li>
+<li>算力租赁提价。</li>
+</ol>
+<p>这也是为什么“算力不是成本项，而是收入产能”的说法越来越成立。</p>
+<h3 id="推论-3模型架构之争本质是训练数据范式变了">推论 3：模型架构之争，本质是训练数据范式变了</h3>
+<p>原文最值得展开的是“小专家 vs 大专家”的解释。</p>
+<p>早期长程任务缺高质量反馈数据，模型解决复杂问题主要靠 test-time compute：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>给模型更多 reasoning token</span></span>
+<span class="line"><span>让它在任务开始前想很久</span></span>
+<span class="line"><span>覆盖更多可能路径</span></span></code></pre>
+<p>这种范式需要高多样性：</p>
+<ul>
+<li>数学：尝试不同证明路径。</li>
+<li>物理：尝试不同建模假设。</li>
+<li>竞赛题：生成多条解题链。</li>
+</ul>
+<p>小专家很多的 MoE 结构适合这种“多路线发散”。</p>
+<p>但编程和真实 Agent 任务不完全一样。代码库会变，环境会变，工具返回会变，用户中途会改需求。长篇预先思考可能很快过期。</p>
+<p>随着 Claude Code / Codex / 企业 Agent 收集到越来越多长程 trace，训练范式开始变化：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不是让模型在起点想完所有路径，</span></span>
+<span class="line"><span>而是让模型学会在动态反馈中持续修正。</span></span></code></pre>
+<p>这时架构要能吸收：</p>
+<ul>
+<li>多小时任务轨迹。</li>
+<li>工具调用成败。</li>
+<li>人类 reviewer 的修改。</li>
+<li>测试失败后的修复路径。</li>
+<li>sub-agent 汇总信息。</li>
+<li>需求变更后的重新规划。</li>
+</ul>
+<p>原文认为 Anthropic 2025 年押“大专家”更适合这个阶段。这个判断未必一定正确，但背后的逻辑是成立的：</p>
+<blockquote>
+<p><strong>架构没有抽象最优，只有对训练数据分布和目标任务的适配。</strong></p>
+</blockquote>
+<h3 id="推论-4openai-是否落后不该只看发布文案">推论 4：OpenAI 是否落后，不该只看发布文案</h3>
+<p>原文说 GPT-5.6 相比 5.5 只有微小提升，跟 Fable 5 没法比。但 OpenAI 官方材料称 GPT-5.6 Sol 是其最强模型，并强调 coding、biology、cybersecurity、subagents 和 max effort。</p>
+<p>这不是简单矛盾，而是提醒我们看模型要问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>在哪个 benchmark？</span></span>
+<span class="line"><span>什么 effort？</span></span>
+<span class="line"><span>是否触发 subagents？</span></span>
+<span class="line"><span>成本口径是什么？</span></span>
+<span class="line"><span>安全限制是否改变任务可用性？</span></span>
+<span class="line"><span>是否测的是 coding、办公、research 还是 cyber？</span></span></code></pre>
+<p>一个模型可能在官方 benchmark 上很强，但在某个内部平台团队的真实办公链路上没有明显提升。</p>
+<p>反过来，一个模型可能在 coding agent 上强，但在复杂 Slides / Sheets / Docs 编辑上没有明显优势。</p>
+<p>所以模型竞争应拆成能力矩阵，而不是一句“强/弱”：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>能力域</th><th>关键验收</th></tr></thead><tbody><tr><td>Coding agent</td><td>能否读仓库、改代码、跑测试、修失败</td></tr><tr><td>Office agent</td><td>能否理解文档格式、多层编辑、保持结构和引用</td></tr><tr><td>Research agent</td><td>能否提出假设、查证、实验、反思</td></tr><tr><td>Cyber agent</td><td>能否找到漏洞，同时受安全边界约束</td></tr><tr><td>Long horizon</td><td>能否跨小时保持目标、状态和约束</td></tr><tr><td>Cost efficiency</td><td>同等任务成功率下 token 和延迟是否更低</td></tr></tbody></table>
+<h3 id="推论-5tpu-的战略价值不只是性能而是成本控制权">推论 5：TPU 的战略价值不只是性能，而是成本控制权</h3>
+<p>原文谈 Cerebras、GB300、TPU V8i，核心不是谁单卡最强，而是谁能在价格战里保住毛利。</p>
+<p>对 Google 来说，自研 TPU 的价值至少有四层：</p>
+<ol>
+<li>不完全受制于 NVIDIA 供给和定价。</li>
+<li>可以按自家模型 workload 做软硬件协同。</li>
+<li>可以把 cloud customer 和自家模型调度到同一套基础设施上。</li>
+<li>在推理价格下降时，用更低 BOM 和更高利用率守住毛利。</li>
+</ol>
+<p>公开资料显示，Google 已经把 TPU7x/Ironwood 定位为大规模训练和推理芯片，把 TPU 8t / 8i 拆成面向训练和推理的不同系统。这和原文“训练/推理 workload 分化，推理成本控制越来越关键”的判断一致。</p>
+<p>这里的根本变化是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>AI 芯片不再只是训练巨型模型的资本开支，</span></span>
+<span class="line"><span>而是 API 价格战里的毛利武器。</span></span></code></pre>
+<p>如果中国模型、开源模型或低价云服务触发价格战，拥有自研芯片和推理栈的公司会更有降价空间。</p>
+<h3 id="推论-62026-2027-的约束可能是电和空间不是有没有卡">推论 6：2026-2027 的约束可能是“电和空间”，不是“有没有卡”</h3>
+<p>原文反复提到：卡到了，但数据中心找不到电源插槽；租数据中心不是因为 TPU 不行，而是现有 IDC 电力不够。</p>
+<p>这给 AI infra 分析增加了一个现实层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>芯片产能</span></span>
+<span class="line"><span>≠ 可上线算力</span></span></code></pre>
+<p>可上线算力至少要同时满足：</p>
+<ul>
+<li>芯片。</li>
+<li>HBM / DRAM。</li>
+<li>服务器。</li>
+<li>网络。</li>
+<li>机柜。</li>
+<li>电力。</li>
+<li>冷却。</li>
+<li>运维。</li>
+<li>调度系统。</li>
+<li>客户合约。</li>
+</ul>
+<p>任何一环卡住，收入都不能释放。</p>
+<p>所以 2026-2027 的产业关注点可能不是“谁宣布买了多少卡”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这些卡在哪里上电？</span></span>
+<span class="line"><span>谁有长期电力合同？</span></span>
+<span class="line"><span>谁能拆旧换新提高每瓦性能？</span></span>
+<span class="line"><span>谁能把训练和推理 workload 调度到最合适的硬件？</span></span></code></pre>
+<h3 id="推论-7存储不是边缘问题而是-agent-时代的第二算力">推论 7：存储不是边缘问题，而是 Agent 时代的第二算力</h3>
+<p>原文最后谈 DRAM、HBM、SSD、HDD 和 Blob Storage，看似跑题，其实非常关键。</p>
+<p>长程 Agent 和 sub-agent workflow 会制造大量状态：</p>
+<ul>
+<li>代码仓库。</li>
+<li>工具日志。</li>
+<li>sandbox 文件。</li>
+<li>KV cache。</li>
+<li>用户上下文。</li>
+<li>任务轨迹。</li>
+<li>中间产物。</li>
+<li>训练 trace。</li>
+</ul>
+<p>这些状态不可能都放 HBM，也不能都放冷存储。云平台需要自动分层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>热数据 -> HBM / DRAM</span></span>
+<span class="line"><span>温数据 -> SSD</span></span>
+<span class="line"><span>冷数据 -> HDD / object storage</span></span></code></pre>
+<p>原文提到 YouTube 热门/普通/冷门视频分层系统被迁移到大模型后台，这个类比很强：</p>
+<blockquote>
+<p><strong>AI 时代的上下文、trace 和训练样本，正在变成新的“视频内容库”：热点随任务变化，价值随访问频率变化，需要自动迁移。</strong></p>
+</blockquote>
+<p>这也解释了为什么 DRAM 会变得重要。HBM 贴近计算，但贵；DRAM 如果能作为更大的热/温层缓冲，就能提高 TPU/GPU 利用率。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么企业省-token不是利空">问题 1：为什么“企业省 token”不是利空？</h3>
+<p>如果你只看单任务，会觉得 token 减少是需求下降。</p>
+<p>但如果看系统，会发现 token 下降释放了更多可运行任务。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>单位任务成本下降</span></span>
+<span class="line"><span>-> ROI 达标的任务范围扩大</span></span>
+<span class="line"><span>-> 更多 workflow 被自动化</span></span>
+<span class="line"><span>-> 总 token 和总算力需求继续上涨</span></span></code></pre>
+<p>所以真正的利空不是“企业开始省 token”，而是“企业找不到足够多能产生业务价值的 token 消费场景”。</p>
+<h3 id="问题-2为什么架构错了后训练很难补">问题 2：为什么架构错了，后训练很难补？</h3>
+<p>后训练像是在已有大脑上塑形。
+如果预训练阶段的表示空间不适合某类信息，后训练就只能用更多数据和更多样本硬补。</p>
+<p>用原文的话说，小专家很多可能带来多样性，但单专家维度小，可能吃不下长程反馈里的复杂信息。</p>
+<p>这不一定是最终真相，但可以转化成一个通用判断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>当任务从“单点推理”变成“长程轨迹学习”，</span></span>
+<span class="line"><span>模型需要的不只是更多 token，</span></span>
+<span class="line"><span>而是能压缩、保存、调用长程因果结构的表示能力。</span></span></code></pre>
+<h3 id="问题-3为什么-coding-成了前沿模型的收入突破口">问题 3：为什么 coding 成了前沿模型的收入突破口？</h3>
+<p>因为 coding 同时满足三件事：</p>
+<ol>
+<li>上下文复杂：仓库、日志、测试、依赖、历史 PR。</li>
+<li>可验收：能跑测试、编译、benchmark、review。</li>
+<li>高价值：节省工程师时间，改动能进入生产。</li>
+</ol>
+<p>这比普通聊天更容易证明 ROI，也比很多办公任务更有自动验证信号。</p>
+<p>所以 Fable 5 / GPT-5.6 / Claude Code / Codex 这条线的竞争，本质是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>谁先把真实软件工程 trace 变成训练数据，</span></span>
+<span class="line"><span>谁先把模型能力变成可收费的工程产能。</span></span></code></pre>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>省 token 可能增加总 token。</strong> 单任务更省，会让更多任务值得跑。</li>
+<li><strong>最强模型不一定靠 benchmark 赢，而靠供给赢。</strong> 如果需求爆满，算力上限就是收入上限。</li>
+<li><strong>模型架构是商业问题。</strong> 小专家/大专家不是纯技术选择，它决定单位算力能服务什么任务、能产生多少收入。</li>
+<li><strong>芯片性能不是全部，电力才可能是更硬的瓶颈。</strong> 卡到手但插不上电，就不是可销售产能。</li>
+<li><strong>存储层级会影响模型毛利。</strong> Agent 时代的大量状态和 trace 让 DRAM、SSD、Blob Storage 的调度变成推理经济学的一部分。</li>
+<li><strong>OpenAI 官方“最强模型”与内部用户“提升很小”可以同时成立。</strong> 评测场景不同，结论就不同。</li>
+<li><strong>Anthropic 的领先如果成立，可能不是模型聪明一截，而是架构、产品 trace、算力供给和高价值客户需求刚好互相咬合。</strong></li>
+</ol>
+<h2 id="可观察信号">可观察信号</h2>
+<p>原文最有投资和产业判断价值的部分，是把一些“软叙事”翻译成可观察信号。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信号</th><th>原文含义</th><th>应该怎么观察</th></tr></thead><tbody><tr><td>每美元算力收入</td><td>Anthropic 被认为比 OpenAI 更能把推理算力兑换成 ARR；加入训练成本后，结论会大幅变化</td><td>不只看 ARR，还要看推理毛利、训练摊销、折旧、长约价格和限额策略</td></tr><tr><td>ARR 斜率变化</td><td>3-5 月增长很快，6-7 月若斜率变缓，可能不是需求弱，而是新增算力不够快</td><td>看 API 限额、企业排队、价格调整、GCP/AWS/Azure 容量公告</td></tr><tr><td>老卡拆除换新卡</td><td>“对外卖多余算力”未必是真富余，可能是老芯片退役后转供外部客户，新芯片留给高价值任务</td><td>看云厂商是否提升旧卡折扣、迁移客户、租外部 IDC、下架老实例</td></tr><tr><td>电力而非芯片短缺</td><td>卡拿到了但上不了电，会让采购数字和真实可上线算力脱钩</td><td>看电力合同、数据中心租赁、上架周期、每瓦性能</td></tr><tr><td>大专家路线</td><td>如果长程 trace 训练成为主范式，大专家可能更有优势</td><td>看 coding agent、research agent 的 long-horizon eval 和真实任务成功率</td></tr><tr><td>存储/内存价格</td><td>DRAM/HBM 成本上升会改变模型推理和训练的瓶颈位置</td><td>看 HBM/DRAM 价格、KV cache 策略、prefix caching、冷热数据分层</td></tr></tbody></table>
+<p>这里最值得保留的判断方式是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要问“谁说自己买了多少卡”，</span></span>
+<span class="line"><span>要问“这些卡能不能上电、被谁使用、用在哪类任务、每美元算力换回多少收入”。</span></span></code></pre>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>建立自己的模型评测矩阵。</strong> 不要问“哪个模型最强”，而要按 coding、research、office、agent、long horizon、cost efficiency 建表。</li>
+<li><strong>把 token 成本看成任务投资。</strong> 每个高消耗 workflow 都记录输入、输出、成功率、节省时间和业务价值。</li>
+<li><strong>区分三类事实。</strong> 对行业文章中的公开事实、访谈口径、作者推断分别标注证据强度。</li>
+<li><strong>关注可上线算力，而不是采购卡数。</strong> 追踪电力、IDC、上架周期、长约客户、限额策略。</li>
+<li><strong>用“单位算力收入”分析模型公司。</strong> 不是只看 ARR，而是看 ARR / 推理成本 / 训练成本 / 毛利。</li>
+<li><strong>把架构讨论连接到数据分布。</strong> MoE、大专家、小专家的优劣必须回到目标任务和训练数据，而不是抽象争论。</li>
+<li><strong>为企业 AI 做 valuemaxxing dashboard。</strong> 记录 token 花在哪些部门、哪些任务、哪些闭环里。</li>
+<li><strong>为 long-horizon Agent 保留 trace。</strong> 未来最有价值的训练数据不是输入输出对，而是完整任务轨迹。</li>
+<li><strong>评估模型供应风险。</strong> 高敏感能力可能走白名单/专用模型/政府审批，企业需要多供应商与降级方案。</li>
+<li><strong>持续追踪 TPU 8t / 8i、GB300、DRAM/HBM 价格。</strong> 这些硬件变量会直接影响 API 价格和模型公司毛利。</li>
+</ol>
+<p>Top 3 立即行动：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优先级</th><th>动作</th><th>产物</th></tr></thead><tbody><tr><td>P0</td><td>建一个“高价值任务模型对比表”</td><td>记录每个模型在同一 workflow 下的成功率、耗时、token、可验收结果</td></tr><tr><td>P0</td><td>把行业数字拆成证据分层</td><td>公开公告 / 媒体报道 / 访谈口径 / 推断 四栏</td></tr><tr><td>P1</td><td>给自己的 Agent 工作流加 token value 记录</td><td>每次任务保存成本、成功率、人工节省、复用价值</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/fable5-model-revenue-token-bifurcation">Fable 5 争议：高价值任务、模型收入分化与 Tokenmaxxing 下半场</a></td><td>深化</td><td>本文把上一笔记的“前沿模型拿收入、低价模型吃 token”进一步下钻到算力供给和架构经济学</td></tr><tr><td><a href="/blog/ai-native-organization-amdahl-parallel-agent-network">AI Native 组织：用阿姆达尔定律压缩人机协作的串行瓶颈</a></td><td>互补</td><td>算力供给是外部瓶颈，组织串行链路是内部瓶颈</td></tr><tr><td><a href="/blog/tencent-docs-ai-data-layer-agentic-rag">腾讯文档 AI 中台：从知识生命周期到向量数据层与 Agentic RAG</a></td><td>应用</td><td>腾讯文档讲企业如何建设 AI 数据层，本文讲模型公司如何建设算力与架构层</td></tr><tr><td><a href="/blog/agent-evaluation-system-badcase-rca-feedback-loop">Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环</a></td><td>应用</td><td>长程反馈数据只有在评测闭环里结构化，才可能成为训练资产</td></tr><tr><td><a href="/blog/telos-token-savings-prefix-cache-protocol">TELOS：用三色带协议把 Agent Token 成本从缓存失效里救回来</a></td><td>技术互补</td><td>本文提到 prefix caching / KV cache 成本，TELOS 是上下文成本治理方案</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>以下摘录按原文语义整理，部分为意译：</p>
+<ol>
+<li>“企业省 token，看下来总需求没降。”</li>
+<li>“单价往下、总量往上，本来就能一块儿发生。”</li>
+<li>“Anthropic 现在的发展其实是被算力摁住的。”</li>
+<li>“卡的用量趋势，约等于收入趋势。”</li>
+<li>“早期缺长程数据，靠 LongCOT 先把各种情况想清楚。”</li>
+<li>“等高质量、长程的反馈数据多起来，范式转向大专家。”</li>
+<li>“架构本身没有绝对对错，取决于训练时的目标用例。”</li>
+<li>“电才是核心制约因素。”</li>
+<li>“大模型训练最稀缺的资源是 DRAM，而不是 HDD 或 SSD。”</li>
+<li>“谁能有效降本又不严重伤利润，谁就占优、去抢份额。”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://www.anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services">Anthropic: Expanding our use of Google Cloud TPUs and Services</a></li>
+<li><a href="https://www.anthropic.com/news/google-broadcom-partnership-compute">Anthropic: Google / Broadcom partnership compute expansion</a></li>
+<li><a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/">Google: Ironwood, seventh-generation TPU</a></li>
+<li><a href="https://docs.cloud.google.com/tpu/docs/tpu7x">Google Cloud TPU7x / Ironwood documentation</a></li>
+<li><a href="https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive">Google Cloud: TPU 8t and TPU 8i technical deep dive</a></li>
+<li><a href="https://openai.com/index/previewing-gpt-5-6-sol/">OpenAI: Previewing GPT-5.6 Sol</a></li>
+<li><a href="https://sherwood.news/tech/anthropics-revenue-continues-to-surge-shooting-past-openai/">Sherwood: Anthropic revenue continues to surge</a></li>
+</ul>
+<h2 id="最小心智模型">最小心智模型</h2>
+<p>这篇文章最后可以压缩成四句话：</p>
+<ol>
+<li><strong>需求没有消失，只是被价格和供给重新塑形。</strong></li>
+<li><strong>算力不是成本，而是前沿模型公司的收入产能。</strong></li>
+<li><strong>架构选择决定长程反馈数据能不能变成模型能力。</strong></li>
+<li><strong>未来模型竞争是“每瓦电、每美元算力、每条 trace 能产生多少高价值任务收入”的竞争。</strong></li>
+</ol>
+<p>最值得带走的问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>如果我手里只有有限的最强模型额度，</span></span>
+<span class="line"><span>我应该把它用在哪些任务上，</span></span>
+<span class="line"><span>才能最大化每个 token 的业务价值？</span></span></code></pre></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 07-05 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/agent-evaluation-system-badcase-rca-feedback-loop" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环</div> </a> <a href="/blog/tencent-docs-ai-data-layer-agentic-rag" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>腾讯文档 AI 中台：从知识生命周期到向量数据层与 Agentic RAG</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#事实边界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>事实边界</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1企业省-token-不等于-ai-需求见顶" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：企业省 token 不等于 AI 需求见顶</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2短期-arr-斜率由算力供给决定" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：短期 ARR 斜率由算力供给决定</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3模型架构之争本质是训练数据范式变了" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：模型架构之争，本质是训练数据范式变了</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4openai-是否落后不该只看发布文案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：OpenAI 是否落后，不该只看发布文案</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5tpu-的战略价值不只是性能而是成本控制权" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：TPU 的战略价值不只是性能，而是成本控制权</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-62026-2027-的约束可能是电和空间不是有没有卡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：2026-2027 的约束可能是“电和空间”，不是“有没有卡”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7存储不是边缘问题而是-agent-时代的第二算力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：存储不是边缘问题，而是 Agent 时代的第二算力</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么企业省-token不是利空" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“企业省 token”不是利空？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么架构错了后训练很难补" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么架构错了，后训练很难补？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-coding-成了前沿模型的收入突破口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 coding 成了前沿模型的收入突破口？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可观察信号" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可观察信号</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小心智模型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小心智模型</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

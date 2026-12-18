@@ -1,0 +1,767 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="当 Agent 可以后台执行、长时间执行、多线程执行时，人类不再只是聊天对象，而会变成多个 Agent 的中断处理器。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/attention-harness-multi-agent-foreground-control-plane/"><!-- Open Graph --><meta property="og:title" content="Attention Harness：多 Agent 时代的人类注意力控制面 - Peng Yu（于鹏）"><meta property="og:description" content="当 Agent 可以后台执行、长时间执行、多线程执行时，人类不再只是聊天对象，而会变成多个 Agent 的中断处理器。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/attention-harness-multi-agent-foreground-control-plane/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Attention Harness：多 Agent 时代的人类注意力控制面 - Peng Yu（于鹏）"><meta name="twitter:description" content="当 Agent 可以后台执行、长时间执行、多线程执行时，人类不再只是聊天对象，而会变成多个 Agent 的中断处理器。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Attention Harness：多 Agent 时代的人类注意力控制面 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-17</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Attention Harness：多 Agent 时代的人类注意力控制面 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 当 Agent 可以后台执行、长时间执行、多线程执行时，人类不再只是聊天对象，而会变成多个 Agent 的中断处理器。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Attention Harness </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Multi-Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex Pet </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Qoder </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Cliplet </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Routa </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Human-in-the-loop </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent UX </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1codex-pet--cliplet-的核心价值不是拟人化而是状态外显" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Codex Pet / Cliplet 的核心价值不是拟人化，而是状态外显</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2im-类比有用但到执行状态处必须停止" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：IM 类比有用，但到“执行状态”处必须停止</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3最危险的不是低价值打扰而是高理由密度的合理打扰" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：最危险的不是低价值打扰，而是“高理由密度”的合理打扰</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4注意力应该被纳入权限系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：注意力应该被纳入权限系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5通知卡片应该升级为任务接手面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：通知卡片应该升级为任务接手面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6attention-harness-会从通知路由演化为前台调度面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Attention Harness 会从通知路由演化为前台调度面</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#attention-harness-设计草案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Attention Harness 设计草案</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#事件输入" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>事件输入</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#路由输出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>路由输出</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#路由规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>路由规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#评分函数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评分函数</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1所有后台-agent-产品都会遇到-attention-harness-问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：所有后台 Agent 产品都会遇到 Attention Harness 问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2从通知中心升级为判断队列" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：从“通知中心”升级为“判断队列”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3权限请求必须变成解释型请求" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：权限请求必须变成解释型请求</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4前台宠物可以是-ui但-harness-是协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：前台宠物可以是 UI，但 Harness 是协议</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么少通知不是-attention-harness-的答案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“少通知”不是 Attention Harness 的答案？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2attention-harness-和权限系统是什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：Attention Harness 和权限系统是什么关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-completed-也不一定要打断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 completed 也不一定要打断？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-agent-说-completed-不等于可交付" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 Agent 说 completed 不等于可交付？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5routa-和-cliplet-的边界应该怎么分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Routa 和 Cliplet 的边界应该怎么分？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6attention-harness-怎么避免变成另一个复杂通知系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：Attention Harness 怎么避免变成另一个复杂通知系统？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>多 Agent 后台执行时代，如何治理 Agent 对人类注意力的占用</td></tr><tr><td>表层对象</td><td>Codex Pet、Cliplet、Qoder 桌面助手、Office Canvas / WebView</td></tr><tr><td>深层问题</td><td>Agent 不再只是聊天消息，而是有状态、有权限、有证据、有等待点的执行对象</td></tr><tr><td>关键概念</td><td>Attention Harness：在 Agent 事件和人类注意力之间加入路由、聚合、升级和任务接手机制</td></tr><tr><td>核心判断</td><td>合理中断不等于应该立即打断；注意力本身应该成为一种受治理的权限</td></tr><tr><td>对 Codex/Qoder 的启发</td><td>后台任务越强，越需要前台调度面：状态压缩、权限解释、证据入口、人工判断队列</td></tr></tbody></table>
+<p>这篇文章最值得抓住的点，不是“给 Agent 做一个可爱的桌面宠物”，而是它把多 Agent 产品里的关键矛盾说清楚了：</p>
+<blockquote>
+<p>当 Agent 可以后台执行、长时间执行、多线程执行时，人类不再只是聊天对象，而会变成多个 Agent 的中断处理器。</p>
+</blockquote>
+<p>因此，Agent 产品不能只堆 notification，也不能简单把 Agent IM 化。真正需要的是一层 Attention Harness：先判断一个 Agent 事件有没有资格占用人的注意力，再决定它应该静默、汇总、进入待办、立即打断，还是整理成一个完整的任务接手现场。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>Attention Harness 的本质，是把“Agent 打断人”从默认行为改造成受治理的权限：每个 AgentEvent 必须先经过风险、阻塞、关键路径、时效性和上下文恢复成本的判断，才能决定是否进入人的当前注意力。</p>
+</blockquote>
+<p>可以写成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Attention Harness</span></span>
+<span class="line"><span>= Agent Event Intake</span></span>
+<span class="line"><span>+ Attention Eligibility Scoring</span></span>
+<span class="line"><span>+ Routing Policy</span></span>
+<span class="line"><span>+ Task Handoff Surface</span></span>
+<span class="line"><span>+ Permission / Review Gate</span></span>
+<span class="line"><span>+ Digest / Inbox Queue</span></span></code></pre>
+<p>再压缩成一句：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>多 Agent 管理的核心不是消息管理，而是执行状态对人类注意力的调度。</span></span></code></pre>
+<p>文章的根本洞见是：Agent 事件不是消息，而是执行过程中的状态变化。一个 <code>completed</code> 可能只是低风险进展；一个 <code>permission request</code> 可能是系统边界；一个 <code>question</code> 可能是关键决策；一个 <code>review required</code> 可能决定结果能不能交付。它们不能共享同一种“弹通知”机制。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>要判断的问题</th><th>普通通知系统</th><th>Attention Harness</th></tr></thead><tbody><tr><td>事件对象</td><td>处理的是消息还是执行状态？</td><td>新消息 / 新提醒</td><td>任务状态、权限、阻塞、证据、验收</td></tr><tr><td>打断资格</td><td>为什么要现在打断人？</td><td>有新事件就提醒</td><td>只有高风险、阻塞、关键路径、需人判断才打断</td></tr><tr><td>路由结果</td><td>事件去哪里？</td><td>通知中心 / 红点</td><td>ambient / digest / inbox / interrupt / handoff</td></tr><tr><td>上下文恢复</td><td>人回来后能不能立刻判断？</td><td>用户自己点进去找</td><td>系统提供目标、最近动作、证据、风险、可选动作</td></tr><tr><td>权限模型</td><td>人批准什么？</td><td>允许 / 拒绝</td><td>操作目的、风险、可回滚性、替代方案、审计记录</td></tr><tr><td>多 Agent 协调</td><td>多个 Agent 同时找人怎么办？</td><td>多个弹窗竞争</td><td>按风险、阻塞、关键路径、恢复成本排序</td></tr><tr><td>责任边界</td><td>谁承担最终判断？</td><td>模糊</td><td>需要判断、授权、验收、纠偏时才交回人</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1codex-pet--cliplet-的核心价值不是拟人化而是状态外显">推论 1：Codex Pet / Cliplet 的核心价值不是拟人化，而是状态外显</h3>
+<p>桌面宠物、气泡、头像这些元素容易让人误以为方向是“让 Agent 更可爱”。但文章真正讨论的是一个更严肃的问题：后台任务如何被人类感知和接回。</p>
+<p>Codex Pet 之所以有意义，不是因为它像宠物，而是因为它把 Agent 的状态从隐藏线程变成前台信号：</p>
+<ul>
+<li>正在运行</li>
+<li>等待输入</li>
+<li>等待权限</li>
+<li>等待 review</li>
+<li>已完成</li>
+<li>失败</li>
+<li>可预览</li>
+</ul>
+<p>Cliplet 也不是要自己生成 PPT，而是把人的意图接住、转成可追踪任务，再交给 Qoder / <code>/slide</code> Skill / Office Canvas 这类执行层。</p>
+<p>这说明一个重要边界：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Cliplet / Pet = Foreground Attention Surface</span></span>
+<span class="line"><span>Qoder / Codex / Claude Code = Execution Engine</span></span>
+<span class="line"><span>Routa = Control Plane / Evidence / Gate / Multi-Agent Orchestration</span></span></code></pre>
+<p>如果 Cliplet 也承担生成、修复、渲染、提交、审计，它会膨胀成另一个复杂 Agent。它真正应该做的是前台状态层：把后台执行和人类介入点变得可见、可排序、可接手。</p>
+<h3 id="推论-2im-类比有用但到执行状态处必须停止">推论 2：IM 类比有用，但到“执行状态”处必须停止</h3>
+<p>文章用 IM 做类比很准确：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>IM</th><th>Agent</th></tr></thead><tbody><tr><td>在线状态</td><td>运行中 / 阻塞中 / 等待授权 / 失败</td></tr><tr><td>未读消息</td><td>新进展 / 需要注意</td></tr><tr><td>@我</td><td>需要决策、权限、澄清、验收</td></tr><tr><td>群聊</td><td>多 Agent 协作空间</td></tr><tr><td>Thread</td><td>长任务上下文</td></tr><tr><td>Pin / Star</td><td>关键任务、关键证据、关键风险</td></tr></tbody></table>
+<p>这个类比的价值在于：IM 时代已经证明，人的问题不是“消息数量”，而是“哪条消息现在值得看”。</p>
+<p>但 Agent 不能完全 IM 化，因为 IM 管的是沟通，Agent 管的是执行。</p>
+<p>关键差别在于：</p>
+<ul>
+<li>Agent 没发消息，也可能正在执行重要任务。</li>
+<li>Agent 发很多消息，也可能没有真实进展。</li>
+<li>Agent 说 completed，不代表结果可交付。</li>
+<li>Permission Request 不是普通消息，而是系统边界等待人类承担责任。</li>
+</ul>
+<p>所以多 Agent 产品如果只做成 Slack / 飞书 / Discord 风格的会话列表，会错过真正关键的字段：任务阶段、证据、验证、权限、失败路径、可回滚性和交付状态。</p>
+<h3 id="推论-3最危险的不是低价值打扰而是高理由密度的合理打扰">推论 3：最危险的不是低价值打扰，而是“高理由密度”的合理打扰</h3>
+<p>文章最锋利的判断是：</p>
+<blockquote>
+<p>合理，不等于应该立即打断我。</p>
+</blockquote>
+<p>这比“少发通知”更深。因为 Agent 时代的每一次打断通常都很有理由：</p>
+<ul>
+<li>需要权限：合理。</li>
+<li>需求不清：合理。</li>
+<li>要求 review：合理。</li>
+<li>任务完成：合理。</li>
+<li>测试失败：合理。</li>
+</ul>
+<p>问题是，当多个 Agent 并发运行时，每个 Agent 都能给出一个合理理由，人就会被拆成中断处理器。</p>
+<p>传统通知治理主要过滤垃圾信息。Attention Harness 要治理的是“非垃圾但不该现在出现”的信息。</p>
+<p>这可以写成一个判断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Interrupt != Important</span></span>
+<span class="line"><span>Important != Urgent</span></span>
+<span class="line"><span>Urgent != Requires Human Now</span></span></code></pre>
+<p>一个事件要立即打断人，至少要同时满足：</p>
+<ul>
+<li>任务被阻塞，且不能自动推进。</li>
+<li>需要人类承担判断、授权或验收责任。</li>
+<li>与当前目标或关键路径相关。</li>
+<li>延迟处理会造成明显成本或风险。</li>
+<li>系统已经整理好现场，人回来后能快速判断。</li>
+</ul>
+<p>否则，它应该进入 digest 或 inbox，而不是弹到脸上。</p>
+<h3 id="推论-4注意力应该被纳入权限系统">推论 4：注意力应该被纳入权限系统</h3>
+<p>过去我们讨论 Agent 权限，主要讨论：</p>
+<ul>
+<li>文件权限</li>
+<li>shell 命令</li>
+<li>网络访问</li>
+<li>浏览器操作</li>
+<li>外部 API</li>
+<li>删除 / 写入 / 发布 / 支付</li>
+</ul>
+<p>文章提出一个更产品化的扩展：<strong>打断人的注意力也应该是一种权限。</strong></p>
+<p>这很关键。因为注意力不是无限资源，它有成本：</p>
+<ul>
+<li>上下文切换成本</li>
+<li>当前任务中断成本</li>
+<li>重新恢复复杂判断的成本</li>
+<li>多 Agent 竞争造成的认知拥塞</li>
+<li>过多提醒造成的信任衰减</li>
+</ul>
+<p>所以 Agent 不应该天然拥有“立即打断用户”的权利。它应该先向 Attention Harness 提交事件，由 Harness 评估路由。</p>
+<p>可以把它类比成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Command Permission Gate: 这个命令有没有资格执行？</span></span>
+<span class="line"><span>Attention Permission Gate: 这个事件有没有资格打断人？</span></span></code></pre>
+<p>前者保护系统边界，后者保护人的判断力。</p>
+<h3 id="推论-5通知卡片应该升级为任务接手面">推论 5：通知卡片应该升级为任务接手面</h3>
+<p>Agent 找人时，用户不是在“看一条消息”，而是在“接手一个任务现场”。</p>
+<p>所以通知不能只是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Slides 已生成，可打开预览。</span></span></code></pre>
+<p>而应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务：生成 PetAgentSkill 演示文稿</span></span>
+<span class="line"><span>状态：可预览</span></span>
+<span class="line"><span>为什么找你：需要确认是否继续修改</span></span>
+<span class="line"><span>最近动作：已生成 PPT，并启动 Office WebView</span></span>
+<span class="line"><span>证据入口：Canvas artifact / WebView URL / 生成日志</span></span>
+<span class="line"><span>可选动作：打开预览 / 继续修改 / 稍后处理 / 归档</span></span>
+<span class="line"><span>风险：当前版本尚未人工验收</span></span></code></pre>
+<p>这就是 Task Handoff Surface。它不是 UI 样式，而是一种信息协议：当系统把人请回来时，必须提供足够的现场，让人能在几十秒内恢复判断。</p>
+<h3 id="推论-6attention-harness-会从通知路由演化为前台调度面">推论 6：Attention Harness 会从通知路由演化为前台调度面</h3>
+<p>文章最后的演化路线很重要：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>notification routing</span></span>
+<span class="line"><span>-> task routing</span></span>
+<span class="line"><span>-> prioritized inbox</span></span>
+<span class="line"><span>-> task recovery surface</span></span>
+<span class="line"><span>-> permission gate</span></span>
+<span class="line"><span>-> foreground control plane</span></span></code></pre>
+<p>这说明 Attention Harness 不是一个独立的小组件，而会变成多 Agent 系统的前台调度面。</p>
+<p>它至少包含六种能力：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>能力</th><th>作用</th></tr></thead><tbody><tr><td>中断路由器</td><td>判断 ambient / digest / inbox / interrupt</td></tr><tr><td>状态压缩器</td><td>把执行日志压成可读状态</td></tr><tr><td>任务恢复面</td><td>把目标、阶段、证据、风险、动作组织给人</td></tr><tr><td>权限闸门</td><td>解释操作目的、风险、回滚和替代方案</td></tr><tr><td>证据入口</td><td>让人能追溯 Agent 的完成声明</td></tr><tr><td>人工判断队列</td><td>按阻塞、风险、关键路径排序待处理事项</td></tr></tbody></table>
+<p>所以它表面上是在管理提醒，实质是在管理多 Agent 系统里最稀缺的资源：人的注意力、判断力和责任边界。</p>
+<h2 id="attention-harness-设计草案">Attention Harness 设计草案</h2>
+<p>如果要把文章里的概念落到 Codex / Qoder / Routa 这类系统，可以从一个事件路由协议开始。</p>
+<h3 id="事件输入">事件输入</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "agent_id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"qoder-slide-agent-01"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "task_id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"slide-pet-agent-skill-demo"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "event_type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"review_required"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "task_goal"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"生成 PetAgentSkill 演示文稿"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "current_status"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"preview_ready"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "blocking"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "human_action_required"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "risk_level"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"medium"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "irreversible"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "critical_path"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "evidence"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"webview"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"url"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"http://localhost:4173/preview"</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"artifact"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"path"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/tmp/slide-output/index.html"</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"log"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"path"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/tmp/slide-run.log"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">  ],</span></span>
+<span class="line"><span style="color:#79B8FF">  "suggested_actions"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"open_preview"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"request_revision"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"approve"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"snooze"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="路由输出">路由输出</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "route"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"inbox"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "priority"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">72</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "interrupt_now"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "reason"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"任务需要人工验收，但非不可逆操作，且已有可恢复证据入口。"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "handoff_card"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "title"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"PetAgentSkill 演示文稿可预览"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "why_now"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"需要确认是否继续修改"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "last_actions"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"生成 PPT 页面"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"启动 Office WebView"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">    "evidence_entry"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"http://localhost:4173/preview"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "actions"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"打开预览"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"继续修改"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"稍后处理"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"归档"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="路由规则">路由规则</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>路由</th><th>含义</th><th>示例</th></tr></thead><tbody><tr><td>ambient</td><td>只改变状态，不打断</td><td>Agent 正在运行、测试进行中、低风险进度</td></tr><tr><td>digest</td><td>稍后摘要</td><td>多个小进展、非关键完成、低风险日志</td></tr><tr><td>inbox</td><td>需要人处理，但不必现在</td><td>review、可预览结果、非紧急澄清</td></tr><tr><td>interrupt</td><td>必须立即打断</td><td>高风险权限、不可逆操作、关键路径阻塞、即将超时</td></tr><tr><td>handoff surface</td><td>人被叫回后的任务现场</td><td>权限解释、证据、可选动作、风险与回滚</td></tr></tbody></table>
+<h3 id="评分函数">评分函数</h3>
+<p>可以用一个简单模型开始：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>AttentionPriority</span></span>
+<span class="line"><span>= 0.30 * BlockingScore</span></span>
+<span class="line"><span>+ 0.25 * RiskScore</span></span>
+<span class="line"><span>+ 0.20 * HumanJudgmentScore</span></span>
+<span class="line"><span>+ 0.15 * CriticalPathScore</span></span>
+<span class="line"><span>+ 0.10 * TimeSensitivityScore</span></span>
+<span class="line"><span>- 0.20 * RecoverabilityCostPenalty</span></span>
+<span class="line"><span>- 0.15 * CurrentFocusPenalty</span></span></code></pre>
+<p>其中：</p>
+<ul>
+<li><code>BlockingScore</code>：任务是否卡住。</li>
+<li><code>RiskScore</code>：是否涉及文件删除、外部写入、权限、支付、发布。</li>
+<li><code>HumanJudgmentScore</code>：是否必须人类做判断。</li>
+<li><code>CriticalPathScore</code>：是否影响当前主线目标。</li>
+<li><code>TimeSensitivityScore</code>：延迟是否会带来损失。</li>
+<li><code>RecoverabilityCostPenalty</code>：打断后人能否快速接手；现场不完整就先不打断。</li>
+<li><code>CurrentFocusPenalty</code>：用户当前是否处于深度工作状态。</li>
+</ul>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1所有后台-agent-产品都会遇到-attention-harness-问题">模式 1：所有后台 Agent 产品都会遇到 Attention Harness 问题</h3>
+<p>只要系统具备以下特征，就需要 Attention Harness：</p>
+<ul>
+<li>多个 Agent 并行工作</li>
+<li>长任务后台执行</li>
+<li>任务会等待权限或确认</li>
+<li>结果需要人工验收</li>
+<li>任务有证据链和失败路径</li>
+<li>用户可能同时处理多个上下文</li>
+</ul>
+<p>适用场景：</p>
+<ul>
+<li>Coding Agent</li>
+<li>Research Agent</li>
+<li>PPT / Office Agent</li>
+<li>浏览器自动化 Agent</li>
+<li>内容运营 Agent</li>
+<li>自动化报销 / 审批 Agent</li>
+<li>数据分析 / 报表 Agent</li>
+<li>多 Agent 项目管理平台</li>
+</ul>
+<h3 id="模式-2从通知中心升级为判断队列">模式 2：从“通知中心”升级为“判断队列”</h3>
+<p>普通通知中心按时间排序。多 Agent 判断队列应该按：</p>
+<ul>
+<li>风险</li>
+<li>阻塞程度</li>
+<li>关键路径</li>
+<li>可恢复性</li>
+<li>人类责任</li>
+<li>截止时间</li>
+</ul>
+<p>排序。</p>
+<p>这和工作群消息过载是同一个问题的 Agent 版本。真正有用的不是“更多提醒”，而是“少而准的待判断事项”。</p>
+<h3 id="模式-3权限请求必须变成解释型请求">模式 3：权限请求必须变成解释型请求</h3>
+<p>一个差的权限请求：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent wants to run: rm -rf dist &#x26;&#x26; npm run build</span></span>
+<span class="line"><span>Allow?</span></span></code></pre>
+<p>一个好的权限请求：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目的：清理旧构建产物并重新生成预览</span></span>
+<span class="line"><span>风险：会删除 dist 目录，但该目录可由 build 再生成</span></span>
+<span class="line"><span>证据：package.json 中 build 脚本存在；dist 非源码目录</span></span>
+<span class="line"><span>替代：只运行 npm run build，但可能保留旧产物</span></span>
+<span class="line"><span>建议：允许一次</span></span></code></pre>
+<p>Attention Harness 不只是路由，还要提升人类授权质量。</p>
+<h3 id="模式-4前台宠物可以是-ui但-harness-是协议">模式 4：前台宠物可以是 UI，但 Harness 是协议</h3>
+<p>Codex Pet / Cliplet 可以作为 Attention Harness 的外显入口，但真正关键的是背后的协议：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>AgentEvent -> Routing -> Handoff -> Decision -> Resume</span></span></code></pre>
+<p>如果没有这层协议，宠物只是可爱的通知器；有了协议，它才是多 Agent 工作流的前台调度面。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th></tr></thead><tbody><tr><td>Attention Harness</td><td>管理 Agent 事件是否占用人类注意力的路由和接手机制</td></tr><tr><td>AgentEvent</td><td>Agent 任务中的状态变化，如完成、提问、权限请求、失败、review</td></tr><tr><td>Ambient State</td><td>只改变状态，不打断用户的后台信号</td></tr><tr><td>Digest</td><td>低紧急事件的批量摘要</td></tr><tr><td>Inbox</td><td>需要人处理但不必立即处理的待判断事项</td></tr><tr><td>Interrupt</td><td>必须立即打断人的高风险/高阻塞事件</td></tr><tr><td>Task Handoff Surface</td><td>人被叫回时看到的任务现场：目标、状态、证据、风险、可选动作</td></tr><tr><td>Attention Permission</td><td>Agent 是否有资格立即占用人类注意力</td></tr><tr><td>Current Focus Penalty</td><td>对用户当前深度工作状态的保护</td></tr><tr><td>Foreground Control Plane</td><td>多 Agent 系统的前台调度面，承接状态、权限、证据和人工判断</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么少通知不是-attention-harness-的答案">问题 1：为什么“少通知”不是 Attention Harness 的答案？</h3>
+<p>因为 Agent 事件不是噪音本身。</p>
+<p>很多事件确实重要，但不一定紧急；很多事件确实需要人，但不一定需要现在；很多事件确实合理，但不一定应该打断当前深度工作。</p>
+<p>所以目标不是简单减少通知数量，而是让事件进入正确通道：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>低价值 -> 不提醒</span></span>
+<span class="line"><span>低紧急但有价值 -> digest</span></span>
+<span class="line"><span>需要人但不紧急 -> inbox</span></span>
+<span class="line"><span>高风险/阻塞/关键路径 -> interrupt</span></span></code></pre>
+<h3 id="问题-2attention-harness-和权限系统是什么关系">问题 2：Attention Harness 和权限系统是什么关系？</h3>
+<p>权限系统回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 能不能做这个动作？</span></span></code></pre>
+<p>Attention Harness 回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 能不能现在来找人？</span></span></code></pre>
+<p>两者都在治理边界。前者治理系统副作用，后者治理人类注意力副作用。</p>
+<p>在多 Agent 系统中，这两个门禁应该结合。高风险权限请求不仅要弹出允许/拒绝，还要解释为什么现在需要人、能不能延后、是否在关键路径上。</p>
+<h3 id="问题-3为什么-completed-也不一定要打断">问题 3：为什么 completed 也不一定要打断？</h3>
+<p>因为 completed 有不同层次：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>completed 类型</th><th>路由</th></tr></thead><tbody><tr><td>低风险中间步骤完成</td><td>ambient</td></tr><tr><td>多个小任务完成</td><td>digest</td></tr><tr><td>用户明确等待的任务完成</td><td>inbox 或 interrupt</td></tr><tr><td>结果可交付但需要验收</td><td>inbox + handoff</td></tr><tr><td>关键路径解除阻塞</td><td>interrupt</td></tr></tbody></table>
+<p>“完成”本身不是打断理由。完成后的下一步是否需要人立即行动，才是打断理由。</p>
+<h3 id="问题-4为什么-agent-说-completed-不等于可交付">问题 4：为什么 Agent 说 completed 不等于可交付？</h3>
+<p>因为 Agent 的 completed 可能只表示它自己的执行结束，不表示：</p>
+<ul>
+<li>验证通过</li>
+<li>证据齐全</li>
+<li>结果符合用户意图</li>
+<li>权限边界安全</li>
+<li>产物可以进入交付</li>
+</ul>
+<p>所以 handoff surface 必须包含证据入口和验收状态。一个成熟系统要区分：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>agent_done</span></span>
+<span class="line"><span>validated</span></span>
+<span class="line"><span>review_required</span></span>
+<span class="line"><span>approved</span></span>
+<span class="line"><span>delivered</span></span></code></pre>
+<h3 id="问题-5routa-和-cliplet-的边界应该怎么分">问题 5：Routa 和 Cliplet 的边界应该怎么分？</h3>
+<p>可以这样划分：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层</th><th>职责</th></tr></thead><tbody><tr><td>Cliplet</td><td>前台入口、轻量状态、意图捕获、任务接手提示</td></tr><tr><td>Qoder / Codex</td><td>实际执行、工具调用、代码/文档/幻灯片生成</td></tr><tr><td>Routa</td><td>任务控制面、证据管理、门禁、审计、多 Agent 编排</td></tr><tr><td>Office Canvas / WebView</td><td>产物预览和协同呈现</td></tr><tr><td>Attention Harness</td><td>事件路由、注意力权限、handoff 现场</td></tr></tbody></table>
+<p>Cliplet 不应该吞掉 Routa 的控制面职责。它应该更像人的“桌面仪表盘”，不是后台执行中枢。</p>
+<h3 id="问题-6attention-harness-怎么避免变成另一个复杂通知系统">问题 6：Attention Harness 怎么避免变成另一个复杂通知系统？</h3>
+<p>关键是用任务状态而不是消息状态建模。</p>
+<p>不要以“通知类型”为中心：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>message / alert / toast / badge</span></span></code></pre>
+<p>而要以“任务需要人类承担什么责任”为中心：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>inform / decide / authorize / review / recover / deliver</span></span></code></pre>
+<p>只要模型围绕责任建模，它就不会退化成花哨通知中心。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>Agent 越自动化，人类注意力越需要被保护。</li>
+<li>合理中断比垃圾通知更危险，因为它更难被人拒绝。</li>
+<li>桌面宠物的核心不是人格化，而是前台状态可见性。</li>
+<li>多 Agent 的 UI 不应该优先做成聊天窗口，而应该优先做成判断队列。</li>
+<li>Permission Request 不只是安全弹窗，也是责任转移的仪式。</li>
+<li>Task Completed 不等于任务可交付。</li>
+<li>Attention Harness 不是通知系统，而是人类判断力调度系统。</li>
+<li>人被叫回来时，系统欠他一个任务现场，而不是一条状态文本。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>为 Agent 事件建立统一 schema</strong>：至少包含 <code>event_type</code>、<code>risk</code>、<code>blocking</code>、<code>human_action_required</code>、<code>evidence</code>、<code>suggested_actions</code>。</li>
+<li><strong>把所有 Agent 提醒分成五类</strong>：ambient、digest、inbox、interrupt、handoff。</li>
+<li><strong>给 Permission Request 增加解释字段</strong>：目的、风险、可回滚性、替代方案、推荐动作。</li>
+<li><strong>区分 <code>agent_done</code> 和 <code>deliverable_done</code></strong>：完成、验证、review、批准、交付分开建模。</li>
+<li><strong>给当前用户状态加权</strong>：深度工作时提高 interrupt 门槛。</li>
+<li><strong>把多个 Agent 的待处理项做成优先队列</strong>：按风险、阻塞、关键路径、时效性排序。</li>
+<li><strong>为每次 interrupt 记录理由</strong>：后续可以审计是否过度打扰。</li>
+<li><strong>先做 digest / inbox，再做桌面宠物 UI</strong>：协议比外观更重要。</li>
+<li><strong>在 Codex/Qoder 长任务里做 handoff 模板</strong>：目标、状态、最近动作、证据、风险、可选动作。</li>
+<li><strong>每周复盘 Attention Debt</strong>：统计多少次打断是必要的、多少次可以延后。</li>
+</ol>
+<p>Top 3 立即行动：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优先级</th><th>行动</th><th>验收标准</th></tr></thead><tbody><tr><td>P0</td><td>设计 AgentEvent -> AttentionRoute 的 schema</td><td>每个事件都能被路由到 ambient/digest/inbox/interrupt/handoff</td></tr><tr><td>P1</td><td>做一个 task handoff card 模板</td><td>人被叫回时能在 30 秒内理解任务现场</td></tr><tr><td>P2</td><td>建立“打断理由”日志</td><td>每次 interrupt 都有风险/阻塞/关键路径/时效性依据</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></td><td>起点</td><td>Codex Pet 表层是宠物，深层是 Agent 状态可视化；本文进一步抽象为 Attention Harness</td></tr><tr><td><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></td><td>互补</td><td>Agent Memory 管理模型侧注意力和任务恢复；Attention Harness 管理人类侧注意力和任务接手</td></tr><tr><td><a href="/blog/mirage-unified-vfs-agent-data-plane">Mirage：把 Agent 工具集收敛成统一虚拟文件系统</a></td><td>互补</td><td>Mirage 治理 Agent 访问外部数据的表面积；Attention Harness 治理 Agent 访问人类注意力的表面积</td></tr><tr><td><a href="/blog/glm5-coding-agent-serving-scaling-pain">GLM-5 Coding Agent Serving Scaling Pain</a></td><td>类比</td><td>GLM-5 说明推理状态一致性影响输出质量；本文说明人机协作状态一致性影响判断质量</td></tr><tr><td><a href="/blog/learn-claude-source-source-reading-map">深入 Claude Code 源码：从 Agent Loop 到工业级 Coding Agent Runtime</a></td><td>深化</td><td>Claude Code 权限是工具执行主路径；Attention Harness 把“打断人”也提升为主路径</td></tr><tr><td><a href="/blog/feishu-cli-agent-work-operating-system">Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统</a></td><td>应用</td><td>个人工作控制塔处理群消息和任务过载；Attention Harness 是多 Agent 工作控制塔的事件路由层</td></tr><tr><td><a href="/blog/ai-browser-content-ops-pipeline">AI 浏览器内容运营流水线</a></td><td>应用</td><td>浏览器自动化中的发布、上传、审批都需要 handoff 和确认门禁</td></tr><tr><td><a href="/blog/manus-context-engineering-for-ai-agents">Manus 上下文工程：AI Agent 的六大实战原则</a></td><td>对照</td><td>Manus 用 todo.md 操控模型注意力；本文用 routing / handoff 操控人类注意力</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>以下为原文观点的压缩重构，便于复用：</p>
+<ol>
+<li>合理，不等于应该立即打断我。</li>
+<li>Agent 管理的不是消息，而是执行。</li>
+<li>多 Agent 时代，人类很容易变成中断处理器。</li>
+<li>打断人本身应该是一种权限。</li>
+<li>Attention Harness 的问题是：这个 Agent 此刻有没有资格占用人的注意力？</li>
+<li>人被叫回来时，看到的不该是一条通知，而应该是一个任务现场。</li>
+<li>Codex Pet 的价值不在宠物，而在前台状态层。</li>
+<li>IM 时代管理消息，Agent 时代管理执行。</li>
+<li>多 Agent 的未来，应该少一点热闹聊天窗口，多一点安静、可恢复、可审计的前台调度面。</li>
+<li>Attention Harness 表面管理提醒，实际管理人的注意力、判断力和责任边界。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>本仓库：<a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></li>
+<li>本仓库：<a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></li>
+<li>本仓库：<a href="/blog/learn-claude-source-source-reading-map">深入 Claude Code 源码：从 Agent Loop 到工业级 Coding Agent Runtime</a></li>
+<li>本仓库：<a href="/blog/manus-context-engineering-for-ai-agents">Manus 上下文工程：AI Agent 的六大实战原则</a></li>
+<li>本仓库：<a href="/blog/feishu-cli-agent-work-operating-system">Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>Attention Harness = Agent 打断人的权限治理</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>IM 联系人、桌面宠物、任务接手现场、前台调度面</td></tr><tr><td>关键数据</td><td>不适用</td><td>原文是概念型文章，无实验数据</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>“合理，不等于应该立即打断我”“IM 管消息，Agent 管执行”等</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>事件 schema、路由结果、评分函数、路由表</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>Attention Harness 解决的不是“怎么让 Agent 更会通知人”，而是“Agent 有没有资格占用人的当前注意力”。多 Agent 时代，每个 Agent 都可能提出合理中断：权限、问题、完成、review、失败。但合理不等于紧急。成熟的 Agent 产品需要在 AgentEvent 和人类注意力之间加入前台调度面，把事件路由到 ambient、digest、inbox、interrupt 或 handoff，并在人被叫回时提供完整任务现场：目标、阶段、最近动作、证据、风险和可选动作。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-17 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/skillfactory-eval-driven-skill-production" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</div> </a> <a href="/blog/llm-observability-3-quality-eval-trace" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>LLM Observability 3.0：从看见调用到验证智能系统质量</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1codex-pet--cliplet-的核心价值不是拟人化而是状态外显" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Codex Pet / Cliplet 的核心价值不是拟人化，而是状态外显</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2im-类比有用但到执行状态处必须停止" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：IM 类比有用，但到“执行状态”处必须停止</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3最危险的不是低价值打扰而是高理由密度的合理打扰" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：最危险的不是低价值打扰，而是“高理由密度”的合理打扰</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4注意力应该被纳入权限系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：注意力应该被纳入权限系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5通知卡片应该升级为任务接手面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：通知卡片应该升级为任务接手面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6attention-harness-会从通知路由演化为前台调度面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Attention Harness 会从通知路由演化为前台调度面</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#attention-harness-设计草案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Attention Harness 设计草案</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#事件输入" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>事件输入</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#路由输出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>路由输出</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#路由规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>路由规则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#评分函数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评分函数</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1所有后台-agent-产品都会遇到-attention-harness-问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：所有后台 Agent 产品都会遇到 Attention Harness 问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2从通知中心升级为判断队列" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：从“通知中心”升级为“判断队列”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3权限请求必须变成解释型请求" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：权限请求必须变成解释型请求</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4前台宠物可以是-ui但-harness-是协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：前台宠物可以是 UI，但 Harness 是协议</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么少通知不是-attention-harness-的答案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“少通知”不是 Attention Harness 的答案？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2attention-harness-和权限系统是什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：Attention Harness 和权限系统是什么关系？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-completed-也不一定要打断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 completed 也不一定要打断？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-agent-说-completed-不等于可交付" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 Agent 说 completed 不等于可交付？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5routa-和-cliplet-的边界应该怎么分" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Routa 和 Cliplet 的边界应该怎么分？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6attention-harness-怎么避免变成另一个复杂通知系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：Attention Harness 怎么避免变成另一个复杂通知系统？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

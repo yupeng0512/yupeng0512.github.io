@@ -1,0 +1,721 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **Omnigent 的本质，是把 Claude Code、Codex、Pi、自定义 Agent 等不同 harness 包进统一会话和策略层，让 Agent 从“工具孤岛”变成可组合、可治理、可协作的运行资产。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/databricks-omnigent-meta-harness/"><!-- Open Graph --><meta property="og:title" content="Databricks Omnigent：把 Agent Harness 上移成可组合、可治理、可协作的 Meta-Harness - Peng Yu（于鹏）"><meta property="og:description" content="> **Omnigent 的本质，是把 Claude Code、Codex、Pi、自定义 Agent 等不同 harness 包进统一会话和策略层，让 Agent 从“工具孤岛”变成可组合、可治理、可协作的运行资产。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/databricks-omnigent-meta-harness/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Databricks Omnigent：把 Agent Harness 上移成可组合、可治理、可协作的 Meta-Harness - Peng Yu（于鹏）"><meta name="twitter:description" content="> **Omnigent 的本质，是把 Claude Code、Codex、Pi、自定义 Agent 等不同 harness 包进统一会话和策略层，让 Agent 从“工具孤岛”变成可组合、可治理、可协作的运行资产。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Databricks Omnigent：把 Agent Harness 上移成可组合、可治理、可协作的 Meta-Harness - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-14</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Databricks Omnigent：把 Agent Harness 上移成可组合、可治理、可协作的 Meta-Harness </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **Omnigent 的本质，是把 Claude Code、Codex、Pi、自定义 Agent 等不同 harness 包进统一会话和策略层，让 Agent 从“工具孤岛”变成可组合、可治理、可协作的运行资产。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Omnigent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Databricks </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Meta-Harness </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Harness </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Multi-Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Governance </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Sandbox </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Collaboration </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键数据与信号" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键数据与信号</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-单-harness-包装实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 单 harness 包装实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-yaml-自定义-agent-实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. YAML 自定义 Agent 实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-policy-实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Policy 实验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1harness-越成功harness-孤岛越严重" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Harness 越成功，Harness 孤岛越严重</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2meta-harness-的核心价值不是统一-ui而是统一控制点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Meta-harness 的核心价值不是统一 UI，而是统一控制点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3policy-必须从-prompt-约束升级为-stateful-runtime-约束" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Policy 必须从 prompt 约束升级为 stateful runtime 约束</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4协作的单位会从复制结果变成共享-session" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：协作的单位会从“复制结果”变成“共享 session”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5omnigent-把手机里的-agent从聊天入口提升为运行控制台" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Omnigent 把“手机里的 Agent”从聊天入口提升为运行控制台</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6yaml-agent-是把-agent-从会话产物变成可移植配置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：YAML Agent 是把 Agent 从会话产物变成可移植配置</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1从-runtime-到-control-plane" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：从 Runtime 到 Control Plane</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2能力越强治理越应该外置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：能力越强，治理越应该外置</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3协作入口从-output-layer-下沉到-process-layer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：协作入口从 Output Layer 下沉到 Process Layer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4agent-spec-会变成实验单位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Agent Spec 会变成实验单位</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-agent-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Agent Harness</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-meta-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Meta-Harness</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-shared-session" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Shared Session</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-stateful-policy" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Stateful Policy</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-strong-os-sandbox" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Strong OS Sandbox</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-multi-harness-authoring" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. Multi-Harness Authoring</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-databricks-会在这个时间点提出-meta-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Databricks 会在这个时间点提出 meta-harness？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么不是所有功能都做进-claude-code-或-codex" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么不是所有功能都做进 Claude Code 或 Codex？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3omnigent-和-openclaw--hermes-的区别是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：Omnigent 和 OpenClaw / Hermes 的区别是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4omnigent-的最大不确定性在哪里" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：Omnigent 的最大不确定性在哪里？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-越多-agent不一定需要更多聊天窗口反而需要更少入口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 越多 Agent，不一定需要更多聊天窗口，反而需要更少入口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-agent-的共享不应该是复制答案而应该是共享工作现场" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Agent 的“共享”不应该是复制答案，而应该是共享工作现场</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-安全策略越写进-prompt越不安全" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 安全策略越写进 prompt，越不安全</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-最有价值的-agent-资产可能不是-prompt而是-session" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 最有价值的 Agent 资产可能不是 prompt，而是 session</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-meta-harness-可能会让模型和-harness-更可替换" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Meta-harness 可能会让模型和 harness 更可替换</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录转述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录（转述）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>原文</td><td><a href="https://www.databricks.com/blog/introducing-omnigent-meta-harness-combine-control-and-share-your-agents">Introducing Omnigent: A Meta-Harness to Combine, Control and Share Your Agents</a></td></tr><tr><td>官方仓库</td><td><a href="https://github.com/omnigent-ai/omnigent">omnigent-ai/omnigent</a></td></tr><tr><td>发布时间</td><td>2026-06-13</td></tr><tr><td>作者</td><td>Matei Zaharia, Kasey Uhlenhuth</td></tr><tr><td>核心主题</td><td>在 Claude Code、Codex、Pi、自定义 Agent 和 Agent SDK 之上增加统一控制层</td></tr><tr><td>项目状态</td><td>开源 alpha，Apache-2.0</td></tr><tr><td>核心主张</td><td>Agent harness 让模型可替换；下一层抽象是 meta-harness，让不同 harness 下的 Agent 可组合、可治理、可共享</td></tr><tr><td>最强洞见</td><td>Agent 工程的战场正在从“单个 harness 怎么跑得好”上移到“跨 harness 的 session、policy、sandbox、collaboration 如何统一”</td></tr><tr><td>我的判断</td><td>Omnigent 不像传统 Agent 框架，而像 Agent 时代的 Kubernetes / Terraform 原型：它把多个运行时、多个模型、多人协作和治理策略收束到一个上层控制面</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>Omnigent 的本质，是把 Claude Code、Codex、Pi、自定义 Agent 等不同 harness 包进统一会话和策略层，让 Agent 从“工具孤岛”变成可组合、可治理、可协作的运行资产。</strong></p>
+</blockquote>
+<p>这篇文章值得精读的地方，不在于 Omnigent 今天支持多少功能，而在于它提出了一个很重要的抽象迁移：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Model layer        谁在推理</span></span>
+<span class="line"><span>Harness layer      单个 Agent 如何调工具、读写文件、推进任务</span></span>
+<span class="line"><span>Meta-harness layer 多个 Agent / harness / 人 / 策略如何共存、协作和治理</span></span></code></pre>
+<p>过去我们讨论 Agent Harness，重点常在 execution、tooling、context、lifecycle、observability、verification、governance。Omnigent 的新点是：当每个 harness 都有自己的上下文、权限、文件工作区、UI、模型和协作方式时，真正痛苦的地方会出现在 harness 之间。</p>
+<h2 id="官方校准">官方校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>主题</th><th>Databricks 博客说法</th><th>GitHub / Docs 补充</th></tr></thead><tbody><tr><td>定位</td><td>Omnigent 是 agent harness 之上的 meta-harness</td><td>README 把它描述为 Claude Code、Codex、Pi 和自定义 Agent 的共同层</td></tr><tr><td>支持对象</td><td>Claude Code、Codex、Pi、自定义 agents、OpenAI Agents、Claude Agents SDK 等</td><td>YAML agent 可指定 <code>claude-sdk</code>、<code>codex</code>、<code>codex-native</code>、<code>claude-native</code>、<code>openai-agents</code>、<code>pi</code> 等 harness</td></tr><tr><td>统一接口</td><td>用户接口都是 messages / files in，text streams / tool calls out</td><td>README 展示 <code>omnigent claude</code>、<code>omnigent codex</code>、<code>omnigent run path/to/agent.yaml</code></td></tr><tr><td>协作</td><td>session 可被 URL 分享，多人查看、评论、发送命令</td><td>README 描述 share、co-drive、fork、attach 等协作模式</td></tr><tr><td>治理</td><td>policy 在 meta-harness 层追踪动态状态，不只靠 prompt</td><td>README 说明 policies 可 server-wide、per-agent、per-session 叠加，并支持 tool、shell、budget 等约束</td></tr><tr><td>执行环境</td><td>支持本机或 Modal、Daytona 等云沙箱</td><td>README / quickstart 提到本地 web UI、手机访问、云 sandbox、server 部署</td></tr><tr><td>发展方向</td><td>GEPA 自动优化、MemEx / RLM 式 introspection、Omnigent Server MCP、更多 harness</td><td>这些仍是 roadmap，应按方向性判断理解，不当作已稳定能力</td></tr></tbody></table>
+<p>这里有一个边界要记住：博客是产品宣言，GitHub README 是更接近可执行事实的文档。当前 Omnigent 仍是 alpha，所以这篇笔记更应该沉淀架构判断，而不是把功能表当成稳定产品承诺。</p>
+<h2 id="关键数据与信号">关键数据与信号</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信号</th><th>含义</th></tr></thead><tbody><tr><td>Databricks 提到其工程组织有 5000+ 成员</td><td>Omnigent 不是个人 toy demo 语境，而是大规模工程团队使用 Agent 后遇到的协作和治理问题</td></tr><tr><td>原文说用户常同时打开 4-5 个 Agent</td><td>Meta-harness 的痛点来自多 Agent 常态化之后的上下文搬运、工具切换和协作断裂</td></tr><tr><td>Databricks 提到已为客户构建 thousands of agents</td><td>它看到的不只是 coding agent，而是企业 Agent 产品和内部工程 Agent 的共同底层问题</td></tr><tr><td>GitHub README 显示项目为 alpha、Apache-2.0、Python 3.12+</td><td>当前适合研究和试用，不宜把所有 roadmap 当作生产稳定能力</td></tr><tr><td>README 要求 Node.js 22 LTS、<code>tmux</code> 等工具链</td><td>Omnigent 并不是纯 SaaS 包装层，它仍然要贴近本地 CLI harness 和 terminal/session runtime</td></tr><tr><td>quickstart 支持本地 web UI、局域网手机访问、server 部署</td><td>它的多端体验是 shared session 的外显，而不是独立移动聊天产品</td></tr></tbody></table>
+<p>这些数字说明 Omnigent 的动机不是“再造一个 Agent”，而是回答一个更组织化的问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>当一个团队已经有很多 Agent 和很多 harness 时，</span></span>
+<span class="line"><span>谁来管理它们的 session、workspace、权限、成本、协作和执行边界？</span></span></code></pre>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>如果你想理解 Omnigent，最小路径不是立刻迁移所有 Agent，而是跑三个小实验。</p>
+<h3 id="1-单-harness-包装实验">1. 单 harness 包装实验</h3>
+<p>先用它启动一个熟悉的 CLI Agent：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">omnigent</span><span style="color:#9ECBFF"> claude</span></span>
+<span class="line"><span style="color:#B392F0">omnigent</span><span style="color:#9ECBFF"> codex</span></span></code></pre>
+<p>观察三件事：</p>
+<ul>
+<li>同一个 session 是否能在 terminal 和 web UI 里同步。</li>
+<li>文件、消息、工具调用是否能被上层统一观察。</li>
+<li>原 harness 的行为是否被明显改变。</li>
+</ul>
+<h3 id="2-yaml-自定义-agent-实验">2. YAML 自定义 Agent 实验</h3>
+<p>写一个极小 agent：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">meta_harness_probe</span></span>
+<span class="line"><span style="color:#85E89D">prompt</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">You are a careful repository reviewer.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">executor</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  harness</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">codex</span></span></code></pre>
+<p>再把 <code>harness</code> 改成另一个运行时，观察同一个 Agent 描述是否可以跨 harness 运行。</p>
+<p>这个实验验证的是 Omnigent 最核心的承诺：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>agent intent 与 harness runtime 解耦</span></span></code></pre>
+<h3 id="3-policy-实验">3. Policy 实验</h3>
+<p>给某个 session 加一个简单策略：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">policies</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  approve_shell</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    type</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">function</span></span>
+<span class="line"><span style="color:#85E89D">    handler</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">omnigent.policies.builtins.safety.ask_on_os_tools</span></span></code></pre>
+<p>然后让 Agent 运行 shell、编辑文件、尝试推送，观察：</p>
+<ul>
+<li>policy 是在 prompt 里提醒，还是在动作层拦截。</li>
+<li>policy 是否知道 session 的动态状态。</li>
+<li>policy 是否能按 server / agent / session 不同层级叠加。</li>
+</ul>
+<p>如果这个实验成立，Omnigent 的价值就不只是“统一 UI”，而是“统一控制点”。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Omnigent 的根节点命题是：当 Agent Harness 越来越多、模型越来越可替换，真正稀缺的不是又一个单体 Agent，而是一个位于所有 harness 之上的控制面，用统一 session、policy、sandbox 和 collaboration 把它们组织成可运行系统。</strong></p>
+</blockquote>
+<p>公式化表达：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Meta-Harness</span></span>
+<span class="line"><span>= Harness Adapter</span></span>
+<span class="line"><span>+ Shared Session</span></span>
+<span class="line"><span>+ Cross-Harness Composition</span></span>
+<span class="line"><span>+ Stateful Policy</span></span>
+<span class="line"><span>+ Sandboxed Execution</span></span>
+<span class="line"><span>+ Live Collaboration</span></span>
+<span class="line"><span>+ Multi-Interface Access</span></span>
+<span class="line"><span>+ Portable Agent Spec</span></span></code></pre>
+<p>再压缩一点：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Platform = Agent Harnesses + Control Plane</span></span></code></pre>
+<p>过去的 Agent Harness 解决的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一个 Agent 怎么调用模型、工具和文件系统</span></span></code></pre>
+<p>Meta-harness 解决的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>多个 Agent / harness / 人 / 设备 / 策略如何在同一工作系统里协作</span></span></code></pre>
+<p>这也是为什么 Databricks 用 Kubernetes / Terraform 类比它：工程师不再只管理单个进程和服务器，而是通过更高层抽象管理整个 fleet。Agent 也会经历类似迁移。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解 Omnigent，可以用 9 个维度搭表示空间。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th>Omnigent 的答案</th></tr></thead><tbody><tr><td>抽象层级</td><td>它在模型上方，还是 harness 上方？</td><td>在 harness 上方，包住 Claude Code / Codex / Pi / SDK agents</td></tr><tr><td>统一接口</td><td>不同 Agent 最小共同接口是什么？</td><td>messages / files 输入，text streams / tool calls 输出</td></tr><tr><td>运行资产</td><td>它保存什么？</td><td>session、workspace、files、subagents、terminal、policy state</td></tr><tr><td>可组合性</td><td>多 Agent 如何组合？</td><td>supervisor + subagents，不同 subagent 可用不同 harness</td></tr><tr><td>治理方式</td><td>安全靠 prompt 还是策略？</td><td>policy 在动作层和 session state 上执行</td></tr><tr><td>协作方式</td><td>人如何加入 Agent 工作？</td><td>share session、comment、co-drive、fork、attach</td></tr><tr><td>多端入口</td><td>从哪里触达 Agent？</td><td>terminal、web、desktop app、phone、API</td></tr><tr><td>执行边界</td><td>Agent 在哪里跑？</td><td>本地机器、本地 server、Modal / Daytona 等云沙箱</td></tr><tr><td>可迁移性</td><td>Agent 定义能否跨 harness？</td><td>YAML agent 描述 + executor harness 切换</td></tr></tbody></table>
+<p>这张表能解释 Omnigent 和普通 Agent 框架的区别：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>核心对象</th><th>典型问题</th></tr></thead><tbody><tr><td>Agent SDK</td><td>agent / tool / run</td><td>怎么构造一个 Agent</td></tr><tr><td>Coding Harness</td><td>repo / shell / file edit / loop</td><td>怎么让 Agent 在代码库里完成任务</td></tr><tr><td>Agent Platform</td><td>sandbox / eval / trace / deploy</td><td>怎么上线和运营 Agent</td></tr><tr><td>Meta-Harness</td><td>harness / session / policy / collaboration</td><td>怎么统一多个 Agent 和多个 harness</td></tr></tbody></table>
+<h2 id="架构图示">架构图示</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TB</span></span>
+<span class="line"><span style="color:#E1E4E8">    Human["Human / Team&#x3C;br/>terminal, web, desktop, phone"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    subgraph MetaHarness["Omnigent Meta-Harness"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Session["Shared Session&#x3C;br/>messages, files, terminal, subagents"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Policy["Stateful Policies&#x3C;br/>permissions, spend, approvals"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Collaboration["Collaboration&#x3C;br/>share, comment, co-drive, fork"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Sandbox["Execution Boundary&#x3C;br/>local host, server, cloud sandbox"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Adapter["Harness Adapter API&#x3C;br/>messages/files in, streams/tools out"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    subgraph Harnesses["Underlying Harnesses"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Claude["Claude Code"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Codex["Codex"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Pi["Pi"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        SDK["OpenAI / Claude Agent SDK"]</span></span>
+<span class="line"><span style="color:#E1E4E8">        Custom["Custom YAML Agent"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    Human --> Session</span></span>
+<span class="line"><span style="color:#E1E4E8">    Session --> Collaboration</span></span>
+<span class="line"><span style="color:#E1E4E8">    Session --> Policy</span></span>
+<span class="line"><span style="color:#E1E4E8">    Policy --> Sandbox</span></span>
+<span class="line"><span style="color:#E1E4E8">    Sandbox --> Adapter</span></span>
+<span class="line"><span style="color:#E1E4E8">    Adapter --> Claude</span></span>
+<span class="line"><span style="color:#E1E4E8">    Adapter --> Codex</span></span>
+<span class="line"><span style="color:#E1E4E8">    Adapter --> Pi</span></span>
+<span class="line"><span style="color:#E1E4E8">    Adapter --> SDK</span></span>
+<span class="line"><span style="color:#E1E4E8">    Adapter --> Custom</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    Claude --> Session</span></span>
+<span class="line"><span style="color:#E1E4E8">    Codex --> Session</span></span>
+<span class="line"><span style="color:#E1E4E8">    Pi --> Session</span></span>
+<span class="line"><span style="color:#E1E4E8">    SDK --> Session</span></span>
+<span class="line"><span style="color:#E1E4E8">    Custom --> Session</span></span></code></pre>
+<p>这张图的关键点是：Omnigent 不是把所有 harness 拍平成一个模型调用接口，而是把它们放进同一个 shared session 和 policy boundary 里。换句话说，它统一的是“工作现场”和“治理边界”，不是抹掉每个 harness 的差异。</p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1harness-越成功harness-孤岛越严重">推论 1：Harness 越成功，Harness 孤岛越严重</h3>
+<p>Claude Code、Codex、Pi、OpenAI Agents SDK、Claude Agent SDK 都在优化自己的运行体验。单看每个工具，这是一件好事。</p>
+<p>但当一个工程师同时打开 4-5 个 Agent，问题就变成：</p>
+<ul>
+<li>上下文不能共享。</li>
+<li>文件改动不能协同查看。</li>
+<li>策略不能跨工具继承。</li>
+<li>会话不能跨设备继续。</li>
+<li>人类协作只能靠复制粘贴。</li>
+<li>一个 Agent 的输出不能自然成为另一个 Agent 的输入。</li>
+</ul>
+<p>这就是 harness silo。</p>
+<p>Omnigent 的基本判断是：一旦 harness 足够多，跨 harness 的状态和控制会变成新瓶颈。它不是要替代所有 harness，而是把 harness 变成可被组合和治理的下层 runtime。</p>
+<h3 id="推论-2meta-harness-的核心价值不是统一-ui而是统一控制点">推论 2：Meta-harness 的核心价值不是统一 UI，而是统一控制点</h3>
+<p>很多人会把 Omnigent 第一眼理解成“把 Claude Code / Codex 接到同一个网页里”。这太浅。</p>
+<p>统一 UI 只是表层。真正重要的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>统一 session identity</span></span>
+<span class="line"><span>统一 workspace visibility</span></span>
+<span class="line"><span>统一 policy enforcement</span></span>
+<span class="line"><span>统一 sandbox boundary</span></span>
+<span class="line"><span>统一 collaboration protocol</span></span>
+<span class="line"><span>统一 cost / action / permission state</span></span></code></pre>
+<p>如果没有统一控制点，你只能在每个 harness 内部各写一套权限、预算、审计和协作逻辑。这样很快会失控，因为每个工具的安全语义都不一样。</p>
+<p>Meta-harness 的治理优势在于：它不需要等每个下层 harness 都实现同一种安全模型，而是从上层观察和约束它们。</p>
+<h3 id="推论-3policy-必须从-prompt-约束升级为-stateful-runtime-约束">推论 3：Policy 必须从 prompt 约束升级为 stateful runtime 约束</h3>
+<p>原文最有价值的细节之一，是 security policy 不只是 allow / deny 某个动作，而是能追踪 session 的动态状态。</p>
+<p>例如：</p>
+<ul>
+<li>Agent 刚从 npm 下载了新包，那么后续 <code>git push</code> 需要人批准。</li>
+<li>Agent 只能写自己创建的文档，不能改任意文档。</li>
+<li>session 花费达到某个阈值时暂停询问。</li>
+<li>token 或 GitHub 凭据不能暴露给 Agent，只在 egress proxy 的批准请求中注入。</li>
+</ul>
+<p>这和“请你不要做危险操作”完全不是一个层级。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Prompt guardrail = 模型记得住才有效</span></span>
+<span class="line"><span>Runtime policy   = 动作发生前必须通过</span></span>
+<span class="line"><span>Stateful policy  = 根据过去动作改变后续权限</span></span></code></pre>
+<p>Agent 越能行动，治理就越应该外置到 runtime，而不是继续堆提示词。</p>
+<h3 id="推论-4协作的单位会从复制结果变成共享-session">推论 4：协作的单位会从“复制结果”变成“共享 session”</h3>
+<p>现在很多 Agent 协作是这样的：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent A 输出 -> 人复制到 Slack / Docs -> 另一个人复制给 Agent B</span></span></code></pre>
+<p>这不是协作，是人工搬运上下文。</p>
+<p>Omnigent 的协作假设是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>session 本身就是协作空间</span></span></code></pre>
+<p>人可以进入同一个 session，看 workspace、看文件、评论、发命令、fork、co-drive。这个变化很关键，因为 Agent 的真实工作不是最后那段回答，而是中间的文件、命令、工具结果、失败路径和决策分支。</p>
+<p>如果协作只发生在结果层，团队永远看不到 Agent 怎么做事；如果协作发生在 session 层，Agent 工作过程就能被审查、接管和复用。</p>
+<h3 id="推论-5omnigent-把手机里的-agent从聊天入口提升为运行控制台">推论 5：Omnigent 把“手机里的 Agent”从聊天入口提升为运行控制台</h3>
+<p>文章和 README 都强调同一个 session 可从 terminal、browser、desktop、phone 访问。</p>
+<p>这不是简单移动端适配。它意味着 Agent 不再绑定在一台电脑的终端里：</p>
+<ul>
+<li>你可以在 laptop 启动任务。</li>
+<li>在手机上查看执行过程。</li>
+<li>必要时批准或暂停策略。</li>
+<li>同事可以打开共享 session 参与。</li>
+<li>云 sandbox 可以让任务不依赖本地电脑在线。</li>
+</ul>
+<p>这和我们之前讨论的 AI 组织中心、OpenClaw、Hermes Gateway 是同一条线：Agent 从“本地工具”变成“长期在线的工作节点”后，多端入口和状态同步会成为基础设施。</p>
+<h3 id="推论-6yaml-agent-是把-agent-从会话产物变成可移植配置">推论 6：YAML Agent 是把 Agent 从会话产物变成可移植配置</h3>
+<p>Omnigent README 里最有实践价值的部分，是 agent 可以是一份短 YAML：prompt、tools、executor harness、subagents。</p>
+<p>这说明它在尝试把 Agent 定义降成一种可移植配置：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Spec</span></span>
+<span class="line"><span>= intent</span></span>
+<span class="line"><span>+ tools</span></span>
+<span class="line"><span>+ harness runtime</span></span>
+<span class="line"><span>+ optional subagents</span></span>
+<span class="line"><span>+ optional policies</span></span></code></pre>
+<p>当 executor harness 可以从 <code>codex</code> 改成 <code>claude-sdk</code> 或 <code>openai-agents</code> 时，Agent 的“做什么”和“在哪个 runtime 里做”开始解耦。</p>
+<p>这会带来一个很强的工程方向：未来优化 Agent，不一定是改 prompt，而是对同一个 agent spec 做 harness / model / policy / sandbox 的矩阵实验。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1从-runtime-到-control-plane">模式 1：从 Runtime 到 Control Plane</h3>
+<p>当某类 runtime 变多以后，一定会出现上层控制面。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>领域</th><th>下层 runtime</th><th>上层控制面</th></tr></thead><tbody><tr><td>服务器</td><td>process / VM</td><td>Kubernetes</td></tr><tr><td>云资源</td><td>compute / storage / network</td><td>Terraform</td></tr><tr><td>数据系统</td><td>warehouse / lake / catalog</td><td>Lakehouse governance</td></tr><tr><td>Agent</td><td>Claude Code / Codex / Pi / SDK agents</td><td>Meta-harness</td></tr></tbody></table>
+<p>这个模式告诉我们：Omnigent 的价值不取决于某个 harness 是否最好，而取决于它能否成为跨 harness 的稳定控制面。</p>
+<h3 id="模式-2能力越强治理越应该外置">模式 2：能力越强，治理越应该外置</h3>
+<p>弱工具可以靠提示词提醒，因为它能做的动作少。强 Agent 能写文件、跑命令、联网、推送代码、花钱调用模型，靠 prompt 就不够了。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>More agency -> More externalized governance</span></span></code></pre>
+<p>这能迁移到所有高风险 Agent 系统：coding、security、finance、data ops、customer support。</p>
+<h3 id="模式-3协作入口从-output-layer-下沉到-process-layer">模式 3：协作入口从 Output Layer 下沉到 Process Layer</h3>
+<p>很多团队只共享 Agent 的最终输出。但真正需要审查的是过程：</p>
+<ul>
+<li>它读了什么。</li>
+<li>它改了什么。</li>
+<li>它失败在哪里。</li>
+<li>它为什么选择这个方案。</li>
+<li>它是否越权。</li>
+<li>它是否成本异常。</li>
+</ul>
+<p>共享 session 就是把协作入口从 output layer 下沉到 process layer。</p>
+<h3 id="模式-4agent-spec-会变成实验单位">模式 4：Agent Spec 会变成实验单位</h3>
+<p>如果一个 Agent 可以被描述成 YAML，那么它就能被版本化、评审、回滚和实验：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>同一 spec</span></span>
+<span class="line"><span>  x 不同 harness</span></span>
+<span class="line"><span>  x 不同 model</span></span>
+<span class="line"><span>  x 不同 policy</span></span>
+<span class="line"><span>  x 不同 sandbox</span></span>
+<span class="line"><span>  x 不同 reviewer</span></span>
+<span class="line"><span>= 可比较 rollout</span></span></code></pre>
+<p>这和 Harness Engineering Survey 里的 trace-native eval 可以组合起来：Agent spec 是实验变量，rollout trace 是实验结果。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="1-agent-harness">1. Agent Harness</h3>
+<p>Agent Harness 是包在模型外面的执行外壳。它负责工具调用、上下文、文件读写、命令执行、循环控制、恢复和验证。</p>
+<p>典型例子：</p>
+<ul>
+<li>Claude Code。</li>
+<li>Codex。</li>
+<li>Pi。</li>
+<li>OpenAI Agents SDK。</li>
+<li>Claude Agents SDK。</li>
+<li>自定义 Agent runtime。</li>
+</ul>
+<h3 id="2-meta-harness">2. Meta-Harness</h3>
+<p>Meta-Harness 是 harness 之上的共同层。它不直接替代下层 harness，而是把多个 harness 统一成可组合、可治理、可协作的系统。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Meta-Harness : Harness = Kubernetes : Process</span></span></code></pre>
+<p>这个类比不完美，但方向准确：它管理的不是单个推理调用，而是一组有状态、可行动、可共享的执行单元。</p>
+<h3 id="3-shared-session">3. Shared Session</h3>
+<p>Shared session 是 Omnigent 的核心资产。它不仅是聊天历史，还包括：</p>
+<ul>
+<li>文件工作区。</li>
+<li>terminal。</li>
+<li>subagents。</li>
+<li>消息流。</li>
+<li>工具调用。</li>
+<li>策略状态。</li>
+<li>协作成员。</li>
+</ul>
+<p>这比“聊天记录”厚得多，更像一个实时工作空间。</p>
+<h3 id="4-stateful-policy">4. Stateful Policy</h3>
+<p>Stateful policy 是根据 session 历史和当前状态做判断的策略。</p>
+<p>它不同于静态 allowlist：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>静态规则：禁止 git push</span></span>
+<span class="line"><span>动态规则：如果本 session 下载过新依赖，则 git push 前必须审批</span></span></code></pre>
+<p>这种策略才适合 Agent，因为 Agent 风险往往不是单个动作，而是动作序列。</p>
+<h3 id="5-strong-os-sandbox">5. Strong OS Sandbox</h3>
+<p>Omnigent 强调 OS sandbox 和网络请求拦截。关键点不是“有 Docker”，而是：</p>
+<ul>
+<li>文件系统访问可限制。</li>
+<li>网络请求可拦截和转换。</li>
+<li>敏感 token 不直接暴露给 Agent。</li>
+<li>只在批准后的 egress 请求中注入凭据。</li>
+</ul>
+<p>这和 coding agent 的安全边界高度相关。</p>
+<h3 id="6-multi-harness-authoring">6. Multi-Harness Authoring</h3>
+<p>Multi-harness authoring 指用同一份 Agent 描述跨不同 harness 运行，或者把不同 harness 的 subagent 放在同一 Agent team 中。</p>
+<p>这让 Agent 从“某个工具里的会话”变成“可移植的工程配置”。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么-databricks-会在这个时间点提出-meta-harness">问题 1：为什么 Databricks 会在这个时间点提出 meta-harness？</h3>
+<p>因为单 Agent 能力提升后，瓶颈开始外移。</p>
+<p>早期问题是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>模型会不会写代码？</span></span></code></pre>
+<p>现在问题变成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>多个 Agent 怎么一起写？</span></span>
+<span class="line"><span>谁能看见当前状态？</span></span>
+<span class="line"><span>谁能批准危险动作？</span></span>
+<span class="line"><span>会话怎么从终端移动到手机？</span></span>
+<span class="line"><span>一个 harness 的上下文怎么给另一个 harness 用？</span></span>
+<span class="line"><span>团队怎么审查 Agent 的过程？</span></span></code></pre>
+<p>Databricks 内部有大规模工程团队，也有 Genie 这类 Agent 产品。它看到的问题不是个人 demo，而是组织级 agent operations。</p>
+<h3 id="问题-2为什么不是所有功能都做进-claude-code-或-codex">问题 2：为什么不是所有功能都做进 Claude Code 或 Codex？</h3>
+<p>因为下层 harness 的目标是把自己的 Agent 做好，而 meta-harness 的目标是让多个 harness 共存。</p>
+<p>如果每个 harness 都自己实现：</p>
+<ul>
+<li>web UI。</li>
+<li>mobile access。</li>
+<li>live sharing。</li>
+<li>policy engine。</li>
+<li>cloud sandbox。</li>
+<li>cost budget。</li>
+<li>multi-user session。</li>
+<li>OIDC login。</li>
+<li>subagent composition。</li>
+</ul>
+<p>最后会变成重复造轮子，而且策略语义不统一。</p>
+<p>更合理的分层是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Harness 专注执行质量</span></span>
+<span class="line"><span>Meta-harness 专注跨执行器协调和治理</span></span></code></pre>
+<h3 id="问题-3omnigent-和-openclaw--hermes-的区别是什么">问题 3：Omnigent 和 OpenClaw / Hermes 的区别是什么？</h3>
+<p>三者都在做 Agent 外部系统，但中心不同。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>中心抽象</th><th>核心飞轮</th></tr></thead><tbody><tr><td>Hermes Agent</td><td>Agent Runtime + memory / skill 回写</td><td>Agent 使用中自我成长</td></tr><tr><td>OpenClaw</td><td>Gateway + local-first assistant control plane</td><td>多渠道长期在线与本地治理</td></tr><tr><td>Omnigent</td><td>Meta-harness + shared session / policy / collaboration</td><td>跨 harness 的组合、控制、共享</td></tr></tbody></table>
+<p>简单说：</p>
+<ul>
+<li>Hermes 关心 Agent 怎么越来越懂你、越来越会做事。</li>
+<li>OpenClaw 关心 Agent 怎么安全地活在你的 IM、本地系统和多渠道入口里。</li>
+<li>Omnigent 关心多个 harness 里的 Agent 怎么被统一操作、统一治理、统一协作。</li>
+</ul>
+<p>它们可以重叠，但不是同一层抽象。</p>
+<h3 id="问题-4omnigent-的最大不确定性在哪里">问题 4：Omnigent 的最大不确定性在哪里？</h3>
+<p>最大不确定性不是技术能不能包住 CLI，而是抽象能不能长期稳定。</p>
+<p>风险包括：</p>
+<ul>
+<li>下层 harness 快速变化，adapter 维护成本高。</li>
+<li>不同 harness 的 tool semantics 不一致，统一 API 可能过度简化。</li>
+<li>policy 在 CLI agent 上的拦截粒度可能受限。</li>
+<li>多人协作和 co-drive 会放大权限与责任边界问题。</li>
+<li>alpha 阶段生态未成熟，很多路线图还不是稳定能力。</li>
+<li>如果 agent spec 太薄，无法表达真实 harness 特性；太厚，又失去可移植性。</li>
+</ul>
+<p>所以 Omnigent 真正要验证的不是“能启动 Claude Code / Codex”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>统一层是否足够薄，能适配变化；</span></span>
+<span class="line"><span>又是否足够强，能承载治理和协作。</span></span></code></pre>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<h3 id="1-越多-agent不一定需要更多聊天窗口反而需要更少入口">1. 越多 Agent，不一定需要更多聊天窗口，反而需要更少入口</h3>
+<p>直觉是每个 Agent 都有自己的 UI。实际结果是人类被多个窗口和会话拖垮。</p>
+<p>Meta-harness 的方向是减少入口，把多个 Agent 放进同一个可审查的 session 系统。</p>
+<h3 id="2-agent-的共享不应该是复制答案而应该是共享工作现场">2. Agent 的“共享”不应该是复制答案，而应该是共享工作现场</h3>
+<p>复制答案只能共享结果，不能共享上下文、路径和证据。</p>
+<p>真正协作应该共享 session、workspace、terminal、files、comments 和 policy state。</p>
+<h3 id="3-安全策略越写进-prompt越不安全">3. 安全策略越写进 prompt，越不安全</h3>
+<p>Prompt guardrail 是软约束。Agent 一旦能真实行动，安全策略就应该尽量靠 runtime policy、sandbox、network proxy 和 approval gate。</p>
+<h3 id="4-最有价值的-agent-资产可能不是-prompt而是-session">4. 最有价值的 Agent 资产可能不是 prompt，而是 session</h3>
+<p>一个高质量 session 里包含计划、失败、文件、命令、工具结果、审批和人类反馈。它比单条 prompt 更接近“可复用经验”。</p>
+<h3 id="5-meta-harness-可能会让模型和-harness-更可替换">5. Meta-harness 可能会让模型和 harness 更可替换</h3>
+<p>一旦 session、policy、collaboration、sandbox 都在上层，底层模型和 harness 就更容易被替换。长期看，控制面可能比单个 harness 更有粘性。</p>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="top-3">Top 3</h3>
+<ol>
+<li><strong>把自己的 Agent 工具栈画成三层图</strong>：model / harness / meta-harness，标出哪些能力在单工具里，哪些能力需要跨工具统一。</li>
+<li><strong>设计一个最小 meta-harness 实验</strong>：同一任务分别交给 Codex 和 Claude Code，再用一个上层 session 文件记录输入、输出、diff、review、成本和审批。</li>
+<li><strong>把安全策略从 prompt 中抽出来</strong>：至少列出 5 条应该由 runtime enforcement 执行的策略，例如 shell approval、package install 后禁止直接 push、预算阈值、敏感 token egress 注入。</li>
+</ol>
+<h3 id="完整清单">完整清单</h3>
+<ol>
+<li>画出当前 Agent 使用路径：终端、浏览器、手机、IM、文档、代码仓库之间如何复制上下文。</li>
+<li>识别最痛的 harness silo：上下文不能共享、文件不能审查、协作只能复制、权限不统一、成本不可控。</li>
+<li>为一个真实 coding 任务定义 shared session schema：messages、files、commands、diffs、decisions、approvals、cost。</li>
+<li>把已有 agent skill / prompt / workflow 改写成可移植 <code>agent.yaml</code> 的雏形。</li>
+<li>做一次 harness 矩阵实验：同一 spec 跑 Codex、Claude Code、OpenAI Agents，看输出质量和过程差异。</li>
+<li>设计三类 policy：安全类、成本类、协作类，每类至少一个可执行规则。</li>
+<li>把“协作”从结果评审前移到 session 评审：让同事看中间文件、失败路径和工具调用。</li>
+<li>评估本地执行与云 sandbox 的边界：哪些任务必须本地，哪些可以放 Modal / Daytona。</li>
+<li>为未来个人 Agent OS 设计控制面：session 列表、active tasks、approval inbox、cost meter、workspace diff。</li>
+<li>跟踪 Omnigent 后续 roadmap：Server MCP、GEPA 优化、MemEx / RLM introspection 是否真正落地。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>说明</th></tr></thead><tbody><tr><td><a href="/blog/agent-harness-engineering-survey-etclovg">Agent Harness Engineering Survey：ETCLOVG 七层把 Agent 从框架带到平台</a></td><td>深化</td><td>ETCLOVG 定义 harness 七层；Omnigent 把多个 harness 提升到 meta-harness 控制面</td></tr><tr><td><a href="/blog/agent-harness-context-compaction-survey">Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文</a></td><td>互补</td><td>Context 压缩解决单 harness 内状态迁移；meta-harness 解决跨 harness 状态共享</td></tr><tr><td><a href="/blog/agent-harness-memory-design-survey">Agent Harness Memory 横向比较：Claude Code、Codex 与 OpenClaw 的记忆工程</a></td><td>互补</td><td>Memory 关注长期记忆；Omnigent 更关注 session、policy、workspace 的运行时状态</td></tr><tr><td><a href="/blog/hermes-agent-vs-openclaw-agent-harness">Hermes Agent vs OpenClaw：自我成长型 Agent 与本地网关型个人助手的分野</a></td><td>对比</td><td>Hermes / OpenClaw / Omnigent 都是 Agent 外部系统，但抽象层级和增长飞轮不同</td></tr><tr><td><a href="/blog/attention-harness-multi-agent-foreground-control-plane">Attention Harness：多 Agent 时代的人类注意力控制面</a></td><td>应用</td><td>Meta-harness 可以成为人类注意力、审批、接管和协作的控制面</td></tr><tr><td><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a></td><td>深化</td><td>Omnigent 的 shared session 可以成为 trace-native eval 和协作审计的基础</td></tr><tr><td><a href="/blog/ai-native-organization-center">AI 组织 Center：人 + Agent 混合团队的协作中枢三层架构</a></td><td>应用</td><td>Omnigent 是“组织 Center 建在 Agent session 层”的一种工程实现</td></tr></tbody></table>
+<h2 id="金句摘录转述">金句摘录（转述）</h2>
+<ol>
+<li>Agent harness 让模型变得可替换；meta-harness 让 harness 变得可组合。</li>
+<li>单个 harness 能解决执行问题，但不能天然解决跨 harness 的协作和治理。</li>
+<li>多 Agent 工作的痛点，不是没有 Agent，而是 Agent 之间没有共同工作空间。</li>
+<li>Session 不只是聊天记录，而是 Agent 的运行现场。</li>
+<li>安全策略应该在动作层执行，而不是只藏在 prompt 里。</li>
+<li>当 Agent 能真实行动，成本、权限和审计就必须成为一等公民。</li>
+<li>共享 live session 比复制最终答案更接近真实协作。</li>
+<li>手机访问 Agent 的意义不是移动聊天，而是随时观察、批准和接管任务。</li>
+<li>Agent YAML 的价值是把“做什么”和“用哪个 harness 做”分开。</li>
+<li>模型和 harness 会继续变化，但上层工作层不应该每次都重建。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://www.databricks.com/blog/introducing-omnigent-meta-harness-combine-control-and-share-your-agents">Databricks: Introducing Omnigent</a></li>
+<li><a href="https://github.com/omnigent-ai/omnigent">Omnigent GitHub</a></li>
+<li><a href="https://omnigent.ai/">Omnigent Docs</a></li>
+<li><a href="https://omnigent.ai/quickstart/install">Omnigent Quickstart</a></li>
+<li><a href="https://gepa-ai.github.io/">GEPA</a></li>
+<li><a href="https://modal.com/">Modal</a></li>
+<li><a href="https://www.daytona.io/">Daytona</a></li>
+<li><a href="https://openai.github.io/openai-agents-python/">OpenAI Agents SDK</a></li>
+<li><a href="https://docs.anthropic.com/">Claude Agent SDK</a></li>
+</ul>
+<h2 id="我的最终理解">我的最终理解</h2>
+<p>Omnigent 提出的 meta-harness，不是把所有 Agent 重新做一遍，而是承认 Agent 世界会长期多 harness、多模型、多入口、多用户共存。</p>
+<p>在这个前提下，真正需要稳定下来的不是某个具体模型，也不是某个具体 coding CLI，而是上层工作协议：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>session 如何共享</span></span>
+<span class="line"><span>policy 如何执行</span></span>
+<span class="line"><span>sandbox 如何隔离</span></span>
+<span class="line"><span>cost 如何追踪</span></span>
+<span class="line"><span>人如何接管</span></span>
+<span class="line"><span>Agent 如何组合</span></span></code></pre>
+<p>这篇文章的价值，是把 Agent 工程的下一层抽象说清楚了。过去我们问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>哪个 Agent 最强？</span></span></code></pre>
+<p>Omnigent 让我们开始问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我能不能把多个强 Agent 放进同一个可控工作系统？</span></span></code></pre>
+<p>如果说 Agent Harness 是让模型从聊天框走进工具世界，那么 Meta-Harness 就是让多个 Agent 从工具孤岛走进协作组织。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-14 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/agent-harness-context-compaction-survey" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文</div> </a> <a href="/blog/agent-harness-subagent-survey" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent Harness SubAgent 横向比较：从上下文隔离到多工作流编排</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键数据与信号" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键数据与信号</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-单-harness-包装实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 单 harness 包装实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-yaml-自定义-agent-实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. YAML 自定义 Agent 实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-policy-实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Policy 实验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1harness-越成功harness-孤岛越严重" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Harness 越成功，Harness 孤岛越严重</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2meta-harness-的核心价值不是统一-ui而是统一控制点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Meta-harness 的核心价值不是统一 UI，而是统一控制点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3policy-必须从-prompt-约束升级为-stateful-runtime-约束" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Policy 必须从 prompt 约束升级为 stateful runtime 约束</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4协作的单位会从复制结果变成共享-session" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：协作的单位会从“复制结果”变成“共享 session”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5omnigent-把手机里的-agent从聊天入口提升为运行控制台" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Omnigent 把“手机里的 Agent”从聊天入口提升为运行控制台</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6yaml-agent-是把-agent-从会话产物变成可移植配置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：YAML Agent 是把 Agent 从会话产物变成可移植配置</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1从-runtime-到-control-plane" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：从 Runtime 到 Control Plane</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2能力越强治理越应该外置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：能力越强，治理越应该外置</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3协作入口从-output-layer-下沉到-process-layer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：协作入口从 Output Layer 下沉到 Process Layer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4agent-spec-会变成实验单位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Agent Spec 会变成实验单位</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-agent-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Agent Harness</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-meta-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Meta-Harness</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-shared-session" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Shared Session</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-stateful-policy" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Stateful Policy</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-strong-os-sandbox" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Strong OS Sandbox</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-multi-harness-authoring" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. Multi-Harness Authoring</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-databricks-会在这个时间点提出-meta-harness" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Databricks 会在这个时间点提出 meta-harness？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么不是所有功能都做进-claude-code-或-codex" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么不是所有功能都做进 Claude Code 或 Codex？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3omnigent-和-openclaw--hermes-的区别是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：Omnigent 和 OpenClaw / Hermes 的区别是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4omnigent-的最大不确定性在哪里" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：Omnigent 的最大不确定性在哪里？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-越多-agent不一定需要更多聊天窗口反而需要更少入口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 越多 Agent，不一定需要更多聊天窗口，反而需要更少入口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-agent-的共享不应该是复制答案而应该是共享工作现场" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Agent 的“共享”不应该是复制答案，而应该是共享工作现场</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-安全策略越写进-prompt越不安全" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 安全策略越写进 prompt，越不安全</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-最有价值的-agent-资产可能不是-prompt而是-session" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 最有价值的 Agent 资产可能不是 prompt，而是 session</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-meta-harness-可能会让模型和-harness-更可替换" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Meta-harness 可能会让模型和 harness 更可替换</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录转述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录（转述）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

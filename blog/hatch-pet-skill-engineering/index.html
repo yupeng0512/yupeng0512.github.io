@@ -1,0 +1,574 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**Skill 不是让模型“换一种语气工作”，而是把一个领域任务变成 Agent 可执行、可追踪、可恢复、可验收的生产系统。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/hatch-pet-skill-engineering/"><!-- Open Graph --><meta property="og:title" content="Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线 - Peng Yu（于鹏）"><meta property="og:description" content="**Skill 不是让模型“换一种语气工作”，而是把一个领域任务变成 Agent 可执行、可追踪、可恢复、可验收的生产系统。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/hatch-pet-skill-engineering/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线 - Peng Yu（于鹏）"><meta name="twitter:description" content="**Skill 不是让模型“换一种语气工作”，而是把一个领域任务变成 Agent 可执行、可追踪、可恢复、可验收的生产系统。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-08</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **Skill 不是让模型“换一种语气工作”，而是把一个领域任务变成 Agent 可执行、可追踪、可恢复、可验收的生产系统。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> hatch-pet </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent 工程 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 资产流水线 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 多代理协作 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么文章一开始要批判蒸馏同事复刻名人这类-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么文章一开始要批判“蒸馏同事”“复刻名人”这类 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-hatch-pet-的-8x9-atlas-比生成一张宠物图重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 hatch-pet 的 8x9 atlas 比“生成一张宠物图”重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-hatch-pet-禁止用脚本画宠物却大量使用脚本处理资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 hatch-pet 禁止用脚本“画”宠物，却大量使用脚本处理资产？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-manifest-比让-agent-记住计划更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 manifest 比“让 Agent 记住计划”更可靠？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么子代理不允许写-imagegen-jobsjson-或执行-finalize" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么子代理不允许写 imagegen-jobs.json 或执行 finalize？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么自动-qa-通过后仍然要看-contact-sheet" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么自动 QA 通过后仍然要看 contact sheet？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7为什么-repair-workflow-只修失败-row而不是重新生成整张-atlas" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：为什么 repair workflow 只修失败 row，而不是重新生成整张 atlas？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-8goal-命令为什么和这篇文章有关" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 8：/goal 命令为什么和这篇文章有关？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-1越像玩具的案例越容易暴露真实工程能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 1：越像“玩具”的案例，越容易暴露真实工程能力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-2skill-的核心不是提高模型上限而是抬高系统下限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 2：Skill 的核心不是“提高模型上限”，而是“抬高系统下限”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-3多代理系统最重要的不是把任务拆出去而是把提交权收回来" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 3：多代理系统最重要的不是把任务拆出去，而是把提交权收回来</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-4自动化越强越要承认人工视觉语义检查的必要性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 4：自动化越强，越要承认人工/视觉语义检查的必要性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-5真正的-vibe-coding-不是少约束而是分层约束" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 5：真正的 vibe coding 不是少约束，而是分层约束</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-6workflow-图不一定比-skill-更工程化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 6：Workflow 图不一定比 Skill 更工程化</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构流程图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构流程图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>📖 来源：用户粘贴文章
+📅 学习日期：2026-05-08
+🏷️ 分类：AI 工具 / Agent &#x26; Skill
+🎯 学习模式：深度精读</p>
+</blockquote>
+<hr>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>内容类型</td><td>技术博客 / 源码案例精读 / Agent 工程方法论</td></tr><tr><td>核心对象</td><td>Codex curated skill <code>hatch-pet</code> 与 Codex Pets 资产协议</td></tr><tr><td>表层主题</td><td>生成 Codex 动画宠物</td></tr><tr><td>深层主题</td><td>如何把不可控的模型生成接入可验证、可修复、可打包的产物系统</td></tr><tr><td>目标读者</td><td>Skill 作者、AgentOS / control plane 设计者、Codex 高阶用户、AI 工作流工程师</td></tr><tr><td>关键判断</td><td>真正的 Skill 不是 prompt wrapper，而是可执行协议：产物契约、状态机、工具链、QA、修复策略和提交边界的组合</td></tr></tbody></table>
+<p>这篇文章用 <code>hatch-pet</code> 反驳了“Skill = 角色扮演 prompt”的浅层理解。它认为高价值 Skill 的本质，是把领域里的隐性经验、失败边界、工具链、验收标准和执行流程，压缩成 Agent 可稳定调用的生产协议。<code>hatch-pet</code> 表面生成宠物，实质展示了一个完整的 animated pet asset pipeline：从用户意图到 job manifest、图像生成、provenance、抽帧、atlas 编译、QA、局部 repair、最终 packaging。</p>
+<p>文章最后引出更大的工程启发：Agent 的创造性可以开放，但提交层必须收紧。模型输出只是生产材料，不能直接等同于可信成果；可信成果需要经过 manifest 保存状态、脚本编译、结构验证、语义检查、局部修复和统一提交。</p>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>真正的 Skill = 产物协议 + 执行边界 + 外部状态机 + 确定性编译器 + QA/Repair 闭环。</strong></p>
+</blockquote>
+<p>一句话概括：<strong>Skill 不是让模型“换一种语气工作”，而是把一个领域任务变成 Agent 可执行、可追踪、可恢复、可验收的生产系统。</strong></p>
+<p>可写成一个工程公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>High-value Skill</span></span>
+<span class="line"><span>= Router Spec(description)</span></span>
+<span class="line"><span>+ Workflow Contract(SKILL.md)</span></span>
+<span class="line"><span>+ Domain Protocol(references)</span></span>
+<span class="line"><span>+ Deterministic Compiler(scripts)</span></span>
+<span class="line"><span>+ Externalized State(manifest)</span></span>
+<span class="line"><span>+ Provenance(hash/source)</span></span>
+<span class="line"><span>+ QA Gate(structural + semantic)</span></span>
+<span class="line"><span>+ Targeted Repair</span></span>
+<span class="line"><span>+ Centralized Commit(control plane)</span></span></code></pre>
+<p><code>hatch-pet</code> 的价值不在于“会画宠物”，而在于它把图像生成这种天然不稳定的模型能力限制在严格边界内：模型只负责生成候选视觉材料；资产契约、任务依赖、来源记录、抽帧、拼图、验证、预览、打包和修复全部由结构化协议与脚本承接。</p>
+<hr>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，可以把所有论点压缩到 7 个维度：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th><code>hatch-pet</code> 的答案</th><th>可迁移含义</th></tr></thead><tbody><tr><td>产物协议</td><td>最终成果到底是什么？</td><td>Codex app 可加载的 <code>pet.json</code> + <code>spritesheet.webp</code>，而不是一张好看的图</td><td>先定义可消费 artifact，再设计生成流程</td></tr><tr><td>非确定性边界</td><td>哪些部分允许模型发挥？</td><td><code>$imagegen</code> 生成 base 与 row strips；脚本不伪造视觉</td><td>模型是 creative worker，不是 trusted committer</td></tr><tr><td>状态外部化</td><td>长任务状态存在哪里？</td><td><code>imagegen-jobs.json</code> 记录 job、依赖、输入、输出、状态</td><td>不把关键状态藏在上下文里</td></tr><tr><td>Provenance</td><td>如何证明产物来源可信？</td><td><code>record_imagegen_result.py</code> 记录 source、hash、metadata、canonical base</td><td>可信不是口头声明，而是可校验记录</td></tr><tr><td>QA 分层</td><td>怎么验收结果？</td><td>脚本验结构，contact sheet / 视觉检查验语义</td><td>schema correct 不等于 semantic correct</td></tr><tr><td>Repair 策略</td><td>失败后怎么办？</td><td><code>queue_pet_repairs.py</code> 只重开失败 row</td><td>retry 要局部化，避免破坏已通过部分</td></tr><tr><td>多代理权限</td><td>子代理能做什么、不能做什么？</td><td>子代理生成/筛选，父代理独占 manifest、record、finalize、package</td><td>并行可分发，真相提交要集中</td></tr></tbody></table>
+<hr>
+<h2 id="推论展开">推论展开</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>根节点：真正的 Skill 是可执行生产协议，而不是 prompt 包</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>├─ 推论 1：低质量 Skill 的问题不是“prompt 写得不够好”，而是没有定义产物协议</span></span>
+<span class="line"><span>│   ├─ 角色扮演 prompt 只改变模型表达风格</span></span>
+<span class="line"><span>│   ├─ workflow 包装只改变执行顺序的观感</span></span>
+<span class="line"><span>│   ├─ 但它们通常没有 artifact contract、QA gate、repair policy</span></span>
+<span class="line"><span>│   └─ 结论：没有可验收产物的 Skill，本质仍是提示词玩具</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 2：高质量 Skill 必须先定义“应用如何消费产物”</span></span>
+<span class="line"><span>│   ├─ Codex Pets 消费的是固定 8x9 atlas</span></span>
+<span class="line"><span>│   ├─ 每格 192x208，整体 1536x1872</span></span>
+<span class="line"><span>│   ├─ 9 行分别对应 idle / running / waiting / review 等状态</span></span>
+<span class="line"><span>│   └─ 结论：状态语义、尺寸、透明背景、unused cell 比“画得好看”更基础</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 3：非确定性模型输出必须转化为可追踪生产材料</span></span>
+<span class="line"><span>│   ├─ row strip 必须经 `$imagegen` 生成</span></span>
+<span class="line"><span>│   ├─ `record_imagegen_result.py` 摄取真实输出</span></span>
+<span class="line"><span>│   ├─ 写入 source path、hash、metadata、completed_at</span></span>
+<span class="line"><span>│   └─ 结论：模型输出只有被记录、校验、编译后才变成资产</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 4：长任务控制面不能依赖对话上下文</span></span>
+<span class="line"><span>│   ├─ 上下文会压缩、遗忘、被新任务污染</span></span>
+<span class="line"><span>│   ├─ manifest 不会忘记依赖、状态和来源</span></span>
+<span class="line"><span>│   ├─ job status 可以派生 ready / blocked / complete</span></span>
+<span class="line"><span>│   └─ 结论：manifest 是 Agent 长任务的最小外部状态机</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 5：多代理协作的核心不是“并行”，而是“提交权隔离”</span></span>
+<span class="line"><span>│   ├─ 子代理适合生成 row、筛选候选、写 QA note</span></span>
+<span class="line"><span>│   ├─ 子代理不应改 manifest、拷贝 decoded、finalize、package</span></span>
+<span class="line"><span>│   ├─ 父代理负责唯一真相源与最终提交</span></span>
+<span class="line"><span>│   └─ 结论：worker plane 可以并行，control plane 必须集中</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 6：QA 必须承认结构正确与语义正确的差距</span></span>
+<span class="line"><span>│   ├─ 脚本能检查尺寸、alpha、空 cell、hash、全不透明背景</span></span>
+<span class="line"><span>│   ├─ 脚本不能证明 identity drift、动作语义、角色一致性</span></span>
+<span class="line"><span>│   ├─ contact sheet 和视觉审查补足语义判断</span></span>
+<span class="line"><span>│   └─ 结论：自动化验收是底线，不是完整质量保证</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└─ 推论 7：repair 比 retry 更工程化</span></span>
+<span class="line"><span>    ├─ 全量重跑成本高、漂移大、会破坏已合格部分</span></span>
+<span class="line"><span>    ├─ row 失败就只重开 row job</span></span>
+<span class="line"><span>    ├─ repair prompt 绑定 canonical base、原始 reference、失败说明</span></span>
+<span class="line"><span>    └─ 结论：成熟 Agent 系统需要定位失败边界，而不是盲目重试</span></span></code></pre>
+<hr>
+<h2 id="泛化模式">泛化模式</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原场景</th><th>可迁移场景</th><th>泛化模式</th></tr></thead><tbody><tr><td><code>hatch-pet</code> 生成 spritesheet</td><td>AI 视频 / 口播剪辑 / 动画资产生产</td><td>先定义镜头、分辨率、字幕、编码、审核协议，再允许模型生成素材</td></tr><tr><td><code>imagegen-jobs.json</code> manifest</td><td>Coding Agent 多阶段开发</td><td>用 plan/checklist/test manifest 保存任务状态，不依赖聊天上下文记忆</td></tr><tr><td>父代理独占 record/finalize/package</td><td>多 Agent 软件研发</td><td>子代理写候选补丁或分析报告，主代理统一 review、test、commit</td></tr><tr><td>atlas validator + contact sheet</td><td>文档 / 知识库 / 研究报告</td><td>结构 QA 检查格式与引用，语义 QA 检查论证、遗漏、事实风险</td></tr><tr><td>row-level repair</td><td>UI 生成 / 测试修复 / 数据清洗</td><td>按最小失败单元重开任务，而不是整批重跑</td></tr><tr><td>references 作为协议文档</td><td>企业内部 SOP Skill</td><td>把验收规则、失败处理、边界条件写成 agent-readable contract</td></tr><tr><td><code>$imagegen</code> 作为组合能力</td><td>Tool / Skill 生态组合</td><td>Domain skill 只管领域协议，底层通用能力交给系统 skill</td></tr></tbody></table>
+<hr>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>本文中的作用</th></tr></thead><tbody><tr><td>Skill</td><td>包含 <code>SKILL.md</code>、可选 <code>scripts/</code>、<code>references/</code>、<code>assets/</code>、<code>agents/openai.yaml</code> 的能力包</td><td>不是 prompt 文件，而是 Agent 可执行协议</td></tr><tr><td>Progressive Disclosure</td><td>初始只加载 name、description、path，需要时再读完整技能内容</td><td>让大量 Skill 可共存，不撑爆上下文</td></tr><tr><td>Router Spec</td><td><code>description</code> 对触发条件和能力边界的描述</td><td>决定 Codex 什么时候选择这个 Skill</td></tr><tr><td>Workflow Contract</td><td><code>SKILL.md</code> 中规定的执行流程、禁止行为、委托规则</td><td>约束 Agent 不靠臆测完成任务</td></tr><tr><td>Artifact Contract</td><td>最终产物的格式与消费协议</td><td>在 <code>hatch-pet</code> 中体现为 8x9 atlas、透明背景、<code>pet.json</code></td></tr><tr><td>Job Manifest</td><td>把任务拆成可追踪 job 的外部状态文件</td><td><code>imagegen-jobs.json</code> 记录依赖、输入、输出、状态与派生规则</td></tr><tr><td>Canonical Reference</td><td>后续生成保持身份一致的锚点</td><td>base pet 被记录为 canonical base，供所有 row grounding</td></tr><tr><td>Provenance</td><td>产物来源、hash、metadata、完成时间等审计信息</td><td>防止手改 manifest 或本地文件冒充生成结果</td></tr><tr><td>Deterministic Compiler</td><td>对模型素材做确定性处理的脚本集合</td><td>抽帧、inspect、compose atlas、validate、package</td></tr><tr><td>Structural QA</td><td>对尺寸、alpha、帧数、空 cell、hash 等客观结构做检查</td><td>可脚本化，必要但不充分</td></tr><tr><td>Semantic QA</td><td>对身份一致性、动作语义、风格一致性做视觉判断</td><td>需要人类或模型视觉检查</td></tr><tr><td>Targeted Repair</td><td>只修失败的最小范围</td><td>降低成本和漂移风险</td></tr><tr><td>Control Plane</td><td>统一持有 manifest、record、finalize、package 权限的父代理</td><td>保障多代理协作下的真相源一致</td></tr><tr><td>Worker Plane</td><td>子代理承担可并行的局部生成/筛选任务</td><td>提升吞吐，但不拥有提交权</td></tr><tr><td>Secondary Fallback</td><td>默认路径不可用时的备用实现</td><td><code>generate_pet_images.py</code> 只在 <code>$imagegen</code> 不可用时使用</td></tr></tbody></table>
+<hr>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么文章一开始要批判蒸馏同事复刻名人这类-skill">问题 1：为什么文章一开始要批判“蒸馏同事”“复刻名人”这类 Skill？</h3>
+<p>因为这些 Skill 把能力误解成“风格迁移”。它们通常只规定模型的语气、身份、人设和表达方式，却没有规定最终产物如何被消费、如何验收、失败后怎么修。它们能制造强烈演示效果，但无法提供稳定生产能力。</p>
+<p>真正的差别在于：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>浅层 Skill</th><th>工程化 Skill</th></tr></thead><tbody><tr><td>先定义模型应该“像谁”</td><td>先定义产物必须“是什么”</td></tr><tr><td>成败依赖单轮输出观感</td><td>成败依赖协议、验证和修复</td></tr><tr><td>难恢复、难审计</td><td>可恢复、可追踪、可复跑</td></tr><tr><td>prompt 是核心</td><td>prompt 只是生产链一环</td></tr></tbody></table>
+<h3 id="问题-2为什么-hatch-pet-的-8x9-atlas-比生成一张宠物图重要">问题 2：为什么 <code>hatch-pet</code> 的 8x9 atlas 比“生成一张宠物图”重要？</h3>
+<p>因为 Codex app 消费的不是艺术概念，而是固定协议资产。8 列 9 行、每格 192x208、透明背景、unused cell 透明、每行动画语义固定，这些条件决定了 app 能不能正确播放、状态能不能正确映射。</p>
+<p>如果没有 atlas 契约，模型生成再漂亮也只是插画；有了 atlas 契约，视觉输出才成为可加载、可循环、可状态化的 UI 资产。</p>
+<h3 id="问题-3为什么-hatch-pet-禁止用脚本画宠物却大量使用脚本处理资产">问题 3：为什么 <code>hatch-pet</code> 禁止用脚本“画”宠物，却大量使用脚本处理资产？</h3>
+<p>这是在切分非确定性与确定性：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>模型负责：生成视觉候选、保持风格、提供创意变化</span></span>
+<span class="line"><span>脚本负责：记录来源、抽帧、清背景、拼 atlas、验证、打包</span></span></code></pre>
+<p>如果脚本去画宠物，就会绕过 <code>$imagegen</code> 的生成协议和 provenance 记录；如果模型去拼 atlas、验证 hash、打包文件，又会把确定性工程任务交给不可靠的自然语言推理。<code>hatch-pet</code> 的高级之处，是让每个环节只做自己擅长的事。</p>
+<h3 id="问题-4为什么-manifest-比让-agent-记住计划更可靠">问题 4：为什么 manifest 比“让 Agent 记住计划”更可靠？</h3>
+<p>长任务中，Agent 的对话上下文不是可信数据库：会被压缩，会被新任务覆盖，也难以被脚本验证。manifest 把任务状态外部化成文件，记录每个 job 的依赖、输入、输出、生成技能、是否允许 prompt-only、hash、metadata 和完成时间。</p>
+<p>这意味着另一个 Agent 或脚本可以接手检查：哪些 job ready，哪些 blocked，哪些 complete，哪些缺 provenance。任务从“模型脑内计划”变成“可审计状态机”。</p>
+<h3 id="问题-5为什么子代理不允许写-imagegen-jobsjson-或执行-finalize">问题 5：为什么子代理不允许写 <code>imagegen-jobs.json</code> 或执行 finalize？</h3>
+<p>因为并行带来的最大风险不是“慢”，而是真相源分叉。多个子代理如果都能写 manifest、拷贝 decoded、执行 record，就会出现来源不一致、hash 污染、完成状态被误标、package 被提前生成等问题。</p>
+<p>所以 <code>hatch-pet</code> 采用父子权限隔离：子代理做局部生产，父代理做统一提交。这是多 Agent 系统里比“并行数量”更关键的架构原则。</p>
+<h3 id="问题-6为什么自动-qa-通过后仍然要看-contact-sheet">问题 6：为什么自动 QA 通过后仍然要看 contact sheet？</h3>
+<p>因为脚本只能验证结构，不理解语义。它能知道 spritesheet 是不是 1536x1872、alpha 是否存在、unused cell 是否透明、used cell 是否过于全不透明；但它不知道“第 5 行是不是失败态”“review 是否像 review”“这只宠物是不是换了脸”“running-left 镜像是否破坏了角色设定”。</p>
+<p>这暴露了 Agent 系统中常见的误区：schema validation 不是产品验收。结构正确只是最低门槛，语义正确才决定用户是否真的能用。</p>
+<h3 id="问题-7为什么-repair-workflow-只修失败-row而不是重新生成整张-atlas">问题 7：为什么 repair workflow 只修失败 row，而不是重新生成整张 atlas？</h3>
+<p>图像生成是高波动过程。全量重跑会带来三类损失：消耗更多额度、让已通过的行重新漂移、让用户无法判断到底修复了什么。row-level repair 则把失败压缩在最小范围内。</p>
+<p>这是一条可迁移原则：成熟 Agent 不应该把 retry 当通用解法，而应该知道失败边界在哪里、哪些资产已经可信、哪些部分需要重新生成。</p>
+<h3 id="问题-8goal-命令为什么和这篇文章有关">问题 8：<code>/goal</code> 命令为什么和这篇文章有关？</h3>
+<p>文章最后提到 Codex <code>/goal</code>，不是另一个孤立功能，而是同一条思想线：让 Agent 围绕可验证目标持续推进，而不是依赖用户不断说“继续”。<code>/goal</code> 把 objective 映射到证据，如文件变更、测试结果、PR 状态；<code>hatch-pet</code> 把宠物创意映射到 manifest、QA、package。两者都在把开放式对话压缩成可推进、可检查的执行循环。</p>
+<hr>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<h3 id="洞见-1越像玩具的案例越容易暴露真实工程能力">洞见 1：越像“玩具”的案例，越容易暴露真实工程能力</h3>
+<p><code>hatch-pet</code> 生成宠物，看起来轻巧甚至可爱，但它正因为目标具体、产物可消费、失败可观察，反而适合展示 Skill 工程的完整链路。很多严肃概念讲起来宏大，落到文件、hash、atlas、QA、repair 时才真正暴露含金量。</p>
+<h3 id="洞见-2skill-的核心不是提高模型上限而是抬高系统下限">洞见 2：Skill 的核心不是“提高模型上限”，而是“抬高系统下限”</h3>
+<p>更强 prompt 可能让一次输出更惊艳，但协议、manifest、provenance、validator 和 repair 才能让任务在失败、并行、恢复、重跑时仍然可控。高价值 Skill 首先解决稳定性，而不是展示性。</p>
+<h3 id="洞见-3多代理系统最重要的不是把任务拆出去而是把提交权收回来">洞见 3：多代理系统最重要的不是把任务拆出去，而是把提交权收回来</h3>
+<p>并行子代理很容易被包装成高级能力，但没有写边界的并行只会扩大状态污染面。<code>hatch-pet</code> 的关键设计是：subagent 可以生产候选，但不能提交事实。</p>
+<h3 id="洞见-4自动化越强越要承认人工视觉语义检查的必要性">洞见 4：自动化越强，越要承认人工/视觉语义检查的必要性</h3>
+<p><code>validate_atlas.py</code> 做得再完整，也不能替代 identity drift 和动作语义判断。这不是自动化失败，而是质量系统诚实地承认“结构”和“语义”属于不同层级。</p>
+<h3 id="洞见-5真正的-vibe-coding-不是少约束而是分层约束">洞见 5：真正的 vibe coding 不是少约束，而是分层约束</h3>
+<p>文章把 vibe coding 重新解释成：创意层开放，协议层收紧，提交层验证，失败层可修。没有底层硬边界，上层 vibe 只是演示截图；有了产物协议和验收链路，上层创意才可以安全流动。</p>
+<h3 id="洞见-6workflow-图不一定比-skill-更工程化">洞见 6：Workflow 图不一定比 Skill 更工程化</h3>
+<p>n8n / Zapier 这类工具擅长确定性链路，但当任务需要理解上下文、动态决策、局部修复和多代理协作时，巨型流程图会快速变成维护负担。Skill 的优势不是取代 workflow，而是在不确定任务中用协议、脚本和状态文件保留工程边界。</p>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<p>按优先级排序，适用于把自己的 Skill 从 prompt wrapper 升级为工程化 Skill。</p>
+<ul class="contains-task-list">
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>1. 给一个现有 Skill 补 artifact contract</strong>
+写清楚最终产物是什么、被谁消费、格式/目录/字段/尺寸/状态语义是什么。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>2. 把长任务状态外部化为 manifest</strong>
+至少记录 task id、depends_on、input、output、status、owner、completed_at、failure note。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>3. 区分模型生成与确定性编译</strong>
+规定模型只生成候选，脚本负责格式转换、校验、打包、日志和可重复处理。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>4. 给所有关键输出加 provenance</strong>
+记录 source path、生成方式、hash、metadata，禁止靠“我已经完成了”作为提交证据。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>5. 设计结构 QA 与语义 QA 两层验收</strong>
+结构 QA 交给脚本；语义 QA 输出 review checklist、contact sheet、截图或对照报告。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>6. 为失败设计最小 repair scope</strong>
+先定义失败单位：row、section、test case、slide、component、record，而不是一失败就全量重跑。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>7. 明确父代理与子代理权限边界</strong>
+子代理可以探索、生成、筛选；父代理统一 record、finalize、commit、package。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>8. 把 <code>description</code> 当 router spec 重写</strong>
+包含“何时触发、能做什么、产出什么、关键约束”，避免写成营销简介。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>9. 把 references 写成协议而不是说明书</strong>
+<code>references/</code> 里放验收规则、失败案例、边界条件、示例结构、fallback 策略。</p>
+</li>
+<li class="task-list-item">
+<p><input type="checkbox" disabled> <strong>10. 给 fallback 写触发条件与回滚方式</strong>
+备用 API、脚本或手工路径只能在主路径不可用时启用，并记录差异与风险。</p>
+</li>
+</ul>
+<hr>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/agent-skills-open-format-specification">Agent Skills：AI Agent 的开放能力扩展格式</a></td><td>深化</td><td>那篇解释 Skill 的开放格式与渐进式披露；本文进一步说明什么样的 Skill 才称得上工程化生产协议。</td></tr><tr><td><a href="/blog/anthropic-building-agents-with-skills">Building Agents with Skills - Anthropic 官方 Agent Skills 技术博客</a></td><td>应用</td><td>Anthropic 讲 Skills 如何封装专业知识与脚本；本文用 <code>hatch-pet</code> 展示脚本、协议、QA 和 repair 如何组合成流水线。</td></tr><tr><td><a href="/blog/harness-engineering-practice-autonomous-repair-pipeline">Harness Engineering 一线落地：从验证脚本到无人值守修复 MR</a></td><td>同构</td><td>两者都强调“谁来判定 done”：Harness 用测试/日志/MR 门禁，<code>hatch-pet</code> 用 atlas validator、provenance、contact sheet 和 package。</td></tr><tr><td><a href="/blog/anthropic-harnessing-claudes-intelligence">Anthropic：构建 Claude 应用的 3 个减法原则</a></td><td>互补</td><td>那篇强调把上下文管理、skills、subagents 交还给模型能力；本文补上 subagent 写权限隔离与 control plane 提交边界。</td></tr><tr><td><a href="/blog/khazix-writer-human-first-creative-skill">Khazix Writer：把内容创作 Skill 从“文风 Prompt”升级成“人机共创协议”</a></td><td>对照</td><td>Khazix Writer 是创作领域从文风到 taste/自检协议的升级；本文是资产生产领域从 prompt 到 manifest/QA/repair 的升级。</td></tr><tr><td><a href="/blog/remotion-skill-ai-video-generation">Remotion Skill：让 AI 成为视频制作专家</a></td><td>应用迁移</td><td>Remotion 这类媒体 Skill 可以借鉴 <code>hatch-pet</code> 的资产协议、预览产物、局部修复和打包边界。</td></tr><tr><td>（内部案例已省略）</td><td>深化</td><td>VibeFlow 关注 AI Coding 的治理流水线；本文给出 Skill 级别的“manifest + provenance + QA + repair”微型范式。</td></tr><tr><td><a href="/blog/mempalace-harness-engineering-ai-team-memory">MemPalace × Harness Engineering：让 AI 团队拥有持续记忆</a></td><td>互补</td><td>MemPalace 强调长期记忆与团队状态；本文强调单次复杂任务的外部状态机与可恢复执行。</td></tr></tbody></table>
+<hr>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>为避免大段摘录，以下以“原意压缩 + 高信号表达”为主。</p>
+</blockquote>
+<ol>
+<li>真正的 Skill 不是让模型换个语气，而是让模型进入可控生产边界。</li>
+<li>Prompt 可以提升一次输出，协议才能提升系统稳定性。</li>
+<li>模型输出只是材料，经过记录、编译、验证和打包后才是资产。</li>
+<li>产物协议比美术效果更底层；app 消费的是结构，不是氛围。</li>
+<li>长任务的关键状态不能藏在上下文里，必须落到 manifest。</li>
+<li>子代理可以并行生产，不能分叉真相源。</li>
+<li>结构正确只是底线，语义正确才是用户真正关心的结果。</li>
+<li>成熟 Agent 不该只会 retry，而要知道失败边界在哪里。</li>
+<li>Workflow 图适合确定性链路，Skill 更适合不确定任务的可控执行。</li>
+<li>创意层开放，协议层收紧，提交层验证，失败层可修。</li>
+</ol>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/openai/skills">OpenAI Skills 仓库</a>：Codex Skills catalog；文章讨论的 <code>.system</code>、<code>.curated</code>、<code>.experimental</code> 都属于这个生态。</li>
+<li><a href="https://github.com/openai/skills/tree/main/skills/.curated/hatch-pet">hatch-pet skill 目录</a>：本文核心案例，包含 <code>SKILL.md</code>、<code>references/</code>、<code>scripts/</code>、<code>agents/</code>。</li>
+<li><a href="https://github.com/openai/codex/tree/rust-v0.128.0/codex-rs/core/templates/goals">Codex goals template</a>：文章提到 <code>/goal</code> 的源码线索。</li>
+<li><a href="https://agentskills.io/">Agent Skills open standard</a>：理解 Skill 格式、渐进式披露与互操作性的基础资料。</li>
+<li><a href="https://n8n.io/">n8n</a> 与 <a href="https://zapier.com/">Zapier</a>：对比传统 workflow 工具与 Agent Skill 协议化工作流的边界。</li>
+<li>本仓库相关笔记：优先复习 <a href="/blog/agent-skills-open-format-specification">Agent Skills 开放格式</a>、<a href="/blog/anthropic-building-agents-with-skills">Anthropic Skills</a>、<a href="/blog/harness-engineering-practice-autonomous-repair-pipeline">Harness Engineering</a>。</li>
+</ul>
+<hr>
+<h2 id="架构流程图">架构流程图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["用户创意意图"] --> B["pet_request.json&#x3C;br/>名称、描述、参考图、chroma key"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["imagegen-jobs.json&#x3C;br/>任务、依赖、输入、输出、状态"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["base job&#x3C;br/>生成 canonical identity"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["record_imagegen_result.py&#x3C;br/>记录 source、hash、metadata"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["row strip jobs&#x3C;br/>idle / running / waiting / review 等"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["subagents&#x3C;br/>并行生成与候选筛选"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H["父代理统一 record&#x3C;br/>更新 manifest 与 provenance"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> I["finalize_pet_run.py"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I --> J["extract / inspect / compose / validate"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    J --> K{"QA 通过？"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    K -- "否" --> L["queue_pet_repairs.py&#x3C;br/>重开失败 row"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    L --> F</span></span>
+<span class="line"><span style="color:#E1E4E8">    K -- "是" --> M["contact sheet + preview videos"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    M --> N["package_custom_pet.py"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    N --> O["Codex pet package&#x3C;br/>pet.json + spritesheet.webp"]</span></span></code></pre>
+<p>核心控制原则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>creative generation can be parallel</span></span>
+<span class="line"><span>truth commit must be centralized</span></span></code></pre>
+<hr>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>补充说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>✅ 已覆盖</td><td>已压缩为“产物协议 + 执行边界 + 外部状态机 + 确定性编译器 + QA/Repair 闭环”。</td></tr><tr><td>精彩类比</td><td>✅ 已覆盖</td><td>文章最强类比是“模型输出是生产材料，不是可信成果”；已沉淀为 creative worker vs trusted committer。</td></tr><tr><td>关键数据</td><td>✅ 已覆盖</td><td>已记录 8x9 atlas、192x208 cell、1536x1872 spritesheet、9 行状态、最多 10 个视觉生成任务等核心数字。</td></tr><tr><td>金句原意</td><td>✅ 已覆盖</td><td>已用“原意压缩”方式保留 10 条高信号表达，避免大段摘录。</td></tr><tr><td>架构/流程图</td><td>✅ 已补充</td><td>已补充从 intent 到 packaged asset 的 Mermaid 流程图，突出 manifest、provenance、QA、repair、package 链路。</td></tr></tbody></table>
+<p>最终判断：这篇文章最值得沉淀的不是 <code>hatch-pet</code> 的使用方式，而是一个可迁移的 Skill 工程模板：<strong>先定义 artifact，再定义生成边界；先保存状态，再允许并行；先验证结构，再检查语义；先局部 repair，再最终 package。</strong></p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-08 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/stable-pagination-cursor-offset" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>稳定分页设计：从 Offset 漂移到 Cursor 语义</div> </a> <a href="/blog/glm5-coding-agent-serving-scaling-pain" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>GLM-5 Coding Agent Serving Scaling Pain：高并发长上下文推理的状态一致性复盘</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么文章一开始要批判蒸馏同事复刻名人这类-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么文章一开始要批判“蒸馏同事”“复刻名人”这类 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-hatch-pet-的-8x9-atlas-比生成一张宠物图重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 hatch-pet 的 8x9 atlas 比“生成一张宠物图”重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-hatch-pet-禁止用脚本画宠物却大量使用脚本处理资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 hatch-pet 禁止用脚本“画”宠物，却大量使用脚本处理资产？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-manifest-比让-agent-记住计划更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 manifest 比“让 Agent 记住计划”更可靠？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么子代理不允许写-imagegen-jobsjson-或执行-finalize" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么子代理不允许写 imagegen-jobs.json 或执行 finalize？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么自动-qa-通过后仍然要看-contact-sheet" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么自动 QA 通过后仍然要看 contact sheet？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7为什么-repair-workflow-只修失败-row而不是重新生成整张-atlas" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：为什么 repair workflow 只修失败 row，而不是重新生成整张 atlas？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-8goal-命令为什么和这篇文章有关" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 8：/goal 命令为什么和这篇文章有关？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-1越像玩具的案例越容易暴露真实工程能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 1：越像“玩具”的案例，越容易暴露真实工程能力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-2skill-的核心不是提高模型上限而是抬高系统下限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 2：Skill 的核心不是“提高模型上限”，而是“抬高系统下限”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-3多代理系统最重要的不是把任务拆出去而是把提交权收回来" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 3：多代理系统最重要的不是把任务拆出去，而是把提交权收回来</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-4自动化越强越要承认人工视觉语义检查的必要性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 4：自动化越强，越要承认人工/视觉语义检查的必要性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-5真正的-vibe-coding-不是少约束而是分层约束" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 5：真正的 vibe coding 不是少约束，而是分层约束</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-6workflow-图不一定比-skill-更工程化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 6：Workflow 图不一定比 Skill 更工程化</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构流程图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构流程图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

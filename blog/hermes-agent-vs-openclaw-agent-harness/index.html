@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**Hermes 和 OpenClaw 的核心区别，不是“谁支持更多功能”，而是增长方向不同：Hermes 把 Agent 自我学习做成产品内核，OpenClaw 把本地网关、渠道、会话、安全和多 Agent 路由做成产品内核。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/hermes-agent-vs-openclaw-agent-harness/"><!-- Open Graph --><meta property="og:title" content="Hermes Agent vs OpenClaw：自我成长型 Agent 与本地网关型个人助手的分野 - Peng Yu（于鹏）"><meta property="og:description" content="**Hermes 和 OpenClaw 的核心区别，不是“谁支持更多功能”，而是增长方向不同：Hermes 把 Agent 自我学习做成产品内核，OpenClaw 把本地网关、渠道、会话、安全和多 Agent 路由做成产品内核。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/hermes-agent-vs-openclaw-agent-harness/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hermes Agent vs OpenClaw：自我成长型 Agent 与本地网关型个人助手的分野 - Peng Yu（于鹏）"><meta name="twitter:description" content="**Hermes 和 OpenClaw 的核心区别，不是“谁支持更多功能”，而是增长方向不同：Hermes 把 Agent 自我学习做成产品内核，OpenClaw 把本地网关、渠道、会话、安全和多 Agent 路由做成产品内核。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Hermes Agent vs OpenClaw：自我成长型 Agent 与本地网关型个人助手的分野 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-31</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Hermes Agent vs OpenClaw：自我成长型 Agent 与本地网关型个人助手的分野 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **Hermes 和 OpenClaw 的核心区别，不是“谁支持更多功能”，而是增长方向不同：Hermes 把 Agent 自我学习做成产品内核，OpenClaw 把本地网关、渠道、会话、安全和多 Agent 路由做成产品内核。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Hermes Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenClaw </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Harness </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Gateway </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Memory </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Self-Improving Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AgentSkills </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-不要直接迁移先做四个小实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 不要直接迁移，先做四个小实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-hermes-最小试用路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Hermes 最小试用路径</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-openclaw-最小试用路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. OpenClaw 最小试用路径</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-选择建议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 选择建议</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1hermes-的自我改进不等于神秘训练而是三类外部状态回写" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Hermes 的“自我改进”不等于神秘训练，而是三类外部状态回写</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2openclaw-的成熟不是旧而是把个人-agent-运行环境做成控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：OpenClaw 的“成熟”不是旧，而是把个人 Agent 运行环境做成控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3两者都有-memory--skills但治理模型完全不同" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：两者都有 memory / skills，但治理模型完全不同</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4hermes-的研究飞轮更强openclaw-的运维飞轮更强" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Hermes 的研究飞轮更强，OpenClaw 的运维飞轮更强</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5迁移命令说明-hermes-在抢-openclaw-用户但不说明它只是仿品" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：迁移命令说明 Hermes 在抢 OpenClaw 用户，但不说明它只是仿品</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1agent-产品的两条增长曲线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Agent 产品的两条增长曲线</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2自我改进必须拆成写回速度和写回门禁" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：自我改进必须拆成“写回速度”和“写回门禁”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3渠道越多安全模型越应该前置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：渠道越多，安全模型越应该前置</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么不能只看-star-数判断-hermes-和-openclaw" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么不能只看 Star 数判断 Hermes 和 OpenClaw？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2hermes-的-memory-和-openclaw-的-memory-最大差别在哪里" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：Hermes 的 memory 和 OpenClaw 的 memory 最大差别在哪里？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么我不认同openclaw-没有自我改进" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么我不认同“OpenClaw 没有自我改进”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4如果两者都支持-agentskills为什么技能系统还构成区别" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：如果两者都支持 AgentSkills，为什么技能系统还构成区别？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5hermes-是否适合替代-openclaw" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Hermes 是否适合替代 OpenClaw？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我修正了原文哪些关键点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我修正了原文哪些关键点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#还需要进一步验证的点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>还需要进一步验证的点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#当前结论可信度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>当前结论可信度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>Hermes Agent</th><th>OpenClaw</th></tr></thead><tbody><tr><td>当前定位</td><td>Nous Research 推出的自我改进型 Agent Runtime</td><td>本地优先的多渠道 Gateway + 个人 AI 助手控制面</td></tr><tr><td>官方口号</td><td>The agent that grows with you</td><td>Any OS gateway for AI agents</td></tr><tr><td>主仓库</td><td><code>NousResearch/hermes-agent</code></td><td><code>openclaw/openclaw</code></td></tr><tr><td>语言</td><td>Python 为主</td><td>TypeScript 为主</td></tr><tr><td>许可证</td><td>MIT</td><td>MIT</td></tr><tr><td>GitHub 数据</td><td>174,061 stars，29,507 forks，最新 <code>v2026.5.29.2</code></td><td>375,750 stars，78,436 forks，最新 <code>v2026.5.28</code></td></tr><tr><td>核心抽象</td><td><code>AIAgent</code> + skills + memory + tool backends + gateway</td><td>Gateway + sessions + agents + channels + plugins + memory</td></tr><tr><td>记忆路线</td><td>有界 <code>MEMORY.md</code> / <code>USER.md</code> + SQLite FTS5 session search + 外部 memory providers</td><td>Markdown memory + daily notes + hybrid memory search + Active Memory + Dreaming + Memory Wiki</td></tr><tr><td>技能路线</td><td>Agent 可直接创建和更新 <code>SKILL.md</code>，强调使用中成长</td><td>AgentSkills 兼容，Skill Workshop 先提案后应用，强调治理和审核</td></tr><tr><td>渠道路线</td><td>单一 messaging gateway 接 20+ 平台，作为 Hermes 的入口之一</td><td>Gateway 是产品内核，统一管理渠道、会话、节点、Control UI、多 Agent 路由</td></tr><tr><td>安全默认</td><td>Gateway 默认拒绝未授权用户，DM pairing / allowlist；命令审批与回滚</td><td>明确 personal assistant trust model；pairing / allowlist / sandbox / security audit / doctor</td></tr><tr><td>研究属性</td><td>batch trajectory、trajectory compression、training data 生成更突出</td><td>运维、渠道、个人助手、移动节点和可治理扩展更突出</td></tr><tr><td>我的判断</td><td>不是 OpenClaw 仿品，更像“会把经验写回自身的 Agent Runtime”</td><td>不是只有 <code>MEMORY.md</code> 的旧框架，更像“本地多渠道 Agent 操作系统”</td></tr></tbody></table>
+<blockquote>
+<p>说明：表中的 Star、fork、release 数据来自 2026-05-31 查询 GitHub API 和 GitHub 页面。用户粘贴文中的 “17K stars / v0.5.0 / 207 contributors” 已明显过时。</p>
+</blockquote>
+<p>一句话概括：<strong>Hermes 和 OpenClaw 的核心区别，不是“谁支持更多功能”，而是增长方向不同：Hermes 把 Agent 自我学习做成产品内核，OpenClaw 把本地网关、渠道、会话、安全和多 Agent 路由做成产品内核。</strong></p>
+<p>原文最有价值的判断是：Hermes 不只是又一个聊天机器人，它把 memory、skills、session search 和 trajectory 生产绑定成了一个“长期使用会变好”的 Agent。但是原文也有一个需要修正的地方：OpenClaw 当前已经不只是 <code>MEMORY.md</code>，它也有 Active Memory、Dreaming、Memory Wiki、Skill Workshop、ClawHub、多 Agent 路由和更复杂的安全模型。</p>
+<p>因此真正的分野应该改写为：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Hermes Agent = Agent Runtime first + Learning Loop first</span></span>
+<span class="line"><span>OpenClaw     = Gateway Control Plane first + Local-first Assistant first</span></span></code></pre>
+<h2 id="快速上手实践">快速上手实践</h2>
+<h3 id="1-不要直接迁移先做四个小实验">1. 不要直接迁移，先做四个小实验</h3>
+<p>如果你已经在用 OpenClaw，不建议因为 Hermes 热度高就立刻迁移。更好的验证方式是用隔离环境跑四个同构任务：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>实验</th><th>验证什么</th><th>Hermes 怎么看</th><th>OpenClaw 怎么看</th></tr></thead><tbody><tr><td>Memory</td><td>能否把一次对话沉淀成下次可用事实</td><td><code>MEMORY.md</code> / <code>USER.md</code> 是否被自动更新，session search 是否能找回</td><td><code>MEMORY.md</code> / daily note / active memory / memory_search 是否能召回</td></tr><tr><td>Skill</td><td>能否把复杂任务沉淀成程序性知识</td><td>是否主动创建或更新 <code>SKILL.md</code></td><td>是否生成 Skill Workshop proposal，并能被人工 review / apply</td></tr><tr><td>Gateway</td><td>能否从手机/IM 稳定触达</td><td><code>hermes gateway setup/start/status</code> 和平台 allowlist</td><td><code>openclaw onboard --install-daemon</code>、Gateway、Control UI、channel pairing</td></tr><tr><td>Safety</td><td>被陌生 DM / group message 打扰时是否安全</td><td>默认拒绝、DM pairing、admin/user 权限</td><td>pairing、allowlist、security audit、sandbox、workspace scope</td></tr></tbody></table>
+<h3 id="2-hermes-最小试用路径">2. Hermes 最小试用路径</h3>
+<p>官方 README 给出的安装方式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> bash</span></span></code></pre>
+<p>典型检查命令：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">hermes</span><span style="color:#9ECBFF"> setup</span><span style="color:#79B8FF"> --portal</span></span>
+<span class="line"><span style="color:#B392F0">hermes</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> list</span></span>
+<span class="line"><span style="color:#B392F0">hermes</span><span style="color:#9ECBFF"> gateway</span><span style="color:#9ECBFF"> setup</span></span>
+<span class="line"><span style="color:#B392F0">hermes</span><span style="color:#9ECBFF"> gateway</span><span style="color:#9ECBFF"> status</span></span></code></pre>
+<p>如果你来自 OpenClaw，先只做 dry-run：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">hermes</span><span style="color:#9ECBFF"> claw</span><span style="color:#9ECBFF"> migrate</span><span style="color:#79B8FF"> --dry-run</span></span></code></pre>
+<p>Hermes 官方 README 写明迁移可以导入 OpenClaw 的 settings、memories、skills、API keys、messaging settings、workspace instructions 等。这个能力本身说明两件事：Hermes 明确把 OpenClaw 用户当成迁移对象；同时它也不是简单复刻，因为它把迁移后的资产接入了自己的 memory / skill / gateway / provider runtime。</p>
+<h3 id="3-openclaw-最小试用路径">3. OpenClaw 最小试用路径</h3>
+<p>官方 README 推荐：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -g</span><span style="color:#9ECBFF"> openclaw@latest</span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> onboard</span><span style="color:#79B8FF"> --install-daemon</span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> gateway</span><span style="color:#9ECBFF"> status</span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> dashboard</span></span></code></pre>
+<p>安全相关检查：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> doctor</span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> security</span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> sandbox</span><span style="color:#9ECBFF"> status</span></span></code></pre>
+<p>技能提案流：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> workshop</span><span style="color:#9ECBFF"> list</span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> workshop</span><span style="color:#9ECBFF"> inspect</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">proposal-i</span><span style="color:#E1E4E8">d</span><span style="color:#F97583">></span></span>
+<span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> skills</span><span style="color:#9ECBFF"> workshop</span><span style="color:#9ECBFF"> apply</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">proposal-i</span><span style="color:#E1E4E8">d</span><span style="color:#F97583">></span></span></code></pre>
+<p>这条路径更像运维一个长期在线的本地服务：先把 Gateway、channels、pairing、workspace、models、sandbox 和 Control UI 管好，再让 Agent 在这个控制面里工作。</p>
+<h3 id="4-选择建议">4. 选择建议</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>你的目标</th><th>更适合</th></tr></thead><tbody><tr><td>想研究 Agent 如何从真实任务中积累 skills / memory / trajectories</td><td>Hermes</td></tr><tr><td>想要一个长期在线、从 Telegram / Slack / WhatsApp / Feishu 等渠道可触达的个人助手</td><td>OpenClaw</td></tr><tr><td>想把复杂任务做成可复用 Skill，并愿意让 Agent 主动写回</td><td>Hermes</td></tr><tr><td>想让 Agent 生成 Skill 但必须先走人工审核和 proposal 生命周期</td><td>OpenClaw</td></tr><tr><td>想做 RL / 轨迹数据 / 工具调用模型训练数据</td><td>Hermes</td></tr><tr><td>想做多渠道、多用户、多 persona、本地 Control UI、移动节点</td><td>OpenClaw</td></tr><tr><td>想要更强治理、安全检查、sandbox 文档和 personal assistant trust model</td><td>OpenClaw</td></tr><tr><td>想要更轻的 Python Agent Runtime，自己改工具、prompt、provider</td><td>Hermes</td></tr></tbody></table>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Hermes 和 OpenClaw 的根节点差异是：Hermes 把“经验回写到 Agent 自身”当作核心飞轮，OpenClaw 把“让本地 Agent 安全稳定地活在所有渠道里”当作核心飞轮。</strong></p>
+</blockquote>
+<p>可以压缩成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Hermes 的飞轮</span></span>
+<span class="line"><span>= 执行任务</span></span>
+<span class="line"><span>+ 保存事实记忆</span></span>
+<span class="line"><span>+ 搜索历史会话</span></span>
+<span class="line"><span>+ 创建 / 更新 Skill</span></span>
+<span class="line"><span>+ 生成 trajectory</span></span>
+<span class="line"><span>+ 下次任务更快进入状态</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>OpenClaw 的飞轮</span></span>
+<span class="line"><span>= 接入渠道</span></span>
+<span class="line"><span>+ Gateway 统一会话和路由</span></span>
+<span class="line"><span>+ 本地 workspace / memory / skills</span></span>
+<span class="line"><span>+ pairing / allowlist / sandbox / audit</span></span>
+<span class="line"><span>+ Control UI / nodes / multi-agent</span></span>
+<span class="line"><span>+ 长期在线服务更稳</span></span></code></pre>
+<p>两者都在做 Agent Harness，但 Harness 的重心不同：</p>
+<ul>
+<li>Hermes 的 Harness 更靠近“Agent 自身能力成长”。</li>
+<li>OpenClaw 的 Harness 更靠近“Agent 运行环境和入口治理”。</li>
+</ul>
+<p>这也是为什么“OpenClaw 仿品”这个说法太粗。Hermes 的 README 和迁移命令确实明显面向 OpenClaw 用户，但它的架构文档显示核心系统是 <code>AIAgent</code>、prompt builder、provider resolution、tool registry、session storage、skills、memory providers、trajectory；OpenClaw 的架构文档则把 Gateway 作为会话、路由和渠道连接的 single source of truth。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>问题</th><th>Hermes 选择</th><th>OpenClaw 选择</th></tr></thead><tbody><tr><td>中心抽象</td><td>这个系统最先服务什么？</td><td>Agent Runtime 和学习闭环</td><td>Gateway 和多渠道本地控制面</td></tr><tr><td>记忆哲学</td><td>哪些信息进入长期上下文？</td><td>小而强的 <code>MEMORY.md</code> / <code>USER.md</code> + FTS5 session search</td><td>分层 Markdown memory、daily notes、hybrid search、Dreaming、Wiki</td></tr><tr><td>技能哲学</td><td>程序性知识怎么沉淀？</td><td>Agent 可以直接创建/更新 skill，鼓励使用中成长</td><td>Proposal-first，Skill Workshop 审核后应用</td></tr><tr><td>可达性</td><td>用户在哪里触达 Agent？</td><td>CLI、messaging gateway、ACP、API server</td><td>Gateway、chat apps、Control UI、mobile nodes、CLI</td></tr><tr><td>安全哲学</td><td>默认如何避免失控？</td><td>allowlist / DM pairing / approvals / checkpoints</td><td>personal assistant trust model + security audit + sandbox + doctor</td></tr><tr><td>多 Agent</td><td>多任务如何并行或隔离？</td><td>delegate tool 生成隔离上下文的 subagent</td><td>Gateway 内多 agent routing，每个 agent 有 workspace / state / session</td></tr><tr><td>研究性</td><td>能否变成训练数据飞轮？</td><td>batch trajectory / ShareGPT trajectory / tool-call training 更显性</td><td>更偏运行平台和可治理助手，不以 RL 数据飞轮为主</td></tr><tr><td>迁移性</td><td>如何吃掉现有生态？</td><td><code>hermes claw migrate</code> 导入 OpenClaw 资产</td><td><code>openclaw migrate</code> 系列插件也支持从其他系统导入</td></tr></tbody></table>
+<p>这个表示空间能避免被功能表误导。两个项目现在功能都很多，但判断核心区别时，不要问“谁有 memory / skills / channels”，而要问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>默认路径里，哪个能力被设计成第一增长曲线？</span></span>
+<span class="line"><span>失败时，哪个层被优先加固？</span></span>
+<span class="line"><span>用户每天真正会操作的是 Agent 本身，还是 Gateway 控制面？</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1hermes-的自我改进不等于神秘训练而是三类外部状态回写">推论 1：Hermes 的“自我改进”不等于神秘训练，而是三类外部状态回写</h3>
+<p>Hermes 官方文档把 memory、skills、session search 拆得很清楚：</p>
+<ul>
+<li><code>MEMORY.md</code> 和 <code>USER.md</code> 是小容量、会注入系统提示的长期事实层。</li>
+<li>SQLite FTS5 session search 是跨会话检索层，不吃每轮 prompt token。</li>
+<li>Skills 是按需加载的程序性知识，遵循 progressive disclosure。</li>
+</ul>
+<p>所以 Hermes 的自我改进不是模型权重变了，而是 Agent 在外部状态上越来越像一个“会整理自己工作经验的人”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>事实记忆：我知道什么</span></span>
+<span class="line"><span>用户画像：我知道你是谁、偏好什么</span></span>
+<span class="line"><span>程序性技能：我知道这类事怎么做</span></span>
+<span class="line"><span>历史检索：我能找回我们以前怎么处理过</span></span></code></pre>
+<p>这比“多写一点 memory”强，因为它区分了 factual knowledge 和 procedural knowledge。Hermes 文档也明确说：如果像 reference document，就放 skill；如果像 sticky note，就放 memory。</p>
+<h3 id="推论-2openclaw-的成熟不是旧而是把个人-agent-运行环境做成控制面">推论 2：OpenClaw 的“成熟”不是旧，而是把个人 Agent 运行环境做成控制面</h3>
+<p>原文说 OpenClaw 是成熟瑞士军刀，这个方向是对的，但理由需要更新。</p>
+<p>OpenClaw 官方文档现在显示，它的核心是一个本地 Gateway：统一管理 chat apps、sessions、routing、Control UI、mobile nodes、plugins、hooks、cron 和安全策略。它不是只有 CLI，也不是只有本地文件 memory。</p>
+<p>这意味着 OpenClaw 的复杂度来自“长期运行的控制面”：</p>
+<ul>
+<li>多渠道接入需要 routing、pairing、allowlist。</li>
+<li>多 persona 需要 per-agent workspace、state、session store。</li>
+<li>群聊和陌生 DM 需要 sandbox / mention gate / audit。</li>
+<li>手机节点和 WebChat 需要 Gateway 协议和 pairing。</li>
+<li>长期记忆需要 daily notes、active recall、dreaming、wiki。</li>
+</ul>
+<p>它的核心不是“Agent 更会反思”，而是“Agent 更能安全地常驻你的数字环境”。</p>
+<h3 id="推论-3两者都有-memory--skills但治理模型完全不同">推论 3：两者都有 memory / skills，但治理模型完全不同</h3>
+<p>这点是本文最容易被误解的地方。</p>
+<p>Hermes 的默认叙事是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>复杂任务完成后 -> Agent 可能保存经验为 skill -> 下次直接复用 -> 使用中继续更新</span></span></code></pre>
+<p>OpenClaw 当前更偏：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 发现可复用流程 -> 写 Skill Workshop proposal -> 人审查 -> apply 到 workspace skills</span></span></code></pre>
+<p>也就是说，Hermes 把“写回”放在 Agent 成长路径上；OpenClaw 把“写回”放在 operator governance 路径上。</p>
+<p>这不是谁先进谁落后的问题，而是风险偏好不同：</p>
+<ul>
+<li>Hermes 更适合个人实验、研究、快速形成技能库。</li>
+<li>OpenClaw 更适合多渠道、多人共享、长期在线、需要审核的运行环境。</li>
+</ul>
+<h3 id="推论-4hermes-的研究飞轮更强openclaw-的运维飞轮更强">推论 4：Hermes 的研究飞轮更强，OpenClaw 的运维飞轮更强</h3>
+<p>Hermes 官方架构文档明确列出 batch runner、trajectory saving、ShareGPT-format trajectories、tool-call model training data。它来自 Nous Research，这个背景让它天然关心“如何训练下一代工具调用模型”。</p>
+<p>OpenClaw 的文档重心则是：</p>
+<ul>
+<li>Gateway 连接和协议。</li>
+<li>Session queueing、write lock、streaming、hooks。</li>
+<li>Security audit、sandboxing、exposure runbook。</li>
+<li>Channels、nodes、Control UI。</li>
+<li>Memory Wiki、Dreaming、Skill Workshop。</li>
+</ul>
+<p>这更像一个面向日常使用和长期运维的个人 Agent 操作系统。</p>
+<h3 id="推论-5迁移命令说明-hermes-在抢-openclaw-用户但不说明它只是仿品">推论 5：迁移命令说明 Hermes 在抢 OpenClaw 用户，但不说明它只是仿品</h3>
+<p>Hermes README 有明确的 <code>hermes claw migrate</code>，这说明它把 OpenClaw 用户看作重要入口。迁移内容包括 persona、memories、skills、allowlist、messaging settings、API keys、AGENTS.md 等。</p>
+<p>但“能迁移”不等于“架构同质”。它更像浏览器从旧浏览器导入书签和密码：入口重叠，底层产品哲学可能不同。</p>
+<p>真正应该问的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>迁移后，旧资产被接入什么飞轮？</span></span></code></pre>
+<p>如果迁移到 Hermes，资产进入 learning loop；如果留在 OpenClaw，资产进入 gateway control plane。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1agent-产品的两条增长曲线">模式 1：Agent 产品的两条增长曲线</h3>
+<p>现在 Agent 产品大致分两类：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>能力成长型：让 Agent 越做越懂任务</span></span>
+<span class="line"><span>运行控制型：让 Agent 越来越稳地接入现实入口</span></span></code></pre>
+<p>Hermes 代表前者，OpenClaw 代表后者。很多争论来自把这两类强行放在同一张“功能多不多”的表里比较。</p>
+<h3 id="模式-2自我改进必须拆成写回速度和写回门禁">模式 2：自我改进必须拆成“写回速度”和“写回门禁”</h3>
+<p>Agent 自我改进不是单一能力，而是两个旋钮：</p>
+<ul>
+<li>写回速度：Agent 多快把经验保存为 memory / skill。</li>
+<li>写回门禁：经验进入长期状态前要不要审核、测试、proposal、rollback。</li>
+</ul>
+<p>Hermes 当前更偏写回速度，OpenClaw 当前更偏写回门禁。SkillOpt 则是第三条路：写回之后还要用 eval gate 选择版本。</p>
+<h3 id="模式-3渠道越多安全模型越应该前置">模式 3：渠道越多，安全模型越应该前置</h3>
+<p>只在本机 CLI 运行时，失控风险主要是文件和命令；接入 Telegram、WhatsApp、Slack、Feishu、WeChat 后，陌生人、群聊、误触发、消息伪装、跨渠道回复都会变成新风险。</p>
+<p>因此多渠道 Agent 的核心不只是“支持多少平台”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>谁能说话</span></span>
+<span class="line"><span>谁能触发工具</span></span>
+<span class="line"><span>工具在哪里执行</span></span>
+<span class="line"><span>执行结果发回哪里</span></span>
+<span class="line"><span>记忆写到哪里</span></span>
+<span class="line"><span>如何审计和撤销</span></span></code></pre>
+<p>这正是 OpenClaw 文档花大量篇幅写 Gateway、pairing、sandbox 和 security audit 的原因。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th></tr></thead><tbody><tr><td>Agent Runtime</td><td>真正执行 agent loop、prompt assembly、tool dispatch、session persistence 的运行时</td></tr><tr><td>Gateway</td><td>把聊天渠道、客户端、节点、会话和 Agent Runtime 连接起来的常驻控制面</td></tr><tr><td>Procedural Memory</td><td>“这类事怎么做”的知识，适合用 Skill 表达</td></tr><tr><td>Factual Memory</td><td>“事实、偏好、环境、决策”的知识，适合用 memory 表达</td></tr><tr><td>Progressive Disclosure</td><td>先注入技能索引，需要时再加载完整技能内容，降低上下文成本</td></tr><tr><td>Active Memory</td><td>OpenClaw 中在主回复前运行的 memory sub-agent，用来提前召回相关记忆</td></tr><tr><td>Dreaming</td><td>OpenClaw 的后台记忆 consolidation，把短期信号筛选晋升为长期记忆</td></tr><tr><td>Skill Workshop</td><td>OpenClaw 的技能提案机制，让 Agent 生成 draft，但由 operator 审核后应用</td></tr><tr><td>Trajectory</td><td>Agent 执行任务的对话、工具调用和结果轨迹，可用于评测或训练数据</td></tr><tr><td>Personal Assistant Trust Model</td><td>OpenClaw 明确采用的一人/一信任边界模型，不建议把单 Gateway 当多敌手隔离边界</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么不能只看-star-数判断-hermes-和-openclaw">问题 1：为什么不能只看 Star 数判断 Hermes 和 OpenClaw？</h3>
+<p>因为 Star 数衡量的是注意力，不是架构适配度。OpenClaw 当前 Star 数显著高于 Hermes，但这只能说明它的社区传播和使用入口更广；Hermes 的价值在于把执行经验写回 memory / skills / trajectories 的闭环。一个更像“渠道操作系统”，一个更像“会学习的 Agent Runtime”。你要先判断自己缺的是可达性、治理和常驻，还是缺经验沉淀和自我改进。</p>
+<h3 id="问题-2hermes-的-memory-和-openclaw-的-memory-最大差别在哪里">问题 2：Hermes 的 memory 和 OpenClaw 的 memory 最大差别在哪里？</h3>
+<p>Hermes 内置 memory 是有界、强约束、注入系统提示的 <code>MEMORY.md</code> / <code>USER.md</code>，再用 SQLite FTS5 做 session search。它追求的是“关键事实常驻 + 历史按需检索”。OpenClaw 的 memory 是分层工作区：<code>MEMORY.md</code>、daily notes、<code>DREAMS.md</code>、hybrid search、Active Memory、Dreaming、Memory Wiki。它追求的是“长期运行中可审计、可检索、可晋升、可汇编的知识库”。</p>
+<h3 id="问题-3为什么我不认同openclaw-没有自我改进">问题 3：为什么我不认同“OpenClaw 没有自我改进”？</h3>
+<p>因为 OpenClaw 当前官方文档已经有 Dreaming、Active Memory、memory promote、Skill Workshop proposal 和 Memory Wiki。这些都是“把短期经验变成长期知识”的机制。更准确的说法是：OpenClaw 的自我改进更偏 operator-reviewed 和 infrastructure-managed；Hermes 的自我改进更偏 agent-authored 和 runtime-native。</p>
+<h3 id="问题-4如果两者都支持-agentskills为什么技能系统还构成区别">问题 4：如果两者都支持 AgentSkills，为什么技能系统还构成区别？</h3>
+<p>因为同一种文件格式可以服务不同治理模型。Hermes 鼓励 Agent 在完成复杂任务后创建或更新技能；OpenClaw 则用 Workshop proposal 把“Agent 想写的技能”和“真正生效的技能”隔开。格式相同，生命周期不同。</p>
+<h3 id="问题-5hermes-是否适合替代-openclaw">问题 5：Hermes 是否适合替代 OpenClaw？</h3>
+<p>只在一种情况下适合：你主要想要一个会从使用中沉淀经验的 Agent，而不是一个已经围绕多渠道、移动节点、Control UI、security audit、sandbox、multi-agent routing 建好的本地控制面。如果你最依赖 OpenClaw 的 WhatsApp / iMessage / mobile node / multi-agent binding / security runbook，迁移到 Hermes 前必须逐项验证。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>Hermes 的核心不是“平台更多”，而是“任务经验能回写”。</strong></li>
+<li><strong>OpenClaw 的核心不是“会聊天”，而是“一个 Gateway 管所有入口和会话”。</strong></li>
+<li><strong>OpenClaw 不是没有自我改进，只是默认把写回放进更重的治理链路。</strong></li>
+<li><strong>迁移命令不是同质化证据，而是生态竞争证据。</strong></li>
+<li><strong>记忆不是越大越好：Hermes 通过小容量强约束保 prompt 稳定，OpenClaw 通过分层和检索管理长期增长。</strong></li>
+<li><strong>Agent 的护城河可能不在模型，而在“经验写回后是否还能被安全地复用”。</strong></li>
+<li><strong>多渠道支持越强，越不该轻视安全默认；手机里的 Agent 比终端里的 Agent 更容易被外界输入打扰。</strong></li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>用 GitHub API 重新核对 Star、release、license，不要引用过时热度数据。</li>
+<li>用隔离账号和无敏感 workspace 分别跑 Hermes / OpenClaw。</li>
+<li>对同一个复杂任务测试：是否产生 memory，是否产生 skill，是否可复用。</li>
+<li>在 Hermes 里测试 <code>hermes claw migrate --dry-run</code>，确认导入范围和 secrets 行为。</li>
+<li>在 OpenClaw 里测试 Skill Workshop proposal，而不是让 Agent 直接改活动 skill。</li>
+<li>对两边的 IM Gateway 都先启用 allowlist / pairing，不要开放陌生 DM。</li>
+<li>对涉及 shell / browser / file write 的任务开启 sandbox 或低权限环境。</li>
+<li>记录每个任务的轨迹、输出、失败点，比较“第二次执行是否更好”。</li>
+<li>如果目标是研究训练数据，优先看 Hermes batch / trajectory；如果目标是日常常驻助手，优先看 OpenClaw Gateway。</li>
+<li>对任何“自我改进”功能都加一条评估：写回内容是否可审计、可回滚、可删除、可测试。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+<ul>
+<li><a href="/blog/skillopt-self-evolving-agent-skills">SkillOpt：把 Agent Skill 从手写提示词训练成可验证资产</a>：深化关系。Hermes / OpenClaw 都关注技能写回，SkillOpt 补上 eval gate 和版本选择压力。</li>
+<li><a href="/blog/agent-harness-engineering-survey-etclovg">Agent Harness Engineering Survey：ETCLOVG 七层把 Agent 从框架带到平台</a>：互补关系。本篇是 ETCLOVG 中 memory、tools、orchestration、governance 在两个项目上的具体比较。</li>
+<li><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a>：互补关系。帮助理解为什么 memory 需要分层、检索和可视化，而不是只追加到一个文件。</li>
+<li><a href="/blog/openclaw-wechat">OpenClaw 中国 IM 全平台接入（企微/钉钉/飞书/QQ）</a>：上下文关系。那篇解释 OpenClaw 的中国 IM 生态，本篇把它放回 Gateway 控制面范式里。</li>
+<li><a href="/blog/openclaw-codex-dual-layer-agent-system">OpenClaw + Codex/CC 双层 AI Agent 系统：一人 94 次提交的实战架构</a>：应用关系。OpenClaw 更适合充当常驻调度层，Codex / Hermes / Claude Code 可作为任务执行层。</li>
+</ul>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>Hermes 像一个会把工作经验写进自己技能库的 Agent Runtime。</p>
+</blockquote>
+<blockquote>
+<p>OpenClaw 像一个把 AI 助手接入所有生活和工作入口的本地 Gateway 操作系统。</p>
+</blockquote>
+<blockquote>
+<p>两者都支持 memory 和 skills，但一个默认追求“写回速度”，另一个默认追求“写回门禁”。</p>
+</blockquote>
+<blockquote>
+<p>判断 Agent 框架时，不要问功能表谁更长；要问默认飞轮把系统带向哪里。</p>
+</blockquote>
+<blockquote>
+<p>自我改进不是魔法训练，而是经验能否进入可复用、可审计、可回滚的外部状态。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>Hermes Agent GitHub: <a href="https://github.com/NousResearch/hermes-agent">NousResearch/hermes-agent</a></li>
+<li>Hermes docs: <a href="https://hermes-agent.nousresearch.com/docs/developer-guide/architecture">Architecture</a></li>
+<li>Hermes docs: <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory/">Persistent Memory</a></li>
+<li>Hermes docs: <a href="https://hermes-agent.nousresearch.com/docs/guides/work-with-skills/">Working with Skills</a></li>
+<li>Hermes docs: <a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging">Messaging Gateway</a></li>
+<li>Hermes docs: <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/overview/">Features Overview</a></li>
+<li>OpenClaw GitHub: <a href="https://github.com/openclaw/openclaw">openclaw/openclaw</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/">Overview</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/agent-runtime-architecture">Agent runtime architecture</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/concepts/memory">Memory overview</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/concepts/active-memory">Active Memory</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/concepts/dreaming">Dreaming</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/tools/skills">Skills</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/concepts/multi-agent">Multi-agent routing</a></li>
+<li>OpenClaw docs: <a href="https://docs.openclaw.ai/sandboxing">Sandboxing</a></li>
+<li>AgentSkills: <a href="http://agentskills.io">agentskills.io</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+<h3 id="我修正了原文哪些关键点">我修正了原文哪些关键点</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原文说法</th><th>校验结果</th><th>修正</th></tr></thead><tbody><tr><td>Hermes 两周 17K stars，v0.5.0</td><td>2026-05-31 GitHub API 显示 174,061 stars，最新 v0.15.2 / v2026.5.29.2</td><td>热度数据已过时，不能用于当前判断</td></tr><tr><td>OpenClaw 只有 <code>MEMORY.md</code></td><td>OpenClaw 官方文档有 daily notes、DREAMS.md、Active Memory、Dreaming、Memory Wiki、hybrid search</td><td>OpenClaw 也有长期记忆体系，但治理哲学不同</td></tr><tr><td>Hermes 是第一个完整做自我改进的框架</td><td>官方确实突出 learning loop，但 OpenClaw 和 SkillOpt 等也在做不同形式的经验写回</td><td>更准确：Hermes 把 agent-authored learning loop 放到产品叙事中心</td></tr><tr><td>OpenClaw 稳定开箱，Hermes 会学习</td><td>部分成立，但 OpenClaw 也在高速迭代，且功能复杂度更高</td><td>应按使用目标选，而不是按“成熟/新锐”二分</td></tr></tbody></table>
+<h3 id="还需要进一步验证的点">还需要进一步验证的点</h3>
+<ul>
+<li>两者在真实任务中“第二次执行是否更好”需要实测，而不能只读文档。</li>
+<li>Hermes 自动创建 / 更新 skill 的触发频率和质量，需要在长任务中观察。</li>
+<li>OpenClaw Dreaming / Active Memory 的默认关闭或开启状态，会显著影响体验。</li>
+<li>两边的 sandbox 在本机真实权限、浏览器控制、IM 输入攻击下还需要红队式验证。</li>
+</ul>
+<h3 id="当前结论可信度">当前结论可信度</h3>
+<p>中高。核心判断来自官方 README、官方文档和 GitHub API。但两边项目迭代极快，功能清单和安全默认可能按周变化。后续如果要落地，应以当日 <code>README</code>、release notes、<code>doctor/security</code> 输出和隔离实测为准。</p>
+<h2 id="我的判断">我的判断</h2>
+<p>Hermes 不是 OpenClaw 的简单仿品，它更像 Nous Research 给开源模型生态补的一层“可学习 Agent Runtime”。它的方向不是把所有入口都做到最强，而是让 Agent 的执行经验能沉淀为 memory、skills、session search 和 training trajectories。</p>
+<p>OpenClaw 也不该被低估成一个旧框架。它已经演化成一个本地 Gateway 操作系统：多渠道、Control UI、mobile nodes、多 Agent 路由、sandbox、安全审计、memory wiki 和 Skill Workshop 都围绕“长期在线、可操作、可审计”展开。</p>
+<p>如果只用一个比喻：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Hermes 是会写工作日记和操作手册的执行者。</span></span>
+<span class="line"><span>OpenClaw 是让执行者住进你所有通信入口的本地调度室。</span></span></code></pre>
+<p>真正的最优组合未必是二选一，而可能是分层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>OpenClaw 负责入口、路由、安全、渠道、长期常驻</span></span>
+<span class="line"><span>Hermes 负责特定任务的自我学习、技能沉淀、轨迹生成</span></span>
+<span class="line"><span>Codex / Claude Code 负责代码仓库内的高质量实现</span></span>
+<span class="line"><span>SkillOpt 负责把沉淀出的 skills 做评测驱动优化</span></span></code></pre>
+<p>这个组合思路比“谁替代谁”更接近 Agent Harness 的未来。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-31 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/codex-frontend-design-engineering" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环</div> </a> <a href="/blog/ai-native-organization-center" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 组织 Center：人 + Agent 混合团队的协作中枢三层架构</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-不要直接迁移先做四个小实验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 不要直接迁移，先做四个小实验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-hermes-最小试用路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Hermes 最小试用路径</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-openclaw-最小试用路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. OpenClaw 最小试用路径</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-选择建议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 选择建议</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1hermes-的自我改进不等于神秘训练而是三类外部状态回写" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Hermes 的“自我改进”不等于神秘训练，而是三类外部状态回写</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2openclaw-的成熟不是旧而是把个人-agent-运行环境做成控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：OpenClaw 的“成熟”不是旧，而是把个人 Agent 运行环境做成控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3两者都有-memory--skills但治理模型完全不同" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：两者都有 memory / skills，但治理模型完全不同</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4hermes-的研究飞轮更强openclaw-的运维飞轮更强" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：Hermes 的研究飞轮更强，OpenClaw 的运维飞轮更强</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5迁移命令说明-hermes-在抢-openclaw-用户但不说明它只是仿品" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：迁移命令说明 Hermes 在抢 OpenClaw 用户，但不说明它只是仿品</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1agent-产品的两条增长曲线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Agent 产品的两条增长曲线</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2自我改进必须拆成写回速度和写回门禁" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：自我改进必须拆成“写回速度”和“写回门禁”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3渠道越多安全模型越应该前置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：渠道越多，安全模型越应该前置</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么不能只看-star-数判断-hermes-和-openclaw" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么不能只看 Star 数判断 Hermes 和 OpenClaw？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2hermes-的-memory-和-openclaw-的-memory-最大差别在哪里" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：Hermes 的 memory 和 OpenClaw 的 memory 最大差别在哪里？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么我不认同openclaw-没有自我改进" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么我不认同“OpenClaw 没有自我改进”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4如果两者都支持-agentskills为什么技能系统还构成区别" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：如果两者都支持 AgentSkills，为什么技能系统还构成区别？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5hermes-是否适合替代-openclaw" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Hermes 是否适合替代 OpenClaw？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我修正了原文哪些关键点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我修正了原文哪些关键点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#还需要进一步验证的点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>还需要进一步验证的点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#当前结论可信度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>当前结论可信度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Claude 的限额管理，本质上不是“控制消息条数”，而是治理每一轮会被重新读取的上下文、被重复注入的设定、以及被默认打开的高成本能力。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/claude-usage-limit-token-governance-habits/"><!-- Open Graph --><meta property="og:title" content="Claude 使用限额：真正限制你的不是消息数，而是无效上下文重读 - Peng Yu（于鹏）"><meta property="og:description" content="Claude 的限额管理，本质上不是“控制消息条数”，而是治理每一轮会被重新读取的上下文、被重复注入的设定、以及被默认打开的高成本能力。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/claude-usage-limit-token-governance-habits/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Claude 使用限额：真正限制你的不是消息数，而是无效上下文重读 - Peng Yu（于鹏）"><meta name="twitter:description" content="Claude 的限额管理，本质上不是“控制消息条数”，而是治理每一轮会被重新读取的上下文、被重复注入的设定、以及被默认打开的高成本能力。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Claude 使用限额：真正限制你的不是消息数，而是无效上下文重读 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-04-07</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 生产力</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Claude 使用限额：真正限制你的不是消息数，而是无效上下文重读 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Claude 的限额管理，本质上不是“控制消息条数”，而是治理每一轮会被重新读取的上下文、被重复注入的设定、以及被默认打开的高成本能力。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> claude </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> token </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> usage-limit </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> context-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> projects </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> memory </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ai-productivity </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> workflow </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-先改提示词不要用新消息纠错" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 先改提示词，不要用新消息纠错</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-长对话主动切段" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 长对话主动切段</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-一次把需求说完整" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 一次把需求说完整</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-重复使用的长材料放进-projects" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 重复使用的长材料放进 Projects</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-记忆用户偏好功能开关都要治理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 记忆、用户偏好、功能开关都要治理</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这是根节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这是根节点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1真正烧额度的往往不是回复内容而是反复重读历史" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：真正烧额度的，往往不是回复内容，而是反复重读历史</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2编辑合并切段本质上都是在治理-context-replay" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：编辑、合并、切段，本质上都是在治理 context replay</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3projectsmemoryuser-preferences-的真实价值是减少重复注入" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Projects、Memory、User Preferences 的真实价值，是减少重复注入</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4模型与功能选择本质上是预算调度而不是口味问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：模型与功能选择，本质上是预算调度，而不是口味问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5这篇文章最该防的误读是把经验法则写成平台定律" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：这篇文章最该防的误读，是把经验法则写成平台定律</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1所有看似是额度问题的产品底层往往都是上下文治理问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：所有“看似是额度问题”的产品，底层往往都是上下文治理问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2持久设定比反复-prompt-更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：持久设定比反复 prompt 更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3省-token-的本质不是更抠而是只让高价值信息进入高成本通道" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：省 token 的本质不是“更抠”，而是“只让高价值信息进入高成本通道”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-context-replay上下文重读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Context Replay（上下文重读）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-context-compaction上下文压缩" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Context Compaction（上下文压缩）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-stable-context稳定上下文" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Stable Context（稳定上下文）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-feature-budget功能预算" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Feature Budget（功能预算）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-usage-governance额度治理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Usage Governance（额度治理）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这篇文章对普通-claude-用户特别重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这篇文章对普通 Claude 用户特别重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#这-10-条习惯里最有杠杆的其实只有-4-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>这 10 条习惯里，最有杠杆的其实只有 4 条</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最反直觉的一点真正要省的不是输出而是无用解释" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最反直觉的一点：真正要省的不是输出，而是无用解释</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>这篇内容最值得记住的，不是“10 个省 token 小技巧”，而是一个更底层的判断：<strong>Claude 的额度问题，本质上不是少发几条消息，而是减少无效上下文重读、减少重复注入、减少昂贵功能误用。</strong></p>
+</blockquote>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>信息</th></tr></thead><tbody><tr><td>体裁</td><td>使用经验文 / Claude 使用治理指南</td></tr><tr><td>核心问题</td><td>为什么明明没聊很多，却总是很快触发 <code>usage limit reached</code></td></tr><tr><td>文章主张</td><td>Claude 主要限制的是 token 负载，而不是单纯消息条数</td></tr><tr><td>10 个习惯的共同方向</td><td>减少历史上下文重读、减少重复设置、减少高成本模型/功能误用</td></tr><tr><td>我最看重的点</td><td>它把“怎么更省额度”重写成了“怎么管理上下文和功能开销”</td></tr><tr><td>需要校正的地方</td><td>文中的一些公式和高峰期说法更像经验法则，不应直接当成 Anthropic 官方定律</td></tr></tbody></table>
+<h2 id="快速上手实践">快速上手实践</h2>
+<blockquote>
+<p>如果你不是想研究原理，而是现在就想少撞几次限额，最值得先带走的是下面这套最小治理动作。</p>
+</blockquote>
+<h3 id="1-先改提示词不要用新消息纠错">1. 先改提示词，不要用新消息纠错</h3>
+<p>错误做法：</p>
+<ul>
+<li>“不对，我的意思是……”</li>
+<li>“你理解错了，重新来”</li>
+<li>“不是这个方向，再换一种”</li>
+</ul>
+<p>这些消息虽然看起来很短，但都会被追加进整段历史，让后续每一轮都反复重读。</p>
+<p>更优做法：</p>
+<ul>
+<li>直接编辑原始 prompt</li>
+<li>重新生成</li>
+<li>用替换而不是叠加来修正上下文</li>
+</ul>
+<h3 id="2-长对话主动切段">2. 长对话主动切段</h3>
+<p>当一个对话已经明显变长时：</p>
+<ol>
+<li>让 Claude 总结当前结论、约束和未完成项</li>
+<li>开一个新对话</li>
+<li>把总结粘进去继续</li>
+</ol>
+<p>这不是“丢上下文”，而是把上下文压缩成高信号版本再继续。</p>
+<h3 id="3-一次把需求说完整">3. 一次把需求说完整</h3>
+<p>比起：</p>
+<ul>
+<li>先总结</li>
+<li>再列要点</li>
+<li>再想标题</li>
+</ul>
+<p>更好的是一次发：</p>
+<ul>
+<li>总结文章</li>
+<li>列出要点</li>
+<li>给 3 个标题候选</li>
+<li>顺便指出缺的证据</li>
+</ul>
+<p>这样只触发一次上下文装载，也让 Claude 能看到完整任务结构。</p>
+<h3 id="4-重复使用的长材料放进-projects">4. 重复使用的长材料放进 Projects</h3>
+<p>如果你总在多个对话里重复上传同一份 PDF、风格指南、合同或资料包，最浪费的不是“文件大”，而是每次都在重新把它引入上下文。</p>
+<p>Projects 的价值就在于：</p>
+<ul>
+<li>长期资料集中存放</li>
+<li>新对话直接复用</li>
+<li>减少重复上传和重复解释</li>
+</ul>
+<h3 id="5-记忆用户偏好功能开关都要治理">5. 记忆、用户偏好、功能开关都要治理</h3>
+<p>真正该被当作额度治理对象的，不只是一段 prompt，还有：</p>
+<ul>
+<li>用户偏好</li>
+<li>持久记忆</li>
+<li>是否开启 web search / extended thinking / tools</li>
+<li>是否真的需要更贵的模型</li>
+</ul>
+<p>如果这些默认都开着，即使你只是做个简单任务，也会拖着整套“重装备”一起跑。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Claude 的限额管理，本质上不是“控制消息条数”，而是治理每一轮会被重新读取的上下文、被重复注入的设定、以及被默认打开的高成本能力。</strong></p>
+</blockquote>
+<h3 id="为什么这是根节点">为什么这是根节点</h3>
+<p>这篇文章表面上列了 10 条习惯，但底层只在讲一件事：</p>
+<p><strong>Claude 的额度主要消耗在“上下文反复重读”这件事上，而不是你表面上发了几条消息。</strong></p>
+<p>这也是为什么文中的 10 条建议其实高度同构：</p>
+<ul>
+<li>编辑旧消息而不是追加新纠错，是在减少冗余历史</li>
+<li>每 15-20 条消息开新对话，是在压缩历史上下文</li>
+<li>合并多个问题到一条消息，是在减少上下文装载次数</li>
+<li>把文件放进 Projects，是在减少重复上传和重复解释</li>
+<li>预设记忆与用户偏好，是在减少每次会话的重复铺垫</li>
+<li>关闭不需要的工具和深度思考，是在减少不必要的 token 负担</li>
+<li>用 Haiku 跑简单任务，是在减少高成本模型误用</li>
+</ul>
+<p>把整篇压成公式，可以写成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Claude 限额压力</span></span>
+<span class="line"><span>  = 冗余历史重读</span></span>
+<span class="line"><span>  + 重复上下文注入</span></span>
+<span class="line"><span>  + 高成本功能默认开启</span></span>
+<span class="line"><span>  + 长对话不切段</span></span>
+<span class="line"><span>  + 模型档位用得过重</span></span></code></pre>
+<p>所以它最有价值的地方，不是教你几个省钱小窍门，而是把 Claude 的使用方式从“随手聊天”升级成了<strong>上下文治理</strong>。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>要回答的问题</th><th>这篇文章的答案</th></tr></thead><tbody><tr><td>额度本质</td><td>Claude 限制的到底是什么？</td><td>不是单纯消息数，而是整轮交互的 token 负载</td></tr><tr><td>核心浪费源</td><td>token 最容易浪费在哪？</td><td>历史消息反复重读、重复上传、重复设定</td></tr><tr><td>对话治理</td><td>长对话怎么处理？</td><td>编辑旧消息、定期总结开新对话</td></tr><tr><td>任务组织</td><td>多个需求怎么发更省？</td><td>一次发完整任务，而不是拆成多轮零碎消息</td></tr><tr><td>资料治理</td><td>长文档怎么复用？</td><td>用 Projects 统一承载高频资料</td></tr><tr><td>用户设定</td><td>角色、风格、偏好怎么办？</td><td>放进记忆/用户偏好，不要每次重讲</td></tr><tr><td>功能治理</td><td>搜索、深度思考、工具是否默认开？</td><td>默认关，只在确有需要时打开</td></tr><tr><td>模型选择</td><td>复杂度不同的任务该怎么分配？</td><td>简单任务用 Haiku，日常用 Sonnet，深推理再上 Opus</td></tr><tr><td>经验边界</td><td>哪些说法要谨慎看待？</td><td>数学公式和高峰期规则更像启发式经验，不等于官方协议</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1真正烧额度的往往不是回复内容而是反复重读历史">推论 1：真正烧额度的，往往不是回复内容，而是反复重读历史</h3>
+<p>这篇文章最重要的提醒，是把大家对“限额”的误解扳过来了。</p>
+<p>大多数人看到 Claude 报 <code>usage limit reached</code>，直觉会以为：</p>
+<ul>
+<li>是不是我发太多条消息了？</li>
+<li>是不是 Claude 每条消息只给固定次数？</li>
+</ul>
+<p>但文章真正指出的是：</p>
+<ul>
+<li>每一轮回复都不是“只处理你刚发的这句”</li>
+<li>Claude 会重新读取当前对话里需要带上的整个上下文</li>
+<li>所以对话越长，后面每一轮越贵</li>
+</ul>
+<p>这也是为什么一个看起来“只补了一句说明”的纠错消息，成本可能并不小。它的真正代价不是那几十个字，而是它让今后的每一轮都多背上一段历史。</p>
+<p>这件事本质上和 <code>effective context engineering</code> 是同一个问题：</p>
+<p><strong>真正昂贵的不是输出，而是低信号上下文占据了注意力预算。</strong></p>
+<h3 id="推论-2编辑合并切段本质上都是在治理-context-replay">推论 2：编辑、合并、切段，本质上都是在治理 context replay</h3>
+<p>文中的前三个习惯其实可以统一成一个动作：</p>
+<p><strong>减少无意义的上下文重放。</strong></p>
+<h4 id="编辑旧提示词">编辑旧提示词</h4>
+<p>为什么“编辑原 prompt”比“追加纠错消息”更省？</p>
+<p>因为编辑的本质是：</p>
+<ul>
+<li>用新意图替换旧意图</li>
+<li>不保留已经失效的历史分支</li>
+</ul>
+<p>而追加纠错的本质是：</p>
+<ul>
+<li>让错误上下文继续留在对话里</li>
+<li>再额外叠一层修正说明</li>
+</ul>
+<p>这对于模型来说，相当于要同时读“旧错的”和“新对的”，再自己决定信哪个。</p>
+<h4 id="合并多个问题">合并多个问题</h4>
+<p>为什么把三个问题并成一条更划算？</p>
+<p>因为 Claude 不是按“问题数”计费，而是按每轮总输入输出负载运转。拆成三轮，就意味着：</p>
+<ul>
+<li>三次加载上下文</li>
+<li>三次生成</li>
+<li>三次把中间结果带进下一轮</li>
+</ul>
+<p>而并成一轮，相当于只让它装载一次工作台。</p>
+<h4 id="长对话切段">长对话切段</h4>
+<p>为什么定期总结再开新对话有效？</p>
+<p>因为总结的作用不是“省略信息”，而是：</p>
+<ul>
+<li>去掉重复和无效历史</li>
+<li>保留结论、约束、待办和高信号上下文</li>
+</ul>
+<p>这和 Anthropic 在更底层文章里讲的 <code>context editing / compaction</code> 其实是同一思路，只不过这里发生在 Claude 消费级产品的日常使用上。</p>
+<h3 id="推论-3projectsmemoryuser-preferences-的真实价值是减少重复注入">推论 3：Projects、Memory、User Preferences 的真实价值，是减少重复注入</h3>
+<p>很多人会把 Projects、记忆、用户偏好理解成“好不好用的附加功能”。</p>
+<p>但从额度治理视角看，它们真正解决的是另一件事：</p>
+<p><strong>不要把本可以长期复用的上下文，每次都重新喂一遍。</strong></p>
+<h4 id="projects">Projects</h4>
+<p>Projects 适合放：</p>
+<ul>
+<li>长 PDF</li>
+<li>资料包</li>
+<li>品牌手册</li>
+<li>风格指南</li>
+<li>需求背景</li>
+<li>长期项目文档</li>
+</ul>
+<p>这类内容的共同点是：</p>
+<ul>
+<li>不是一次性的</li>
+<li>经常跨多个对话复用</li>
+<li>每次手工上传和解释都很浪费</li>
+</ul>
+<p>Projects 让你把它们从“会话内临时上下文”升级成“项目级共享背景”。</p>
+<h4 id="memory--user-preferences">Memory / User Preferences</h4>
+<p>如果你每次都要重新说：</p>
+<ul>
+<li>我是谁</li>
+<li>我偏好的语言风格是什么</li>
+<li>我习惯什么样的输出格式</li>
+<li>我不喜欢什么语气</li>
+</ul>
+<p>那么你实际上是在把稳定信息一次次塞进瞬时上下文。</p>
+<p>这类信息的正确位置，本来就不该是每轮 prompt，而应该是：</p>
+<ul>
+<li>用户偏好</li>
+<li>记忆</li>
+<li>项目级说明</li>
+</ul>
+<p>它们的意义不是“更个性化”，而是<strong>把稳定信息从每轮对话里抽出去</strong>。</p>
+<h3 id="推论-4模型与功能选择本质上是预算调度而不是口味问题">推论 4：模型与功能选择，本质上是预算调度，而不是口味问题</h3>
+<p>文中把模型选择和功能开关也纳入限额治理，这一点很对。</p>
+<p>因为很多人默认用 Claude 的方式是：</p>
+<ul>
+<li>一上来就开最强模型</li>
+<li>搜索、工具、深度思考全开</li>
+<li>不分任务轻重统一重装上阵</li>
+</ul>
+<p>这种模式的问题不是“结果一定不好”，而是：</p>
+<ul>
+<li>简单任务也拖着昂贵配置跑</li>
+<li>使用额度和体验峰值都被低价值任务占掉了</li>
+</ul>
+<p>更合理的做法是建立一个简单的分层：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>任务类型</th><th>推荐思路</th></tr></thead><tbody><tr><td>语法修正、格式整理、快速翻译、轻量 brainstorming</td><td>Haiku</td></tr><tr><td>日常写作、结构梳理、一般研究问答</td><td>Sonnet</td></tr><tr><td>复杂推理、难写作、深度规划、高价值关键任务</td><td>Opus</td></tr></tbody></table>
+<p>同样地，功能也该分层：</p>
+<ul>
+<li>不需要联网时，不开 web search</li>
+<li>不需要额外推理深度时，不开 extended thinking</li>
+<li>不需要工具链时，不开多余工具</li>
+</ul>
+<p>所以“选模型”和“开功能”不是一个体验偏好题，而是一个<strong>预算与注意力调度题</strong>。</p>
+<h3 id="推论-5这篇文章最该防的误读是把经验法则写成平台定律">推论 5：这篇文章最该防的误读，是把经验法则写成平台定律</h3>
+<p>这篇文章非常实用，但里面有两类内容要特别小心：</p>
+<h4 id="1-数学公式是启发式不是-anthropic-官方计费公式">1. 数学公式是启发式，不是 Anthropic 官方计费公式</h4>
+<p>文中给出一个近似表达：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>总成本 ≈ S × N(N+1) / 2</span></span></code></pre>
+<p>这个公式的价值是帮助你形成直觉：</p>
+<ul>
+<li>对话变长后，历史重读会让成本加速上涨</li>
+</ul>
+<p>但它不应该被理解成 Anthropic 官方公开的精确成本公式。真实额度消耗还会受到这些因素影响：</p>
+<ul>
+<li>上传文件大小和数量</li>
+<li>模型档位</li>
+<li>是否使用 web search / tools / extended thinking</li>
+<li>项目知识和上下文结构</li>
+<li>实际会话形态</li>
+</ul>
+<p>所以更准确的说法是：</p>
+<p><strong>它是一个说明“为什么长对话会越来越贵”的心智模型，而不是 Claude 后台严格按这个式子扣费。</strong></p>
+<h4 id="2-高峰低峰规则要按官方帮助文档理解不要只记二手转述">2. 高峰/低峰规则要按官方帮助文档理解，不要只记二手转述</h4>
+<p>文章里提到高峰时段额度消耗更快，这类判断在用户经验层面可能成立，但从官方帮助文档角度，更稳妥的表述应该是：</p>
+<ul>
+<li>Claude 的使用限制会受整体系统负载和套餐机制影响</li>
+<li>Anthropic 也确实做过与 off-peak usage 相关的官方说明/活动</li>
+<li>但不要把某篇二手转述里的时间段，直接当作长期不变、面向所有计划永久生效的硬规则</li>
+</ul>
+<p>因此，最稳妥的做法不是死记一个北京时间区间，而是：</p>
+<ul>
+<li>关注官方 usage/help 页面</li>
+<li>把高负载任务分散到全天不同时间段</li>
+<li>避免把所有重任务都堆在一个窗口里</li>
+</ul>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1所有看似是额度问题的产品底层往往都是上下文治理问题">模式 1：所有“看似是额度问题”的产品，底层往往都是上下文治理问题</h3>
+<p>这不只适用于 Claude，也适用于所有长上下文对话式产品：</p>
+<ul>
+<li>ChatGPT 长对话越来越慢</li>
+<li>Agent session 越跑越贵</li>
+<li>Copilot / coding agent 上下文越来越臃肿</li>
+<li>多轮工作流里中间结果越积越多</li>
+</ul>
+<p>当你觉得“怎么额度又不够了”的时候，真正该问的问题通常不是：</p>
+<ul>
+<li>我还能不能多买点量？</li>
+</ul>
+<p>而是：</p>
+<ul>
+<li>哪些上下文根本不该继续带着走？</li>
+<li>哪些设定本来就该提升成长期记忆或项目配置？</li>
+<li>哪些任务本来就不该用最贵的模型和最重的模式？</li>
+</ul>
+<h3 id="模式-2持久设定比反复-prompt-更重要">模式 2：持久设定比反复 prompt 更重要</h3>
+<p>这篇文章里关于 Projects、Memory、User Preferences 的讨论，其实能泛化成一个很强的原则：</p>
+<p><strong>稳定信息应该尽量外移，不要每轮重复注入。</strong></p>
+<p>这同样适用于：</p>
+<ul>
+<li><code>CLAUDE.md</code></li>
+<li>repo-level <code>AGENTS.md</code></li>
+<li>skill frontmatter</li>
+<li>system prompt 中的长期偏好</li>
+<li>长期项目资料库</li>
+</ul>
+<h3 id="模式-3省-token-的本质不是更抠而是只让高价值信息进入高成本通道">模式 3：省 token 的本质不是“更抠”，而是“只让高价值信息进入高成本通道”</h3>
+<p>真正好的治理不是一味压缩，而是做分层：</p>
+<ul>
+<li>低复杂度任务 -> 轻模型</li>
+<li>高复用背景 -> 长期存储</li>
+<li>一次性过程噪音 -> 尽快裁剪</li>
+<li>高价值问题 -> 留给更强模型和更长推理</li>
+</ul>
+<p>这个模式一旦建立，你就不会再把“省额度”理解成单纯克制，而会把它看作<strong>预算配置能力</strong>。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="1-context-replay上下文重读">1. Context Replay（上下文重读）</h3>
+<p>Claude 在多轮对话里不是只看最后一句，而是会带着当前需要的历史继续工作。对话越长、冗余越多，后续每轮的输入负担就越大。</p>
+<h3 id="2-context-compaction上下文压缩">2. Context Compaction（上下文压缩）</h3>
+<p>不是把信息删掉，而是把历史压缩成更高信号、更适合继续工作的摘要。</p>
+<h3 id="3-stable-context稳定上下文">3. Stable Context（稳定上下文）</h3>
+<p>像用户偏好、长期资料、项目规则这类不常变的信息，不适合每次临时注入，而适合被提升成 Projects、记忆或配置层。</p>
+<h3 id="4-feature-budget功能预算">4. Feature Budget（功能预算）</h3>
+<p>搜索、深度思考、工具链、强模型都意味着更高的 token 与注意力开销。默认全部打开，等于默认一直高配运行。</p>
+<h3 id="5-usage-governance额度治理">5. Usage Governance（额度治理）</h3>
+<p>不是只盯着“还能发几条”，而是主动管理：</p>
+<ul>
+<li>当前上下文长度</li>
+<li>当前任务复杂度</li>
+<li>当前模型档位</li>
+<li>当前功能开关</li>
+<li>当前资料的复用方式</li>
+</ul>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="为什么这篇文章对普通-claude-用户特别重要">为什么这篇文章对普通 Claude 用户特别重要？</h3>
+<p>因为它把一个常见误区扭转了：</p>
+<p>很多人把 Claude 当成线性聊天工具在用，但 Claude 更像一个<strong>带工作记忆成本的上下文机器</strong>。</p>
+<p>如果你还是沿用“想到一句发一句”的即时聊天习惯，就会自然进入下面这种模式：</p>
+<ul>
+<li>需求不完整 -> 追加一句</li>
+<li>方向不对 -> 再补一句</li>
+<li>资料不够 -> 再传一次</li>
+<li>风格不合 -> 再解释一次</li>
+<li>还不对 -> 再开深度思考</li>
+</ul>
+<p>最后你会觉得 Claude 很容易撞墙，但问题并不完全在模型，而在于你把它当成了没有记忆成本的即时通讯工具。</p>
+<h3 id="这-10-条习惯里最有杠杆的其实只有-4-条">这 10 条习惯里，最有杠杆的其实只有 4 条</h3>
+<p>如果按收益排序，我会把它压缩成 4 个最高杠杆动作：</p>
+<ol>
+<li><strong>编辑原 prompt，不用新消息纠错</strong></li>
+<li><strong>长对话定期总结并切段</strong></li>
+<li><strong>高频背景资料放进 Projects / 偏好放进 Memory</strong></li>
+<li><strong>简单任务降模型、关闭不必要功能</strong></li>
+</ol>
+<p>原因很简单：</p>
+<ul>
+<li>前两条解决的是历史重读问题</li>
+<li>第三条解决的是重复注入问题</li>
+<li>第四条解决的是高成本误配问题</li>
+</ul>
+<p>这四条加起来，已经解释了大部分“为什么额度总是不够”的日常现象。</p>
+<h3 id="最反直觉的一点真正要省的不是输出而是无用解释">最反直觉的一点：真正要省的不是输出，而是无用解释</h3>
+<p>很多人会下意识去限制 Claude 输出字数，觉得这样最省。</p>
+<p>但这篇文章真正提醒你的是：</p>
+<ul>
+<li>简短但充满来回纠错的对话，可能比一条完整的大 prompt 更浪费</li>
+<li>少量高质量的长输出，可能比十几轮低质量试探更省</li>
+<li>一次把任务说明白，常常比多轮追补更划算</li>
+</ul>
+<p>所以真正该优化的，不是“Claude 别说那么多”，而是：</p>
+<p><strong>别让 Claude 一遍又一遍读你已经知道是低价值的历史。</strong></p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>“少发几条消息”不是重点，重点是少带无效历史。</strong></li>
+<li><strong>Projects 和记忆不只是方便功能，而是额度治理工具。</strong></li>
+<li><strong>省 token 不等于更保守，恰恰意味着把预算留给真正值得深入的任务。</strong></li>
+<li><strong>一次说完整任务，通常比分三轮“渐进式说明”更省也更好。</strong></li>
+<li><strong>很多撞限额的问题，不是模型不够强，而是你在用错误的工作形态和它协作。</strong></li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>以后 Claude 理解错了，优先编辑原消息，不再用“补一句纠错”来修正。</li>
+<li>给自己设一个简单阈值：对话超过 15-20 条就主动总结切段。</li>
+<li>把经常复用的 PDF、资料包、风格说明迁移到 Projects。</li>
+<li>把稳定偏好写进 Claude 的用户偏好/记忆，而不是每次重讲。</li>
+<li>建立自己的模型分工：Haiku 跑轻任务，Sonnet 跑日常，Opus 跑关键深任务。</li>
+<li>默认关闭不必要的 web search、tools、extended thinking，只在确有需要时开启。</li>
+<li>发送 prompt 前先做一次“能不能一次讲完整”的检查。</li>
+<li>高价值任务前先清理历史上下文，而不是硬接着长对话继续跑。</li>
+<li>关注 Anthropic 官方帮助文档，不要把二手经验文里的数字和时段当成平台硬规则。</li>
+<li>用“上下文治理”而不是“消息条数”来观察自己的 Claude 使用方式。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>笔记</th><th>关系</th><th>说明</th></tr></thead><tbody><tr><td><a href="/blog/anthropic-effective-context-engineering">Anthropic：有效的上下文工程实践</a></td><td>深化</td><td>那篇讲如何构造高信号上下文，这篇把同一原则落到了 Claude 消费端的额度治理。</td></tr><tr><td><a href="/blog/anthropic-harnessing-claudes-intelligence">Anthropic：构建 Claude 应用的 3 个减法原则</a></td><td>互补</td><td>那篇讲“把哪些编排权还给模型”，这篇讲“日常使用里哪些无效上下文应该从默认路径中拿掉”。</td></tr><tr><td><a href="/blog/karpathy-local-ai-knowledge-base-filesystem-schema-workflow">Karpathy 风格 AI 知识库：用文件系统 + Schema + AI 维护一座个人维基</a></td><td>应用</td><td>把高频长资料放进稳定容器并长期复用，本质上也是减少重复上下文注入。</td></tr><tr><td><a href="/blog/anthropic-building-agents-with-skills">Building Agents with Skills - Anthropic 官方 Agent Skills 技术博客</a></td><td>互补</td><td>Skills 的按需加载思路，本质上也是减少“默认全量装载”的上下文浪费。</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>真正限制你的，不是消息条数，而是整段历史被反复重读。</p>
+</blockquote>
+<blockquote>
+<p>编辑旧 prompt，比追加纠错消息更像是在做上下文治理。</p>
+</blockquote>
+<blockquote>
+<p>长对话不是不能继续，而是应该先压缩，再继续。</p>
+</blockquote>
+<blockquote>
+<p>Projects 的价值不只是方便管理文档，而是把高频背景从一次性上下文升级成稳定上下文。</p>
+</blockquote>
+<blockquote>
+<p>Memory 和用户偏好最大的价值，是不再让你每次都重新解释自己。</p>
+</blockquote>
+<blockquote>
+<p>合并问题，不只是更省 token，往往也会得到更整体的答案。</p>
+</blockquote>
+<blockquote>
+<p>省额度不是克制输出，而是避免低价值历史一直占着注意力预算。</p>
+</blockquote>
+<blockquote>
+<p>简单任务用轻模型，不是妥协，而是更好的预算调度。</p>
+</blockquote>
+<blockquote>
+<p>不需要的功能默认关闭，本质上是在避免“高配空转”。</p>
+</blockquote>
+<blockquote>
+<p>真正成熟的 Claude 使用方式，应该像治理上下文系统，而不是像即时聊天。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>Anthropic Help Center: Usage limit best practices</li>
+<li>Anthropic Help Center: How do usage limits work in Claude?</li>
+<li>Anthropic Help Center: What is Claude’s memory?</li>
+<li>Anthropic Help Center: When should I use web search, extended thinking, and Research?</li>
+<li><a href="/blog/anthropic-effective-context-engineering">Anthropic：有效的上下文工程实践</a></li>
+<li><a href="/blog/anthropic-harnessing-claudes-intelligence">Anthropic：构建 Claude 应用的 3 个减法原则</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 04-07 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/khazix-writer-human-first-creative-skill" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Khazix Writer：把内容创作 Skill 从“文风 Prompt”升级成“人机共创协议”</div> </a> <a href="/blog/awesome-design-md-design-system-for-coding-agents" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>awesome-design-md：把设计系统降成 AI 可读的单文件协议</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-先改提示词不要用新消息纠错" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 先改提示词，不要用新消息纠错</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-长对话主动切段" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 长对话主动切段</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-一次把需求说完整" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 一次把需求说完整</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-重复使用的长材料放进-projects" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 重复使用的长材料放进 Projects</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-记忆用户偏好功能开关都要治理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 记忆、用户偏好、功能开关都要治理</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这是根节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这是根节点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1真正烧额度的往往不是回复内容而是反复重读历史" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：真正烧额度的，往往不是回复内容，而是反复重读历史</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2编辑合并切段本质上都是在治理-context-replay" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：编辑、合并、切段，本质上都是在治理 context replay</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3projectsmemoryuser-preferences-的真实价值是减少重复注入" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Projects、Memory、User Preferences 的真实价值，是减少重复注入</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4模型与功能选择本质上是预算调度而不是口味问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：模型与功能选择，本质上是预算调度，而不是口味问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5这篇文章最该防的误读是把经验法则写成平台定律" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：这篇文章最该防的误读，是把经验法则写成平台定律</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1所有看似是额度问题的产品底层往往都是上下文治理问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：所有“看似是额度问题”的产品，底层往往都是上下文治理问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2持久设定比反复-prompt-更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：持久设定比反复 prompt 更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3省-token-的本质不是更抠而是只让高价值信息进入高成本通道" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：省 token 的本质不是“更抠”，而是“只让高价值信息进入高成本通道”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-context-replay上下文重读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Context Replay（上下文重读）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-context-compaction上下文压缩" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Context Compaction（上下文压缩）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-stable-context稳定上下文" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Stable Context（稳定上下文）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-feature-budget功能预算" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Feature Budget（功能预算）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-usage-governance额度治理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Usage Governance（额度治理）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这篇文章对普通-claude-用户特别重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这篇文章对普通 Claude 用户特别重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#这-10-条习惯里最有杠杆的其实只有-4-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>这 10 条习惯里，最有杠杆的其实只有 4 条</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最反直觉的一点真正要省的不是输出而是无用解释" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最反直觉的一点：真正要省的不是输出，而是无用解释</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

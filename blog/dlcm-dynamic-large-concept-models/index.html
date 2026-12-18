@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="论文：Dynamic Large Concept Models: Latent Reasoning in an Adaptive Semantic Space"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/dlcm-dynamic-large-concept-models/"><!-- Open Graph --><meta property="og:title" content="DLCM: 动态大概念模型 - 从 Token 到 Concept 的推理范式革新 - Peng Yu（于鹏）"><meta property="og:description" content="论文：Dynamic Large Concept Models: Latent Reasoning in an Adaptive Semantic Space"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/dlcm-dynamic-large-concept-models/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="DLCM: 动态大概念模型 - 从 Token 到 Concept 的推理范式革新 - Peng Yu（于鹏）"><meta name="twitter:description" content="论文：Dynamic Large Concept Models: Latent Reasoning in an Adaptive Semantic Space"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>DLCM: 动态大概念模型 - 从 Token 到 Concept 的推理范式革新 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-06</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 研究</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> DLCM: 动态大概念模型 - 从 Token 到 Concept 的推理范式革新 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 论文：Dynamic Large Concept Models: Latent Reasoning in an Adaptive Semantic Space </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 研究 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#论文结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>论文结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-信息密度不均匀是-llm-的根本问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 信息密度不均匀是 LLM 的根本问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-从字到句子的抽象是可学习的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 从”字”到”句子”的抽象是可学习的</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-计算应该是分层动态抽象的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 计算应该是分层、动态、抽象的</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-压缩感知-scaling-law-的发现" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 压缩感知 Scaling Law 的发现</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-四阶段框架详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 四阶段框架详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#边界检测的数学原理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>边界检测的数学原理</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键技术突破" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔧 关键技术突破</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-全局解析器内容自适应压缩" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 全局解析器：内容自适应压缩</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-概念复制策略flash-attention-兼容" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 概念复制策略：Flash Attention 兼容</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-解耦-μp-参数化稳定异构架构训练" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 解耦 μP 参数化：稳定异构架构训练</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-实验结果" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📊 实验结果</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-dlcm-vs-lcm-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🆚 DLCM vs LCM 对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心要点总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 核心要点总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💬 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-作者背景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>👤 作者背景</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>学习日期：2026-01-06
+论文：Dynamic Large Concept Models: Latent Reasoning in an Adaptive Semantic Space
+作者：Xingwei Qu 等 19 位作者（字节跳动 Seed 团队）
+链接：<a href="https://arxiv.org/abs/2512.24617">https://arxiv.org/abs/2512.24617</a></p>
+</blockquote>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>标题</strong></td><td>Dynamic Large Concept Models: Latent Reasoning in an Adaptive Semantic Space</td></tr><tr><td><strong>作者</strong></td><td>Xingwei Qu 等 19 位作者（字节跳动 Seed 团队）</td></tr><tr><td><strong>类型</strong></td><td>学术论文（arXiv 2512.24617）</td></tr><tr><td><strong>核心主题</strong></td><td>将 LLM 的推理单位从 Token 动态提升到 Concept（概念）层级</td></tr><tr><td><strong>目标读者</strong></td><td>LLM 研究者、模型效率优化从业者、对 System-2 推理感兴趣的开发者</td></tr><tr><td><strong>阅读价值</strong></td><td>⭐⭐⭐⭐⭐ 挑战 “Token 是计算原子单位” 的根本假设，开辟分层推理新范式</td></tr></tbody></table>
+<blockquote>
+<p>💡 <strong>一句话总结</strong>：DLCM 通过端到端学习语义边界，将 Token 序列动态压缩为 Concept 序列，在压缩后的语义空间中进行深度推理，实现 <strong>FLOPs 降低 34%，准确率提升 2.69%</strong> 的双赢。</p>
+</blockquote>
+<hr>
+<h2 id="️-知识地图">🗺️ 知识地图</h2>
+<h3 id="论文结构">论文结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│           DLCM: 动态大概念模型                               │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  1. 问题引入：Token 均匀计算 vs 信息密度不均匀 ⭐             │</span></span>
+<span class="line"><span>│  2. 核心思想：从 Token 空间 → Concept 空间                   │</span></span>
+<span class="line"><span>│  3. 四阶段框架 ⭐                                            │</span></span>
+<span class="line"><span>│     ├── 编码阶段：提取 Token 级表示                         │</span></span>
+<span class="line"><span>│     ├── 动态分割：学习语义边界                              │</span></span>
+<span class="line"><span>│     ├── 概念推理：压缩空间中深度推理                        │</span></span>
+<span class="line"><span>│     └── Token 解码：重构 Token 级预测                       │</span></span>
+<span class="line"><span>│  4. 关键技术突破                                            │</span></span>
+<span class="line"><span>│     ├── 全局解析器：内容自适应压缩                          │</span></span>
+<span class="line"><span>│     ├── Flash Attention 优化                                │</span></span>
+<span class="line"><span>│     └── 解耦 μP 参数化                                      │</span></span>
+<span class="line"><span>│  5. 实验结果：+2.69% 准确率，-34% FLOPs                     │</span></span>
+<span class="line"><span>│  6. 压缩感知 Scaling Law                                    │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h2 id="-关键概念">🔑 关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>类比理解</th></tr></thead><tbody><tr><td><strong>Token</strong></td><td>传统 LLM 的最小处理单位（词/子词）</td><td>阅读时逐字看</td></tr><tr><td><strong>Concept（概念）</strong></td><td>多个 Token 组成的语义单元，信息密度更高</td><td>阅读时逐句/逐段理解</td></tr><tr><td><strong>压缩比 R</strong></td><td>平均多少个 Token 压缩为 1 个 Concept（论文用 R=4）</td><td>4 个字压缩成 1 个”意思”</td></tr><tr><td><strong>语义边界</strong></td><td>Token 序列中信息密度突变的位置</td><td>句子中的”转折点”</td></tr><tr><td><strong>分层推理</strong></td><td>Token 级浅层处理 + Concept 级深层推理</td><td>先速读，再精读关键段落</td></tr></tbody></table>
+<hr>
+<h2 id="-核心洞见">💡 核心洞见</h2>
+<h3 id="1-信息密度不均匀是-llm-的根本问题">1. 信息密度不均匀是 LLM 的根本问题</h3>
+<p>自然语言的信息集中在少数”语义转换节点”，传统 LLM 对所有 Token 均匀计算 → 冗余浪费 + 关键不足。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>文本类型</th><th>信息密度</th><th>示例</th></tr></thead><tbody><tr><td><strong>冗余片段</strong></td><td>低</td><td>”the”、“is”、“a” 等功能词</td></tr><tr><td><strong>可预测片段</strong></td><td>低</td><td>”Good morning, how are you?”</td></tr><tr><td><strong>语义关键点</strong></td><td>高</td><td>”However”、“Therefore”、结论句</td></tr><tr><td><strong>专业术语</strong></td><td>高</td><td>技术概念、专有名词</td></tr></tbody></table>
+<p><strong>类比</strong>：读书时每个字花同样时间 vs 重点段落精读</p>
+<h3 id="2-从字到句子的抽象是可学习的">2. 从”字”到”句子”的抽象是可学习的</h3>
+<ul>
+<li>不需要人为定义固定粒度（如句号分割）</li>
+<li>模型端到端学习语义边界</li>
+<li><strong>类比</strong>：让 AI 自己学会”断句”，而不是硬编码标点规则</li>
+</ul>
+<h3 id="3-计算应该是分层动态抽象的">3. 计算应该是分层、动态、抽象的</h3>
+<ul>
+<li>Token 级模块：轻量级，处理局部上下文</li>
+<li>Concept 级模块：高容量，处理深度推理</li>
+<li><strong>类比</strong>：流水线分工——简单工序快速过，复杂工序精细做</li>
+</ul>
+<h3 id="4-压缩感知-scaling-law-的发现">4. 压缩感知 Scaling Law 的发现</h3>
+<ul>
+<li>首次解耦 Token 级容量、Concept 级容量、压缩比</li>
+<li>最优配置在”中等概念主干占比”，非单调递增</li>
+<li><strong>类比</strong>：团队规模不是越大越好，有最优配比</li>
+</ul>
+<hr>
+<h2 id="️-四阶段框架详解">🛠️ 四阶段框架详解</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌──────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    DLCM 四阶段框架                            │</span></span>
+<span class="line"><span>├──────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                              │</span></span>
+<span class="line"><span>│  阶段1：编码                                                 │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │ Token序列 → 编码器 → Token级表示 (h₁, h₂, ..., hₙ)  │    │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                          ↓                                   │</span></span>
+<span class="line"><span>│  阶段2：动态分割                                             │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │ 计算相邻Token的余弦距离                              │    │</span></span>
+<span class="line"><span>│  │ 距离 > 阈值 → 语义边界                               │    │</span></span>
+<span class="line"><span>│  │ [h₁,h₂,h₃] | [h₄,h₅] | [h₆,h₇,h₈,h₉] → 3个Concept  │    │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                          ↓                                   │</span></span>
+<span class="line"><span>│  阶段3：概念级推理                                           │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │ Concept序列 → 高容量Transformer → 推理后的Concept    │    │</span></span>
+<span class="line"><span>│  │ 深度推理、信息整合、全局理解                         │    │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                          ↓                                   │</span></span>
+<span class="line"><span>│  阶段4：Token级解码                                          │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │ 推理后的Concept → 因果交叉注意力 → 预测下一个Token   │    │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                                                              │</span></span>
+<span class="line"><span>└──────────────────────────────────────────────────────────────┘</span></span></code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>输入</th><th>输出</th><th>关键操作</th></tr></thead><tbody><tr><td><strong>编码</strong></td><td>Token 序列</td><td>Token 级表示</td><td>轻量级编码器，捕获局部上下文</td></tr><tr><td><strong>动态分割</strong></td><td>Token 级表示</td><td>Concept 序列</td><td>余弦距离 → 边界检测 → 均值池化</td></tr><tr><td><strong>概念推理</strong></td><td>Concept 序列</td><td>推理后的 Concept</td><td>高容量 Transformer，深度推理</td></tr><tr><td><strong>Token 解码</strong></td><td>推理后的 Concept</td><td>下一个 Token</td><td>因果交叉注意力，重构词级预测</td></tr></tbody></table>
+<h3 id="边界检测的数学原理">边界检测的数学原理</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 伪代码</span></span>
+<span class="line"><span style="color:#F97583">for</span><span style="color:#E1E4E8"> i </span><span style="color:#F97583">in</span><span style="color:#79B8FF"> range</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">len</span><span style="color:#E1E4E8">(tokens)):</span></span>
+<span class="line"><span style="color:#E1E4E8">    distance </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 1</span><span style="color:#F97583"> -</span><span style="color:#E1E4E8"> cosine_similarity(h[i</span><span style="color:#F97583">-</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">], h[i])</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> distance </span><span style="color:#F97583">></span><span style="color:#E1E4E8"> threshold:</span></span>
+<span class="line"><span style="color:#E1E4E8">        boundaries.append(i)  </span><span style="color:#6A737D"># 标记为语义边界</span></span></code></pre>
+<hr>
+<h2 id="-关键技术突破">🔧 关键技术突破</h2>
+<h3 id="1-全局解析器内容自适应压缩">1. 全局解析器：内容自适应压缩</h3>
+<p><strong>核心机制</strong>：Batch 级别约束平均压缩比，允许单序列压缩比浮动。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>内容类型</th><th>实际压缩比</th><th>原因</th></tr></thead><tbody><tr><td>重复代码</td><td>R=8</td><td>大量冗余，可激进压缩</td></tr><tr><td>数学推导</td><td>R=2</td><td>每步都关键，需保留细节</td></tr><tr><td>日常对话</td><td>R=4</td><td>中等信息密度</td></tr><tr><td>专业论文</td><td>R=3</td><td>术语密集，需较低压缩</td></tr></tbody></table>
+<p><strong>辅助损失函数</strong>：<code>L_parser = |avg_boundaries - target_R|</code></p>
+<h3 id="2-概念复制策略flash-attention-兼容">2. 概念复制策略：Flash Attention 兼容</h3>
+<p><strong>问题</strong>：Concept 长度和 Token 长度不对齐，无法使用 Flash Attention。</p>
+<p><strong>解决方案</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>原始 Concept:  [C1]      [C2]    [C3]</span></span>
+<span class="line"><span>复制后:        [C1,C1,C1] [C2,C2] [C3,C3,C3,C3]</span></span>
+<span class="line"><span>Token:         [t1,t2,t3] [t4,t5] [t6,t7,t8,t9]</span></span></code></pre>
+<p><strong>效果</strong>：获得 <strong>1.26x ~ 1.73x 加速</strong></p>
+<h3 id="3-解耦-μp-参数化稳定异构架构训练">3. 解耦 μP 参数化：稳定异构架构训练</h3>
+<p><strong>问题</strong>：Token 模块和 Concept 模块宽度不同，无法共享学习率。</p>
+<p><strong>解决方案</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Token 模块:   lr_token = base_lr / sqrt(width_token)</span></span>
+<span class="line"><span>Concept 模块: lr_concept = base_lr / sqrt(width_concept)</span></span></code></pre>
+<p><strong>效果</strong>：实现零样本超参数迁移，小模型调参可直接用于大模型。</p>
+<hr>
+<h2 id="-实验结果">📊 实验结果</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>基线模型</th><th>DLCM</th><th>提升</th></tr></thead><tbody><tr><td><strong>平均准确率</strong></td><td>41.23%</td><td>43.92%</td><td>+2.69%</td></tr><tr><td><strong>推理 FLOPs</strong></td><td>100%</td><td>66%</td><td>-34%</td></tr><tr><td><strong>训练数据</strong></td><td>1T Token</td><td>1T Token</td><td>-</td></tr><tr><td><strong>压缩比</strong></td><td>-</td><td>R=4</td><td>-</td></tr></tbody></table>
+<p><strong>Scaling 行为</strong>：随着基线模型变大，DLCM 的 FLOPs 节省越显著。</p>
+<hr>
+<h2 id="-dlcm-vs-lcm-对比">🆚 DLCM vs LCM 对比</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>LCM (Meta)</th><th>DLCM (字节)</th></tr></thead><tbody><tr><td><strong>概念定义</strong></td><td>固定 = 1 个句子</td><td>动态学习的语义单元</td></tr><tr><td><strong>边界划分</strong></td><td>人为定义（句号分割）</td><td>端到端学习</td></tr><tr><td><strong>训练方式</strong></td><td>分别训练编码器/解码器</td><td>端到端联合训练</td></tr><tr><td><strong>压缩粒度</strong></td><td>固定句子级</td><td>自适应可变长</td></tr><tr><td><strong>扩展性</strong></td><td>受限于句子定义</td><td>内容自适应</td></tr></tbody></table>
+<p><strong>核心差异</strong>：</p>
+<ul>
+<li>LCM 是”人为定义的固定粒度”</li>
+<li>DLCM 是”模型学习的动态粒度”</li>
+</ul>
+<hr>
+<h2 id="️-常见误区">⚠️ 常见误区</h2>
+<ul>
+<li>❌ DLCM 是固定句子级分割 → ✅ 是端到端学习的动态边界</li>
+<li>❌ 压缩比越高越好 → ✅ 有最优配置点，过度压缩损失信息</li>
+<li>❌ 只适用于推理任务 → ✅ 通用语言建模框架，推理任务收益最大</li>
+<li>❌ 需要单独训练编码器/解码器 → ✅ 端到端联合训练</li>
+</ul>
+<hr>
+<h2 id="-核心要点总结">📋 核心要点总结</h2>
+<ol>
+<li><strong>Token 均匀计算是低效的</strong>：自然语言信息密度不均匀，但传统 LLM 对所有 Token 均匀计算</li>
+<li><strong>DLCM 将推理单位从 Token 提升到 Concept</strong>：通过端到端学习语义边界，动态压缩 Token 序列</li>
+<li><strong>四阶段框架</strong>：编码 → 动态分割 → 概念推理 → Token 解码</li>
+<li><strong>关键技术突破</strong>：全局解析器（自适应压缩）、概念复制（Flash Attention 兼容）、解耦 μP（稳定训练）</li>
+<li><strong>实验结果</strong>：FLOPs 降低 34%，准确率提升 2.69%，规模越大优势越明显</li>
+</ol>
+<hr>
+<h2 id="-金句摘录">💬 金句摘录</h2>
+<blockquote>
+<p>“计算应当是分层、动态和抽象的。”</p>
+</blockquote>
+<blockquote>
+<p>“大模型的推理效率并不必然依赖更密集的 Token 级计算，而可以通过更高层级的语义组织来获得。”</p>
+</blockquote>
+<blockquote>
+<p>“传统 LLM 中基于均匀、冗余 Token 信息密度的计算分配，被转化为面向概念的动态推理与自适应算力分配。”</p>
+</blockquote>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2512.24617">DLCM 论文原文</a></li>
+<li><a href="https://arxiv.org/abs/2412.08821">Meta LCM 论文</a>（对比阅读）</li>
+<li><a href="https://arxiv.org/abs/2203.03466">μP 参数化原始论文</a></li>
+<li><a href="https://arxiv.org/abs/2205.14135">Flash Attention 论文</a></li>
+</ul>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="立即可做">立即可做</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 阅读论文摘要和方法部分，理解四阶段框架</li>
+<li class="task-list-item"><input type="checkbox" disabled> 思考：你的项目中有哪些”信息密度不均匀”的场景？</li>
+</ul>
+<h3 id="短期实践">短期实践</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 精读论文实验部分，理解 Scaling Law 的发现</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对比 LCM 和 DLCM 的技术细节</li>
+<li class="task-list-item"><input type="checkbox" disabled> 思考：DLCM 的思想能否应用到其他领域（如视频、音频）？</li>
+</ul>
+<h3 id="长期提升">长期提升</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 关注字节 Seed 团队后续工作</li>
+<li class="task-list-item"><input type="checkbox" disabled> 探索分层推理在实际应用中的可能性</li>
+</ul>
+<hr>
+<h2 id="-作者背景">👤 作者背景</h2>
+<p><strong>一作：Qu Xingwei</strong></p>
+<ul>
+<li>英国曼彻斯特大学在读博士生，师从 Chenghua Lin 教授</li>
+<li>研究方向：LLM 预训练、微调、MoE、System-2 推理</li>
+<li>本科：北京航空航天大学（导师：段海滨教授）</li>
+<li>硕士：慕尼黑工业大学（导师：Daniel Cremers 教授）</li>
+<li>工业经历：字节跳动、小鹏汽车研究工程师</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-06 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/google-cloud-agent-trends-2026" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Google Cloud 2026 Agent 趋势报告精读</div> </a> <a href="/blog/simon-willison-2025-year-in-llms" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Simon Willison: 2025 大模型之年回顾</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#论文结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>论文结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-信息密度不均匀是-llm-的根本问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 信息密度不均匀是 LLM 的根本问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-从字到句子的抽象是可学习的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 从”字”到”句子”的抽象是可学习的</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-计算应该是分层动态抽象的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 计算应该是分层、动态、抽象的</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-压缩感知-scaling-law-的发现" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 压缩感知 Scaling Law 的发现</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-四阶段框架详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 四阶段框架详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#边界检测的数学原理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>边界检测的数学原理</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键技术突破" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔧 关键技术突破</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-全局解析器内容自适应压缩" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 全局解析器：内容自适应压缩</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-概念复制策略flash-attention-兼容" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 概念复制策略：Flash Attention 兼容</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-解耦-μp-参数化稳定异构架构训练" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 解耦 μP 参数化：稳定异构架构训练</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-实验结果" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📊 实验结果</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-dlcm-vs-lcm-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🆚 DLCM vs LCM 对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心要点总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 核心要点总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💬 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-作者背景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>👤 作者背景</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

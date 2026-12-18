@@ -1,0 +1,626 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="原文：[Building Agents with Skills: Equipping Agents for Specialized Work](https://claude.com/blog/building-agents-with-skills-equipping-agents-for-specialized-work)"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/anthropic-building-agents-with-skills/"><!-- Open Graph --><meta property="og:title" content="Building Agents with Skills - 从构建专门 Agent 到构建技能的范式转变 - Peng Yu（于鹏）"><meta property="og:description" content="原文：[Building Agents with Skills: Equipping Agents for Specialized Work](https://claude.com/blog/building-agents-with-skills-equipping-agents-for-specialized-work)"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/anthropic-building-agents-with-skills/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Building Agents with Skills - 从构建专门 Agent 到构建技能的范式转变 - Peng Yu（于鹏）"><meta name="twitter:description" content="原文：[Building Agents with Skills: Equipping Agents for Specialized Work](https://claude.com/blog/building-agents-with-skills-equipping-agents-for-specialized-work)"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Building Agents with Skills - 从构建专门 Agent 到构建技能的范式转变 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-25</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Building Agents with Skills - 从构建专门 Agent 到构建技能的范式转变 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 原文：[Building Agents with Skills: Equipping Agents for Specialized Work](https://claude.com/blog/building-agents-with-skills-equipping-agents-for-specialized-work) </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent &amp; Skill </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#一背景为什么要从专门-agent转向技能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、背景：为什么要从「专门 Agent」转向「技能」</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#过去一年发生了什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>过去一年发生了什么</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#发现的差距" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>发现的差距</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二核心洞见代码就是一切" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、核心洞见：代码就是一切</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#范式转变" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>范式转变</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#实例用-claude-code-生成财务报告" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实例：用 Claude Code 生成财务报告</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三什么是-agent-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、什么是 Agent Skills</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#结构示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>结构示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#设计哲学" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>设计哲学</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四核心机制渐进式披露progressive-disclosure" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、核心机制：渐进式披露（Progressive Disclosure）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三层加载架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三层加载架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#yaml-前言示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>YAML 前言示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#实际效果" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实际效果</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五skills-可以包含脚本作为工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、Skills 可以包含脚本作为工具</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#传统工具的问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>传统工具的问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#代码作为工具的优势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>代码作为工具的优势</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#真实案例幻灯片样式应用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>真实案例：幻灯片样式应用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六skills-生态系统三种类型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、Skills 生态系统：三种类型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-基础技能foundation-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 基础技能（Foundation Skills）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-合作伙伴技能partner-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 合作伙伴技能（Partner Skills）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-企业技能enterprise-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 企业技能（Enterprise Skills）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七观察到的趋势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、观察到的趋势</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#趋势一复杂性增加" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>趋势一：复杂性增加</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#趋势二skills-与-mcp-协同" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>趋势二：Skills 与 MCP 协同</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#趋势三非开发者采用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>趋势三：非开发者采用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八完整架构新兴-agent-架构图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、完整架构：新兴 Agent 架构图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#各层职责" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>各层职责</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九垂直领域部署案例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、垂直领域部署案例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金融服务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金融服务</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#医疗保健和生命科学" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>医疗保健和生命科学</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十agent-skills-开放标准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、Agent Skills 开放标准</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心理念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心理念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#愿景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>愿景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十一核心洞见提炼" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十一、核心洞见提炼</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#根本转变" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根本转变</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#设计智慧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>设计智慧</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#生态系统定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>生态系统定位</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与其他技术的关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与其他技术的关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>来源：Anthropic 官方博客
+原文：<a href="https://claude.com/blog/building-agents-with-skills-equipping-agents-for-specialized-work">Building Agents with Skills: Equipping Agents for Specialized Work</a>
+日期：2026-01-25
+标签：#AgentSkills #Anthropic #Agent #MCP #DomainExpertise</p>
+</blockquote>
+<hr>
+<h2 id="根节点命题">根节点命题</h2>
+<p><strong>代码是 Agent 执行几乎任何数字工作的通用接口，但通用能力不等于专业知识。Skills 通过打包领域专业知识，将有能力的多面手转变为知识渊博的专家。</strong></p>
+<hr>
+<h2 id="一背景为什么要从专门-agent转向技能">一、背景：为什么要从「专门 Agent」转向「技能」</h2>
+<h3 id="过去一年发生了什么">过去一年发生了什么</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>里程碑</th><th>意义</th></tr></thead><tbody><tr><td>MCP 成为标准</td><td>Agent 连接性问题解决，行业快速采用</td></tr><tr><td>Claude Code 发布</td><td>通用编程 Agent，代码作为万物接口</td></tr><tr><td>Claude Agent SDK</td><td>开箱即用的生产级 Agent</td></tr></tbody></table>
+<h3 id="发现的差距">发现的差距</h3>
+<blockquote>
+<p>Agent 拥有智能和能力，但不一定具备有效处理实际工作的<strong>专业知识</strong>。</p>
+</blockquote>
+<p><strong>关键类比</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>没有 Skills 的 Agent</th><th>有 Skills 的 Agent</th></tr></thead><tbody><tr><td>正在根据基本原理思考报税问题的<strong>数学天才</strong></td><td>填写过数千份报税表的<strong>资深税务专业人士</strong></td></tr><tr><td>聪明但缺乏经验</td><td>拥有具体的领域专业知识</td></tr></tbody></table>
+<hr>
+<h2 id="二核心洞见代码就是一切">二、核心洞见：代码就是一切</h2>
+<h3 id="范式转变">范式转变</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>过去的认知：</span></span>
+<span class="line"><span>编码 Agent、研究 Agent、金融 Agent、营销 Agent</span></span>
+<span class="line"><span>    → 每个需要自己的工具和脚手架</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>新的认知：</span></span>
+<span class="line"><span>代码不仅是用例，而是 Agent 执行几乎任何数字工作的接口</span></span>
+<span class="line"><span>    → Claude Code = 编码 Agent = 恰好通过代码工作的通用 Agent</span></span></code></pre>
+<h3 id="实例用-claude-code-生成财务报告">实例：用 Claude Code 生成财务报告</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>调用 API 进行研究</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>将数据存储在文件系统</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>用 Python 进行分析</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>综合见解</span></span></code></pre>
+<p><strong>关键发现</strong>：脚手架变得像 <code>bash</code> 和文件系统一样简单。</p>
+<hr>
+<h2 id="三什么是-agent-skills">三、什么是 Agent Skills</h2>
+<h3 id="定义">定义</h3>
+<blockquote>
+<p>Skills 是<strong>有组织文件的集合</strong>，将领域专业知识（工作流程、最佳实践、脚本）打包成 Agent 可以访问和应用的格式。</p>
+</blockquote>
+<h3 id="结构示例">结构示例</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>anthropic_brand/</span></span>
+<span class="line"><span>├── SKILL.md           # 核心技能文档</span></span>
+<span class="line"><span>├── docs.md            # 参考文档</span></span>
+<span class="line"><span>├── slide-decks.md     # 具体指南</span></span>
+<span class="line"><span>└── apply_template.py  # 可执行脚本作为工具</span></span></code></pre>
+<h3 id="设计哲学">设计哲学</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>解释</th></tr></thead><tbody><tr><td><strong>刻意简单</strong></td><td>文件是通用原语，适用于已有内容</td></tr><tr><td><strong>版本可控</strong></td><td>用 Git 管理，存 Google Drive，与团队分享</td></tr><tr><td><strong>非工程师友好</strong></td><td>PM、分析师、领域专家都能构建 Skills</td></tr></tbody></table>
+<hr>
+<h2 id="四核心机制渐进式披露progressive-disclosure">四、核心机制：渐进式披露（Progressive Disclosure）</h2>
+<h3 id="问题">问题</h3>
+<p>Skills 可能包含大量信息，如何保护上下文窗口并使 Skills 可组合？</p>
+<h3 id="三层加载架构">三层加载架构</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>内容</th><th>Token 消耗</th><th>加载时机</th></tr></thead><tbody><tr><td><strong>第一层</strong></td><td>YAML 前言（名称、描述）</td><td>~50 tokens</td><td>始终加载</td></tr><tr><td><strong>第二层</strong></td><td>完整 SKILL.md</td><td>~500 tokens</td><td>Claude 确定需要时</td></tr><tr><td><strong>第三层</strong></td><td>references/ 目录</td><td>2000+ tokens</td><td>特别需要时</td></tr></tbody></table>
+<h3 id="yaml-前言示例">YAML 前言示例</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#B392F0">---</span></span>
+<span class="line"><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Anthropic Brand Style Guidelines</span></span>
+<span class="line"><span style="color:#85E89D">description</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Anthropic's official brand colors and typography…</span></span>
+<span class="line"><span style="color:#B392F0">---</span></span></code></pre>
+<h3 id="实际效果">实际效果</h3>
+<blockquote>
+<p>可以为 Agent 配备<strong>数百项 Skills</strong>而不会压垮上下文窗口。</p>
+</blockquote>
+<hr>
+<h2 id="五skills-可以包含脚本作为工具">五、Skills 可以包含脚本作为工具</h2>
+<h3 id="传统工具的问题">传统工具的问题</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>说明</th></tr></thead><tbody><tr><td>说明质量参差不齐</td><td>有些写得不好</td></tr><tr><td>不可修改扩展</td><td>模型无法调整</td></tr><tr><td>上下文膨胀</td><td>一直占用空间</td></tr></tbody></table>
+<h3 id="代码作为工具的优势">代码作为工具的优势</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优势</th><th>说明</th></tr></thead><tbody><tr><td><strong>自文档化</strong></td><td>代码本身说明用法</td></tr><tr><td><strong>可修改</strong></td><td>可以根据需要调整</td></tr><tr><td><strong>按需加载</strong></td><td>不需要一直在上下文中</td></tr></tbody></table>
+<h3 id="真实案例幻灯片样式应用">真实案例：幻灯片样式应用</h3>
+<p><strong>发现的重复模式</strong>：Claude 不断编写相同的脚本来应用 Anthropic 样式</p>
+<p><strong>解决方案</strong>：让 Claude 将其保存为自己的工具</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># anthropic/brand_styling/apply_template.py</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> sys</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> pptx </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Presentation</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#79B8FF"> len</span><span style="color:#E1E4E8">(sys.argv) </span><span style="color:#F97583">!=</span><span style="color:#79B8FF"> 2</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"USAGE: apply_template.py &#x3C;pptx>"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    sys.exit(</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">prs </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Presentation(sys.argv[</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#F97583">for</span><span style="color:#E1E4E8"> slide </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> prs.slides:</span></span>
+<span class="line"><span style="color:#79B8FF">    ...</span></span></code></pre>
+<p><strong>对应文档引用</strong>（slide-decks.md）：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold">## Anthropic Slide Decks</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Intro/outro slides</span></span>
+<span class="line"><span style="color:#FFAB70">  -</span><span style="color:#E1E4E8"> background color: </span><span style="color:#79B8FF">`#141413`</span></span>
+<span class="line"><span style="color:#FFAB70">  -</span><span style="color:#E1E4E8"> foreground color: oat</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Section slides:</span></span>
+<span class="line"><span style="color:#FFAB70">  -</span><span style="color:#E1E4E8"> background color: </span><span style="color:#79B8FF">`#da7857`</span></span>
+<span class="line"><span style="color:#FFAB70">  -</span><span style="color:#E1E4E8"> foreground color: </span><span style="color:#79B8FF">`#141413`</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">Use the </span><span style="color:#79B8FF">`./apply_template.py`</span><span style="color:#E1E4E8"> script to update a pptx file in-place.</span></span></code></pre>
+<hr>
+<h2 id="六skills-生态系统三种类型">六、Skills 生态系统：三种类型</h2>
+<h3 id="1-基础技能foundation-skills">1. 基础技能（Foundation Skills）</h3>
+<blockquote>
+<p>每个人都需要的基本能力</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>能力</th><th>说明</th></tr></thead><tbody><tr><td>文档处理</td><td>生成和操作最佳实践</td></tr><tr><td>电子表格</td><td>数据处理</td></tr><tr><td>演示文稿</td><td>幻灯片生成</td></tr></tbody></table>
+<p>📎 <a href="https://github.com/anthropics/skills/tree/main/skills/public">公共仓库基础技能</a></p>
+<h3 id="2-合作伙伴技能partner-skills">2. 合作伙伴技能（Partner Skills）</h3>
+<blockquote>
+<p>公司构建 Skills 使其服务能被 Agent 访问</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>合作伙伴</th><th>集成方向</th></tr></thead><tbody><tr><td>K-Dense</td><td>知识检索</td></tr><tr><td>Browserbase</td><td>浏览器自动化</td></tr><tr><td>Notion</td><td>知识管理</td></tr></tbody></table>
+<h3 id="3-企业技能enterprise-skills">3. 企业技能（Enterprise Skills）</h3>
+<blockquote>
+<p>组织构建专有 Skills 编纂内部流程</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>内容</th><th>价值</th></tr></thead><tbody><tr><td>特定工作流程</td><td>流程标准化</td></tr><tr><td>合规要求</td><td>风险控制</td></tr><tr><td>制度知识</td><td>知识传承</td></tr></tbody></table>
+<hr>
+<h2 id="七观察到的趋势">七、观察到的趋势</h2>
+<h3 id="趋势一复杂性增加">趋势一：复杂性增加</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>级别</th><th>示例</th><th>代码量</th></tr></thead><tbody><tr><td><strong>简单</strong></td><td>状态报告编写器</td><td>~100 行</td></tr><tr><td><strong>中等</strong></td><td>财务模型构建器</td><td>~800 行</td></tr><tr><td><strong>复杂</strong></td><td>RNA 测序管道</td><td>2500+ 行</td></tr></tbody></table>
+<h3 id="趋势二skills-与-mcp-协同">趋势二：Skills 与 MCP 协同</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>竞争分析技能</span></span>
+<span class="line"><span>    ├── 网络搜索（外部 API）</span></span>
+<span class="line"><span>    ├── 内部数据库（通过 MCP）</span></span>
+<span class="line"><span>    ├── Slack 消息历史</span></span>
+<span class="line"><span>    └── Notion 页面</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>    综合全面报告</span></span></code></pre>
+<p>📎 <a href="https://claude.com/blog/extending-claude-capabilities-with-skills-mcp-servers">Skills 与 MCP 协同博客</a></p>
+<h3 id="趋势三非开发者采用">趋势三：非开发者采用</h3>
+<blockquote>
+<p>Skills 创建正在从工程师扩展到 PM、分析师、领域专家。</p>
+</blockquote>
+<p><strong>关键工具</strong>：技能创建工具可在 30 分钟内交互式完成第一个技能。</p>
+<hr>
+<h2 id="八完整架构新兴-agent-架构图">八、完整架构：新兴 Agent 架构图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                   Agent 循环                     │</span></span>
+<span class="line"><span>│         决定下一步做什么的核心推理系统             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                        ↓</span></span>
+<span class="line"><span>┌─────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                  Agent 运行时                    │</span></span>
+<span class="line"><span>│            执行环境（代码、文件系统）              │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                        ↓</span></span>
+<span class="line"><span>┌─────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                  MCP 服务器                      │</span></span>
+<span class="line"><span>│           与外部工具和数据源的连接                │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────┘</span></span>
+<span class="line"><span>                        ↓</span></span>
+<span class="line"><span>┌─────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                   技能库                         │</span></span>
+<span class="line"><span>│            领域专业知识和程序知识                 │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="各层职责">各层职责</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层</th><th>职责</th></tr></thead><tbody><tr><td><strong>循环</strong></td><td>推理</td></tr><tr><td><strong>运行时</strong></td><td>执行</td></tr><tr><td><strong>MCP</strong></td><td>连接</td></tr><tr><td><strong>技能</strong></td><td>指导</td></tr></tbody></table>
+<p><strong>设计原则</strong>：分离使系统易于理解，允许每个部分独立发展。</p>
+<hr>
+<h2 id="九垂直领域部署案例">九、垂直领域部署案例</h2>
+<h3 id="金融服务">金融服务</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>技能</th><th>功能</th></tr></thead><tbody><tr><td><strong>DCF 模型构建器</strong></td><td>贴现现金流模型、WACC 计算、敏感性分析</td></tr><tr><td><strong>可比公司分析</strong></td><td>相关倍数和基准测试</td></tr><tr><td><strong>盈利分析</strong></td><td>处理季度业绩，创建投资更新报告</td></tr><tr><td><strong>启动覆盖</strong></td><td>综合研究报告，含财务模型</td></tr><tr><td><strong>尽职调查</strong></td><td>标准化 M&#x26;A 分析框架</td></tr><tr><td><strong>推介材料</strong></td><td>行业标准客户演示文稿</td></tr></tbody></table>
+<h3 id="医疗保健和生命科学">医疗保健和生命科学</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>技能</th><th>功能</th></tr></thead><tbody><tr><td><strong>生物信息学包</strong></td><td>scVI-tools、Nextflow、基因组管道、scRNA-seq</td></tr><tr><td><strong>临床试验方案生成</strong></td><td>加速方案开发</td></tr><tr><td><strong>科学问题选择</strong></td><td>识别和构建有影响力的研究问题</td></tr><tr><td><strong>FHIR 开发</strong></td><td>健康数据互操作性代码</td></tr><tr><td><strong>事先授权审查</strong></td><td>交叉引用覆盖要求、临床指南、患者记录</td></tr></tbody></table>
+<hr>
+<h2 id="十agent-skills-开放标准">十、Agent Skills 开放标准</h2>
+<h3 id="核心理念">核心理念</h3>
+<blockquote>
+<p>与 MCP 一样，Skills 应该在工具和平台之间可移植。</p>
+</blockquote>
+<p>📎 <a href="https://agentskills.io">Agent Skills 标准</a></p>
+<h3 id="愿景">愿景</h3>
+<blockquote>
+<p>当有人第一次开始使用 AI Agent 时，它应该<strong>已经知道你和你团队关心什么</strong>，因为 Skills 捕获并转移了这种专业知识。</p>
+</blockquote>
+<hr>
+<h2 id="十一核心洞见提炼">十一、核心洞见提炼</h2>
+<h3 id="根本转变">根本转变</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>旧范式</th><th>新范式</th></tr></thead><tbody><tr><td>不同领域需要不同 Agent</td><td>一个通用 Agent + 多个领域 Skills</td></tr><tr><td>Agent 各自构建</td><td>Agent 标准化 + Skills 可移植</td></tr><tr><td>工程师专属</td><td>领域专家也能创建</td></tr></tbody></table>
+<h3 id="设计智慧">设计智慧</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原则</th><th>体现</th></tr></thead><tbody><tr><td><strong>简单性</strong></td><td>文件作为通用原语</td></tr><tr><td><strong>渐进式披露</strong></td><td>三层加载保护上下文</td></tr><tr><td><strong>代码即工具</strong></td><td>脚本自文档化、可修改、按需加载</td></tr><tr><td><strong>分层架构</strong></td><td>推理、执行、连接、指导各司其职</td></tr></tbody></table>
+<h3 id="生态系统定位">生态系统定位</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>基础技能：人人需要的基本能力</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>合作伙伴技能：服务 Agent 化</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>企业技能：内部知识编纂</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>开放标准：跨平台可移植</span></span></code></pre>
+<hr>
+<h2 id="-金句摘录">📝 金句摘录</h2>
+<blockquote>
+<p>“Skills 将一个有能力的多面手转变为知识渊博的专家。”</p>
+</blockquote>
+<blockquote>
+<p>“代码不仅仅是一个用例，而是 Agent 执行几乎任何数字工作的接口。”</p>
+</blockquote>
+<blockquote>
+<p>“我们开始将代码不仅仅看作一个用例，而是 Agent 执行几乎任何数字工作的接口。Claude Code 是一个编码 Agent，但也是一个恰好通过代码工作的通用 Agent。”</p>
+</blockquote>
+<blockquote>
+<p>“简单性是刻意的。文件是一个通用的原语，适用于你已有的东西。”</p>
+</blockquote>
+<blockquote>
+<p>“当有人第一次开始使用 AI Agent 时，它应该已经知道你和你团队关心什么。“</p>
+</blockquote>
+<hr>
+<h2 id="与其他技术的关联">与其他技术的关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>技术</th><th>关系</th></tr></thead><tbody><tr><td><strong>MCP</strong></td><td>Skills 与 MCP 服务器自然协同，共同构成 Agent 能力层</td></tr><tr><td><strong>Claude Code</strong></td><td>Skills 的主要载体，代码是执行接口</td></tr><tr><td><strong>Advanced Tool Use</strong></td><td>渐进式披露与 Tool Search Tool 的延迟加载理念一致</td></tr><tr><td><strong>Agent SDK</strong></td><td>Skills 在 SDK 层面提供领域专业知识注入</td></tr></tbody></table>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 探索 <a href="https://github.com/anthropics/skills/tree/main/skills/public">Anthropic 公共 Skills 仓库</a></li>
+<li class="task-list-item"><input type="checkbox" disabled> 理解 Skills 三层渐进式披露机制</li>
+<li class="task-list-item"><input type="checkbox" disabled> 尝试用技能创建工具构建第一个 Skill</li>
+<li class="task-list-item"><input type="checkbox" disabled> 研究 Skills 与 MCP 的协同模式</li>
+<li class="task-list-item"><input type="checkbox" disabled> 关注 <a href="https://agentskills.io">agentskills.io</a> 开放标准进展</li>
+</ul>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>{留空，供后续补充}</p>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/anthropics/skills/tree/main/skills/public">Anthropic Skills 公共仓库</a> - 基础技能示例</li>
+<li><a href="https://claude.com/blog/extending-claude-capabilities-with-skills-mcp-servers">Skills + MCP 协同博客</a> - 两者结合使用</li>
+<li><a href="https://agentskills.io">Agent Skills 开放标准</a> - 跨平台可移植标准</li>
+<li><a href="/blog/anthropic-advanced-tool-use">Advanced Tool Use 三件套</a> - 工具使用优化（本库笔记）</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-25 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/remotion-skill-ai-video-generation" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Remotion Skill：让 AI 成为视频制作专家</div> </a> <a href="/blog/agentcpm-explore-4b-sota-agent" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AgentCPM-Explore 精读笔记：4B 参数如何超越 30B 级 Agent</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#一背景为什么要从专门-agent转向技能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、背景：为什么要从「专门 Agent」转向「技能」</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#过去一年发生了什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>过去一年发生了什么</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#发现的差距" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>发现的差距</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二核心洞见代码就是一切" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、核心洞见：代码就是一切</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#范式转变" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>范式转变</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#实例用-claude-code-生成财务报告" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实例：用 Claude Code 生成财务报告</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三什么是-agent-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、什么是 Agent Skills</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#结构示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>结构示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#设计哲学" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>设计哲学</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四核心机制渐进式披露progressive-disclosure" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、核心机制：渐进式披露（Progressive Disclosure）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三层加载架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三层加载架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#yaml-前言示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>YAML 前言示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#实际效果" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实际效果</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五skills-可以包含脚本作为工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、Skills 可以包含脚本作为工具</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#传统工具的问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>传统工具的问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#代码作为工具的优势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>代码作为工具的优势</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#真实案例幻灯片样式应用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>真实案例：幻灯片样式应用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六skills-生态系统三种类型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、Skills 生态系统：三种类型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-基础技能foundation-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 基础技能（Foundation Skills）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-合作伙伴技能partner-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 合作伙伴技能（Partner Skills）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-企业技能enterprise-skills" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 企业技能（Enterprise Skills）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七观察到的趋势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、观察到的趋势</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#趋势一复杂性增加" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>趋势一：复杂性增加</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#趋势二skills-与-mcp-协同" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>趋势二：Skills 与 MCP 协同</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#趋势三非开发者采用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>趋势三：非开发者采用</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八完整架构新兴-agent-架构图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、完整架构：新兴 Agent 架构图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#各层职责" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>各层职责</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九垂直领域部署案例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、垂直领域部署案例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金融服务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金融服务</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#医疗保健和生命科学" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>医疗保健和生命科学</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十agent-skills-开放标准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、Agent Skills 开放标准</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心理念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心理念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#愿景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>愿景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十一核心洞见提炼" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十一、核心洞见提炼</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#根本转变" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根本转变</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#设计智慧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>设计智慧</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#生态系统定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>生态系统定位</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与其他技术的关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与其他技术的关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

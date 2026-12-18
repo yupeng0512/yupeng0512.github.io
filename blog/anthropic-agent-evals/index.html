@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**原文**：[Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/anthropic-agent-evals/"><!-- Open Graph --><meta property="og:title" content="Anthropic 揭秘 AI Agents 评估 - Peng Yu（于鹏）"><meta property="og:description" content="**原文**：[Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/anthropic-agent-evals/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Anthropic 揭秘 AI Agents 评估 - Peng Yu（于鹏）"><meta name="twitter:description" content="**原文**：[Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Anthropic 揭秘 AI Agents 评估 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-17</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Anthropic 揭秘 AI Agents 评估 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **原文**：[Demystifying Evals for AI Agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> evaluation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> benchmark </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> anthropic </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> best-practice </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心概念体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 核心概念体系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#评估的基本定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评估的基本定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三种评分器对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三种评分器对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#两种评估类型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>两种评估类型</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-处理非确定性passk-vs-passk" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📊 处理非确定性：pass@k vs pass^k</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#选择逻辑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>选择逻辑</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#数学直觉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>数学直觉</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-不同类型-agent-的评估策略" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 不同类型 Agent 的评估策略</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-编码智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 编码智能体</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-对话智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 对话智能体</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-研究智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 研究智能体</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-计算机使用智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 计算机使用智能体</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-从零构建评估的-8-个步骤" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🚀 从零构建评估的 8 个步骤</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#收集初始数据集" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>收集初始数据集</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#设计评估框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>设计评估框架</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期维护" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期维护</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-瑞士奶酪模型多层防护" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🧀 瑞士奶酪模型：多层防护</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#各层职责" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>各层职责</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 金句摘录</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h1 id="anthropic-揭秘-ai-agents-评估---官方最佳实践指南">Anthropic 揭秘 AI Agents 评估 - 官方最佳实践指南</h1>
+<blockquote>
+<p><strong>原文</strong>：<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying Evals for AI Agents</a>
+<strong>作者</strong>：Anthropic 工程团队
+<strong>精读日期</strong>：2026-01-17</p>
+</blockquote>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>标题</strong></td><td>Demystifying Evals for AI Agents</td></tr><tr><td><strong>作者</strong></td><td>Anthropic 工程团队</td></tr><tr><td><strong>类型</strong></td><td>技术博客（官方最佳实践）</td></tr><tr><td><strong>核心主题</strong></td><td>AI Agent 评估方法论与工程实践</td></tr><tr><td><strong>目标读者</strong></td><td>AI Agent 开发者、ML 工程师、产品经理</td></tr><tr><td><strong>阅读价值</strong></td><td>⭐⭐⭐⭐⭐ 官方一手经验，系统全面，可直接落地</td></tr></tbody></table>
+<blockquote>
+<p>💡 <strong>一句话总结</strong>：评估不是事后检验，而是 AI Agent 开发的「方向盘」——没有评估就是蒙眼开车，有了评估才能快速迭代、安全升级。</p>
+</blockquote>
+<hr>
+<h2 id="️-知识地图">🗺️ 知识地图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│              揭秘 AI Agents 评估                             │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  一、评估的基本结构                                          │</span></span>
+<span class="line"><span>│      └─ 核心概念：Task、Trial、Grader、Transcript、Result    │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  二、为什么要构建评估？⭐                                     │</span></span>
+<span class="line"><span>│      └─ 避免被动循环、加速开发、明确标准、快速升级            │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  三、不同类型 Agent 的评估方法 ⭐⭐                           │</span></span>
+<span class="line"><span>│      ├─ 编码智能体：SWE-bench、Terminal-Bench               │</span></span>
+<span class="line"><span>│      ├─ 对话智能体：τ-Bench、多维度评估                      │</span></span>
+<span class="line"><span>│      ├─ 研究智能体：BrowseComp、来源质量                     │</span></span>
+<span class="line"><span>│      └─ 计算机使用智能体：WebArena、OSWorld                  │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  四、处理非确定性：pass@k vs pass^k                          │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  五、从零构建评估的 8 个步骤 ⭐⭐⭐                           │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  六、评估与其他方法的协同（瑞士奶酪模型）                     │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h2 id="-核心概念体系">🔑 核心概念体系</h2>
+<h3 id="评估的基本定义">评估的基本定义</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>为什么重要</th></tr></thead><tbody><tr><td><strong>Task（任务）</strong></td><td>单个测试用例，有明确输入和成功标准</td><td>评估的最小单元</td></tr><tr><td><strong>Trial（试验）</strong></td><td>每个任务的一次尝试</td><td>AI 非确定性，需多次运行</td></tr><tr><td><strong>Grader（评分器）</strong></td><td>评分逻辑，分代码/模型/人类三种</td><td>决定”好”的定义方式</td></tr><tr><td><strong>Transcript（记录）</strong></td><td>完整交互历史，含工具调用、推理过程</td><td>调试和理解失败的关键</td></tr><tr><td><strong>Result（结果）</strong></td><td>环境最终状态</td><td>评”做到了什么”而非”怎么做的”</td></tr></tbody></table>
+<h3 id="三种评分器对比">三种评分器对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>特点</th><th>适用场景</th></tr></thead><tbody><tr><td><strong>代码评分器</strong></td><td>快速、客观、可重现</td><td>有明确正确答案（单元测试、静态分析）</td></tr><tr><td><strong>模型评分器</strong></td><td>灵活、能处理主观任务</td><td>语气、质量等软性指标</td></tr><tr><td><strong>人类评分器</strong></td><td>黄金标准但昂贵缓慢</td><td>校准其他评分器、处理边界案例</td></tr></tbody></table>
+<h3 id="两种评估类型">两种评估类型</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>目标</th><th>通过率起点</th><th>说明</th></tr></thead><tbody><tr><td><strong>能力评估</strong></td><td>”智能体能做什么？“</td><td>低</td><td>推动团队挑战难题</td></tr><tr><td><strong>回归评估</strong></td><td>”还能做以前能做的吗？“</td><td>近 100%</td><td>防止功能退化</td></tr></tbody></table>
+<hr>
+<h2 id="-处理非确定性passk-vs-passk">📊 处理非确定性：pass@k vs pass^k</h2>
+<h3 id="定义">定义</h3>
+<ul>
+<li><strong>pass@k</strong>：k 次尝试中<strong>至少成功一次</strong>的概率 → k 越大，分数越高</li>
+<li><strong>pass^k</strong>：k 次尝试<strong>全部成功</strong>的概率 → k 越大，分数越低</li>
+</ul>
+<h3 id="选择逻辑">选择逻辑</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景类型</th><th>推荐指标</th><th>原因</th></tr></thead><tbody><tr><td>辅助工具（人可介入）</td><td>pass@k</td><td>用户可以重试或人工干预</td></tr><tr><td>自主执行（不可逆）</td><td>pass^k</td><td>必须高度可靠，错误代价大</td></tr><tr><td>代码生成</td><td>pass@k</td><td>开发者可以审查和修改</td></tr><tr><td>自动转账</td><td>pass^k</td><td>绝对不能出错</td></tr></tbody></table>
+<h3 id="数学直觉">数学直觉</h3>
+<p>单次成功率 80% 的 Agent：</p>
+<ul>
+<li>pass@3 ≈ 99.2%（3 次里总能成功一次）</li>
+<li>pass^3 ≈ 51.2%（3 次全成功概率骤降）</li>
+</ul>
+<hr>
+<h2 id="-不同类型-agent-的评估策略">🎯 不同类型 Agent 的评估策略</h2>
+<h3 id="1-编码智能体">1. 编码智能体</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>方法</th></tr></thead><tbody><tr><td>结果正确性</td><td>单元测试验证代码</td></tr><tr><td>代码质量</td><td>静态分析检查</td></tr><tr><td>行为规范</td><td>检查工具调用与交互记录</td></tr></tbody></table>
+<p><strong>代表 Benchmark</strong>：</p>
+<ul>
+<li>SWE-bench Verified：通过率从 40% 升至 80%+</li>
+<li>Terminal-Bench：测试构建内核等复杂任务</li>
+</ul>
+<h3 id="2-对话智能体">2. 对话智能体</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>评估维度</th><th>说明</th></tr></thead><tbody><tr><td>状态达成</td><td>是否完成用户目标</td></tr><tr><td>轮次控制</td><td>交互效率</td></tr><tr><td>语气合规</td><td>是否符合品牌要求</td></tr></tbody></table>
+<p><strong>代表方法</strong>：τ-Bench / τ2-Bench（LLM 模拟用户多轮交互）</p>
+<h3 id="3-研究智能体">3. 研究智能体</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>评估维度</th><th>说明</th></tr></thead><tbody><tr><td>基础检查</td><td>事实是否正确</td></tr><tr><td>覆盖验证</td><td>信息是否全面</td></tr><tr><td>来源质量</td><td>引用是否权威</td></tr><tr><td>连贯性</td><td>逻辑是否自洽</td></tr></tbody></table>
+<p><strong>代表 Benchmark</strong>：BrowseComp（测”大海捞针”信息检索）</p>
+<h3 id="4-计算机使用智能体">4. 计算机使用智能体</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>评估维度</th><th>说明</th></tr></thead><tbody><tr><td>最终状态</td><td>订单是否真的创建</td></tr><tr><td>令牌效率</td><td>操作是否精简</td></tr><tr><td>执行速度</td><td>延迟是否可接受</td></tr></tbody></table>
+<p><strong>代表 Benchmark</strong>：</p>
+<ul>
+<li>WebArena：浏览器任务</li>
+<li>OSWorld：操作系统级任务</li>
+</ul>
+<hr>
+<h2 id="-从零构建评估的-8-个步骤">🚀 从零构建评估的 8 个步骤</h2>
+<h3 id="收集初始数据集">收集初始数据集</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>步骤</th><th>要点</th><th>时间投入</th></tr></thead><tbody><tr><td><strong>0. 尽早开始</strong></td><td>20-50 个真实失败案例即可起步，不要等”完美”</td><td>-</td></tr><tr><td><strong>1. 从手动测试挖用例</strong></td><td>把现有验证流程自动化，按用户影响排序</td><td>1-2 小时</td></tr><tr><td><strong>2. 明确任务</strong></td><td>确保”双专家可复判”——两个专家独立达成相同判断</td><td>2-3 小时</td></tr><tr><td><strong>3. 平衡测试集</strong></td><td>既测”应该做”，也测”不应做”的场景</td><td>1 小时</td></tr></tbody></table>
+<h3 id="设计评估框架">设计评估框架</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>步骤</th><th>要点</th></tr></thead><tbody><tr><td><strong>4. 隔离干净环境</strong></td><td>禁残留文件/缓存/资源泄漏，防止”git 偷看”类作弊</td></tr><tr><td><strong>5. 评结果不评路径</strong></td><td>多给部分分；LLM 评分须与人校准；留”未知”出口</td></tr></tbody></table>
+<h3 id="长期维护">长期维护</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>步骤</th><th>要点</th></tr></thead><tbody><tr><td><strong>6. 定期读日志</strong></td><td>确认失败公平，排除评分器 bug</td></tr><tr><td><strong>7. 监控饱和</strong></td><td>通过率 >80% 时换更难任务，避免”小步美化”掩盖真实提升</td></tr><tr><td><strong>8. 评估先行</strong></td><td>先定义成功标准，再开发功能；PR 式开放提交评估用例</td></tr></tbody></table>
+<hr>
+<h2 id="-瑞士奶酪模型多层防护">🧀 瑞士奶酪模型：多层防护</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    问题                          │</span></span>
+<span class="line"><span>│                      ▼                          │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │      自动化评估（CI/CD）                 │    │</span></span>
+<span class="line"><span>│  │         ○  ○     ○    ○               │ ← 有些边界情况漏过</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                      ▼                          │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │      生产监控（发布后检测漂移）           │    │</span></span>
+<span class="line"><span>│  │       ○       ○    ○       ○           │ ← 有些异常难以定义</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                      ▼                          │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │      用户反馈 + 日志审查                  │    │</span></span>
+<span class="line"><span>│  │            ○       ○                    │ ← 覆盖率有限</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                      ▼                          │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────┐    │</span></span>
+<span class="line"><span>│  │      人工研究（校准 LLM 评分器）          │    │</span></span>
+<span class="line"><span>│  │                 ○                       │ ← 成本高，不能全覆盖</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────┘    │</span></span>
+<span class="line"><span>│                      ▼                          │</span></span>
+<span class="line"><span>│                 问题被拦截 ✅                    │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="各层职责">各层职责</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>时机</th><th>作用</th></tr></thead><tbody><tr><td>自动化评估</td><td>发布前 CI/CD</td><td>拦截已知类型问题</td></tr><tr><td>生产监控</td><td>发布后</td><td>检测分布漂移、异常模式</td></tr><tr><td>A/B 测试</td><td>有流量时</td><td>验证真实用户场景</td></tr><tr><td>用户反馈</td><td>持续</td><td>发现评估未覆盖的问题</td></tr><tr><td>人工审查</td><td>定期</td><td>校准自动评分、发现盲区</td></tr></tbody></table>
+<hr>
+<h2 id="-核心洞见">💡 核心洞见</h2>
+<ol>
+<li><strong>“没有评估就是被动循环”</strong> — 问题只能在生产环境发现，修一个引一个</li>
+<li><strong>“评估的价值在生命周期累积”</strong> — 越早建立，收益越大</li>
+<li><strong>“评结果不评路径”</strong> — 允许 Agent 走不同路线达到同一目标</li>
+<li><strong>“双专家可复判”原则</strong> — 好的任务描述应让两个专家独立达成相同判断</li>
+<li><strong>“瑞士奶酪模型”</strong> — 多层防护，一层漏掉另一层捕捉</li>
+</ol>
+<hr>
+<h2 id="️-常见误区">⚠️ 常见误区</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>误区</th><th>正确做法</th></tr></thead><tbody><tr><td>❌ 等待”完美”评估才开始</td><td>✅ 20-50 个案例即可起步，边用边完善</td></tr><tr><td>❌ 只测成功路径</td><td>✅ 正负样本平衡，也测”不该做”的场景</td></tr><tr><td>❌ 评分过于严格（只看完美）</td><td>✅ 允许部分得分，更准确反映能力</td></tr><tr><td>❌ 只依赖自动化评估</td><td>✅ 结合生产监控、用户反馈、人工审查</td></tr><tr><td>❌ 评估一劳永逸</td><td>✅ 持续维护，定期更新任务难度</td></tr></tbody></table>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 收集 20-50 个 Agent 的真实失败案例</li>
+<li class="task-list-item"><input type="checkbox" disabled> 为每个案例写明确的成功标准</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 搭建评估基础设施：Task + Trial + Grader</li>
+<li class="task-list-item"><input type="checkbox" disabled> 选择适合场景的指标：pass@k 或 pass^k</li>
+<li class="task-list-item"><input type="checkbox" disabled> 建立第一版评估集（至少 50 个任务）</li>
+</ul>
+<h3 id="长期提升持续">长期提升（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 建立评估先行的开发文化</li>
+<li class="task-list-item"><input type="checkbox" disabled> 定期审查失败日志，确保评估公平</li>
+<li class="task-list-item"><input type="checkbox" disabled> 监控饱和度，>80% 时补充更难任务</li>
+<li class="task-list-item"><input type="checkbox" disabled> 结合多层防护：自动评估 + 监控 + 反馈</li>
+</ul>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://www.swebench.com/">SWE-bench</a> - 编码智能体评估标准</li>
+<li><a href="https://github.com/sierra-research/tau-bench">τ-Bench</a> - 对话智能体评估</li>
+<li><a href="https://webarena.dev/">WebArena</a> - 计算机使用智能体评估</li>
+<li><a href="https://os-world.github.io/">OSWorld</a> - 操作系统级智能体评估</li>
+</ul>
+<hr>
+<h2 id="-金句摘录">📋 金句摘录</h2>
+<blockquote>
+<p>“没有评估的团队陷入被动循环：只能在生产环境发现问题，修复一个 bug 又引入新的问题。”</p>
+</blockquote>
+<blockquote>
+<p>“评估迫使团队在开发前就定义’好’的具体含义。”</p>
+</blockquote>
+<blockquote>
+<p>“好的任务描述应该让两个专家独立达成相同的通过/失败判断。”</p>
+</blockquote>
+<blockquote>
+<p>“与安全工程中的瑞士奶酪模型一样，没有单一的评估层能捕捉到每个问题。”</p>
+</blockquote></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-17 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/claude-agent-sdk-guide" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude Agent SDK：把 Claude Code 能力嵌入你的应用</div> </a> <a href="/blog/addy-osmani-next-two-years" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 时代软件工程师的未来：五个关键问题</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心概念体系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 核心概念体系</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#评估的基本定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评估的基本定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三种评分器对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三种评分器对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#两种评估类型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>两种评估类型</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-处理非确定性passk-vs-passk" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📊 处理非确定性：pass@k vs pass^k</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#选择逻辑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>选择逻辑</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#数学直觉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>数学直觉</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-不同类型-agent-的评估策略" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🎯 不同类型 Agent 的评估策略</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-编码智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 编码智能体</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-对话智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 对话智能体</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-研究智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 研究智能体</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-计算机使用智能体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 计算机使用智能体</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-从零构建评估的-8-个步骤" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🚀 从零构建评估的 8 个步骤</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#收集初始数据集" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>收集初始数据集</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#设计评估框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>设计评估框架</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期维护" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期维护</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-瑞士奶酪模型多层防护" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🧀 瑞士奶酪模型：多层防护</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#各层职责" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>各层职责</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-常见误区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 常见误区</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 金句摘录</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

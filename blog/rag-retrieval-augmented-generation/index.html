@@ -1,0 +1,658 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="RAG（检索增强生成）精读笔记"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/rag-retrieval-augmented-generation/"><!-- Open Graph --><meta property="og:title" content="RAG（检索增强生成）精读笔记 - Peng Yu（于鹏）"><meta property="og:description" content="RAG（检索增强生成）精读笔记"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/rag-retrieval-augmented-generation/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="RAG（检索增强生成）精读笔记 - Peng Yu（于鹏）"><meta name="twitter:description" content="RAG（检索增强生成）精读笔记"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>RAG（检索增强生成）精读笔记 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-06</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI/ML</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> RAG（检索增强生成）精读笔记 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI/ML 技术 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#rag-架构全景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>RAG 架构全景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心知识点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心知识点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-深度讲解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 深度讲解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么需要-ragllm-有什么局限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么需要 RAG？LLM 有什么局限？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-rag-vs-微调-vs-提示工程如何选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. RAG vs 微调 vs 提示工程：如何选择？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-rag-的技术演进从-naive-到-modular" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. RAG 的技术演进：从 Naive 到 Modular</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-四步构建最小可行-rag-系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 四步构建最小可行 RAG 系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-rag-vs-长上下文谁会胜出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. RAG vs 长上下文：谁会胜出？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-rag-的适用场景与风险分级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. RAG 的适用场景与风险分级</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>学习时间：2026-01-06
+来源：Datawhale all-in-rag 项目
+在线阅读：<a href="https://datawhalechina.github.io/all-in-rag/">https://datawhalechina.github.io/all-in-rag/</a></p>
+</blockquote>
+<hr>
+<h2 id="-快速概览">📖 快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>名称</strong></td><td>RAG（Retrieval-Augmented Generation，检索增强生成）</td></tr><tr><td><strong>类型</strong></td><td>技术范式 / 系统架构</td></tr><tr><td><strong>核心理念</strong></td><td>让 LLM 学会”开卷考试”——结合内部知识与外部资料</td></tr><tr><td><strong>学习资源</strong></td><td>Datawhale all-in-rag（2.8k ⭐）</td></tr><tr><td><strong>技术栈</strong></td><td>Python + LangChain/LlamaIndex + Milvus/ChromaDB + DeepSeek</td></tr><tr><td><strong>阅读价值</strong></td><td>⭐⭐⭐⭐⭐ LLM 应用开发的核心技能，企业落地必备</td></tr></tbody></table>
+<blockquote>
+<p>💡 <strong>一句话总结</strong>：RAG = <strong>检索（找资料）+ 生成（写答案）</strong>。它让 LLM 从”闭卷考试”变成”开卷考试”，既能用自己学到的知识，也能随时查阅外部资料，从而解决幻觉、知识过时、领域知识缺失等问题。</p>
+</blockquote>
+<hr>
+<h2 id="️-知识地图">🗺️ 知识地图</h2>
+<h3 id="rag-架构全景">RAG 架构全景</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    RAG 双阶段架构                            │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  用户提问                                                    │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ "DeepSeek 的最新版本有什么特性？"                     │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ═══════════════════════════════════════════════════════   │</span></span>
+<span class="line"><span>│  阶段一：检索（Retrieval）                                  │</span></span>
+<span class="line"><span>│  ═══════════════════════════════════════════════════════   │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 1. 问题向量化：Embedding Model 将问题转为向量         │   │</span></span>
+<span class="line"><span>│  │ 2. 相似度搜索：在向量数据库中找最相关的文档片段       │   │</span></span>
+<span class="line"><span>│  │ 3. 返回 Top-K 结果                                   │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 检索结果：                                           │   │</span></span>
+<span class="line"><span>│  │ [文档1] DeepSeek-V3 发布于 2024 年 12 月...          │   │</span></span>
+<span class="line"><span>│  │ [文档2] 新增 MoE 架构，671B 参数...                  │   │</span></span>
+<span class="line"><span>│  │ [文档3] 支持 128K 上下文窗口...                      │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ═══════════════════════════════════════════════════════   │</span></span>
+<span class="line"><span>│  阶段二：生成（Generation）                                 │</span></span>
+<span class="line"><span>│  ═══════════════════════════════════════════════════════   │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ Prompt = 系统指令 + 检索结果 + 用户问题               │   │</span></span>
+<span class="line"><span>│  │                                                      │   │</span></span>
+<span class="line"><span>│  │ "根据以下参考资料回答问题，如果资料中没有答案，      │   │</span></span>
+<span class="line"><span>│  │  请说'我不知道'。                                    │   │</span></span>
+<span class="line"><span>│  │  参考资料：[文档1][文档2][文档3]                     │   │</span></span>
+<span class="line"><span>│  │  问题：DeepSeek 的最新版本有什么特性？"              │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ LLM 生成回答：                                       │   │</span></span>
+<span class="line"><span>│  │ "DeepSeek-V3 于 2024 年 12 月发布，采用 MoE 架构，   │   │</span></span>
+<span class="line"><span>│  │  拥有 671B 参数，支持 128K 上下文窗口..."            │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="核心知识点">核心知识点</h3>
+<h4 id="-关键概念必须理解">🔑 关键概念（必须理解）</h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>类比理解</th></tr></thead><tbody><tr><td><strong>参数化知识</strong></td><td>模型权重中固化的知识（训练时学到的）</td><td>你脑子里记住的东西</td></tr><tr><td><strong>非参数化知识</strong></td><td>外部知识库中的数据（可随时更新）</td><td>你手边的参考书</td></tr><tr><td><strong>Embedding</strong></td><td>将文本转为向量表示</td><td>给文本”编码”成数字</td></tr><tr><td><strong>向量数据库</strong></td><td>存储和检索向量的数据库</td><td>智能图书馆</td></tr><tr><td><strong>语义搜索</strong></td><td>基于含义而非关键词的搜索</td><td>理解你想要什么，而非逐字匹配</td></tr><tr><td><strong>幻觉（Hallucination）</strong></td><td>LLM 编造不存在的信息</td><td>”一本正经胡说八道”</td></tr></tbody></table>
+<h4 id="-核心洞见rag-的独特价值">💡 核心洞见（RAG 的独特价值）</h4>
+<ol>
+<li>
+<p><strong>知识的”内外结合”</strong></p>
+<ul>
+<li>参数化知识：模型”记住”的，模糊、可能过时</li>
+<li>非参数化知识：外部资料，精准、可实时更新</li>
+<li><strong>类比</strong>：既用脑子记，也查参考书</li>
+</ul>
+</li>
+<li>
+<p><strong>开卷考试 vs 闭卷考试</strong></p>
+<ul>
+<li>纯 LLM：闭卷考试，只能靠记忆</li>
+<li>RAG：开卷考试，可以查资料</li>
+<li><strong>类比</strong>：允许带小抄的考试，成绩自然更好</li>
+</ul>
+</li>
+<li>
+<p><strong>可溯源 = 可信赖</strong></p>
+<ul>
+<li>每个回答都能追溯到原始文档</li>
+<li>“有据可查”提高可信度</li>
+<li><strong>类比</strong>：论文要有参考文献</li>
+</ul>
+</li>
+<li>
+<p><strong>知识热拔插</strong></p>
+<ul>
+<li>更新知识库，无需重新训练模型</li>
+<li>新数据入库，立刻可用</li>
+<li><strong>类比</strong>：换张存储卡，瞬间换知识</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="-深度讲解">📚 深度讲解</h2>
+<h3 id="1-为什么需要-ragllm-有什么局限">1. 为什么需要 RAG？LLM 有什么局限？</h3>
+<p><strong>LLM 的四大局限</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>局限</th><th>描述</th><th>示例</th></tr></thead><tbody><tr><td><strong>知识截止</strong></td><td>训练数据有截止日期</td><td>”2024 年世界杯冠军是谁？”→ 不知道</td></tr><tr><td><strong>幻觉问题</strong></td><td>编造不存在的信息</td><td>虚构论文、虚构 API</td></tr><tr><td><strong>领域知识缺失</strong></td><td>缺乏专业/私有数据</td><td>公司内部文档、行业规范</td></tr><tr><td><strong>无法溯源</strong></td><td>不知道答案从哪来</td><td>法律、医疗场景需要引用出处</td></tr></tbody></table>
+<p><strong>RAG 的解决方案</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>LLM 局限</th><th>RAG 解决方案</th></tr></thead><tbody><tr><td>知识截止</td><td>外部知识库可实时更新</td></tr><tr><td>幻觉问题</td><td>基于检索结果生成，有据可依</td></tr><tr><td>领域知识缺失</td><td>接入私有知识库</td></tr><tr><td>无法溯源</td><td>返回引用的原始文档</td></tr></tbody></table>
+<hr>
+<h3 id="2-rag-vs-微调-vs-提示工程如何选择">2. RAG vs 微调 vs 提示工程：如何选择？</h3>
+<p><strong>技术选型路径</strong>：提示工程 → RAG → 微调</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    技术选型矩阵                              │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  LLM 优化程度 →                                             │</span></span>
+<span class="line"><span>│  (是否修改模型)                                             │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│       低                                         高         │</span></span>
+<span class="line"><span>│       ├──────────────────────────────────────────┤         │</span></span>
+<span class="line"><span>│       │                                          │         │</span></span>
+<span class="line"><span>│  上   │  ┌─────────┐                             │         │</span></span>
+<span class="line"><span>│  下   │  │   RAG   │  ← 不改模型，增强上下文     │         │</span></span>
+<span class="line"><span>│  文   │  └─────────┘                             │         │</span></span>
+<span class="line"><span>│  优   │                                          │         │</span></span>
+<span class="line"><span>│  化   │  ┌─────────┐              ┌─────────┐   │         │</span></span>
+<span class="line"><span>│  程   │  │ 提示工程 │              │  微调   │   │         │</span></span>
+<span class="line"><span>│  度   │  └─────────┘              └─────────┘   │         │</span></span>
+<span class="line"><span>│  ↓   │  ↑ 不改模型               ↑ 直接改模型  │         │</span></span>
+<span class="line"><span>│       │    不增强上下文             改变行为/风格│         │</span></span>
+<span class="line"><span>│  低   │                                          │         │</span></span>
+<span class="line"><span>│       └──────────────────────────────────────────┘         │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<p><strong>选择指南</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>技术</th><th>适用场景</th><th>成本</th><th>示例</th></tr></thead><tbody><tr><td><strong>提示工程</strong></td><td>任务简单，模型已有知识</td><td>最低</td><td>优化提问方式</td></tr><tr><td><strong>RAG</strong></td><td>需要特定/实时知识</td><td>中等</td><td>企业知识库问答</td></tr><tr><td><strong>微调</strong></td><td>改变模型行为/风格</td><td>最高</td><td>特定格式输出、角色扮演</td></tr></tbody></table>
+<p><strong>核心区别</strong>：</p>
+<ul>
+<li><strong>RAG 解决”知道什么”</strong>：补充模型不知道的知识</li>
+<li><strong>微调解决”如何做”</strong>：改变模型的行为方式</li>
+</ul>
+<hr>
+<h3 id="3-rag-的技术演进从-naive-到-modular">3. RAG 的技术演进：从 Naive 到 Modular</h3>
+<p><strong>三代 RAG 架构</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>特点</th><th>流程</th></tr></thead><tbody><tr><td><strong>Naive RAG</strong></td><td>最简单的线性流程</td><td>检索 → 生成</td></tr><tr><td><strong>Advanced RAG</strong></td><td>增加预处理和后处理</td><td>预处理 → 检索 → 后处理 → 生成</td></tr><tr><td><strong>Modular RAG</strong></td><td>模块化、可组合</td><td>像乐高一样自由组合</td></tr></tbody></table>
+<p><strong>Advanced RAG 流程</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    Advanced RAG 流程                         │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  预检索优化（Pre-Retrieval）                                │</span></span>
+<span class="line"><span>│  ├── 查询重写：优化用户问题                                 │</span></span>
+<span class="line"><span>│  ├── 查询扩展：生成多个相关查询                             │</span></span>
+<span class="line"><span>│  └── 查询分解：复杂问题拆分为子问题                         │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  检索优化（Retrieval）                                      │</span></span>
+<span class="line"><span>│  ├── 混合检索：向量 + 关键词                                │</span></span>
+<span class="line"><span>│  ├── 多路召回：多个检索策略并行                             │</span></span>
+<span class="line"><span>│  └── 元数据过滤：按来源、时间等筛选                         │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  后检索优化（Post-Retrieval）                               │</span></span>
+<span class="line"><span>│  ├── 重排序（Rerank）：对结果二次排序                       │</span></span>
+<span class="line"><span>│  ├── 压缩：去除冗余信息                                     │</span></span>
+<span class="line"><span>│  └── 融合：合并多路结果                                     │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  生成优化（Generation）                                     │</span></span>
+<span class="line"><span>│  ├── 自我修正：检查并修正错误                               │</span></span>
+<span class="line"><span>│  └── 引用标注：标注答案来源                                 │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h3 id="4-四步构建最小可行-rag-系统">4. 四步构建最小可行 RAG 系统</h3>
+<p><strong>Step 1：数据准备与清洗</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 加载多种格式的文档</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.document_loaders </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> PyPDFLoader, Docx2txtLoader</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 文本分块（关键！）</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.text_splitter </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> RecursiveCharacterTextSplitter</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">splitter </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> RecursiveCharacterTextSplitter(</span></span>
+<span class="line"><span style="color:#FFAB70">    chunk_size</span><span style="color:#F97583">=</span><span style="color:#79B8FF">500</span><span style="color:#E1E4E8">,      </span><span style="color:#6A737D"># 每块 500 字符</span></span>
+<span class="line"><span style="color:#FFAB70">    chunk_overlap</span><span style="color:#F97583">=</span><span style="color:#79B8FF">50</span><span style="color:#E1E4E8">,    </span><span style="color:#6A737D"># 重叠 50 字符，保持上下文连贯</span></span>
+<span class="line"><span style="color:#FFAB70">    separators</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">\n\n</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"。"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"！"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"？"</span><span style="color:#E1E4E8">]  </span><span style="color:#6A737D"># 按语义分割</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">chunks </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> splitter.split_documents(documents)</span></span></code></pre>
+<p><strong>分块策略的重要性</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>策略</th><th>优点</th><th>缺点</th></tr></thead><tbody><tr><td>固定长度</td><td>简单</td><td>可能切断语义</td></tr><tr><td>按段落</td><td>保持语义完整</td><td>长度不均</td></tr><tr><td>递归分割</td><td>平衡语义和长度</td><td>需要调参</td></tr></tbody></table>
+<p><strong>Step 2：索引构建</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.embeddings </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> OpenAIEmbeddings</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.vectorstores </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Chroma</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 向量化并存入数据库</span></span>
+<span class="line"><span style="color:#E1E4E8">embeddings </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> OpenAIEmbeddings()</span></span>
+<span class="line"><span style="color:#E1E4E8">vectorstore </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Chroma.from_documents(</span></span>
+<span class="line"><span style="color:#FFAB70">    documents</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">chunks,</span></span>
+<span class="line"><span style="color:#FFAB70">    embedding</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">embeddings,</span></span>
+<span class="line"><span style="color:#FFAB70">    persist_directory</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"./chroma_db"</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>Step 3：检索策略优化</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 混合检索：向量 + 关键词</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.retrievers </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> BM25Retriever, EnsembleRetriever</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># BM25（关键词检索）</span></span>
+<span class="line"><span style="color:#E1E4E8">bm25_retriever </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> BM25Retriever.from_documents(chunks)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 向量检索</span></span>
+<span class="line"><span style="color:#E1E4E8">vector_retriever </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> vectorstore.as_retriever(</span><span style="color:#FFAB70">search_kwargs</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#9ECBFF">"k"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 混合检索</span></span>
+<span class="line"><span style="color:#E1E4E8">ensemble_retriever </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> EnsembleRetriever(</span></span>
+<span class="line"><span style="color:#FFAB70">    retrievers</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[bm25_retriever, vector_retriever],</span></span>
+<span class="line"><span style="color:#FFAB70">    weights</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#79B8FF">0.3</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.7</span><span style="color:#E1E4E8">]  </span><span style="color:#6A737D"># 向量检索权重更高</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>Step 4：生成与提示工程</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.prompts </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> PromptTemplate</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> langchain.chains </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> RetrievalQA</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">prompt_template </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> """</span></span>
+<span class="line"><span style="color:#9ECBFF">你是一个专业的问答助手。请根据以下参考资料回答问题。</span></span>
+<span class="line"><span style="color:#9ECBFF">如果资料中没有相关信息，请直接说"我不知道"，不要编造答案。</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">参考资料：</span></span>
+<span class="line"><span style="color:#79B8FF">{context}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">问题：</span><span style="color:#79B8FF">{question}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">回答：</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">prompt </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> PromptTemplate(</span></span>
+<span class="line"><span style="color:#FFAB70">    template</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">prompt_template,</span></span>
+<span class="line"><span style="color:#FFAB70">    input_variables</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"context"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"question"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">qa_chain </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> RetrievalQA.from_chain_type(</span></span>
+<span class="line"><span style="color:#FFAB70">    llm</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">llm,</span></span>
+<span class="line"><span style="color:#FFAB70">    retriever</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">ensemble_retriever,</span></span>
+<span class="line"><span style="color:#FFAB70">    chain_type_kwargs</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#9ECBFF">"prompt"</span><span style="color:#E1E4E8">: prompt}</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<hr>
+<h3 id="5-rag-vs-长上下文谁会胜出">5. RAG vs 长上下文：谁会胜出？</h3>
+<p><strong>对比分析</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>长上下文</th><th>RAG</th></tr></thead><tbody><tr><td><strong>成本</strong></td><td>Token 数 × 单价，成本高</td><td>只检索相关部分，成本低</td></tr><tr><td><strong>延迟</strong></td><td>处理长文本慢</td><td>检索后只处理少量文本</td></tr><tr><td><strong>准确性</strong></td><td>”大海捞针”问题</td><td>精准定位相关信息</td></tr><tr><td><strong>可扩展性</strong></td><td>受限于上下文窗口</td><td>知识库可无限扩展</td></tr><tr><td><strong>可溯源</strong></td><td>难以定位信息来源</td><td>天然支持引用标注</td></tr></tbody></table>
+<p><strong>“大海捞针”问题</strong>：</p>
+<ul>
+<li>长上下文中，模型对中间位置的信息关注度下降</li>
+<li>关键信息如果在中间，可能被忽略</li>
+<li>RAG 通过检索，把关键信息放在最前面</li>
+</ul>
+<p><strong>最佳实践：融合使用</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>知识库规模</th><th>推荐方案</th></tr></thead><tbody><tr><td>小规模（&#x3C; 100K tokens）</td><td>直接塞进长上下文</td></tr><tr><td>中等规模（100K - 1M tokens）</td><td>RAG 检索 + 长上下文融合</td></tr><tr><td>大规模（> 1M tokens）</td><td>必须用 RAG</td></tr></tbody></table>
+<p><strong>结论</strong>：RAG 不会死，而是会与长上下文融合，形成更强大的架构。</p>
+<hr>
+<h3 id="6-rag-的适用场景与风险分级">6. RAG 的适用场景与风险分级</h3>
+<p><strong>适用场景风险分级</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>风险等级</th><th>场景</th><th>RAG 适用性</th><th>注意事项</th></tr></thead><tbody><tr><td><strong>低风险</strong></td><td>内部知识问答、FAQ</td><td>⭐⭐⭐⭐⭐ 非常适合</td><td>可容忍少量错误</td></tr><tr><td><strong>中风险</strong></td><td>客服、技术支持</td><td>⭐⭐⭐⭐ 适合</td><td>需要人工审核机制</td></tr><tr><td><strong>高风险</strong></td><td>医疗、法律、金融</td><td>⭐⭐⭐ 谨慎使用</td><td>必须可溯源、人工复核</td></tr><tr><td><strong>极高风险</strong></td><td>自动决策、合规</td><td>⭐⭐ 不推荐单独使用</td><td>需要多重验证</td></tr></tbody></table>
+<p><strong>最佳应用场景</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>原因</th><th>示例</th></tr></thead><tbody><tr><td><strong>企业知识库</strong></td><td>私有数据、实时更新</td><td>内部文档问答</td></tr><tr><td><strong>客服系统</strong></td><td>产品知识、FAQ</td><td>智能客服机器人</td></tr><tr><td><strong>研究助手</strong></td><td>论文检索、文献综述</td><td>学术问答</td></tr><tr><td><strong>代码助手</strong></td><td>项目文档、API 文档</td><td>代码生成</td></tr><tr><td><strong>合规审查</strong></td><td>法规检索、政策解读</td><td>合规问答（需人工复核）</td></tr></tbody></table>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 阅读 all-in-rag 第一章：解锁 RAG（⏱️ 30分钟）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 用 FastGPT 或 Dify 快速体验 RAG（⏱️ 15分钟）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 思考：你的工作中有哪些场景适合用 RAG？（⏱️ 10分钟）</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 搭建一个最小可行 RAG 系统（⏱️ 2小时）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 尝试不同的分块策略，对比效果（⏱️ 1小时）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 学习混合检索（向量 + BM25）（⏱️ 1小时）</li>
+</ul>
+<h3 id="长期提升持续">长期提升（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 完成 all-in-rag 全部章节</li>
+<li class="task-list-item"><input type="checkbox" disabled> 学习 Advanced RAG 技术（查询重写、Rerank）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 探索 Graph RAG（知识图谱 + RAG）</li>
+</ul>
+<hr>
+<h2 id="-一页纸总结">📋 一页纸总结</h2>
+<h3 id="核心要点5-条">核心要点（5 条）</h3>
+<ol>
+<li><strong>RAG = 检索 + 生成</strong>：让 LLM 从”闭卷考试”变成”开卷考试”</li>
+<li><strong>解决 LLM 四大局限</strong>：知识截止、幻觉、领域缺失、无法溯源</li>
+<li><strong>技术选型路径</strong>：提示工程 → RAG → 微调，优先选成本最低的</li>
+<li><strong>四步构建 MVP</strong>：数据准备 → 索引构建 → 检索优化 → 生成集成</li>
+<li><strong>RAG 不会死</strong>：会与长上下文融合，形成更强大的架构</li>
+</ol>
+<h3 id="金句摘录">金句摘录</h3>
+<blockquote>
+<p>“RAG 就是让 LLM 学会了’开卷考试’，它既能利用自己学到的知识，也能随时查阅外部资料。”</p>
+</blockquote>
+<blockquote>
+<p>“RAG 的核心在于’将 LLM 的内在参数化知识与外部非参数化知识相结合’。”</p>
+</blockquote>
+<blockquote>
+<p>“RAG 的生命力，正在于它的’面目全非’和’包罗万象’。”</p>
+</blockquote>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/datawhalechina/all-in-rag">Datawhale all-in-rag</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">RAG 原始论文</a>（Lewis et al., 2020）</li>
+<li><a href="https://arxiv.org/abs/2407.21059">Modular RAG 论文</a>（Gao et al., 2024）</li>
+<li><a href="https://github.com/KMnO4-zx/TinyRAG">TinyRAG</a>（轻量级 RAG 实现）</li>
+<li><a href="https://github.com/labring/FastGPT">FastGPT</a>（可视化 RAG 平台）</li>
+<li><a href="https://github.com/langgenius/dify">Dify</a>（LLM 应用开发平台）</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-06 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/simon-willison-2025-year-in-llms" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Simon Willison: 2025 大模型之年回顾</div> </a> <a href="/blog/metr-ai-capability-research" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>METR：AI 能力评估研究报告精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#️-知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🗺️ 知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#rag-架构全景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>RAG 架构全景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心知识点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心知识点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-深度讲解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 深度讲解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么需要-ragllm-有什么局限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么需要 RAG？LLM 有什么局限？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-rag-vs-微调-vs-提示工程如何选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. RAG vs 微调 vs 提示工程：如何选择？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-rag-的技术演进从-naive-到-modular" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. RAG 的技术演进：从 Naive 到 Modular</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-四步构建最小可行-rag-系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 四步构建最小可行 RAG 系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-rag-vs-长上下文谁会胜出" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. RAG vs 长上下文：谁会胜出？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-rag-的适用场景与风险分级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. RAG 的适用场景与风险分级</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-一页纸总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 一页纸总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

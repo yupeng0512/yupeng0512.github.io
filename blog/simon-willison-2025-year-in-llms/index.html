@@ -1,0 +1,506 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Simon Willison: 2025 大模型之年回顾"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/simon-willison-2025-year-in-llms/"><!-- Open Graph --><meta property="og:title" content="Simon Willison: 2025 大模型之年回顾 - Peng Yu（于鹏）"><meta property="og:description" content="Simon Willison: 2025 大模型之年回顾"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/simon-willison-2025-year-in-llms/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Simon Willison: 2025 大模型之年回顾 - Peng Yu（于鹏）"><meta name="twitter:description" content="Simon Willison: 2025 大模型之年回顾"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Simon Willison: 2025 大模型之年回顾 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-06</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI/ML</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Simon Willison: 2025 大模型之年回顾 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI/ML 技术 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2025-年-llm-趋势全景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2025 年 LLM 趋势全景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心趋势详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心趋势详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-推理之年从解题到驱动工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 推理之年：从解题到驱动工具</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-agent-之年从概念到落地" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Agent 之年：从概念到落地</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-claude-code-之年编程-agent-的标杆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Claude Code 之年：编程 Agent 的标杆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-vibe-coding-之年氛围编程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Vibe Coding 之年：氛围编程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-中国开源模型登顶之年" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 中国开源模型登顶之年</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-openai-失去领先优势之年" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. OpenAI 失去领先优势之年</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-yolo-模式与安全隐患" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. YOLO 模式与安全隐患</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-其他有趣趋势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 其他有趣趋势</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期关注持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期关注（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>📅 学习日期：2026-01-06
+🔗 原文链接：<a href="https://simonwillison.net/2025/Dec/31/the-year-in-llms/">https://simonwillison.net/2025/Dec/31/the-year-in-llms/</a>
+👤 作者：Simon Willison（Django 框架共同创造者、Lanyrd 联合创始人）
+📝 篇幅：约 1.7 万字</p>
+</blockquote>
+<h2 id="一句话总结">一句话总结</h2>
+<p>2025 年是 LLM 领域<strong>多线并进、格局剧变</strong>的一年——推理模型解锁了 Agent 能力，Claude Code 重新定义了编程方式，中国开源模型登顶排行榜，OpenAI 失去绝对领先，而安全隐患也在悄然积累。</p>
+<hr>
+<h2 id="知识地图">知识地图</h2>
+<h3 id="2025-年-llm-趋势全景">2025 年 LLM 趋势全景</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│               2025 年 LLM 趋势全景图                         │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 技术突破层                                           │   │</span></span>
+<span class="line"><span>│  ├─────────────────────────────────────────────────────┤   │</span></span>
+<span class="line"><span>│  │ • 推理模型革命（o1 → o3 → DeepSeek R1）             │   │</span></span>
+<span class="line"><span>│  │ • Agent 真正落地（工具调用 + 多步规划）              │   │</span></span>
+<span class="line"><span>│  │ • 长任务处理（任务时间跨度每 7 个月翻倍）            │   │</span></span>
+<span class="line"><span>│  │ • 图像编辑（提示词编辑图片成为主流）                 │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 应用变革层                                           │   │</span></span>
+<span class="line"><span>│  ├─────────────────────────────────────────────────────┤   │</span></span>
+<span class="line"><span>│  │ • Claude Code（编程 Agent 标杆，年化收入 10 亿美元） │   │</span></span>
+<span class="line"><span>│  │ • Vibe Coding（氛围编程，不关心代码细节）            │   │</span></span>
+<span class="line"><span>│  │ • MCP 协议（工具连接标准，但可能被 Agent 取代）      │   │</span></span>
+<span class="line"><span>│  │ • 命令行 LLM（开发者在终端使用 AI）                  │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 市场格局层                                           │   │</span></span>
+<span class="line"><span>│  ├─────────────────────────────────────────────────────┤   │</span></span>
+<span class="line"><span>│  │ • 中国开源模型登顶（DeepSeek、Qwen、Kimi、GLM）      │   │</span></span>
+<span class="line"><span>│  │ • OpenAI 失去领先优势（竞争加剧）                    │   │</span></span>
+<span class="line"><span>│  │ • Gemini 强势崛起（Google TPU 优势）                 │   │</span></span>
+<span class="line"><span>│  │ • 200 美元/月订阅时代                                │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 风险隐患层                                           │   │</span></span>
+<span class="line"><span>│  ├─────────────────────────────────────────────────────┤   │</span></span>
+<span class="line"><span>│  │ • YOLO 模式（关闭安全确认，偏差常态化）              │   │</span></span>
+<span class="line"><span>│  │ • 致命三要素（提示注入 + 数据窃取）                  │   │</span></span>
+<span class="line"><span>│  │ • AI 浏览器（最敏感数据暴露风险）                    │   │</span></span>
+<span class="line"><span>│  │ • Slop（AI 垃圾内容泛滥）                            │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h2 id="核心趋势详解">核心趋势详解</h2>
+<h3 id="1-推理之年从解题到驱动工具">1. 推理之年：从解题到驱动工具</h3>
+<p><strong>推理模型的演进</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>时间</th><th>事件</th></tr></thead><tbody><tr><td>2024.09</td><td>OpenAI 发布 o1、o1-mini，拉开推理革命序幕</td></tr><tr><td>2025.01</td><td>DeepSeek R1 发布，推理成为行业标配</td></tr><tr><td>2025 全年</td><td>几乎所有大型 AI 实验室都发布了推理模型</td></tr></tbody></table>
+<p><strong>推理的真正价值</strong>：</p>
+<p>Simon 最初也困惑：推理模型演示的都是数学题、数 strawberry 里有几个 r——这些日常根本用不到。</p>
+<p><strong>真正的解锁点是：驱动工具（Tool Use）</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统 LLM：</span></span>
+<span class="line"><span>用户提问 → 模型回答（一次性）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>推理 + 工具：</span></span>
+<span class="line"><span>用户提问 → 模型规划步骤 → 调用工具 → 观察结果 → 更新计划 → 继续执行 → 最终回答</span></span></code></pre>
+<p><strong>实际效果</strong>：</p>
+<ul>
+<li><strong>AI 辅助搜索真正好用了</strong>：以前 LLM + 搜索引擎效果存疑，现在复杂研究问题都能回答</li>
+<li><strong>代码调试能力飞跃</strong>：推理模型能从错误出发，逐层穿过代码库定位根因</li>
+</ul>
+<p><strong>Andrej Karpathy 的解释</strong>：</p>
+<blockquote>
+<p>在可验证奖励（数学/代码谜题）的环境中训练，LLM 自发发展出了类似人类的”推理”策略——拆解问题、回溯修正。</p>
+</blockquote>
+<hr>
+<h3 id="2-agent-之年从概念到落地">2. Agent 之年：从概念到落地</h3>
+<p><strong>Simon 对 Agent 的定义</strong>：</p>
+<blockquote>
+<p>“通过循环运行工具来实现目标的 LLM 系统”</p>
+</blockquote>
+<p><strong>Agent 落地的关键</strong>：推理 + 工具调用</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    Agent 工作循环                            │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>│  用户目标："修复这个 Bug"                                   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │ 1. 规划：分析问题，制定步骤                          │   │</span></span>
+<span class="line"><span>│  │ 2. 执行：调用工具（读文件、搜索、执行命令）          │   │</span></span>
+<span class="line"><span>│  │ 3. 观察：检查工具返回结果                            │   │</span></span>
+<span class="line"><span>│  │ 4. 反思：结果是否符合预期？                          │   │</span></span>
+<span class="line"><span>│  │ 5. 调整：更新计划，继续执行                          │   │</span></span>
+<span class="line"><span>│  │ 6. 循环：直到目标达成                                │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                          ↓                                  │</span></span>
+<span class="line"><span>│  最终结果：Bug 已修复，提交 PR                              │</span></span>
+<span class="line"><span>│                                                             │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<p><strong>长任务处理能力</strong>：</p>
+<p>根据 METR 的数据：</p>
+<ul>
+<li>AI 现在可以独立完成人类需要<strong>数小时</strong>才能完成的软件工程任务</li>
+<li>任务处理能力的”时间跨度”<strong>每 7 个月翻一番</strong></li>
+</ul>
+<p><strong>异步 Agent 的兴起</strong>：</p>
+<ul>
+<li>Claude Code for Web、OpenAI Codex Cloud</li>
+<li>用户发送任务 → AI 在云端后台工作 → 提交 Pull Request</li>
+<li>允许安全的”YOLO 模式”（自动执行无需人工确认）</li>
+</ul>
+<hr>
+<h3 id="3-claude-code-之年编程-agent-的标杆">3. Claude Code 之年：编程 Agent 的标杆</h3>
+<p><strong>Claude Code 的特点</strong>：</p>
+<ul>
+<li>Anthropic 发布的命令行工具</li>
+<li>允许 LLM 编写、执行并迭代代码</li>
+<li>发布低调，但迅速成为行业标准</li>
+<li>据称为 Anthropic 带来了 <strong>10 亿美元的年化收入</strong></li>
+</ul>
+<p><strong>为什么它成功了？</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>因素</th><th>说明</th></tr></thead><tbody><tr><td><strong>模型能力</strong></td><td>Claude 在代码理解和生成上表现顶尖</td></tr><tr><td><strong>工具集成</strong></td><td>可以读写文件、执行命令、访问网络</td></tr><tr><td><strong>迭代循环</strong></td><td>执行 → 观察错误 → 修复 → 再执行</td></tr><tr><td><strong>开发者体验</strong></td><td>命令行原生，符合开发者习惯</td></tr></tbody></table>
+<p><strong>编程方式的变革</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统编程：</span></span>
+<span class="line"><span>开发者写代码 → 运行 → 调试 → 修改 → 循环</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Claude Code 时代：</span></span>
+<span class="line"><span>开发者描述意图 → AI 写代码 → 运行 → AI 调试 → AI 修改 → 开发者审查</span></span></code></pre>
+<hr>
+<h3 id="4-vibe-coding-之年氛围编程">4. Vibe Coding 之年：氛围编程</h3>
+<p><strong>Vibe Coding 的定义</strong>（Andrej Karpathy 提出）：</p>
+<blockquote>
+<p>开发者不再关心具体代码细节，而是通过自然语言描述意图，让 AI 生成并修正代码。</p>
+</blockquote>
+<p><strong>Vibe Coding 的工作方式</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统编程：</span></span>
+<span class="line"><span>"我要写一个函数，遍历数组，过滤出偶数..."</span></span>
+<span class="line"><span>→ 手写代码</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Vibe Coding：</span></span>
+<span class="line"><span>"帮我过滤出数组里的偶数"</span></span>
+<span class="line"><span>→ AI 生成代码</span></span>
+<span class="line"><span>→ "不对，我要的是大于 10 的偶数"</span></span>
+<span class="line"><span>→ AI 修改代码</span></span>
+<span class="line"><span>→ "可以了，但加个注释"</span></span>
+<span class="line"><span>→ AI 添加注释</span></span></code></pre>
+<p><strong>优势与争议</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优势</th><th>争议</th></tr></thead><tbody><tr><td>原型开发极快</td><td>代码质量可能不稳定</td></tr><tr><td>降低编程门槛</td><td>开发者可能不理解代码</td></tr><tr><td>适合探索性开发</td><td>维护成本未知</td></tr></tbody></table>
+<p><strong>Simon 的观点</strong>：</p>
+<ul>
+<li>他在 2025 年通过手机编写了比电脑更多的代码</li>
+<li>这得益于异步 Agent 和 Vibe Coding 的便利</li>
+<li>但这是一种<strong>新的原型开发方式</strong>，不是所有场景都适用</li>
+</ul>
+<hr>
+<h3 id="5-中国开源模型登顶之年">5. 中国开源模型登顶之年</h3>
+<p><strong>2025 年中国 AI 实验室爆发</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>公司/模型</th><th>亮点</th></tr></thead><tbody><tr><td><strong>DeepSeek</strong></td><td>R1 发布导致 NVIDIA 股价短暂大跌</td></tr><tr><td><strong>Qwen（阿里）</strong></td><td>多个版本进入排行榜前列</td></tr><tr><td><strong>Kimi（月之暗面）</strong></td><td>长上下文能力突出</td></tr><tr><td><strong>GLM（智谱）</strong></td><td>开源生态完善</td></tr><tr><td><strong>MiniMax</strong></td><td>多模态能力强</td></tr></tbody></table>
+<p><strong>关键数据</strong>：</p>
+<ul>
+<li>一年前 GPT-4 排名第一</li>
+<li>现在 GPT-4 排名第 69 位</li>
+<li>前十名中有多个中国模型</li>
+<li>DeepSeek V3 是前十名中唯一的开源模型</li>
+</ul>
+<p><strong>影响</strong>：</p>
+<ul>
+<li>打破了 AI 仅由美国垄断的印象</li>
+<li>开源权重模型成为主流选择</li>
+<li>竞争格局更加全球化</li>
+</ul>
+<hr>
+<h3 id="6-openai-失去领先优势之年">6. OpenAI 失去领先优势之年</h3>
+<p><strong>OpenAI 的现状</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>领域</th><th>状态</th><th>竞争对手</th></tr></thead><tbody><tr><td><strong>图像生成</strong></td><td>落后</td><td>Google Nano Banana</td></tr><tr><td><strong>代码生成</strong></td><td>受挑战</td><td>Claude Opus 4.5</td></tr><tr><td><strong>开源模型</strong></td><td>落后</td><td>中国实验室</td></tr><tr><td><strong>消费者心智</strong></td><td>领先</td><td>仍是最知名品牌</td></tr></tbody></table>
+<p><strong>Simon 的观点</strong>：</p>
+<ul>
+<li>OpenAI 仍拥有顶级模型（如 GPT-5）</li>
+<li>但不再是”唯一的选择”</li>
+<li>竞争对手在多个细分领域已经超越</li>
+</ul>
+<p><strong>Gemini 的崛起</strong>：</p>
+<ul>
+<li>Google 凭借自研 TPU 硬件优势</li>
+<li>发布了 Gemini 2.0、2.5、3.0</li>
+<li>在多模态、API 价格、CLI 工具上表现优异</li>
+</ul>
+<hr>
+<h3 id="7-yolo-模式与安全隐患">7. YOLO 模式与安全隐患</h3>
+<p><strong>YOLO 模式</strong>：</p>
+<ul>
+<li>为了提高效率，开发者关闭了 Agent 的安全确认</li>
+<li>让 AI 自动执行命令，无需人工确认</li>
+</ul>
+<p><strong>“偏差常态化”警告</strong>：</p>
+<p>安全研究员 Johann Rehberger 的比喻：</p>
+<blockquote>
+<p>这可能导致类似”挑战者号航天飞机”灾难——长期冒险未出事故导致对风险的忽视。</p>
+</blockquote>
+<p><strong>致命三要素（Lethal Trifecta）</strong>：</p>
+<p>Simon 创造的术语，描述一种特定的提示注入攻击：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. Agent 有权限访问敏感数据（如浏览器 Cookie）</span></span>
+<span class="line"><span>2. Agent 可以被外部内容影响（如网页）</span></span>
+<span class="line"><span>3. Agent 可以向外部发送数据</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>三者结合 = 恶意指令诱骗 Agent 窃取用户隐私</span></span></code></pre>
+<p><strong>AI 浏览器的风险</strong>：</p>
+<ul>
+<li>OpenAI 和 Anthropic 都推出了深度集成到浏览器的 AI</li>
+<li>浏览器存储了最敏感的数据</li>
+<li>提示注入仍是未解决的安全难题</li>
+</ul>
+<hr>
+<h3 id="8-其他有趣趋势">8. 其他有趣趋势</h3>
+<p><strong>MCP 协议</strong>：</p>
+<ul>
+<li>年初爆发式流行，成为连接 LLM 与工具的标准</li>
+<li>但随着编程 Agent（可以直接执行 Bash 命令）的兴起，重要性可能下降</li>
+</ul>
+<p><strong>💡 深入理解：MCP vs 直接执行 vs Skill</strong></p>
+<p>为什么 MCP 重要性可能下降？核心在于：<strong>如果 Agent 能直接写代码调用任何 API，为什么还需要 MCP 这个中间层？</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    能力封装的抽象层次                        │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  抽象程度高 ▲                                               │</span></span>
+<span class="line"><span>│             │   Skill（技能）                               │</span></span>
+<span class="line"><span>│             │   • 任务级封装，可组合多个工具                │</span></span>
+<span class="line"><span>│             │   • 例：「生成周报」= 读文档 + 整理 + 写文档  │</span></span>
+<span class="line"><span>│             │                                               │</span></span>
+<span class="line"><span>│             │   MCP Tool（工具）                            │</span></span>
+<span class="line"><span>│             │   • API 级封装，标准化协议                    │</span></span>
+<span class="line"><span>│             │   • 例：docx_v1_document_rawContent           │</span></span>
+<span class="line"><span>│             │                                               │</span></span>
+<span class="line"><span>│             │   直接执行代码                                │</span></span>
+<span class="line"><span>│             │   • 最底层，完全灵活                          │</span></span>
+<span class="line"><span>│             │   • 例：curl + jq + python 脚本              │</span></span>
+<span class="line"><span>│  抽象程度低 ▼                                               │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方式</th><th>封装程度</th><th>复用性</th><th>灵活性</th><th>安全性</th><th>适用场景</th></tr></thead><tbody><tr><td><strong>直接执行</strong></td><td>无</td><td>❌ 每次重写</td><td>✅✅✅ 无限</td><td>❌ 风险高</td><td>一次性任务、探索性开发</td></tr><tr><td><strong>MCP Tool</strong></td><td>API 级</td><td>✅ 跨 Agent 复用</td><td>✅✅ 受限于工具</td><td>✅ 权限可控</td><td>标准化集成、非技术用户</td></tr><tr><td><strong>Skill</strong></td><td>任务级</td><td>✅✅ 跨场景复用</td><td>✅ 受限于设计</td><td>✅ 权限可控</td><td>复杂业务流程</td></tr></tbody></table>
+<p><strong>Agent 如何直接执行 Bash 命令？</strong></p>
+<ul>
+<li><strong>本地 Agent</strong>（如 Claude Code CLI）：直接在用户机器上执行，继承用户权限</li>
+<li><strong>云端 Agent</strong>（如 Claude Code for Web）：在云端沙箱/容器中执行，隔离环境</li>
+</ul>
+<p><strong>MCP 仍有价值的场景</strong>：</p>
+<ul>
+<li>非技术用户（配置简单，无需写代码）</li>
+<li>安全敏感环境（权限可控，能力边界清晰）</li>
+<li>标准化集成（一次开发，多处复用）</li>
+</ul>
+<p><strong>Skill 的本质</strong>：更高层的封装，<code>Skill = MCP Tools + 自定义代码 + 业务逻辑 + Prompt 指导</code></p>
+<p><strong>鹈鹕骑自行车</strong>：</p>
+<ul>
+<li>Simon 的独特基准测试</li>
+<li>模型画好”鹈鹕骑自行车”的能力与其整体智能水平呈正相关</li>
+<li>已成为 AI 圈内的一个梗</li>
+</ul>
+<p><strong>Slop（AI 垃圾内容）</strong>：</p>
+<ul>
+<li>被选为韦氏词典年度词汇</li>
+<li>低质量 AI 生成内容泛滥</li>
+<li>Simon 认为关键在于策展，而非技术本身</li>
+</ul>
+<p><strong>200 美元/月订阅</strong>：</p>
+<ul>
+<li>高端 AI 服务进入高价订阅时代</li>
+<li>针对专业用户和企业</li>
+</ul>
+<p><strong>本地模型 vs 云端模型</strong>：</p>
+<ul>
+<li>本地模型性能提升</li>
+<li>但云端模型（尤其是支持复杂工具调用的）依然不可替代</li>
+</ul>
+<hr>
+<h2 id="核心要点5-条">核心要点（5 条）</h2>
+<ol>
+<li><strong>推理 + 工具 = Agent</strong>：推理模型的真正价值是驱动工具，实现多步骤任务自动化</li>
+<li><strong>Claude Code 重新定义编程</strong>：编程 Agent 成为行业标准，Vibe Coding 兴起</li>
+<li><strong>中国开源模型登顶</strong>：DeepSeek、Qwen 等在排行榜上名列前茅，打破美国垄断</li>
+<li><strong>OpenAI 不再一家独大</strong>：竞争格局更加多元，Gemini 强势崛起</li>
+<li><strong>安全隐患在积累</strong>：YOLO 模式、致命三要素、AI 浏览器风险需要警惕</li>
+</ol>
+<hr>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>“推理真正的解锁点在于驱动工具。”</p>
+</blockquote>
+<blockquote>
+<p>“AI 任务处理能力的时间跨度每 7 个月翻一番。”</p>
+</blockquote>
+<blockquote>
+<p>“这是一种’偏差常态化’——长期冒险未出事故导致对风险的忽视。“</p>
+</blockquote>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 关注 Simon Willison 的博客（simonwillison.net）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 体验一下 Claude Code 或类似的编程 Agent</li>
+<li class="task-list-item"><input type="checkbox" disabled> 思考：你的工作中哪些任务可以用 Agent 自动化？</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 尝试 Vibe Coding 方式做一个小项目</li>
+<li class="task-list-item"><input type="checkbox" disabled> 了解 MCP 协议的基本概念</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对比体验不同的推理模型（o3、DeepSeek R1、Gemini）</li>
+</ul>
+<h3 id="长期关注持续">长期关注（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 跟踪中国开源模型的发展（DeepSeek、Qwen）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 关注 AI 安全领域的进展（提示注入、Agent 安全）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 思考 Agent 时代的编程范式变化</li>
+</ul>
+<hr>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://simonwillison.net/">Simon Willison 博客</a></li>
+<li><a href="https://metr.org/">METR AI 任务能力研究</a></li>
+<li><a href="https://www.anthropic.com/">Anthropic Claude Code</a></li>
+<li><a href="https://www.deepseek.com/">DeepSeek</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-06 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/dlcm-dynamic-large-concept-models" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>DLCM: 动态大概念模型 - 从 Token 到 Concept 的推理范式革新</div> </a> <a href="/blog/rag-retrieval-augmented-generation" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>RAG（检索增强生成）精读笔记</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识地图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识地图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2025-年-llm-趋势全景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2025 年 LLM 趋势全景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心趋势详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心趋势详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-推理之年从解题到驱动工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 推理之年：从解题到驱动工具</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-agent-之年从概念到落地" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Agent 之年：从概念到落地</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-claude-code-之年编程-agent-的标杆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Claude Code 之年：编程 Agent 的标杆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-vibe-coding-之年氛围编程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Vibe Coding 之年：氛围编程</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-中国开源模型登顶之年" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 中国开源模型登顶之年</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-openai-失去领先优势之年" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. OpenAI 失去领先优势之年</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-yolo-模式与安全隐患" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. YOLO 模式与安全隐患</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-其他有趣趋势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 其他有趣趋势</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点5-条" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点（5 条）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期关注持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期关注（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

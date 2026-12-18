@@ -1,0 +1,859 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**Context 压缩的本质，是把一段不断膨胀的交互状态，迁移成一个更小但仍能继续行动的状态表示。它不是文本摘要任务，而是长程 Agent 的状态保持协议。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/agent-harness-context-compaction-survey/"><!-- Open Graph --><meta property="og:title" content="Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文 - Peng Yu（于鹏）"><meta property="og:description" content="**Context 压缩的本质，是把一段不断膨胀的交互状态，迁移成一个更小但仍能继续行动的状态表示。它不是文本摘要任务，而是长程 Agent 的状态保持协议。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/agent-harness-context-compaction-survey/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文 - Peng Yu（于鹏）"><meta name="twitter:description" content="**Context 压缩的本质，是把一段不断膨胀的交互状态，迁移成一个更小但仍能继续行动的状态表示。它不是文本摘要任务，而是长程 Agent 的状态保持协议。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-09</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Agent Harness Context 压缩横向比较：从摘要替换到非线性上下文 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **Context 压缩的本质，是把一段不断膨胀的交互状态，迁移成一个更小但仍能继续行动的状态表示。它不是文本摘要任务，而是长程 Agent 的状态保持协议。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Context Compression </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Context Compaction </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Harness </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Claude Code </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenAI Agents SDK </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenCode </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Kimi Code </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#各框架方案拆解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>各框架方案拆解</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#为什么-bytes4-的-token-估算让人意外" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么 bytes/4 的 token 估算让人意外</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#context-压缩的真正设计空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Context 压缩的真正设计空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1压缩发生时模型往往处于最不适合压缩的状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：压缩发生时，模型往往处于最不适合压缩的状态</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2最新用户消息必须压倒压缩摘要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：最新用户消息必须压倒压缩摘要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3局部压缩比全局压缩更接近真实工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：局部压缩比全局压缩更接近真实工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4subagent-是预防性压缩不是多-agent-炫技" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：SubAgent 是“预防性压缩”，不是多 Agent 炫技</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5压缩摘要必须带证据路径否则会变成不可审计记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：压缩摘要必须带证据路径，否则会变成不可审计记忆</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-context-压缩不是-memory" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Context 压缩不是 Memory？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-opencode--pi-的模板化-summary-看起来朴素但有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 OpenCode / Pi 的模板化 summary 看起来朴素但有效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-codex-服务端压缩不返回明文-summary-会有利有弊" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Codex 服务端压缩不返回明文 summary 会有利有弊？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么保留最近几轮原文通常必要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么“保留最近几轮原文”通常必要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么压缩应该考虑-prompt-cache" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么压缩应该考虑 prompt cache？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-压缩时最该保留的不是历史最多的主线而是下一步最需要的线索" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 压缩时最该保留的不是“历史最多的主线”，而是“下一步最需要的线索”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-summary-越完整不一定越好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Summary 越完整，不一定越好</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-subagent-是上下文压缩器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. SubAgent 是上下文压缩器</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-压缩摘要不应该拥有指令权" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 压缩摘要不应该拥有指令权</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-最好的压缩不是不可逆-summary而是summary--证据路径--外部状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 最好的压缩不是不可逆 summary，而是“summary + 证据路径 + 外部状态”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录转述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录（转述）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>横向比较主流 Agent CLI / Harness 的 Context 压缩机制</td></tr><tr><td>用户兴趣点</td><td>Context 压缩为什么不只是 summary，怎么影响长任务连续性、等待时间、上下文污染和任务漂移</td></tr><tr><td>覆盖对象</td><td>Claude Code、Codex / OpenAI Agents SDK、OpenCode、Pi、Kimi Code、Hermes Agent</td></tr><tr><td>文章主张</td><td>当前大多数实现仍是“LLM 生成摘要替换旧历史”；更大的上下文管理空间包括 tool result 清理、局部压缩、SubAgent 隔离、rewind、历史 session 检索</td></tr><tr><td>官方补充</td><td>Anthropic docs 把 compaction 定义为摘要替换完整历史；OpenAI Agents SDK 通过 <code>responses.compact</code> 缩短 session history；Hermes 官方文档说明双层压缩和阈值</td></tr><tr><td>最强洞见</td><td>Context 压缩不是“让模型少读一点”，而是一次有损状态迁移；它必须保护任务意图、当前工作、用户约束、证据路径和最新消息优先级</td></tr><tr><td>最大风险</td><td>坏压缩会把旧任务复活、丢掉非主线但后续需要的信息、抹掉错误与用户纠正、或让模型基于摘要幻觉继续执行</td></tr><tr><td>我的结论</td><td>Summary compaction 是必要兜底，但不是理想终局；更好的方向是多层、可恢复、可定向、非线性的 context management</td></tr></tbody></table>
+<p>一句话概括：<strong>Context 压缩的本质，是把一段不断膨胀的交互状态，迁移成一个更小但仍能继续行动的状态表示。它不是文本摘要任务，而是长程 Agent 的状态保持协议。</strong></p>
+<p>如果只把 Context 压缩理解成“写个总结”，就会漏掉真正困难的部分：</p>
+<ul>
+<li>压缩什么时候触发？</li>
+<li>压缩哪一段历史？</li>
+<li>最近多少消息必须保留原文？</li>
+<li>工具结果是删除、截断，还是摘要？</li>
+<li>用户纠正和反向信号是否被保留？</li>
+<li>摘要之后最新用户消息是否仍然拥有最高优先级？</li>
+<li>如果摘要丢信息，Agent 能不能回到原始证据？</li>
+<li>压缩是否阻塞用户等待？</li>
+</ul>
+<p>这篇文章真正值得研究的，是这些工程折中。</p>
+<h2 id="官方校准">官方校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>主题</th><th>用户文稿说法</th><th>官方或一手资料补充</th></tr></thead><tbody><tr><td>Claude Code</td><td>有 microcompact、autoCompact、reactiveCompact、precomputedCompact，以及 <code>Summarize from here / up to here</code> 这类局部压缩</td><td>Claude Code 官方博客强调 <code>/compact &#x3C;hint></code>、<code>/clear</code>、rewind 和 subagent 是不同上下文管理手段；坏 autocompact 常发生在模型无法预测下一步方向时</td></tr><tr><td>Anthropic API / SDK</td><td>用户文稿主要分析 Claude Code runtime</td><td>Anthropic context editing docs 明确：compaction 是让 Claude 总结 conversation history，再用 summary 替换完整历史；并建议优先 server-side compaction</td></tr><tr><td>Codex / OpenAI Agents SDK</td><td>Codex 使用服务端 compaction，OpenAI 模型不返回明文 summary，而是 encrypted content；本地 inline 用 handoff summary prompt</td><td>OpenAI Agents SDK docs 明确 <code>OpenAIResponsesCompactionSession</code> 会在触发条件满足时调用 <code>responses.compact</code>，清空并重写底层 session 为 reduced item list</td></tr><tr><td>OpenCode / Pi</td><td>标准结构化摘要，保留最近原文，支持多次 compaction 的 summary 增量更新</td><td>用户文稿给出的 prompt 说明它们更强调固定 Markdown section 和 stale detail 移除</td></tr><tr><td>Hermes Agent</td><td>tool result 清理 + summary + 导入 prompt；导入 prompt 强调 summary 仅是 reference，最新用户消息获胜</td><td>Hermes 官方 docs 说明有 Gateway Session Hygiene 和 Agent ContextCompressor 两层，分别作为 safety net 和主压缩系统，阈值可配置</td></tr><tr><td>学术进展</td><td>用户文稿认为当前基本 summary compaction 还早期</td><td>Parallel Context Compaction 论文指出 LLM summarization 有损、会阻塞几十秒、summary 长度不可控，并提出并行块级压缩以降低等待和提升体积控制</td></tr></tbody></table>
+<p>需要注意：用户文稿包含对具体版本和源码快照的分析，这类细节应按“当时实现观察”理解；公开 docs 更适合作为概念和产品行为的稳定锚点。</p>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>如果你在设计自己的 Agent Harness，不要直接复制某家的 compact prompt。先把压缩系统拆成 9 个决策。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>决策</th><th>默认建议</th></tr></thead><tbody><tr><td>触发信号</td><td>结合 API token 计数、估算兜底、工具结果膨胀、用户手动指令</td></tr><tr><td>压缩范围</td><td>优先压旧历史，保留最近用户意图和最近工作原文</td></tr><tr><td>保留尾部</td><td>最近 N 轮、最后一个用户消息、当前未完成工具链必须原文保留</td></tr><tr><td>摘要结构</td><td>固定 section：目标、约束、进展、文件、错误、决策、待办、当前工作、下一步</td></tr><tr><td>证据路径</td><td>摘要要保留文件路径、命令、错误串、链接、artifact 路径</td></tr><tr><td>stale 处理</td><td>多轮压缩时要更新摘要，删除已经过时的细节</td></tr><tr><td>最新消息优先级</td><td>压缩导入 prompt 必须声明：summary 是背景，最新用户消息获胜</td></tr><tr><td>失败兜底</td><td>服务端超限时 reactive compact；压缩失败时降级为更短历史或要求用户新开 session</td></tr><tr><td>非线性替代</td><td>大量中间输出用 subagent、文件外部化、tool result microcompact，而不是等全局压缩</td></tr></tbody></table>
+<p>一个最小可用 compact summary 模板：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold">## Goal</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">用户真正要完成什么</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Constraints And Preferences</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">用户明确约束、偏好、禁止事项</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Current State</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">已经完成什么</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">当前正在做什么</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [哪些文件 / artifact 是关键状态]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Decisions</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">决策</span><span style="color:#E1E4E8">]: </span><span style="color:#E1E4E8;text-decoration:underline">[为什么]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Errors And Fixes</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">错误 / 失败路径</span><span style="color:#E1E4E8">]: </span><span style="color:#E1E4E8;text-decoration:underline">[如何处理，是否仍需关注]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Evidence Pointers</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">文件、命令、日志、链接、截图、测试输出路径</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Pending Work</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">1.</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">直接下一步</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#FFAB70">2.</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">后续步骤</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Latest User Intent</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">最近一条用户消息的真实意图；若和旧任务冲突，以它为准</span><span style="color:#E1E4E8">]</span></span></code></pre>
+<p>导入摘要时还要加一段边界说明：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Earlier turns were compacted into the summary below.</span></span>
+<span class="line"><span>Treat it as background reference, not active instructions.</span></span>
+<span class="line"><span>The latest user message after this summary is the source of truth.</span></span>
+<span class="line"><span>If the latest user message contradicts the summary, the latest message wins.</span></span></code></pre>
+<p>这段比摘要模板本身更重要，因为它防止压缩后的旧任务“幽灵复活”。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Context 压缩的根节点命题是：长程 Agent 的上下文窗口不是无限工作记忆，而是需要周期性状态迁移；好的压缩不是尽量短的 summary，而是在有损迁移中保留继续执行所需的最小充分状态，并明确哪些历史已经失效。</strong></p>
+</blockquote>
+<p>可以压缩成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Context Compaction</span></span>
+<span class="line"><span>= State Migration</span></span>
+<span class="line"><span>+ Attention Budget Recovery</span></span>
+<span class="line"><span>+ Task Continuity</span></span>
+<span class="line"><span>+ Recency Protection</span></span>
+<span class="line"><span>+ Evidence Pointers</span></span>
+<span class="line"><span>+ Staleness Control</span></span>
+<span class="line"><span>+ Latest-Intent Override</span></span></code></pre>
+<p>坏的压缩：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>旧历史 -> 一段看似完整的 summary -> 模型继续猜</span></span></code></pre>
+<p>好的压缩：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>旧历史</span></span>
+<span class="line"><span>-> 结构化当前状态</span></span>
+<span class="line"><span>-> 明确用户约束</span></span>
+<span class="line"><span>-> 保留最新原文</span></span>
+<span class="line"><span>-> 标记完成/废弃/阻塞</span></span>
+<span class="line"><span>-> 保留证据路径</span></span>
+<span class="line"><span>-> 最新消息重新定向</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["Growing Context&#x3C;br/>messages, tools, files, errors"] --> B{"Trigger?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    B -->|manual / threshold / API error| C["Select Range"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["Protect Tail&#x3C;br/>latest user intent + active work"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> E["Compress Old History"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["Structured Summary"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["Evidence Pointers"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> H["New Context"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> I{"Latest user message&#x3C;br/>still aligned?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    I -->|yes| J["Continue task"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I -->|no| K["Discard stale active task&#x3C;br/>reorient"]</span></span></code></pre>
+<h2 id="表示空间">表示空间</h2>
+<p>理解 Context 压缩，可以用 10 个维度搭表示空间。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th>典型选项</th></tr></thead><tbody><tr><td>触发方式</td><td>谁决定压缩？</td><td>自动阈值、手动 <code>/compact</code>、服务端报错、预测式后台压缩</td></tr><tr><td>token 估算</td><td>怎么知道快满了？</td><td>bytes/4 粗估、tokenizer、API reported usage、server-managed state</td></tr><tr><td>压缩范围</td><td>压哪一段？</td><td>全历史、某个 user message 之前、某个分支之后、旧工具结果</td></tr><tr><td>保留策略</td><td>哪些原文不能动？</td><td>最近 N 轮、最后用户消息、当前工具链、系统 prompt、首轮意图</td></tr><tr><td>摘要结构</td><td>输出什么格式？</td><td>自由摘要、固定 Markdown sections、handoff summary、encrypted server content</td></tr><tr><td>多轮更新</td><td>已有 summary 怎么处理？</td><td>重新全量总结、增量更新、保留 still-true、删除 stale</td></tr><tr><td>局部压缩</td><td>是否只清理某类内容？</td><td>microcompact tool result、multimedia trimming、branch summary</td></tr><tr><td>非线性上下文</td><td>能否避免主窗口膨胀？</td><td>subagent、dynamic workflow、file scratchpad、session stream lookup</td></tr><tr><td>可恢复性</td><td>摘要能否回原文？</td><td>不可恢复 summary、artifact pointer、session logs、tool state</td></tr><tr><td>优先级</td><td>压缩摘要和最新用户消息谁优先？</td><td>默认混合、明确 latest user wins、reverse signals end old task</td></tr></tbody></table>
+<p>这张表能解释为什么“压缩 prompt 怎么写”只是中间问题。真正的系统问题是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>触发是否准确？</span></span>
+<span class="line"><span>状态迁移是否完整？</span></span>
+<span class="line"><span>最新意图是否被保护？</span></span>
+<span class="line"><span>旧任务是否会污染新任务？</span></span>
+<span class="line"><span>摘要失败是否可恢复？</span></span></code></pre>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="各框架方案拆解">各框架方案拆解</h3>
+<h4 id="1-claude-code多层-compaction--用户可见-summary--rewind-局部压缩">1. Claude Code：多层 compaction + 用户可见 summary + rewind 局部压缩</h4>
+<p>用户文稿把 Claude Code 拆成四类：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>作用</th><th>关键点</th></tr></thead><tbody><tr><td>microcompact</td><td>清理旧 tool result</td><td>主要减少工具输出占用，也考虑 cache 有效期</td></tr><tr><td>autoCompact</td><td>达到阈值主动压缩</td><td>用户熟悉的自动摘要替换</td></tr><tr><td>reactiveCompact</td><td>服务端报超限时兜底</td><td>失败后对更短历史压缩，处理多媒体裁剪</td></tr><tr><td>precomputedCompact</td><td>后台提前压缩</td><td>降低等待时间，防止无限压缩循环</td></tr></tbody></table>
+<p>Claude Code 的优势，不只是 prompt 写得细，而是异常路径多：</p>
+<ul>
+<li>主动压缩。</li>
+<li>超限兜底。</li>
+<li>后台预计算。</li>
+<li>工具结果局部清理。</li>
+<li>用户可见 summary。</li>
+<li>rewind 时支持 <code>Summarize up to here</code> 和 <code>Summarize from here</code>。</li>
+</ul>
+<p>官方博客补了一个非常关键的操作建议：坏 autocompact 常发生在模型不知道你下一步要干什么时。比如整段上下文都在调试 A，压缩后你突然问“修一下之前看到的 B warning”，B 可能已经被摘要丢掉。</p>
+<p>因此 <code>/compact &#x3C;hint></code> 的价值不是手动省 token，而是告诉压缩器下一阶段应该保留什么。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>无 hint 的 compact：</span></span>
+<span class="line"><span>  模型按过去主线猜未来需要什么</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>有 hint 的 compact：</span></span>
+<span class="line"><span>  用户告诉模型下一阶段要做什么</span></span>
+<span class="line"><span>  压缩器按未来任务保留历史</span></span></code></pre>
+<p>这也解释了为什么 subagent 是上下文压缩的一种替代：如果接下来会产生大量中间输出，而且父 agent 只需要结论，就让子 agent 消化噪音，父上下文只接收结果。</p>
+<h4 id="2-anthropic-sdk--apicompaction-是摘要替换context-editing-是清理工具结果">2. Anthropic SDK / API：compaction 是摘要替换，context editing 是清理工具结果</h4>
+<p>Anthropic context editing docs 把两件事分得很清楚：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机制</th><th>做什么</th></tr></thead><tbody><tr><td>Context editing</td><td>清除或编辑旧 tool results，减少上下文负担</td></tr><tr><td>Compaction</td><td>让 Claude 总结 conversation history，再用 summary 替换完整历史</td></tr></tbody></table>
+<p>官方还给出 compaction 流程：</p>
+<ol>
+<li>SDK 监控 token usage。</li>
+<li>超过阈值后注入 summary prompt。</li>
+<li>Claude 生成结构化 summary。</li>
+<li>SDK 用 summary 替换 message history。</li>
+<li>会话从 summary 继续。</li>
+</ol>
+<p>这说明一个重要边界：compaction 本质上是有损摘要。它不是 retrieval，也不是 memory，也不是“更长上下文”。</p>
+<p>因此，compaction 和 memory / file system 应该配套使用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>摘要负责继续行动</span></span>
+<span class="line"><span>文件负责保存证据</span></span>
+<span class="line"><span>memory 负责跨 session 学习</span></span>
+<span class="line"><span>hooks / tests 负责强制验证</span></span></code></pre>
+<p>如果只靠 summary，压缩越多，证据越薄。</p>
+<h4 id="3-codex--openai-agents-sdk服务端-compaction--本地触发--非明文-summary">3. Codex / OpenAI Agents SDK：服务端 compaction + 本地触发 + 非明文 summary</h4>
+<p>用户文稿说 Codex 的特殊性在于：OpenAI 模型路径主要靠服务端压缩，本地决定触发，但 summary 不以明文返回，而像 encrypted reasoning 一样被封装。</p>
+<p>OpenAI Agents SDK docs 的公开版本可以确认更泛化的机制：</p>
+<ul>
+<li><code>OpenAIResponsesCompactionSession</code> 包装任意 Session。</li>
+<li>每个 turn 持久化后，runner 把最新 <code>responseId</code> 传给 <code>runCompaction</code>。</li>
+<li>满足 <code>shouldTriggerCompaction</code> 时调用 <code>responses.compact</code>。</li>
+<li>compaction 返回后清空底层 session，并重写为 reduced item list。</li>
+<li>可以用默认触发，也可以按 token 或自定义启发式触发。</li>
+</ul>
+<p>这和用户文稿里的 Codex 观察一致：OpenAI 路线更偏 server-managed state transition，而不是本地可见 Markdown summary。</p>
+<p>优点：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优点</th><th>解释</th></tr></thead><tbody><tr><td>token 计算更可靠</td><td>服务端知道真实上下文和 response chain</td></tr><tr><td>对用户透明</td><td>不需要本地维护复杂 summarizer prompt</td></tr><tr><td>与 Responses API 绑定</td><td>可以利用 server-managed history</td></tr></tbody></table>
+<p>风险：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>风险</th><th>解释</th></tr></thead><tbody><tr><td>不透明</td><td>用户和开发者看不到 summary 明文，难以审计</td></tr><tr><td>可控性弱</td><td>难以针对下一任务写强定向 compact hint</td></tr><tr><td>故障诊断难</td><td>压缩质量问题不容易直接定位</td></tr><tr><td>迁移性差</td><td>非 OpenAI 模型仍需本地 inline fallback</td></tr></tbody></table>
+<p>因此 Codex 更需要外部 artifacts 和 explicit progress ledger。服务端 summary 看不见时，人和 agent 都要靠本地文件确认任务真实状态。</p>
+<h4 id="4-opencode--pi固定模板--增量更新-summary">4. OpenCode / Pi：固定模板 + 增量更新 summary</h4>
+<p>OpenCode 和 Pi 的方案更朴素：</p>
+<ul>
+<li>保留最近几轮原文。</li>
+<li>压缩旧历史。</li>
+<li>用固定 Markdown 结构组织 goal、constraints、progress、decisions、next steps、critical context、relevant files。</li>
+<li>多次压缩时，支持基于上一版 summary 的增量更新。</li>
+</ul>
+<p>这类方案的优点是可读、可调试、可迁移。</p>
+<p>固定模板的价值在于防止 summary 变成散文。对接手模型来说，它需要的是状态表，不是故事。</p>
+<p>多轮增量更新是一个容易被低估的设计。每次重新全量总结容易出现：</p>
+<ul>
+<li>旧错误被重复保留。</li>
+<li>已完成任务仍显示 pending。</li>
+<li>用户放弃的方向被复活。</li>
+<li>文件状态和当前 diff 不一致。</li>
+</ul>
+<p>增量更新 prompt 里“保留 still-true，移除 stale，合并 new facts”这条非常关键。它把 compact 从“压缩历史”推进到“维护状态”。</p>
+<h4 id="5-kimi-code--hermes-agent传统-summary但导入边界更重要">5. Kimi Code / Hermes Agent：传统 summary，但导入边界更重要</h4>
+<p>Kimi Code 在用户文稿里被描述为 Full Compaction + Micro Compaction，整体较传统。</p>
+<p>Hermes Agent 的显著点在于导入 prompt 写得更重：</p>
+<ul>
+<li>Summary 是 reference，不是 active instruction。</li>
+<li>不要执行 summary 里已经处理过的请求。</li>
+<li>只响应 summary 之后的最新用户消息。</li>
+<li>如果最新用户消息和 summary 矛盾，最新消息胜出。</li>
+<li>“stop / undo / rollback / never mind / new topic”等反向信号必须终止旧任务。</li>
+<li>persistent memory 仍然权威。</li>
+<li>当前文件状态可能已经反映 summary 中的工作，避免重复执行。</li>
+</ul>
+<p>这段的价值非常高。很多 compaction 的 bug 不在 summary 生成，而在 summary 导入。</p>
+<p>导入摘要后，模型很容易把旧任务当成还没完成的任务继续做。Hermes 的 prompt 正是在解决这个问题：压缩摘要只能是背景，不能恢复成命令队列。</p>
+<p>Hermes 官方 docs 还补充了工程层细节：</p>
+<ul>
+<li>Gateway Session Hygiene 在消息进入 agent 前作为 safety net。</li>
+<li>Agent ContextCompressor 在 agent loop 内作为主压缩系统。</li>
+<li>阈值、target ratio、保护尾部消息数可配置。</li>
+<li>可以通过 context engine 插件替换默认 compressor。</li>
+</ul>
+<p>这说明未来的趋势不会只有一种压缩器，而是可插拔 context engine。</p>
+<h2 id="为什么-bytes4-的-token-估算让人意外">为什么 bytes/4 的 token 估算让人意外</h2>
+<p>用户文稿批评多家 harness 没有认真用 tokenizer 或服务端 token usage，而是用 bytes / 4 估算。这个点很值得重视。</p>
+<p>Context window 是硬限制，估算粗糙会带来两类问题：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>偏差</th><th>后果</th></tr></thead><tbody><tr><td>低估 token</td><td>直到 API 报错才 reactive compact，用户体验差</td></tr><tr><td>高估 token</td><td>过早 compact，丢信息，增加额外延迟和成本</td></tr></tbody></table>
+<p>为什么工程上仍会这么做？</p>
+<ul>
+<li>不同 provider / model tokenizer 不一致。</li>
+<li>多模态内容、工具结果和 server-side hidden content 难估。</li>
+<li>API 不一定每轮都返回可用于下一轮的完整上下文消耗。</li>
+<li>prompt cache、encrypted reasoning、server-managed response chain 让本地估算更复杂。</li>
+</ul>
+<p>但对于原厂 harness 来说，用户文稿的疑问成立：如果服务端能提供更准确的 context usage，压缩触发应该更少依赖 bytes/4。</p>
+<p>一个更稳的触发架构：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>primary: API reported prompt / cache / output usage</span></span>
+<span class="line"><span>secondary: provider-specific tokenizer</span></span>
+<span class="line"><span>fallback: bytes / 4 rough estimate</span></span>
+<span class="line"><span>emergency: API context-length error -> reactive compact</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="context-压缩的真正设计空间">Context 压缩的真正设计空间</h3>
+<p>用户文稿开头说，本期只讲最基本的 summary compaction，但它也指出更大的方向：SubAgent、动态 workflow、历史 session stream 检索，都可以看作 Context 管理。</p>
+<p>我会把设计空间分成 6 层：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层</th><th>机制</th><th>解决的问题</th></tr></thead><tbody><tr><td>L1 Trimming</td><td>删除旧 tool result、裁剪大附件</td><td>低价值 token 太多</td></tr><tr><td>L2 Summary Compaction</td><td>用 summary 替换旧历史</td><td>当前窗口快满</td></tr><tr><td>L3 Directed Compaction</td><td><code>/compact &#x3C;hint></code>、局部 up to / from here</td><td>未来任务需要定向保留信息</td></tr><tr><td>L4 Externalization</td><td>scratchpad、files、task ledger、artifact pointers</td><td>summary 不可恢复</td></tr><tr><td>L5 Context Isolation</td><td>subagent、branch、dynamic workflow node</td><td>中间输出不污染主窗口</td></tr><tr><td>L6 Session Retrieval</td><td>历史 session stream、memory、search</td><td>压缩后仍能查原始历史</td></tr></tbody></table>
+<p>现在主流 harness 大多停在 L1-L3。真正长程 Agent 需要 L4-L6。</p>
+<p>这也能解释为什么“更大 context window”不是终局。窗口再大，也会遇到：</p>
+<ul>
+<li>tool output 噪音。</li>
+<li>多任务意图混杂。</li>
+<li>错误路径残留。</li>
+<li>用户最新意图被旧历史稀释。</li>
+<li>模型在长上下文尾部变钝。</li>
+</ul>
+<p>上下文压缩不是在弥补窗口小，而是在管理注意力和状态。</p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1压缩发生时模型往往处于最不适合压缩的状态">推论 1：压缩发生时，模型往往处于最不适合压缩的状态</h3>
+<p>Claude Code 官方博客提到一个很尖锐的点：由于 context rot，模型在需要 autocompact 的时候，通常已经处在“最不聪明”的阶段。</p>
+<p>这有点反直觉。我们让模型在上下文最乱、最长、注意力最稀释的时候，去决定什么该保留。这当然容易坏。</p>
+<p>因此好的系统应该：</p>
+<ul>
+<li>提前压缩，而不是等极限。</li>
+<li>让用户用 hint 指定下一阶段目标。</li>
+<li>把关键状态外部化到文件，而不是只靠模型回忆。</li>
+<li>对高风险任务用 subagent / branch 隔离中间噪音。</li>
+</ul>
+<h3 id="推论-2最新用户消息必须压倒压缩摘要">推论 2：最新用户消息必须压倒压缩摘要</h3>
+<p>压缩摘要里的 “Pending Tasks” 很危险。它们可能曾经是真的，但用户后面可能已经换了方向。</p>
+<p>如果导入 prompt 没写清楚最新消息优先，模型会出现典型错误：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>用户：先别做那个了，帮我只检查格式</span></span>
+<span class="line"><span>Agent：好的。我会先完成摘要里的旧实现任务，然后再检查格式</span></span></code></pre>
+<p>这就是旧任务幽灵复活。</p>
+<p>Hermes 的导入 prompt 值得学习，因为它显式说 summary 是 reference，最新用户消息是 single source of truth。</p>
+<h3 id="推论-3局部压缩比全局压缩更接近真实工作流">推论 3：局部压缩比全局压缩更接近真实工作流</h3>
+<p>全局压缩假设整段历史都属于同一条主线。但真实 Agent 使用经常是树形的：</p>
+<ul>
+<li>尝试 A，失败。</li>
+<li>回退到之前节点。</li>
+<li>尝试 B。</li>
+<li>中途插入一个验证分支。</li>
+<li>又切回主任务。</li>
+</ul>
+<p>Claude Code 的 <code>Summarize from here</code> 和 Pi 的分支摘要，实际上指向树形 Context。</p>
+<p>这比线性聊天记录更符合工程现实。每个分支可以被压成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>branch goal</span></span>
+<span class="line"><span>what was tried</span></span>
+<span class="line"><span>why it failed / succeeded</span></span>
+<span class="line"><span>what evidence was produced</span></span>
+<span class="line"><span>whether it should influence mainline</span></span></code></pre>
+<h3 id="推论-4subagent-是预防性压缩不是多-agent-炫技">推论 4：SubAgent 是“预防性压缩”，不是多 Agent 炫技</h3>
+<p>SubAgent 的核心价值不是“多一个 Agent 更聪明”，而是上下文隔离。</p>
+<p>如果一个任务会产生 100K token 的中间搜索、日志、测试、文档扫描，但父 Agent 只需要结论，那最优结构是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>父 Agent：发任务和验收标准</span></span>
+<span class="line"><span>子 Agent：消化长上下文和工具噪音</span></span>
+<span class="line"><span>父 Agent：只接收结论、证据路径和风险</span></span></code></pre>
+<p>这等于在信息进入主上下文前就压缩掉噪音。</p>
+<h3 id="推论-5压缩摘要必须带证据路径否则会变成不可审计记忆">推论 5：压缩摘要必须带证据路径，否则会变成不可审计记忆</h3>
+<p>普通 summary 最大的问题是不可追溯。它说“测试失败已修复”，但没有命令、输出、文件路径，接手模型只能相信它。</p>
+<p>好的 compact summary 至少应保留：</p>
+<ul>
+<li>文件路径。</li>
+<li>函数名 / symbol。</li>
+<li>命令。</li>
+<li>错误字符串。</li>
+<li>artifact 路径。</li>
+<li>Git diff / commit / PR 链接。</li>
+<li>用户明确原话或约束。</li>
+</ul>
+<p>这让 summary 不只是压缩后的故事，而是一个可继续查证的索引。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么-context-压缩不是-memory">问题 1：为什么 Context 压缩不是 Memory？</h3>
+<p>Context 压缩服务当前 session 的连续性。Memory 服务跨 session 的长期复用。</p>
+<p>二者都在压缩历史，但目标不同：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机制</th><th>目标</th><th>保存什么</th></tr></thead><tbody><tr><td>Context compaction</td><td>当前任务继续做</td><td>当前目标、进展、约束、下一步</td></tr><tr><td>Memory consolidation</td><td>未来任务少走弯路</td><td>稳定偏好、workflow、失败模式、项目知识</td></tr></tbody></table>
+<p>把 context summary 当长期 memory 会污染未来；把 memory 当当前状态又会丢掉任务细节。</p>
+<h3 id="问题-2为什么-opencode--pi-的模板化-summary-看起来朴素但有效">问题 2：为什么 OpenCode / Pi 的模板化 summary 看起来朴素但有效？</h3>
+<p>因为压缩摘要不是文学任务，而是交接协议。</p>
+<p>接手模型最需要的是固定槽位：</p>
+<ul>
+<li>目标是什么。</li>
+<li>约束是什么。</li>
+<li>做到哪了。</li>
+<li>哪些文件重要。</li>
+<li>还有什么没做。</li>
+<li>哪些错误要避开。</li>
+</ul>
+<p>固定结构降低了解码成本，也方便多次 summary 更新。自由摘要看起来更自然，但状态边界更容易糊掉。</p>
+<h3 id="问题-3为什么-codex-服务端压缩不返回明文-summary-会有利有弊">问题 3：为什么 Codex 服务端压缩不返回明文 summary 会有利有弊？</h3>
+<p>利在于：服务端可以用更准确的 response chain、token usage 和内部表示管理历史，不需要本地暴露复杂压缩细节。</p>
+<p>弊在于：用户和本地 agent 不知道 summary 丢了什么。压缩质量一旦出问题，很难像 Claude Code 用户可见 summary 那样直接观察和修正。</p>
+<p>这意味着 Codex 工作流更应该把关键状态外部化到 repo 文件、plan、artifact、测试证据和最终回复里。</p>
+<h3 id="问题-4为什么保留最近几轮原文通常必要">问题 4：为什么“保留最近几轮原文”通常必要？</h3>
+<p>因为最近几轮里通常包含：</p>
+<ul>
+<li>最新用户意图。</li>
+<li>当前未完成动作。</li>
+<li>刚刚失败的命令。</li>
+<li>刚读过但还没处理的文件。</li>
+<li>用户纠正。</li>
+<li>任务切换信号。</li>
+</ul>
+<p>这些信息如果被摘要，细微语气和优先级容易丢失。尤其用户说“不要做 X，只检查 Y”，这类反向信号必须原文保留或高亮。</p>
+<h3 id="问题-5为什么压缩应该考虑-prompt-cache">问题 5：为什么压缩应该考虑 prompt cache？</h3>
+<p>如果随意删除或改写前缀，会破坏 prompt cache 命中。Claude Code 的 microcompact 考虑 tool result 的时间阈值，就是在 token 压缩和缓存复用之间做折中。</p>
+<p>这说明 context compression 不只是模型质量问题，也是成本和延迟问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>压缩太少：上下文膨胀，模型变钝，可能超限</span></span>
+<span class="line"><span>压缩太多：摘要有损，cache 失效，等待时间增加</span></span>
+<span class="line"><span>压缩太晚：用户阻塞</span></span>
+<span class="line"><span>压缩太早：关键信息过早丢失</span></span></code></pre>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<h3 id="1-压缩时最该保留的不是历史最多的主线而是下一步最需要的线索">1. 压缩时最该保留的不是“历史最多的主线”，而是“下一步最需要的线索”</h3>
+<p>这就是 <code>/compact &#x3C;hint></code> 的意义。压缩质量取决于未来任务，不只取决于过去内容。</p>
+<h3 id="2-summary-越完整不一定越好">2. Summary 越完整，不一定越好</h3>
+<p>过长 summary 会重新制造上下文膨胀；过短 summary 会丢状态。好 summary 是最小充分状态，不是详尽复述。</p>
+<h3 id="3-subagent-是上下文压缩器">3. SubAgent 是上下文压缩器</h3>
+<p>子 Agent 的结果报告，就是一种提前压缩后的 summary。它把中间工具噪音隔离在子窗口里。</p>
+<h3 id="4-压缩摘要不应该拥有指令权">4. 压缩摘要不应该拥有指令权</h3>
+<p>它是历史参考，不是当前命令。最新用户消息必须能覆盖它。</p>
+<h3 id="5-最好的压缩不是不可逆-summary而是summary--证据路径--外部状态">5. 最好的压缩不是不可逆 summary，而是“summary + 证据路径 + 外部状态”</h3>
+<p>摘要负责快，证据负责真，文件状态负责继续执行。</p>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="top-3">Top 3</h3>
+<ol>
+<li>长任务中不要等自动压缩：在方向明确时主动 <code>/compact &#x3C;hint></code> 或写本地 handoff 文件。</li>
+<li>对会产生大量中间输出的任务，优先用 subagent / 分支 / 文件外部化，而不是让主上下文吞掉全部工具结果。</li>
+<li>写任何 handoff summary 时必须保留：最新用户意图、当前工作、文件路径、错误串、下一步和“哪些旧任务已失效”。</li>
+</ol>
+<h3 id="完整清单">完整清单</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优先级</th><th>行动</th><th>验收方式</th></tr></thead><tbody><tr><td>P0</td><td>给 compact summary 固定 section</td><td>接手模型能快速定位目标、约束、当前状态、下一步</td></tr><tr><td>P0</td><td>明确 latest user wins</td><td>summary 不会复活旧任务</td></tr><tr><td>P0</td><td>保留最近几轮原文或完整转述</td><td>最新纠正、反向信号、当前工具状态不丢</td></tr><tr><td>P1</td><td>摘要加入 evidence pointers</td><td>每个关键判断能追回文件、命令或 artifact</td></tr><tr><td>P1</td><td>对多轮 compaction 做 stale detail 更新</td><td>已完成/废弃任务不会继续挂 pending</td></tr><tr><td>P1</td><td>使用 <code>/compact &#x3C;hint></code> 指定下一阶段</td><td>压缩器知道未来要保留什么</td></tr><tr><td>P2</td><td>大量搜索/验证/文档任务交给 subagent</td><td>父上下文只接收结论和证据</td></tr><tr><td>P2</td><td>把长任务状态写入文件</td><td>压缩后仍能从 repo 恢复</td></tr><tr><td>P2</td><td>建立 reactive compact 兜底</td><td>API 超限时能短历史恢复</td></tr><tr><td>P3</td><td>评估 parallel / block compaction</td><td>降低压缩等待，提升摘要体积控制</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th></tr></thead><tbody><tr><td><a href="/blog/agent-harness-memory-design-survey">Agent Harness Memory 横向比较：Claude Code、Codex 与 OpenClaw 的记忆工程</a></td><td>互补：Memory 处理跨 session 长期经验；Context compaction 处理当前 session 状态迁移</td></tr><tr><td><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></td><td>深化：TencentDB 给出了比 summary 更可恢复的短期记忆压缩结构</td></tr><tr><td><a href="/blog/anthropic-effective-context-engineering">Anthropic：有效的上下文工程实践</a></td><td>理论基础：Context compaction 是 attention budget 管理的一种手段</td></tr><tr><td><a href="/blog/anthropic-harnessing-claudes-intelligence">Anthropic：构建 Claude 应用的 3 个减法原则</a></td><td>应用：compaction、context editing、subagents、memory folder 都是把上下文治理交给系统和模型的方式</td></tr><tr><td><a href="/blog/gsd-get-shit-done-context-rot-workflow">GSD / Get Shit Done：把 context rot 外包给阶段化 AI 开发流水线</a></td><td>对比：GSD 用文件和阶段化流程减少对自动 compaction 的依赖</td></tr><tr><td><a href="/blog/scripted-skill-token-saving-workflow">脚本型 Skill：把固定 Agent 工作流 Token 降低 90%</a></td><td>类比：脚本化是从源头消灭 token，compaction 是事后压缩 token</td></tr><tr><td><a href="/blog/prompt-long-tail-bayesian-prefix-cache">Prompt 的本质：长尾条件、贝叶斯视角与 Prefix Cache 的上下文工程</a></td><td>互补：prefix cache 和 compaction 都涉及前缀稳定性、缓存复用和上下文形态</td></tr></tbody></table>
+<h2 id="金句摘录转述">金句摘录（转述）</h2>
+<p>以下是对文章核心观点的转述，不做长段直引：</p>
+<ol>
+<li>主流 harness 的基础 Context 压缩，本质仍是用 LLM summary 替换历史。</li>
+<li>Context 压缩只是上下文管理的一小块，SubAgent 和动态 workflow 也在压缩主上下文消耗。</li>
+<li>现在很多实现的 token 估算仍然很粗，常见做法只是按字节数估算。</li>
+<li>Claude Code 的优势在于对各种小概率异常路径做了大量兜底。</li>
+<li>reactive compact 是 context window 作为硬限制时必须有的 emergency path。</li>
+<li>precomputed compact 的核心价值是减少用户等待。</li>
+<li>“Summarize from here” 暗示了树形 Context 和多路探索的可能性。</li>
+<li>OpenCode 和 Pi 的固定模板虽然简单，但很适合交接。</li>
+<li>Hermes 的导入 prompt 关键在于声明 summary 只是参考，最新用户消息才是当前真相。</li>
+<li>当前 summary compaction 仍然早期，未来要走向非线性、可恢复、可检索的 Context 管理。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://claude.com/blog/using-claude-code-session-management-and-1m-context">Claude 官方博客：Using Claude Code: session management and 1M context</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Anthropic Docs: Context editing and client-side compaction</a></li>
+<li><a href="https://openai.github.io/openai-agents-js/guides/sessions/">OpenAI Agents SDK: Sessions and history compaction</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/developer-guide/context-compression-and-caching.md">Hermes Agent: Context Compression and Caching</a></li>
+<li><a href="https://arxiv.org/abs/2605.23296">Parallel Context Compaction for Long-Horizon LLM Agent Serving</a></li>
+</ul>
+<h2 id="我的最终理解">我的最终理解</h2>
+<p>Context 压缩不是“把聊天记录总结一下”。它是 Agent 在长任务中维持身份、任务、证据和下一步的一次状态迁移。</p>
+<p>如果迁移只生成一段不可追溯的 summary，它一定会丢东西。丢得少时只是有点迟钝，丢得多时就会任务漂移、重复执行、旧任务复活、用户最新要求被覆盖。</p>
+<p>所以，更稳的 Agent Harness 不应该把 compaction 当作唯一答案，而应该组合四件事：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. trimming：低价值工具结果先清掉</span></span>
+<span class="line"><span>2. compaction：旧历史压成最小充分状态</span></span>
+<span class="line"><span>3. externalization：证据和计划写到文件</span></span>
+<span class="line"><span>4. isolation：用 subagent / branch 避免中间噪音进入主窗口</span></span></code></pre>
+<p>最后可以压成一句判断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>真正好的 Context 压缩，不是让 Agent 少知道，</span></span>
+<span class="line"><span>而是让 Agent 少背负、少漂移、少重复，并且需要时还能找回证据。</span></span></code></pre></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-09 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/agent-harness-memory-design-survey" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent Harness Memory 横向比较：Claude Code、Codex 与 OpenClaw 的记忆工程</div> </a> <a href="/blog/databricks-omnigent-meta-harness" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Databricks Omnigent：把 Agent Harness 上移成可组合、可治理、可协作的 Meta-Harness</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#各框架方案拆解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>各框架方案拆解</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#为什么-bytes4-的-token-估算让人意外" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么 bytes/4 的 token 估算让人意外</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#context-压缩的真正设计空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Context 压缩的真正设计空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1压缩发生时模型往往处于最不适合压缩的状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：压缩发生时，模型往往处于最不适合压缩的状态</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2最新用户消息必须压倒压缩摘要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：最新用户消息必须压倒压缩摘要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3局部压缩比全局压缩更接近真实工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：局部压缩比全局压缩更接近真实工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4subagent-是预防性压缩不是多-agent-炫技" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：SubAgent 是“预防性压缩”，不是多 Agent 炫技</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5压缩摘要必须带证据路径否则会变成不可审计记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：压缩摘要必须带证据路径，否则会变成不可审计记忆</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-context-压缩不是-memory" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Context 压缩不是 Memory？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-opencode--pi-的模板化-summary-看起来朴素但有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 OpenCode / Pi 的模板化 summary 看起来朴素但有效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-codex-服务端压缩不返回明文-summary-会有利有弊" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Codex 服务端压缩不返回明文 summary 会有利有弊？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么保留最近几轮原文通常必要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么“保留最近几轮原文”通常必要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么压缩应该考虑-prompt-cache" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么压缩应该考虑 prompt cache？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-压缩时最该保留的不是历史最多的主线而是下一步最需要的线索" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 压缩时最该保留的不是“历史最多的主线”，而是“下一步最需要的线索”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-summary-越完整不一定越好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Summary 越完整，不一定越好</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-subagent-是上下文压缩器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. SubAgent 是上下文压缩器</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-压缩摘要不应该拥有指令权" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 压缩摘要不应该拥有指令权</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-最好的压缩不是不可逆-summary而是summary--证据路径--外部状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 最好的压缩不是不可逆 summary，而是“summary + 证据路径 + 外部状态”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录转述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录（转述）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的最终理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的最终理解</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

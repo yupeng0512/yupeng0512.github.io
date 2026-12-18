@@ -1,0 +1,667 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> Agent Native 时代，信任不是“有人看过这段 diff”的事件结果，而是“系统仍然可预测”的持续状态。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/trust-doesnt-live-in-code-review-agent-native-trust/"><!-- Open Graph --><meta property="og:title" content="Trust Doesn't Live in Code Review：Agent Native 时代的信任仪表盘 - Peng Yu（于鹏）"><meta property="og:description" content="> Agent Native 时代，信任不是“有人看过这段 diff”的事件结果，而是“系统仍然可预测”的持续状态。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/trust-doesnt-live-in-code-review-agent-native-trust/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Trust Doesn't Live in Code Review：Agent Native 时代的信任仪表盘 - Peng Yu（于鹏）"><meta name="twitter:description" content="> Agent Native 时代，信任不是“有人看过这段 diff”的事件结果，而是“系统仍然可预测”的持续状态。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Trust Doesn&#39;t Live in Code Review：Agent Native 时代的信任仪表盘 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-07-08</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Vibe Engineering</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Trust Doesn&#39;t Live in Code Review：Agent Native 时代的信任仪表盘 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; Agent Native 时代，信任不是“有人看过这段 diff”的事件结果，而是“系统仍然可预测”的持续状态。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> agent-native-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> code-review </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> trust-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> software-entropy </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> mutation-testing </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> harness-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> context-engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ai-coding </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方与外部上下文补充" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方与外部上下文补充</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#内容结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>内容结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1code-review-失效的根因不是-ai-太快而是写与读的成本模型分裂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Code Review 失效的根因不是 AI 太快，而是写与读的成本模型分裂</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2信任不是心理感觉而是系统可预测性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：信任不是心理感觉，而是系统可预测性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3软件熵不是代码脏而是通过测试的错误实现空间变大" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：软件熵不是“代码脏”，而是“通过测试的错误实现空间变大”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4硬检查的最低标准是证明自己会失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：硬检查的最低标准是“证明自己会失败”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5agent-失败最有价值的产物是暴露输入不干净" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Agent 失败最有价值的产物，是暴露输入不干净</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6人的工作不是消失而是上移到不可外包的控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：人的工作不是消失，而是上移到不可外包的控制面</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#工程化实践启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工程化实践启发</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-建一个-agent-native-trust-dashboard" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 建一个 Agent Native Trust Dashboard</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-把-review-lane-拆成三层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 把 Review Lane 拆成三层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-失败处理从修-bug升级为修输入" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 失败处理从“修 bug”升级为“修输入”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-把不变量优先级提到-review-之前" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 把“不变量优先级”提到 Review 之前</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1从-artifact-review-到-state-monitoring" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：从 Artifact Review 到 State Monitoring</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2从-model-blame-到-input-governance" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：从 Model Blame 到 Input Governance</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3从-green-check-到-failable-check" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：从 Green Check 到 Failable Check</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1如果不读-diff人怎么负责" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：如果不读 diff，人怎么负责？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2code-review-真的没有价值了吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：Code Review 真的没有价值了吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-agent-failure-反而可能比人类-failure-更有诊断价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Agent failure 反而可能比人类 failure 更有诊断价值？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么绿灯会制造假信心" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么“绿灯”会制造假信心？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5高熵一定是坏事吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：高熵一定是坏事吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6人的最高杠杆动作是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：人的最高杠杆动作是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/vibe-engineering/2026-07-08-trust-doesnt-live-in-code-review-agent-native-trust.assets/mindmap.png" alt="Trust Doesn&#x27;t Live in Code Review 核心脑图：代码生成变快后，信任要从读 diff 迁移到读系统"></p>
+<p>这张图的读法：中心命题不是“取消 Review”，而是 <code>信任不住在 Review</code>。外围五个节点从旧门禁失效、信任本质、熵与腐化、系统信号、输入治理层层展开，底部公式强调 Agent Native Trust 来自连续信号和硬检查，而不是一次审批事件。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>摘要</th></tr></thead><tbody><tr><td>原文</td><td><a href="https://raft.build/resources/blog/trust-doesnt-live-in-the-code-review/">Trust Doesn’t Live in Code Review</a></td></tr><tr><td>作者</td><td>Tenny，Raft Cofounder &#x26; CTO &#x26; AX Designer</td></tr><tr><td>发布时间</td><td>2026-06-30</td></tr><tr><td>文章主题</td><td>Agent 写代码速度超过人类逐行阅读后，代码审查不再适合作为主信任机制</td></tr><tr><td>核心张力</td><td>人坚持读所有 diff 会成为瓶颈；放行不读会把 Review 变成“制造信心的印章”</td></tr><tr><td>作者答案</td><td>停止把人工 diff review 当信任来源，转向读取系统信号，并持续收紧输入、契约、测试、不变量和发布反馈</td></tr><tr><td>我的判断</td><td>这是对 Agent Native 软件工程的角色重排：人不再主要做逐行 gatekeeper，而是做系统信任状态的仪表盘设计者和输入治理者</td></tr></tbody></table>
+<p>一句话总结：</p>
+<blockquote>
+<p>Agent Native 时代，信任不是“有人看过这段 diff”的事件结果，而是“系统仍然可预测”的持续状态。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Native Trust</span></span>
+<span class="line"><span>= System Predictability</span></span>
+<span class="line"><span>= Hard Signals</span></span>
+<span class="line"><span>+ Failable Checks</span></span>
+<span class="line"><span>+ Clean Inputs</span></span>
+<span class="line"><span>+ Tight Contracts</span></span>
+<span class="line"><span>+ Staged Runtime Evidence</span></span>
+<span class="line"><span>+ Human Judgment on Irreducible Risk</span></span></code></pre>
+<p>这篇文章最值得学的地方，不是反 Code Review，而是把 <code>Review -> Trust</code> 这条默认因果链拆开了。Code Review 在旧时代有用，是因为读代码的人也经常写这片代码，能把细节保持在脑中；当代码生产的成本模型转向 Agent，人的“活理解”会自然衰减。此时继续让人逐行读 diff，很容易只剩仪式，不再产出真实控制力。</p>
+<h2 id="官方与外部上下文补充">官方与外部上下文补充</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>补充材料</th><th>与本文的关系</th><th>关键校准</th></tr></thead><tbody><tr><td><a href="https://google.github.io/eng-practices/review/reviewer/standard.html">Google Code Review 标准</a></td><td>传统 Code Review 的成熟表述</td><td>Google 也把 Review 的目的定义为整体 code health 改善，而不是逐行洁癖。本文不是否定 code health，而是认为在 Agent 吞吐下，逐行 Review 不再是主要仪表</td></tr><tr><td><a href="https://users.ece.utexas.edu/~perry/education/SE-Intro/lehman.pdf">Lehman, Programs, Life Cycles, and Laws of Software Evolution</a></td><td>支撑“软件熵”论点</td><td>Lehman 第二定律说，演化系统会在持续修改中增加复杂度，除非投入工作维护或降低它</td></tr><tr><td><a href="https://circleci.com/blog/what-is-mutation-testing/">CircleCI: What is mutation testing?</a></td><td>支撑“绿灯不等于硬检查”</td><td>Mutation testing 衡量测试是否能发现人为注入的小错误，专门揭露“覆盖了但没断言住”的假绿</td></tr><tr><td><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: Effective context engineering for AI agents</a></td><td>支撑“收紧输入”</td><td>Anthropic 把 agent 行为看作由完整上下文状态塑造，问题不只是 prompt 文字，而是输入状态的整体配置</td></tr><tr><td><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic: Effective harnesses for long-running agents</a></td><td>支撑“失败回流到 harness”</td><td>长程 Agent 需要跨会话 artifact、进度记录和验证框架；这正是本文说的把信任从事件迁移到状态</td></tr></tbody></table>
+<h2 id="内容结构">内容结构</h2>
+<ol>
+<li><strong>The gate you became</strong>
+<ul>
+<li>Agent 写代码速度超过人类可认真阅读速度。</li>
+<li>逐行 Review 要么变成队列瓶颈，要么变成没有实质判断的印章。</li>
+<li>真问题不是“有没有读”，而是“是否仍然知道自己在发什么”。</li>
+</ul>
+</li>
+<li><strong>You can’t write it, so you can’t read it</strong>
+<ul>
+<li>好 Review 依赖 reviewer 对代码的活理解。</li>
+<li>Agent Native 项目里，细节活理解从人手里迁移到高频写代码的 Agent 侧。</li>
+<li>人继续逐行读，可能是在读自己不再有资格判断的实现 grain。</li>
+</ul>
+</li>
+<li><strong>Faster code, faster rot</strong>
+<ul>
+<li>老系统会出现越来越多“同样通过测试、但内部形状不一致”的实现。</li>
+<li>Agent 提高了软件熵增长的温度。</li>
+<li>信任的本质是系统可预测性，而不是绿灯或感觉。</li>
+</ul>
+</li>
+<li><strong>Stop reading the diff</strong>
+<ul>
+<li>系统本身持续发出信号：bug 聚类、mutation survivors、复杂分支、重复事实源、多 Agent 冲突 seam、dashboard、灰度数据。</li>
+<li>每个信号都必须证明自己会失败，静默不等于健康。</li>
+</ul>
+</li>
+<li><strong>A review is an event; trust is a state</strong>
+<ul>
+<li>Review 是一次事件，信任是可积累的状态。</li>
+<li>失败不是模型 verdict，而是输入、契约、测试 surface、边界设计的诊断样本。</li>
+<li>人的工作从守门迁移到读系统、追因、收紧输入。</li>
+</ul>
+</li>
+</ol>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>在 Agent Native 软件生产中，信任不再来自人对每个 diff 的逐行确认，而来自系统整体可预测性的持续证据；人的核心工作从“审查输出”迁移到“设计信号、收紧输入、治理边界”。</strong></p>
+</blockquote>
+<p>为什么这是根节点：</p>
+<ol>
+<li>Agent 改变了代码生产成本。写得太快后，逐行读 diff 无法继续覆盖真实产出。</li>
+<li>Review 的真实价值原本不是“有人看过”，而是 reviewer 持有系统细节、能预测变更后果。</li>
+<li>当人不再持续手写细节，活理解消失，Review 的信任含量下降。</li>
+<li>系统是否可信，本质上取决于它是否仍然可预测。</li>
+<li>可预测性不是单个 diff 的属性，而是 whole-system state。</li>
+<li>whole-system state 只能靠连续信号、硬测试、运行时反馈和边界治理来读。</li>
+</ol>
+<p>所以全文的逻辑链是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 写代码速度 > 人类认真读代码速度</span></span>
+<span class="line"><span>=> 逐行 Review 从信任机制退化为瓶颈或印章</span></span>
+<span class="line"><span>=> 信任必须从 diff artifact 迁移到 system state</span></span>
+<span class="line"><span>=> system state 通过信号读取</span></span>
+<span class="line"><span>=> 信号指向输入缺陷</span></span>
+<span class="line"><span>=> 人类通过收紧输入、契约、测试、不变量和发布反馈降低系统熵</span></span></code></pre>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>旧 Code Review 默认</th><th>Agent Native 信任机制</th><th>判断标准</th></tr></thead><tbody><tr><td>信任对象</td><td>reviewer 是否读过 diff</td><td>系统是否仍然可预测</td><td>我能否预判改这里会影响哪里</td></tr><tr><td>观测面</td><td>单次变更 artifact</td><td>连续系统信号</td><td>bug、测试、变异、结构、冲突、telemetry 是否互相印证</td></tr><tr><td>人的角色</td><td>Gatekeeper、逐行审查者</td><td>输入治理者、仪表盘设计者、风险仲裁者</td><td>是否把失败转化为更硬的输入和边界</td></tr><tr><td>Agent 的错误</td><td>模型能力不足的证据</td><td>输入不干净的标记</td><td>错误能否回溯到 spec、contract、harness 或环境</td></tr><tr><td>测试绿灯</td><td>合入许可</td><td>需要被审计的信号</td><td>测试是否能在真实回归时变红</td></tr><tr><td>架构熵</td><td>代码风格变差</td><td>可预测性下降</td><td>同一 spec 下是否出现多个互不一致但都能过的实现</td></tr><tr><td>预防策略</td><td>更认真 Review</td><td>不变量、类型、契约、测试生成、分阶段发布</td><td>能否让坏状态不可表示，或至少被硬检查发现</td></tr><tr><td>人工介入</td><td>每个 diff 都看</td><td>只看不可编码风险和边界判断</td><td>安全、合规、资金、不可逆发布、产品方向</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1code-review-失效的根因不是-ai-太快而是写与读的成本模型分裂">推论 1：Code Review 失效的根因不是 AI 太快，而是写与读的成本模型分裂</h3>
+<p>原文开头说 Agent 写代码比任何人读得都快，这只是表层速度差。更深的变化是成本模型分裂：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人写代码：每一行都有边际疲劳、上下文切换、注意力成本</span></span>
+<span class="line"><span>Agent 写代码：迭代边际成本接近 0，重构、补日志、补测试、生成样板的摩擦更低</span></span></code></pre>
+<p>一个 codebase 会沉淀出写作者的成本模型。哪些重复值得抽象，哪些日志值得留下，哪些测试值得补，哪些边界值得切开，都是成本模型塑造出来的。如果一个项目已经进入 Agent grain，人类偶尔手写的代码不是“更差”，而是来自另一套经济学。两种 grain 混在一起，系统反而变得不连贯。</p>
+<p>这也是文章最刺痛人的地方：如果你不再能以同一成本模型写这套系统，就很难持有足以逐行判断它的活理解。Review 的眼睛还在，判断的地基已经松了。</p>
+<h3 id="推论-2信任不是心理感觉而是系统可预测性">推论 2：信任不是心理感觉，而是系统可预测性</h3>
+<p>本文把 trust 重新定义为 predictability：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trust = ability to predict the system</span></span></code></pre>
+<p>这比“我相信这个 Agent”或“CI 是绿的”更硬。你信任一个系统，意味着你大致知道：</p>
+<ul>
+<li>改这个模块会牵动哪些行为。</li>
+<li>哪些边界会挡住错误传播。</li>
+<li>哪些测试会在具体回归时失败。</li>
+<li>哪些 dashboard 会在发布后显著变动。</li>
+<li>哪些异常会自动升级给人。</li>
+</ul>
+<p>Diff 只能告诉你“哪里变了”，不能告诉你“系统是否仍然可预测”。这就是为什么作者说 diff 从来不是信任本体，只是历史上暂时可用的 proxy。</p>
+<h3 id="推论-3软件熵不是代码脏而是通过测试的错误实现空间变大">推论 3：软件熵不是“代码脏”，而是“通过测试的错误实现空间变大”</h3>
+<p>文章对熵的定义很有价值：随着系统老化，在同一 spec 和同一绿灯下，越来越多互不一致的实现都能“看起来像你的系统”。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>低熵：能通过的实现彼此接近，系统形状清晰</span></span>
+<span class="line"><span>高熵：能通过的实现空间变大，内部形状分裂</span></span></code></pre>
+<p>这解释了为什么“测试全绿但不敢改”是一种典型腐化。不是测试没跑，而是测试没有把行为 pin 住；不是 diff 有明显 bug，而是系统允许太多错误形状也通过。</p>
+<p>Lehman 的软件演化定律给这个判断补了历史底座：持续使用的系统会不断变化，复杂度会自然增加，除非投入明确工作去维持或降低它。Agent 没发明软件熵，只是把变化温度提高了。</p>
+<h3 id="推论-4硬检查的最低标准是证明自己会失败">推论 4：硬检查的最低标准是“证明自己会失败”</h3>
+<p>原文说，绿色测试不是免费质量。这个判断可以落成一条工程准则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一个信号只有在你证明它会在坏情况发生时触发后，才有资格支撑信任。</span></span></code></pre>
+<p>这适用于所有信号：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信号</th><th>假绿风险</th><th>如何证明它会失败</th></tr></thead><tbody><tr><td>单元测试</td><td>只覆盖调用，不覆盖行为断言</td><td>注入错误输入、错误分支或 mutation，确认测试变红</td></tr><tr><td>E2E</td><td>只走 happy path</td><td>加真实 payload、真实权限、真实边界条件</td></tr><tr><td>Bug list</td><td>没报错不等于没问题</td><td>核对使用量、告警链路、采样和 owner 响应</td></tr><tr><td>Dashboard</td><td>静默可能是埋点坏了</td><td>人工注入 test event，确认指标和告警触发</td></tr><tr><td>Agent review</td><td>模型说没问题不等于没问题</td><td>给它已知 badcase，确认能检出</td></tr><tr><td>静态分析</td><td>没发现不等于安全</td><td>建立规则覆盖面和误报/漏报样本</td></tr><tr><td>灰度</td><td>没事故不等于健康</td><td>定义观察窗口、样本量、对照组和回滚阈值</td></tr></tbody></table>
+<p>Mutation testing 是这条准则的具体化：它故意制造小错误，看测试是否变红。若 mutant survived，就说明有一种错误程序仍被测试套件祝福通过。这和文章说的“绿灯可能只是绿灯接到了空线”完全同构。</p>
+<h3 id="推论-5agent-失败最有价值的产物是暴露输入不干净">推论 5：Agent 失败最有价值的产物，是暴露输入不干净</h3>
+<p>文章非常重要的一层，是把 Agent failure 从“模型失败”改写成“输入诊断”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Architecture Agent fails -> mission / direction 输入不清</span></span>
+<span class="line"><span>Implementation Agent fails -> harness / boundary / validation 输入不清</span></span>
+<span class="line"><span>Testing Agent fails -> intent / acceptance criterion 输入不清</span></span></code></pre>
+<p>这不是替模型开脱，而是为了让失败可用。把失败停在“模型不行”，系统不会进化；把失败追溯到输入，下一轮可以收紧：</p>
+<ul>
+<li>改 spec，让意图可测试。</li>
+<li>改 contract，让边界不误导。</li>
+<li>改 type，让坏状态不可表示。</li>
+<li>改 harness，让环境和验证面更真实。</li>
+<li>改 telemetry，让发布后异常能被看见。</li>
+</ul>
+<p>Agent 的错误在这里变成一种探针。人类习惯性补全歧义，反而隐藏了输入缺陷；Agent 会踩进去，把坑标出来。</p>
+<h3 id="推论-6人的工作不是消失而是上移到不可外包的控制面">推论 6：人的工作不是消失，而是上移到不可外包的控制面</h3>
+<p>文章最后问“如果你不再是 gate，也不读代码，那人的工作是什么？”它没有展开，但可以从全文推出来：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>旧工作</th><th>新工作</th></tr></thead><tbody><tr><td>逐行读 diff</td><td>定义哪些系统信号有资格支撑信任</td></tr><tr><td>手写实现</td><td>设计 Agent 可安全执行的输入、上下文和边界</td></tr><tr><td>用经验补 spec 漏洞</td><td>把漏洞转成 contract、test、type、invariant</td></tr><tr><td>看 MR 感觉是否靠谱</td><td>看 mutation、bug cluster、collision seam、telemetry 是否收敛</td></tr><tr><td>事后指出模型写错</td><td>把失败归因到上游输入，并修掉可复发条件</td></tr><tr><td>在所有变更上消耗注意力</td><td>把注意力保留给不可编码风险和方向判断</td></tr></tbody></table>
+<p>这和上一篇 a1 CLI 发布工程笔记形成互补：a1 CLI 展示了“发布信任如何由真实 API、动态 smoke、CI 历史和 telemetry 生成”；本文提供了更抽象的理论：信任是状态，不是审查事件。</p>
+<h2 id="工程化实践启发">工程化实践启发</h2>
+<h3 id="1-建一个-agent-native-trust-dashboard">1. 建一个 Agent Native Trust Dashboard</h3>
+<p>不要只看 PR 数和 CI 绿灯。一个更贴近本文的 dashboard 应至少包括：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信任维度</th><th>指标例子</th><th>解释</th></tr></thead><tbody><tr><td>行为 pin 住了吗</td><td>mutation score、关键路径 red/green case 数</td><td>测试是否真能区分坏实现</td></tr><tr><td>熵在哪里上升</td><td>bug cluster by module、cyclomatic complexity、重复事实源</td><td>哪些区域开始不可预测</td></tr><tr><td>边界是否误导 Agent</td><td>多 Agent 冲突 seam、同一接口反复返工、review comments 聚类</td><td>边界是不是不表达真实意图</td></tr><tr><td>输入是否干净</td><td>spec ambiguity count、acceptance criteria 覆盖、未决问题数</td><td>Agent 收到的是不是可执行任务</td></tr><tr><td>发布是否被真实世界验证</td><td>beta telemetry、error budget、rollback trigger、user cohort impact</td><td>绿灯之外的真实运行证据</td></tr><tr><td>信号是否会失败</td><td>canary event、known badcase replay、mutation survivor audit</td><td>仪表本身是否可靠</td></tr></tbody></table>
+<h3 id="2-把-review-lane-拆成三层">2. 把 Review Lane 拆成三层</h3>
+<p>本文不是说所有代码都没人看，而是说“人类逐行看所有 diff”不再适合做主信任机制。更合理的是三层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Lane 1: Mechanical Review</span></span>
+<span class="line"><span>- lint、format、typecheck、static scan、dependency policy</span></span>
+<span class="line"><span>- 机器全自动，失败即阻断</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Lane 2: Behavioral Review</span></span>
+<span class="line"><span>- 单测、E2E、mutation testing、golden case、real payload smoke</span></span>
+<span class="line"><span>- 重点证明行为被 pin 住</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Lane 3: Judgment Review</span></span>
+<span class="line"><span>- 安全边界、合规、资损、不可逆迁移、产品方向、架构边界</span></span>
+<span class="line"><span>- 人类专家只看高判断风险</span></span></code></pre>
+<h3 id="3-失败处理从修-bug升级为修输入">3. 失败处理从“修 bug”升级为“修输入”</h3>
+<p>每个 Agent bug 都要问五个问题：</p>
+<ol>
+<li>哪个输入让 Agent 合理地产生了错误理解？</li>
+<li>如果换一个同等能力 Agent，是否也会踩进去？</li>
+<li>这个错误能否被测试、类型、schema、contract 或 invariant 捕获？</li>
+<li>如果不能编码为不变量，能否用 runtime telemetry 或 staged rollout 兜底？</li>
+<li>修复后，是否有一个从 red 到 green 的测试或 replay 证明它不能静默复发？</li>
+</ol>
+<h3 id="4-把不变量优先级提到-review-之前">4. 把“不变量优先级”提到 Review 之前</h3>
+<p>文章最强的工程建议其实在这里：高风险场景不应该寄希望于疲劳的人类扫一遍，而应该尽量变成：</p>
+<ul>
+<li>类型无法表达非法状态。</li>
+<li>schema 无法通过非法输入。</li>
+<li>权限模型无法越界。</li>
+<li>数据库约束无法写入坏关系。</li>
+<li>状态机无法走到非法转移。</li>
+<li>发布系统无法发布未验证 commit。</li>
+</ul>
+<p>无法编码的不变量，比如外部服务超时、跨服务 race、真实用户行为，则用硬测试、灰度和 telemetry 兜住。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1从-artifact-review-到-state-monitoring">模式 1：从 Artifact Review 到 State Monitoring</h3>
+<p>任何高吞吐系统都会遇到类似迁移：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>低吞吐：看每个 artifact</span></span>
+<span class="line"><span>高吞吐：看系统状态和异常信号</span></span></code></pre>
+<p>适用场景：</p>
+<ul>
+<li>AI 内容工厂：不逐篇全文审稿，而看抽检、投诉、事实核查命中率、分发反馈。</li>
+<li>广告投放 Agent：不逐条改动审批，而看预算漂移、转化异常、策略冲突、权限边界。</li>
+<li>数据分析 Agent：不逐行 SQL 审核，而看数据血缘、约束校验、异常分布、审计 trace。</li>
+</ul>
+<h3 id="模式-2从-model-blame-到-input-governance">模式 2：从 Model Blame 到 Input Governance</h3>
+<p>Agent 错误如果只归因于“模型不聪明”，组织不会变强。更好的模式是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Failure -> Input gap -> Contract / Test / Harness improvement -> Fewer future failures</span></span></code></pre>
+<p>适用场景：</p>
+<ul>
+<li>客服 Agent 答错：不是只换模型，而是补知识版本、引用检查、拒答边界和升级规则。</li>
+<li>设计 Agent 跑偏：不是只骂审美，而是补 design tokens、组件边界、品牌禁区和截图验收。</li>
+<li>研究 Agent 幻觉：不是只加“不要幻觉”，而是补 source ladder、引用校验和事实冲突检查。</li>
+</ul>
+<h3 id="模式-3从-green-check-到-failable-check">模式 3：从 Green Check 到 Failable Check</h3>
+<p>任何质量信号都要有“证明自己会失败”的反向测试：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Can this signal catch a known bad case?</span></span></code></pre>
+<p>适用场景：</p>
+<ul>
+<li>Prompt eval：必须包含模型容易错的 badcase，而不是只跑容易题。</li>
+<li>安全扫描：必须用已知漏洞样本校验规则。</li>
+<li>内容审核：必须用违规对照集验证召回。</li>
+<li>监控告警：必须定期注入 synthetic failure。</li>
+</ul>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th><th>本文中的作用</th></tr></thead><tbody><tr><td>Code Review as Proxy</td><td>代码审查只是过去用于建立信任的代理机制</td><td>作者拆掉“读 diff = 信任”的默认等式</td></tr><tr><td>Live Understanding</td><td>持续写代码带来的细节活理解</td><td>解释为什么脱离实现的人逐行读也会失效</td></tr><tr><td>Cost Model</td><td>人与 Agent 对代码生成、重构、日志、测试的边际成本不同</td><td>解释 agent-native codebase 会形成不同实现 grain</td></tr><tr><td>Software Entropy</td><td>同一绿灯下可通过的实现空间扩张</td><td>解释系统为何变得不可预测</td></tr><tr><td>Hard Check</td><td>能对真实坏情况变红的检查</td><td>区分“有测试”与“测试有质量”</td></tr><tr><td>Mutation Testing</td><td>通过人为变异代码来检测测试能否抓住错误</td><td>是读测试强度的工具，而非覆盖率装饰</td></tr><tr><td>Collision Seam</td><td>多个 Agent 反复争抢同一边界</td><td>指向接口或模块边界错误</td></tr><tr><td>Input Governance</td><td>对 spec、contract、context、harness、telemetry 的治理</td><td>人类从 gatekeeper 上移后的核心工作</td></tr><tr><td>Irreducible Risk</td><td>无法完全用类型或不变量编码的外部风险</td><td>仍需人工判断、硬检查和分阶段发布</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1如果不读-diff人怎么负责">问题 1：如果不读 diff，人怎么负责？</h3>
+<p>负责不等于亲手读每一行。高级工程负责人早就不是靠逐行读完整系统负责，而是靠架构判断、可信的人、测试体系、运行信号、发布机制和事故反馈负责。Agent 时代只是把这种责任模型下放到更多层级。</p>
+<p>真正不能外包的是：</p>
+<ul>
+<li>哪些风险值得防。</li>
+<li>哪些行为必须被 pin 住。</li>
+<li>哪些失败必须 fail closed。</li>
+<li>哪些边界必须简化。</li>
+<li>哪些发布必须人来承担判断。</li>
+</ul>
+<p>逐行阅读可以外包给更接近实现细节的 Agent 或工具，但信任状态的设计不能外包。</p>
+<h3 id="问题-2code-review-真的没有价值了吗">问题 2：Code Review 真的没有价值了吗？</h3>
+<p>没有。更准确地说，Code Review 不能再当主信任仪表。它仍然有三类价值：</p>
+<ol>
+<li><strong>教学价值</strong>：让人共享设计原则和系统知识。</li>
+<li><strong>判断价值</strong>：安全、合规、资损、产品方向、架构 tradeoff。</li>
+<li><strong>抽样价值</strong>：对高风险变更和异常信号做深入读码。</li>
+</ol>
+<p>Google Code Review 指南也强调，Review 的首要目标是整体 code health 随时间改善，而不是追求完美。本文与其并不矛盾：当逐行审查无法覆盖吞吐时，整体 code health 更需要靠系统信号维护。</p>
+<h3 id="问题-3为什么-agent-failure-反而可能比人类-failure-更有诊断价值">问题 3：为什么 Agent failure 反而可能比人类 failure 更有诊断价值？</h3>
+<p>因为人会自动补全上下文。Spec 写得含糊，人会凭经验猜出意图；边界设计歧义，人会绕过去；测试缺口，人会靠直觉避免踩坑。</p>
+<p>Agent 更容易把这些隐性缺口暴露出来。它不是总比人弱，而是更少携带团队默契。它踩坑的位置，经常就是系统没有明说的位置。</p>
+<p>这让 Agent failure 成为输入治理的标注数据：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent failure = labeled pointer to unclear input</span></span></code></pre>
+<h3 id="问题-4为什么绿灯会制造假信心">问题 4：为什么“绿灯”会制造假信心？</h3>
+<p>因为绿灯回答的是“现有检查是否通过”，不是“系统是否正确”。如果检查本身不硬，绿灯只是没有发现问题。</p>
+<p>典型假绿：</p>
+<ul>
+<li>测试只检查 DOM 存在，不检查用户行为。</li>
+<li>API mock 与真实权限模型不一致。</li>
+<li>E2E 只跑 happy path。</li>
+<li>覆盖率很高但断言很弱。</li>
+<li>Dashboard 静默但埋点坏了。</li>
+<li>灰度样本量太小，根本看不出异常。</li>
+</ul>
+<p>所以信号要先被校准，再被信任。</p>
+<h3 id="问题-5高熵一定是坏事吗">问题 5：高熵一定是坏事吗？</h3>
+<p>不一定。文章自己提醒：插件系统里有一百个扩展实现同一个接口，按数量看是高熵，但这是设计目标。关键不是熵高不高，而是熵是否被边界驯化。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>好熵：扩展点内部多样，接口外部稳定</span></span>
+<span class="line"><span>坏熵：核心语义分裂，边界无法预测</span></span></code></pre>
+<p>这要求人类判断：哪些多样性是产品能力，哪些多样性是腐化。</p>
+<h3 id="问题-6人的最高杠杆动作是什么">问题 6：人的最高杠杆动作是什么？</h3>
+<p>不是 review harder，而是 make failure impossible or loud：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Impossible: 类型 / schema / invariant 让坏状态不可表示</span></span>
+<span class="line"><span>Loud: 测试 / mutation / telemetry / canary 让坏状态不可静默通过</span></span></code></pre>
+<p>前者是设计层预防，后者是运行层探测。Agent Native 项目的工程质量，取决于这两类动作的比例，而不是人读了多少行代码。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>最危险的不是没有 Review，而是 Review 仍然制造“有人看过”的感觉。</strong></li>
+<li><strong>Agent 犯错不一定说明模型弱，可能说明你的输入系统终于被压力测试到了。</strong></li>
+<li><strong>测试覆盖率越高，越可能制造假安全感；真正要看的是测试能否杀死错误版本。</strong></li>
+<li><strong>人类继续手写局部代码，有时不是保持控制，而是在向 Agent grain 的系统注入另一套成本模型。</strong></li>
+<li><strong>信任不是审批后的静态标签，而是需要持续供能的系统状态。</strong></li>
+<li><strong>“读系统”比“读 diff”更像高级工程师实际负责大型系统的方式。</strong></li>
+<li><strong>高熵不必然是坏事；没有边界约束的高熵才是腐化。</strong></li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>为当前项目列一张信任仪表盘</strong>：至少包括 bug cluster、关键路径测试、mutation score 或 badcase replay、复杂度热点、灰度 telemetry。</li>
+<li><strong>挑一个核心模块跑一次 mutation testing</strong>：找出 surviving mutants，并为每个 survivor 补一个真正 red-to-green 的测试。</li>
+<li><strong>建立“信号会失败”校验</strong>：给 CI、dashboard、告警、Agent review 各准备一个 known badcase，定期确认它们会触发。</li>
+<li><strong>把 Review lane 分层</strong>：机械项交给工具，行为项交给测试和 replay，人类只集中看 judgment risk。</li>
+<li><strong>记录多 Agent 冲突 seam</strong>：如果多个 Agent 反复改同一边界，把它标成 architecture smell，而不是单次 merge conflict。</li>
+<li><strong>为 Agent failure 做 RCA 模板</strong>：每次失败都追到 spec、contract、context、harness、test surface 或 runtime assumption。</li>
+<li><strong>把高风险状态改成类型或 schema 不可表示</strong>：优先处理权限、资金、发布版本、数据一致性这些 irreversible risk。</li>
+<li><strong>用 bug 聚类指导测试生成</strong>：不要平均补覆盖率，而是优先打最密集、最复杂、最不可预测的区域。</li>
+<li><strong>为灰度发布定义可量化健康标准</strong>：观察窗口、样本量、错误率阈值、回滚触发、人工升级条件必须提前写下。</li>
+<li><strong>保留少量人工深读抽样</strong>：不是每个 diff 都读，而是对高风险、异常信号、边界重构做深读，用来校准信号质量。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关系</th><th>笔记</th><th>连接点</th></tr></thead><tbody><tr><td>深化</td><td><a href="/blog/ai-driven-release-engineering-a1-cli-cicd">AI 驱动发布工程：a1 CLI 从不敢发到工作日自动发版</a></td><td>a1 CLI 是本文信任哲学的生产级落地：真实 API、动态 smoke、CI 历史、beta telemetry 和人工逃生舱</td></tr><tr><td>互补</td><td><a href="/blog/context-harness-engineering-agent-context-workbuddy-codebuddy">Context / Harness Engineering：AI Agent 的上下文工程</a></td><td>本文讲“信任在哪里”，Context/Harness 笔记讲“Agent 输入与执行环境如何组织”</td></tr><tr><td>深化</td><td><a href="/blog/claude-code-ai-native-engineering-org-principles">Claude Code 团队内部工作原则：AI 原生工程组织的瓶颈迁移</a></td><td>两者都指出写代码不再是瓶颈，瓶颈迁移到验证、上下文、安全和判断力</td></tr><tr><td>应用</td><td><a href="/blog/agent-evaluation-system-badcase-rca-feedback-loop">Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环</a></td><td>本文的“信号要证明自己会失败”可直接落到 badcase eval 与 RCA 闭环</td></tr><tr><td>呼应</td><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>AutoResearch 通过循环、评分、门禁和反馈控制 Agent 研发；本文补上“信任状态”的解释</td></tr><tr><td>对比</td><td><a href="/blog/ai-native-organization-amdahl-parallel-agent-network">AI Native 组织：用阿姆达尔定律压缩人机协作的串行瓶颈</a></td><td>那篇从组织瓶颈看信任与验证，本文从代码审查机制看同一个迁移</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>为避免长段照抄，以下保留短句或摘要式摘录：</p>
+<ol>
+<li>“Review becomes a stamp.”</li>
+<li>“False confidence is not recoverable.”</li>
+<li>“The gate was never the point.”</li>
+<li>“Reading the diff was only ever the proxy.”</li>
+<li>“A diff shows you a change; it can never show you a system.”</li>
+<li>“Trust in a system was always just this: the ability to predict it.”</li>
+<li>“A review is an event. Trust is a state.”</li>
+<li>“Quality lives in how hard your checks are.”</li>
+<li>“The bug is the system telling you the boundary is wrong.”</li>
+<li>“Stop guarding the gate, and start reading the system.”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://raft.build/resources/blog/trust-doesnt-live-in-the-code-review/">Trust Doesn’t Live in Code Review</a></li>
+<li><a href="https://google.github.io/eng-practices/review/reviewer/standard.html">Google Engineering Practices: The Standard of Code Review</a></li>
+<li><a href="https://users.ece.utexas.edu/~perry/education/SE-Intro/lehman.pdf">Lehman: Programs, Life Cycles, and Laws of Software Evolution</a></li>
+<li><a href="https://circleci.com/blog/what-is-mutation-testing/">CircleCI: What is mutation testing?</a></li>
+<li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: Effective context engineering for AI agents</a></li>
+<li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic: Effective harnesses for long-running agents</a></li>
+</ul>
+<h2 id="个人思考">个人思考</h2>
+<p>这篇文章和 a1 CLI 发布工程放在一起看，能拼出一条很清楚的 Agent Native 工程路线：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trust Philosophy: 信任是系统可预测状态</span></span>
+<span class="line"><span>Trust Instrument: 连续系统信号，而不是单次 diff review</span></span>
+<span class="line"><span>Trust Production: 真实测试、mutation、telemetry、灰度、fail-safe、人工升级</span></span>
+<span class="line"><span>Trust Improvement: 每个失败都回流到输入、契约、边界和 harness</span></span></code></pre>
+<p>我最认同的是作者对“假信心”的警惕。Agent Native 最大的风险不是 bug 数量一定变多，而是组织沿用旧仪式，把旧仪式产生的熟悉感误认为新系统里的真实信任。代码审查作为学习、抽样和高判断风险评审仍有价值，但它不应再承载全部信任。</p>
+<p>真正的转变是：人不再用注意力覆盖每一行，而是用判断力决定哪些事情必须被系统性证明。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 07-08 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/claude-j-space-global-workspace" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude J-space 精读：从可报告表示到全局工作空间</div> </a> <a href="/blog/ponyai-physical-ai-virtual-driving-school-ai-driven-ai" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>楼天城物理世界 AI：从 Coding 到虚拟驾校与 AI 驱动 AI</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方与外部上下文补充" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方与外部上下文补充</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#内容结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>内容结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1code-review-失效的根因不是-ai-太快而是写与读的成本模型分裂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Code Review 失效的根因不是 AI 太快，而是写与读的成本模型分裂</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2信任不是心理感觉而是系统可预测性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：信任不是心理感觉，而是系统可预测性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3软件熵不是代码脏而是通过测试的错误实现空间变大" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：软件熵不是“代码脏”，而是“通过测试的错误实现空间变大”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4硬检查的最低标准是证明自己会失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：硬检查的最低标准是“证明自己会失败”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5agent-失败最有价值的产物是暴露输入不干净" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Agent 失败最有价值的产物，是暴露输入不干净</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6人的工作不是消失而是上移到不可外包的控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：人的工作不是消失，而是上移到不可外包的控制面</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#工程化实践启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工程化实践启发</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-建一个-agent-native-trust-dashboard" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 建一个 Agent Native Trust Dashboard</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-把-review-lane-拆成三层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 把 Review Lane 拆成三层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-失败处理从修-bug升级为修输入" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 失败处理从“修 bug”升级为“修输入”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-把不变量优先级提到-review-之前" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 把“不变量优先级”提到 Review 之前</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1从-artifact-review-到-state-monitoring" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：从 Artifact Review 到 State Monitoring</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2从-model-blame-到-input-governance" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：从 Model Blame 到 Input Governance</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3从-green-check-到-failable-check" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：从 Green Check 到 Failable Check</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1如果不读-diff人怎么负责" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：如果不读 diff，人怎么负责？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2code-review-真的没有价值了吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：Code Review 真的没有价值了吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-agent-failure-反而可能比人类-failure-更有诊断价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Agent failure 反而可能比人类 failure 更有诊断价值？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么绿灯会制造假信心" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么“绿灯”会制造假信心？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5高熵一定是坏事吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：高熵一定是坏事吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6人的最高杠杆动作是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：人的最高杠杆动作是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

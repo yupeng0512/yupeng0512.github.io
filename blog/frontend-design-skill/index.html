@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Frontend Design Skill 深度解析"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/frontend-design-skill/"><!-- Open Graph --><meta property="og:title" content="Frontend Design Skill 深度解析 - Peng Yu（于鹏）"><meta property="og:description" content="Frontend Design Skill 深度解析"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/frontend-design-skill/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Frontend Design Skill 深度解析 - Peng Yu（于鹏）"><meta name="twitter:description" content="Frontend Design Skill 深度解析"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Frontend Design Skill 深度解析 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-20</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Frontend Design Skill 深度解析 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent &amp; Skill </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一项目概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、项目概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心定位</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二核心公式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、核心公式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三ai-slop-的定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、“AI Slop” 的定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#什么是-ai-slop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>什么是 AI Slop？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么会产生-ai-slop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么会产生 AI Slop？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四四维设计控制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、四维设计控制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#41-typography字体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.1 Typography（字体）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#42-color--theme配色" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.2 Color &amp; Theme（配色）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#43-motion动画" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.3 Motion（动画）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#44-background背景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.4 Background（背景）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五design-thinking-框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、Design Thinking 框架</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六prompting-策略对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、Prompting 策略对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#策略-1正面指导" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>策略 1：正面指导</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#策略-2负面清单更有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>策略 2：负面清单（更有效）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#策略-3组合拳最佳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>策略 3：组合拳（最佳）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七关联历史笔记" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、关联历史笔记</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill-设计的两条路线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill 设计的两条路线</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八skill-设计原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、Skill 设计原则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#81-识别目标缺陷" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.1 识别目标缺陷</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#82-负面指令优先" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.2 负面指令优先</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#83-提供替代选项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.3 提供替代选项</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#84-分维度控制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.4 分维度控制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#85-配套-cookbook" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.5 配套 Cookbook</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九实践启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、实践启发</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#91-设计自己的-skill-时" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.1 设计自己的 Skill 时</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#92-skill-质量检验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.2 Skill 质量检验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十苏格拉底式反思" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、苏格拉底式反思</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1-为什么不能只给正面指导" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1: 为什么不能只给正面指导？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2-这个-skill-的本质是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2: 这个 Skill 的本质是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3-如果-ai-模型更新了skill-还有用吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3: 如果 AI 模型更新了，Skill 还有用吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4-极繁和极简都行为什么中庸不行" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4: 极繁和极简都行，为什么中庸不行？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十一关键金句" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十一、关键金句</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十二延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十二、延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>📅 学习日期：2026-01-20
+🔗 来源：<a href="https://github.com/anthropics/claude-code/tree/main/plugins/frontend-design">Claude Code 官方仓库</a>
+👤 作者：Prithvi Rajasekaran, Alexander Bricken (Anthropic)</p>
+</blockquote>
+<hr>
+<h2 id="一项目概览">一、项目概览</h2>
+<h3 id="核心定位">核心定位</h3>
+<p><strong>Frontend Design Skill</strong> = 让 Claude 生成「有设计感」而非「AI 味」的前端代码。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>说明</th></tr></thead><tbody><tr><td><strong>问题</strong></td><td>Claude 默认输出趋向训练数据的「平均态」= “AI slop”</td></tr><tr><td><strong>解法</strong></td><td>通过 Skill 强制偏离默认分布，做出「有意图」的设计选择</td></tr><tr><td><strong>效果</strong></td><td>从「能用」升级到「惊艳」</td></tr></tbody></table>
+<h3 id="项目结构">项目结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>plugins/frontend-design/</span></span>
+<span class="line"><span>├── .claude-plugin/</span></span>
+<span class="line"><span>│   └── plugin.json          # 插件元信息</span></span>
+<span class="line"><span>├── skills/</span></span>
+<span class="line"><span>│   └── frontend-design/</span></span>
+<span class="line"><span>│       └── SKILL.md         # 核心 Skill 定义</span></span>
+<span class="line"><span>└── README.md                # 使用说明</span></span></code></pre>
+<hr>
+<h2 id="二核心公式">二、核心公式</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>高质量输出 = 基础能力 × 偏离默认分布的意图性</span></span></code></pre>
+<p><strong>关键洞察</strong>：</p>
+<ul>
+<li>AI 的默认输出 = 训练数据的「高频态」</li>
+<li>高频态 ≠ 高质量，而是「最安全的平庸」</li>
+<li>要突破平庸，必须<strong>显式指定方向</strong> + <strong>禁止默认选择</strong></li>
+</ul>
+<hr>
+<h2 id="三ai-slop-的定义">三、“AI Slop” 的定义</h2>
+<h3 id="什么是-ai-slop">什么是 AI Slop？</h3>
+<p>AI 生成内容中那些「一眼就能看出是 AI 做的」的特征：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>AI Slop 特征</th><th>高质量特征</th></tr></thead><tbody><tr><td><strong>字体</strong></td><td>Inter, Roboto, Arial, 系统字体</td><td>Playfair Display, Space Grotesk, Clash Display</td></tr><tr><td><strong>配色</strong></td><td>紫色渐变 + 白色背景</td><td>主色主导 + 锐利强调色</td></tr><tr><td><strong>布局</strong></td><td>居中对称、预测性强</td><td>不对称、重叠、对角线流动</td></tr><tr><td><strong>动画</strong></td><td>无或简单淡入</td><td>编排的入场动画、交错延迟</td></tr></tbody></table>
+<h3 id="为什么会产生-ai-slop">为什么会产生 AI Slop？</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>训练数据分布</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>模型学习「最常见」= 「最安全」</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>输出趋向中位数</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>所有生成内容都「长得像」</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>AI Slop</span></span></code></pre>
+<hr>
+<h2 id="四四维设计控制">四、四维设计控制</h2>
+<h3 id="41-typography字体">4.1 Typography（字体）</h3>
+<p><strong>策略</strong>：禁止默认 + 推荐极端</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8;font-weight:bold">**Never use:**</span><span style="color:#E1E4E8"> Inter, Roboto, Open Sans, Lato, default system fonts</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Impact choices:**</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Code aesthetic: JetBrains Mono, Fira Code, Space Grotesk</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Editorial: Playfair Display, Crimson Pro, Fraunces</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Startup: Clash Display, Satoshi, Cabinet Grotesk</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Technical: IBM Plex family, Source Sans 3</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Distinctive: Bricolage Grotesque, Obviously, Newsreader</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Use extremes:**</span><span style="color:#E1E4E8"> 100/200 weight vs 800/900, not 400 vs 600</span></span></code></pre>
+<h3 id="42-color--theme配色">4.2 Color &#x26; Theme（配色）</h3>
+<p><strong>策略</strong>：承诺一个方向，拒绝平均分配</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">Dominant colors with sharp accents outperform timid, evenly-distributed palettes.</span></span></code></pre>
+<ul>
+<li>❌ 平均分配：每个颜色 20% 占比</li>
+<li>✅ 主导模式：一个颜色 70%，强调色 10%</li>
+</ul>
+<h3 id="43-motion动画">4.3 Motion（动画）</h3>
+<p><strong>策略</strong>：高影响力时刻 > 零散微交互</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">One well-orchestrated page load with staggered reveals (animation-delay) </span></span>
+<span class="line"><span style="color:#E1E4E8">creates more delight than scattered micro-interactions.</span></span></code></pre>
+<h3 id="44-background背景">4.4 Background（背景）</h3>
+<p><strong>策略</strong>：创造氛围，拒绝纯色</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">Create atmosphere and depth rather than defaulting to solid colors.</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Gradient meshes, noise textures, geometric patterns</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Layered transparencies, dramatic shadows</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Decorative borders, custom cursors, grain overlays</span></span></code></pre>
+<hr>
+<h2 id="五design-thinking-框架">五、Design Thinking 框架</h2>
+<p>在写代码之前，必须回答四个问题：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><strong>Purpose</strong></td><td>解决什么问题？谁在用？</td><td>音乐 App 仪表盘 → 情绪导向</td></tr><tr><td><strong>Tone</strong></td><td>选择一个极端风格</td><td>极简 / 极繁 / 复古未来 / 有机自然</td></tr><tr><td><strong>Constraints</strong></td><td>技术约束</td><td>框架、性能、无障碍</td></tr><tr><td><strong>Differentiation</strong></td><td>什么让它令人难忘？</td><td>「一个人会记住的那件事」</td></tr></tbody></table>
+<p><strong>关键原则</strong>：</p>
+<blockquote>
+<p>Bold maximalism and refined minimalism both work - the key is <strong>intentionality</strong>, not intensity.</p>
+</blockquote>
+<p>极繁和极简都行，关键是<strong>有意图</strong>，而非<strong>中庸</strong>。</p>
+<hr>
+<h2 id="六prompting-策略对比">六、Prompting 策略对比</h2>
+<h3 id="策略-1正面指导">策略 1：正面指导</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">Typography: Choose fonts that are beautiful, unique, and interesting.</span></span></code></pre>
+<p><strong>问题</strong>：模型可能仍选择 Inter，因为它「也不丑」</p>
+<h3 id="策略-2负面清单更有效">策略 2：负面清单（更有效）</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8;font-weight:bold">**Never use:**</span><span style="color:#E1E4E8"> Inter, Roboto, Open Sans, Lato, default system fonts</span></span></code></pre>
+<p><strong>效果</strong>：直接封堵默认路径，强制探索</p>
+<h3 id="策略-3组合拳最佳">策略 3：组合拳（最佳）</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">Typography: Choose fonts that are beautiful, unique, and interesting.</span></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Never use:**</span><span style="color:#E1E4E8"> Inter, Roboto, Open Sans, Lato</span></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Impact choices:**</span><span style="color:#E1E4E8"> JetBrains Mono, Playfair Display, Clash Display...</span></span></code></pre>
+<hr>
+<h2 id="七关联历史笔记">七、关联历史笔记</h2>
+<blockquote>
+<p>以下是与本文<strong>主题相关</strong>的历史学习笔记（按相关性排序，非时间顺序）</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>历史笔记</th><th>关系类型</th><th>关联说明</th></tr></thead><tbody><tr><td><a href="/blog/">UI/UX Pro Max Skill</a></td><td><strong>深化</strong></td><td>同为前端设计 Skill，UI/UX Pro Max 提供 57 样式 + 95 配色的「资源库」，Frontend Design 提供「方法论」</td></tr><tr><td><a href="/blog/prompt-engineering">Prompt Engineering</a></td><td><strong>对比</strong></td><td>都是引导 AI 输出的策略，但 Prompt Engineering 强调正面激活，Frontend Design 强调负面封堵</td></tr><tr><td><a href="/blog/agent-skills-context-engineering">Agent Skills for Context Engineering</a></td><td><strong>互补</strong></td><td>Context Engineering 解决「记什么」，Frontend Design 解决「怎么做」—— 两者共同构成 Skill 设计方法论</td></tr><tr><td><a href="/blog/agentic-patterns">Agentic Patterns</a></td><td><strong>应用</strong></td><td>Agentic Patterns 定义 Agent 行为模式，Frontend Design 是其中「反思模式」的具体应用 —— 通过约束迫使 AI 反思默认选择</td></tr></tbody></table>
+<p><strong>知识网络</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Frontend Design Skill（对抗创意趋同）</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 深化：UI/UX Pro Max Skill → 资源库 vs 方法论</span></span>
+<span class="line"><span>├─ 对比：Prompt Engineering → 正面激活 vs 负面封堵</span></span>
+<span class="line"><span>├─ 互补：Context Engineering → 记什么 vs 怎么做</span></span>
+<span class="line"><span>└─ 应用：Agentic Patterns → 反思模式的具体实例</span></span></code></pre>
+<h3 id="skill-设计的两条路线">Skill 设计的两条路线</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>路线</th><th>代表 Skill</th><th>核心策略</th><th>适用场景</th></tr></thead><tbody><tr><td><strong>资源增强</strong></td><td>UI/UX Pro Max</td><td>提供丰富选项让 AI 选择</td><td>AI 缺乏领域知识时</td></tr><tr><td><strong>行为约束</strong></td><td>Frontend Design</td><td>封堵默认路径强制探索</td><td>AI 有能力但趋于保守时</td></tr></tbody></table>
+<p><strong>洞察</strong>：最佳 Skill 设计 = 资源增强 + 行为约束的组合</p>
+<hr>
+<h2 id="八skill-设计原则">八、Skill 设计原则</h2>
+<p>从这个官方 Skill 提炼的设计原则：</p>
+<h3 id="81-识别目标缺陷">8.1 识别目标缺陷</h3>
+<p>每个 Skill 应针对一个明确的 AI 缺陷：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Skill</th><th>目标缺陷</th></tr></thead><tbody><tr><td>Planning with Files</td><td>Context 丢失</td></tr><tr><td>Frontend Design</td><td>创意趋同</td></tr><tr><td>Code Review</td><td>忽略非功能性问题</td></tr></tbody></table>
+<h3 id="82-负面指令优先">8.2 负面指令优先</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">✅ "Never use Inter, Roboto..."</span></span>
+<span class="line"><span style="color:#E1E4E8">❌ "Use interesting fonts"</span></span></code></pre>
+<p>负面指令比正面指令更能约束模型行为。</p>
+<h3 id="83-提供替代选项">8.3 提供替代选项</h3>
+<p>禁止默认后，必须给出替代路径：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8;font-weight:bold">**Never use:**</span><span style="color:#E1E4E8"> Inter, Roboto</span></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Instead:**</span><span style="color:#E1E4E8"> JetBrains Mono, Playfair Display, Clash Display</span></span></code></pre>
+<h3 id="84-分维度控制">8.4 分维度控制</h3>
+<p>复杂领域应拆分为独立可控的维度：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Frontend Design</span></span>
+<span class="line"><span>├── Typography</span></span>
+<span class="line"><span>├── Color &#x26; Theme</span></span>
+<span class="line"><span>├── Motion</span></span>
+<span class="line"><span>└── Background</span></span></code></pre>
+<p>每个维度可独立 Prompting，也可组合使用。</p>
+<h3 id="85-配套-cookbook">8.5 配套 Cookbook</h3>
+<p>好的 Skill 应有配套文档解释：</p>
+<ul>
+<li>为什么这样设计</li>
+<li>每个指令的意图</li>
+<li>效果对比示例</li>
+</ul>
+<hr>
+<h2 id="九实践启发">九、实践启发</h2>
+<h3 id="91-设计自己的-skill-时">9.1 设计自己的 Skill 时</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. 识别 AI 在该领域的默认行为是什么</span></span>
+<span class="line"><span>2. 这个默认行为的问题是什么</span></span>
+<span class="line"><span>3. 用负面清单封堵默认路径</span></span>
+<span class="line"><span>4. 用正面选项提供替代方向</span></span>
+<span class="line"><span>5. 配套 Cookbook 解释设计意图</span></span></code></pre>
+<h3 id="92-skill-质量检验">9.2 Skill 质量检验</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>问题</th></tr></thead><tbody><tr><td><strong>目标明确</strong></td><td>这个 Skill 对抗的是 AI 的什么缺陷？</td></tr><tr><td><strong>负面指令</strong></td><td>有没有明确禁止 AI 的默认选择？</td></tr><tr><td><strong>替代路径</strong></td><td>禁止后有没有提供替代方案？</td></tr><tr><td><strong>可验证</strong></td><td>用/不用 Skill 的效果差异是否明显？</td></tr></tbody></table>
+<hr>
+<h2 id="十苏格拉底式反思">十、苏格拉底式反思</h2>
+<h3 id="q1-为什么不能只给正面指导">Q1: 为什么不能只给正面指导？</h3>
+<p>如果我说「写出漂亮的代码」，模型可能认为 Inter 已经足够漂亮了。必须用负面清单<strong>封堵</strong>它熟悉的「安全路径」，才能强制它探索未知区域。</p>
+<h3 id="q2-这个-skill-的本质是什么">Q2: 这个 Skill 的本质是什么？</h3>
+<p><strong>Attention Manipulation</strong> — 通过显式指令，强制模型在决策时「注意」到你想强调的约束，而不是依赖默认模式。</p>
+<h3 id="q3-如果-ai-模型更新了skill-还有用吗">Q3: 如果 AI 模型更新了，Skill 还有用吗？</h3>
+<p>有用。模型更新可能改变「默认分布」，但不会消除「趋向默认」的本质。Skill 的价值在于提供<strong>领域专家知识</strong>，这是模型自身无法生成的。</p>
+<h3 id="q4-极繁和极简都行为什么中庸不行">Q4: 极繁和极简都行，为什么中庸不行？</h3>
+<p>中庸 = 训练数据的平均态 = AI 的默认输出 = AI Slop。</p>
+<p>极繁和极简都是<strong>有意图的选择</strong>，而中庸是<strong>没有选择</strong>。</p>
+<hr>
+<h2 id="十一关键金句">十一、关键金句</h2>
+<blockquote>
+<p>“Claude is capable of extraordinary creative work. Don’t hold back.”</p>
+</blockquote>
+<blockquote>
+<p>“Bold maximalism and refined minimalism both work - the key is intentionality, not intensity.”</p>
+</blockquote>
+<blockquote>
+<p>“Skill = 针对特定 AI 缺陷的系统性补丁”</p>
+</blockquote>
+<blockquote>
+<p>“负面指令比正面指令更有效”</p>
+</blockquote>
+<hr>
+<h2 id="十二延伸阅读">十二、延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/anthropics/claude-cookbooks/blob/main/coding/prompting_for_frontend_aesthetics.ipynb">Frontend Aesthetics Cookbook</a> - 官方 Prompting 策略详解</li>
+<li><a href="https://github.com/anthropics/claude-code/tree/main/plugins">Claude Code Plugins</a> - 更多官方 Skill 示例</li>
+<li><a href="/blog/planning-with-files-skill">Planning with Files Skill</a> - 对比学习</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-20 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/planning-with-files-skill" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Planning with Files Skill 深度解析</div> </a> <a href="/blog/dan-koe-reinvent-life-in-one-day" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Dan Koe - 如何用一天时间重整你的人生</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一项目概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、项目概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心定位</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二核心公式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、核心公式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三ai-slop-的定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、“AI Slop” 的定义</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#什么是-ai-slop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>什么是 AI Slop？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么会产生-ai-slop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么会产生 AI Slop？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四四维设计控制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、四维设计控制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#41-typography字体" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.1 Typography（字体）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#42-color--theme配色" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.2 Color &amp; Theme（配色）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#43-motion动画" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.3 Motion（动画）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#44-background背景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.4 Background（背景）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五design-thinking-框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、Design Thinking 框架</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六prompting-策略对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、Prompting 策略对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#策略-1正面指导" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>策略 1：正面指导</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#策略-2负面清单更有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>策略 2：负面清单（更有效）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#策略-3组合拳最佳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>策略 3：组合拳（最佳）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七关联历史笔记" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、关联历史笔记</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill-设计的两条路线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill 设计的两条路线</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八skill-设计原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、Skill 设计原则</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#81-识别目标缺陷" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.1 识别目标缺陷</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#82-负面指令优先" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.2 负面指令优先</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#83-提供替代选项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.3 提供替代选项</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#84-分维度控制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.4 分维度控制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#85-配套-cookbook" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.5 配套 Cookbook</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九实践启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、实践启发</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#91-设计自己的-skill-时" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.1 设计自己的 Skill 时</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#92-skill-质量检验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.2 Skill 质量检验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十苏格拉底式反思" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、苏格拉底式反思</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1-为什么不能只给正面指导" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1: 为什么不能只给正面指导？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2-这个-skill-的本质是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2: 这个 Skill 的本质是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3-如果-ai-模型更新了skill-还有用吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3: 如果 AI 模型更新了，Skill 还有用吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4-极繁和极简都行为什么中庸不行" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4: 极繁和极简都行，为什么中庸不行？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十一关键金句" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十一、关键金句</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十二延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十二、延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

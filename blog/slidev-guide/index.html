@@ -1,0 +1,585 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Slidev 精读笔记"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/slidev-guide/"><!-- Open Graph --><meta property="og:title" content="Slidev 精读笔记 - Peng Yu（于鹏）"><meta property="og:description" content="Slidev 精读笔记"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/slidev-guide/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Slidev 精读笔记 - Peng Yu（于鹏）"><meta name="twitter:description" content="Slidev 精读笔记"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Slidev 精读笔记 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-04</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>效率工具</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Slidev 精读笔记 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 效率工具 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一项目概述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、项目概述</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#基本信息" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>基本信息</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心理念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心理念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二技术架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、技术架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术栈组成" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈组成</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#语言占比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>语言占比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心依赖" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心依赖</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三核心语法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、核心语法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#31-幻灯片分隔" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.1 幻灯片分隔</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#32-frontmatter-配置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.2 Frontmatter 配置</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#33-代码高亮" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.3 代码高亮</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#35-动画与过渡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.5 动画与过渡</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四主题系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、主题系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#使用主题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>使用主题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#官方主题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方主题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#自定义主题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>自定义主题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五导出功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、导出功能</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#支持格式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>支持格式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#导出示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>导出示例</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六开发工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、开发工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快速开始" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速开始</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#vs-code-扩展" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>VS Code 扩展</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七高级特性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、高级特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#71-实时编码演示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.1 实时编码演示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#74-绘图标注" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.4 绘图标注</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#75-录制功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.5 录制功能</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八与传统工具对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、与传统工具对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九适用场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、适用场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最适合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最适合</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#不太适合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>不太适合</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十学习路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、学习路径</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十一实用技巧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十一、实用技巧</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快捷键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快捷键</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#演讲者模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>演讲者模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十二总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十二、总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心价值</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推荐指数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐指数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快速上手命令" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手命令</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p><strong>来源</strong>：<a href="https://sli.dev/guide/">https://sli.dev/guide/</a> + <a href="https://github.com/slidevjs/slidev">https://github.com/slidevjs/slidev</a>
+<strong>日期</strong>：2026-01-04
+<strong>类型</strong>：开发者工具 / 演示文稿</p>
+</blockquote>
+<hr>
+<h2 id="一项目概述">一、项目概述</h2>
+<h3 id="基本信息">基本信息</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>属性</th><th>值</th></tr></thead><tbody><tr><td><strong>名称</strong></td><td>Slidev (slide + dev, /slaɪdɪv/)</td></tr><tr><td><strong>定位</strong></td><td>面向开发者的演示文稿工具</td></tr><tr><td><strong>Stars</strong></td><td>43.4k</td></tr><tr><td><strong>Forks</strong></td><td>1.9k</td></tr><tr><td><strong>贡献者</strong></td><td>318 人</td></tr><tr><td><strong>最新版本</strong></td><td>v52.11.1 (2025-12-20)</td></tr><tr><td><strong>许可证</strong></td><td>MIT</td></tr></tbody></table>
+<h3 id="核心理念">核心理念</h3>
+<p><strong>“用写代码的方式写 PPT”</strong></p>
+<p>传统 PPT 工具的痛点：</p>
+<ul>
+<li>格式调整耗时</li>
+<li>代码展示不友好</li>
+<li>版本控制困难</li>
+<li>协作不便</li>
+</ul>
+<p>Slidev 的解决方案：</p>
+<ul>
+<li>Markdown 驱动，专注内容</li>
+<li>原生代码高亮 + 实时编辑</li>
+<li>Git 友好，纯文本文件</li>
+<li>基于 Vue，可编程扩展</li>
+</ul>
+<hr>
+<h2 id="二技术架构">二、技术架构</h2>
+<h3 id="技术栈组成">技术栈组成</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    Slidev                            │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  Markdown Parser    →    Vue 3 Components           │</span></span>
+<span class="line"><span>│       ↓                        ↓                    │</span></span>
+<span class="line"><span>│  Frontmatter        →    Layout System              │</span></span>
+<span class="line"><span>│       ↓                        ↓                    │</span></span>
+<span class="line"><span>│  Shiki Highlighter  →    Monaco Editor              │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                   Vite (构建工具)                    │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  UnoCSS    KaTeX    Mermaid    Iconify    Drauu    │</span></span>
+<span class="line"><span>│  (样式)    (数学)   (图表)     (图标)     (绘图)    │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="语言占比">语言占比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>语言</th><th>占比</th></tr></thead><tbody><tr><td>TypeScript</td><td>67.3%</td></tr><tr><td>Vue</td><td>29.0%</td></tr><tr><td>JavaScript</td><td>2.1%</td></tr><tr><td>CSS</td><td>1.6%</td></tr></tbody></table>
+<h3 id="核心依赖">核心依赖</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>工具</th><th>用途</th></tr></thead><tbody><tr><td><strong>Vite</strong></td><td>极速 HMR，开发体验流畅</td></tr><tr><td><strong>Vue 3</strong></td><td>组件化渲染，支持 Composition API</td></tr><tr><td><strong>UnoCSS</strong></td><td>原子化 CSS，按需生成</td></tr><tr><td><strong>Shiki</strong></td><td>语法高亮，100+ 语言支持</td></tr><tr><td><strong>Monaco</strong></td><td>VS Code 同款编辑器，实时编码</td></tr><tr><td><strong>KaTeX</strong></td><td>LaTeX 数学公式渲染</td></tr><tr><td><strong>Mermaid</strong></td><td>文本生成流程图/时序图</td></tr></tbody></table>
+<hr>
+<h2 id="三核心语法">三、核心语法</h2>
+<h3 id="31-幻灯片分隔">3.1 幻灯片分隔</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># 第一页</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">这是第一页内容</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 第二页</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">这是第二页内容</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span>
+<span class="line"><span style="color:#E1E4E8">layout: center</span></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 第三页（居中布局）</span></span></code></pre>
+<p><strong>关键点</strong>：</p>
+<ul>
+<li><code>---</code> 分隔符（前后需空行）</li>
+<li>每页可有独立 Frontmatter 配置</li>
+</ul>
+<h3 id="32-frontmatter-配置">3.2 Frontmatter 配置</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#B392F0">---</span></span>
+<span class="line"><span style="color:#85E89D">theme</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">seriph</span><span style="color:#6A737D">          # 主题</span></span>
+<span class="line"><span style="color:#85E89D">background</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/bg.jpg</span><span style="color:#6A737D">    # 背景图</span></span>
+<span class="line"><span style="color:#85E89D">class</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">text-center</span><span style="color:#6A737D">     # CSS 类</span></span>
+<span class="line"><span style="color:#85E89D">layout</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">cover</span><span style="color:#6A737D">          # 布局类型</span></span>
+<span class="line"><span style="color:#85E89D">transition</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">slide-left</span><span style="color:#6A737D"> # 过渡动画</span></span>
+<span class="line"><span style="color:#B392F0">---</span></span></code></pre>
+<p>常用布局：</p>
+<ul>
+<li><code>cover</code> - 封面</li>
+<li><code>center</code> - 居中</li>
+<li><code>two-cols</code> - 双栏</li>
+<li><code>image-right</code> - 图片在右</li>
+<li><code>section</code> - 章节页</li>
+</ul>
+<h3 id="33-代码高亮">3.3 代码高亮</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">```ts {2,3|5|all}</span></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> greet</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">name</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D">  // 第一次点击高亮这两行</span></span>
+<span class="line"><span style="color:#E1E4E8">  console.</span><span style="color:#B392F0">log</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">`Hello, ${</span><span style="color:#E1E4E8">name</span><span style="color:#9ECBFF">}!`</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">  </span></span>
+<span class="line"><span style="color:#6A737D">  // 第二次点击高亮这行</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> name.</span><span style="color:#B392F0">toUpperCase</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span></span></span>
+<span class="line"><span>**高级特性**：</span></span>
+<span class="line"><span>- `{2,3}` - 高亮指定行</span></span>
+<span class="line"><span>- `{2-5}` - 高亮范围</span></span>
+<span class="line"><span>- `{2|5|all}` - 点击切换高亮</span></span>
+<span class="line"><span>- `{monaco}` - 启用实时编辑器</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### 3.4 演讲者备注</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>```markdown</span></span>
+<span class="line"><span># 我的幻灯片</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>这是观众看到的内容</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>&#x3C;!-- </span></span>
+<span class="line"><span>这是演讲者备注</span></span>
+<span class="line"><span>只在演讲者视图显示</span></span>
+<span class="line"><span>--></span></span></code></pre>
+<h3 id="35-动画与过渡">3.5 动画与过渡</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">&#x3C;v-click></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">第一次点击显示</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;/v-click></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;v-click></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">第二次点击显示</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;/v-click></span></span></code></pre>
+<p>或使用列表动画：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">&#x3C;v-clicks></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 第一项</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 第二项</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 第三项</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;/v-clicks></span></span></code></pre>
+<hr>
+<h2 id="四主题系统">四、主题系统</h2>
+<h3 id="使用主题">使用主题</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#B392F0">---</span></span>
+<span class="line"><span style="color:#85E89D">theme</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">seriph</span></span>
+<span class="line"><span style="color:#B392F0">---</span></span></code></pre>
+<h3 id="官方主题">官方主题</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>主题</th><th>风格</th></tr></thead><tbody><tr><td><code>default</code></td><td>简洁默认</td></tr><tr><td><code>seriph</code></td><td>优雅衬线</td></tr><tr><td><code>apple-basic</code></td><td>苹果风格</td></tr><tr><td><code>bricks</code></td><td>砖块风格</td></tr><tr><td><code>shibainu</code></td><td>柴犬主题</td></tr></tbody></table>
+<h3 id="自定义主题">自定义主题</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>my-theme/</span></span>
+<span class="line"><span>├── components/      # 自定义组件</span></span>
+<span class="line"><span>├── layouts/         # 自定义布局</span></span>
+<span class="line"><span>├── styles/          # 全局样式</span></span>
+<span class="line"><span>├── setup/           # 初始化脚本</span></span>
+<span class="line"><span>└── package.json</span></span></code></pre>
+<hr>
+<h2 id="五导出功能">五、导出功能</h2>
+<h3 id="支持格式">支持格式</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>格式</th><th>命令</th><th>用途</th></tr></thead><tbody><tr><td><strong>PDF</strong></td><td><code>slidev export</code></td><td>分享/打印</td></tr><tr><td><strong>PPTX</strong></td><td><code>slidev export --format pptx</code></td><td>Office 编辑</td></tr><tr><td><strong>PNG</strong></td><td><code>slidev export --format png</code></td><td>图片序列</td></tr><tr><td><strong>SPA</strong></td><td><code>slidev build</code></td><td>静态网站部署</td></tr></tbody></table>
+<h3 id="导出示例">导出示例</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 导出 PDF</span></span>
+<span class="line"><span style="color:#B392F0">slidev</span><span style="color:#9ECBFF"> export</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 导出 PPTX（可编辑）</span></span>
+<span class="line"><span style="color:#B392F0">slidev</span><span style="color:#9ECBFF"> export</span><span style="color:#79B8FF"> --format</span><span style="color:#9ECBFF"> pptx</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 导出为静态网站</span></span>
+<span class="line"><span style="color:#B392F0">slidev</span><span style="color:#9ECBFF"> build</span></span>
+<span class="line"><span style="color:#6A737D"># 输出到 dist/ 目录</span></span></code></pre>
+<hr>
+<h2 id="六开发工作流">六、开发工作流</h2>
+<h3 id="快速开始">快速开始</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 创建项目</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#9ECBFF"> create</span><span style="color:#9ECBFF"> slidev</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 启动开发服务器</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#9ECBFF"> dev</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 构建</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#9ECBFF"> build</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 导出 PDF</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#9ECBFF"> export</span></span></code></pre>
+<h3 id="项目结构">项目结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>my-slides/</span></span>
+<span class="line"><span>├── slides.md          # 主幻灯片文件</span></span>
+<span class="line"><span>├── components/        # 自定义 Vue 组件</span></span>
+<span class="line"><span>├── layouts/           # 自定义布局</span></span>
+<span class="line"><span>├── public/            # 静态资源</span></span>
+<span class="line"><span>├── styles/            # 全局样式</span></span>
+<span class="line"><span>└── package.json</span></span></code></pre>
+<h3 id="vs-code-扩展">VS Code 扩展</h3>
+<p>安装 <code>Slidev</code> 扩展获得：</p>
+<ul>
+<li>语法高亮</li>
+<li>幻灯片预览</li>
+<li>代码片段</li>
+<li>快速导航</li>
+</ul>
+<hr>
+<h2 id="七高级特性">七、高级特性</h2>
+<h3 id="71-实时编码演示">7.1 实时编码演示</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">```ts {monaco-run}</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> msg</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> 'Hello'</span></span>
+<span class="line"><span style="color:#E1E4E8">console.</span><span style="color:#B392F0">log</span><span style="color:#E1E4E8">(msg)</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span></span></span>
+<span class="line"><span>观众可以看到代码实时运行结果！</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### 7.2 Mermaid 图表</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>```markdown</span></span>
+<span class="line"><span>```mermaid</span></span>
+<span class="line"><span>graph LR</span></span>
+<span class="line"><span>  A[开始] --> B{判断}</span></span>
+<span class="line"><span>  B -->|是| C[执行]</span></span>
+<span class="line"><span>  B -->|否| D[结束]</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span></span></span>
+<span class="line"><span>### 7.3 LaTeX 数学公式</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>```markdown</span></span>
+<span class="line"><span>行内公式：$E = mc^2$</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>块级公式：</span></span>
+<span class="line"><span>$$</span></span>
+<span class="line"><span>\int_0^\infty e^{-x^2} dx = \frac{\sqrt{\pi}}{2}</span></span>
+<span class="line"><span>$$</span></span></code></pre>
+<h3 id="74-绘图标注">7.4 绘图标注</h3>
+<p>按 <code>D</code> 键进入绘图模式，可以在幻灯片上实时标注。</p>
+<h3 id="75-录制功能">7.5 录制功能</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 启动录制模式</span></span>
+<span class="line"><span style="color:#B392F0">slidev</span><span style="color:#79B8FF"> --record</span></span></code></pre>
+<p>支持：</p>
+<ul>
+<li>屏幕录制</li>
+<li>摄像头画中画</li>
+<li>导出视频</li>
+</ul>
+<hr>
+<h2 id="八与传统工具对比">八、与传统工具对比</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>Slidev</th><th>PowerPoint</th><th>Google Slides</th></tr></thead><tbody><tr><td><strong>代码高亮</strong></td><td>⭐⭐⭐⭐⭐</td><td>⭐</td><td>⭐⭐</td></tr><tr><td><strong>版本控制</strong></td><td>⭐⭐⭐⭐⭐</td><td>⭐</td><td>⭐⭐</td></tr><tr><td><strong>实时编码</strong></td><td>⭐⭐⭐⭐⭐</td><td>❌</td><td>❌</td></tr><tr><td><strong>主题扩展</strong></td><td>⭐⭐⭐⭐</td><td>⭐⭐⭐</td><td>⭐⭐</td></tr><tr><td><strong>学习曲线</strong></td><td>⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td></tr><tr><td><strong>离线使用</strong></td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td><td>⭐⭐</td></tr><tr><td><strong>协作编辑</strong></td><td>⭐⭐⭐</td><td>⭐⭐⭐</td><td>⭐⭐⭐⭐⭐</td></tr></tbody></table>
+<hr>
+<h2 id="九适用场景">九、适用场景</h2>
+<h3 id="最适合">最适合</h3>
+<ul>
+<li>技术分享 / Tech Talk</li>
+<li>开源项目介绍</li>
+<li>编程教学</li>
+<li>内部技术培训</li>
+<li>开发者大会演讲</li>
+</ul>
+<h3 id="不太适合">不太适合</h3>
+<ul>
+<li>商业销售演示（需要复杂动画）</li>
+<li>非技术人员使用</li>
+<li>需要大量图片排版的场景</li>
+</ul>
+<hr>
+<h2 id="十学习路径">十、学习路径</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>入门（1小时）</span></span>
+<span class="line"><span>├── 1. 安装并创建第一个项目</span></span>
+<span class="line"><span>├── 2. 学习基本 Markdown 语法</span></span>
+<span class="line"><span>└── 3. 了解布局系统</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>进阶（半天）</span></span>
+<span class="line"><span>├── 4. 掌握代码高亮技巧</span></span>
+<span class="line"><span>├── 5. 学习动画和过渡</span></span>
+<span class="line"><span>└── 6. 自定义主题和样式</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>高级（按需）</span></span>
+<span class="line"><span>├── 7. 编写 Vue 组件</span></span>
+<span class="line"><span>├── 8. 集成外部工具</span></span>
+<span class="line"><span>└── 9. 发布自定义主题</span></span></code></pre>
+<hr>
+<h2 id="十一实用技巧">十一、实用技巧</h2>
+<h3 id="快捷键">快捷键</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>快捷键</th><th>功能</th></tr></thead><tbody><tr><td><code>Space</code> / <code>→</code></td><td>下一页</td></tr><tr><td><code>←</code></td><td>上一页</td></tr><tr><td><code>O</code></td><td>幻灯片概览</td></tr><tr><td><code>D</code></td><td>绘图模式</td></tr><tr><td><code>F</code></td><td>全屏</td></tr><tr><td><code>G</code></td><td>跳转到指定页</td></tr></tbody></table>
+<h3 id="演讲者模式">演讲者模式</h3>
+<p>访问 <code>http://localhost:3030/presenter</code> 获得：</p>
+<ul>
+<li>当前幻灯片 + 下一页预览</li>
+<li>演讲者备注</li>
+<li>计时器</li>
+<li>绘图工具</li>
+</ul>
+<hr>
+<h2 id="十二总结">十二、总结</h2>
+<h3 id="核心价值">核心价值</h3>
+<ol>
+<li><strong>开发者友好</strong>：Markdown + Vue，用熟悉的工具做演示</li>
+<li><strong>代码优先</strong>：原生代码高亮，Monaco 实时编辑</li>
+<li><strong>Git 友好</strong>：纯文本，版本控制无压力</li>
+<li><strong>可扩展</strong>：主题/组件/布局全可定制</li>
+<li><strong>多格式输出</strong>：PDF/PPTX/SPA 一键导出</li>
+</ol>
+<h3 id="推荐指数">推荐指数</h3>
+<p>⭐⭐⭐⭐⭐ <strong>强烈推荐</strong></p>
+<p>对于需要经常做技术分享的开发者，Slidev 是目前最好的选择。</p>
+<h3 id="快速上手命令">快速上手命令</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 30 秒体验</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#9ECBFF"> create</span><span style="color:#9ECBFF"> slidev</span><span style="color:#9ECBFF"> my-talk</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> my-talk</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#9ECBFF"> dev</span></span></code></pre>
+<hr>
+<h2 id="-金句摘录">📝 金句摘录</h2>
+<blockquote>
+<p>“用写代码的方式写 PPT——Markdown 驱动，专注内容。”</p>
+</blockquote>
+<blockquote>
+<p>“对于需要经常做技术分享的开发者，Slidev 是目前最好的选择。”</p>
+</blockquote>
+<blockquote>
+<p>“代码优先：原生代码高亮，Monaco 实时编辑，让技术演示不再痛苦。“</p>
+</blockquote>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>{留空，供后续补充}</p>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://sli.dev">Slidev 官方文档</a> - 完整使用指南</li>
+<li><a href="https://github.com/slidevjs/slidev">Slidev GitHub</a> - 项目源码</li>
+<li><a href="https://sli.dev/themes/gallery">主题画廊</a> - 官方主题集合</li>
+<li><a href="https://chat.sli.dev">Discord 社区</a> - 社区交流</li>
+<li><a href="https://sli.dev/new">在线演示</a> - 快速体验</li>
+<li><a href="https://vitejs.dev/">Vite 官方文档</a> - 构建工具</li>
+<li><a href="https://unocss.dev/">UnoCSS 文档</a> - 原子化 CSS 引擎</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-04 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/superwhisper-voice-to-text" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>SuperWhisper - AI 语音转文字工具精读</div> </a> <a href="/blog/github-projects-batch" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>GitHub 开源项目精读（5 个 AI/开发工具）</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一项目概述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、项目概述</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#基本信息" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>基本信息</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心理念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心理念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二技术架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、技术架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术栈组成" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术栈组成</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#语言占比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>语言占比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心依赖" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心依赖</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三核心语法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、核心语法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#31-幻灯片分隔" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.1 幻灯片分隔</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#32-frontmatter-配置" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.2 Frontmatter 配置</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#33-代码高亮" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.3 代码高亮</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#35-动画与过渡" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.5 动画与过渡</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四主题系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、主题系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#使用主题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>使用主题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#官方主题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方主题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#自定义主题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>自定义主题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五导出功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、导出功能</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#支持格式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>支持格式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#导出示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>导出示例</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六开发工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、开发工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快速开始" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速开始</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#vs-code-扩展" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>VS Code 扩展</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七高级特性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、高级特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#71-实时编码演示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.1 实时编码演示</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#74-绘图标注" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.4 绘图标注</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#75-录制功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.5 录制功能</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八与传统工具对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、与传统工具对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九适用场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、适用场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最适合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最适合</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#不太适合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>不太适合</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十学习路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、学习路径</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十一实用技巧" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十一、实用技巧</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快捷键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快捷键</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#演讲者模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>演讲者模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十二总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十二、总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心价值</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推荐指数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐指数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#快速上手命令" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手命令</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

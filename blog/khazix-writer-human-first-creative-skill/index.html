@@ -1,0 +1,577 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="一个真正有用的创作 Skill，不是把过去文章喂给 AI 让它总结“你像什么”，而是把你自己对好内容的判断、你不愿放弃的人类部分、你和 AI 的协作边界、你修改初稿时反复出现的差异模式，以及你的质检方法，逐轮蒸馏成一个会跟你一起成长的协议系统。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/khazix-writer-human-first-creative-skill/"><!-- Open Graph --><meta property="og:title" content="Khazix Writer：把内容创作 Skill 从“文风 Prompt”升级成“人机共创协议” - Peng Yu（于鹏）"><meta property="og:description" content="一个真正有用的创作 Skill，不是把过去文章喂给 AI 让它总结“你像什么”，而是把你自己对好内容的判断、你不愿放弃的人类部分、你和 AI 的协作边界、你修改初稿时反复出现的差异模式，以及你的质检方法，逐轮蒸馏成一个会跟你一起成长的协议系统。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/khazix-writer-human-first-creative-skill/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Khazix Writer：把内容创作 Skill 从“文风 Prompt”升级成“人机共创协议” - Peng Yu（于鹏）"><meta name="twitter:description" content="一个真正有用的创作 Skill，不是把过去文章喂给 AI 让它总结“你像什么”，而是把你自己对好内容的判断、你不愿放弃的人类部分、你和 AI 的协作边界、你修改初稿时反复出现的差异模式，以及你的质检方法，逐轮蒸馏成一个会跟你一起成长的协议系统。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Khazix Writer：把内容创作 Skill 从“文风 Prompt”升级成“人机共创协议” - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-04-07</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>写作</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Khazix Writer：把内容创作 Skill 从“文风 Prompt”升级成“人机共创协议” </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 一个真正有用的创作 Skill，不是把过去文章喂给 AI 让它总结“你像什么”，而是把你自己对好内容的判断、你不愿放弃的人类部分、你和 AI 的协作边界、你修改初稿时反复出现的差异模式，以及你的质检方法，逐轮蒸馏成一个会跟你一起成长的协议系统。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> writing </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> skill </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ai-writing </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> human-in-the-loop </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> style </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> self-review </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> khazix </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> taste </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-仓库里真正公开的是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 仓库里真正公开的是什么</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-这个-skill-当前最稳的使用方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 这个 Skill 当前最稳的使用方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-这个-skill-公开出来的核心部件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 这个 Skill 公开出来的核心部件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-作者隐含给出的实际模型分工" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 作者隐含给出的实际模型分工</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-这套方法最适合谁" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 这套方法最适合谁</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这是根节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这是根节点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#整体结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>整体结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么风格总结-prompt不够" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么“风格总结 prompt”不够？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-这套-skill-最强的部分为什么是迭代流程而不是初始-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 这套 Skill 最强的部分为什么是“迭代流程”而不是初始 prompt？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-四层自检为什么才是真正的核心资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 四层自检为什么才是真正的核心资产？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-这篇文章对ai-正确辅助创作下了什么定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 这篇文章对“AI 正确辅助创作”下了什么定义？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-为什么神之一手是这篇里最重要的人类保留区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 为什么“神之一手”是这篇里最重要的人类保留区？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1创作-skill-的本体不是文风而是-taste" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：创作 Skill 的本体不是文风，而是 taste</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2差异蒸馏比内容蒸馏更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：差异蒸馏比内容蒸馏更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3自检系统才是创作-skill-的真正护城河" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：自检系统才是创作 Skill 的真正护城河</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4ai-最适合做增强判断不适合做替代判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：AI 最适合做“增强判断”，不适合做“替代判断”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5真正值得开源的不是像我写而是如何找到你的写法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：真正值得开源的不是“像我写”，而是“如何找到你的写法”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1任何-taste-heavy-的工作都不该用一次性蒸馏解决" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：任何 taste-heavy 的工作，都不该用一次性蒸馏解决</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2把-ai-只放进可逆可校验的环节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：把 AI 只放进可逆、可校验的环节</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3质量系统要分层而不是全靠一句再改得像一点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：质量系统要分层，而不是全靠一句“再改得像一点”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4ai-共创的终局不是替你表达而是更快抵达你的表达" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：AI 共创的终局不是“替你表达”，而是“更快抵达你的表达”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-taste-contract" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Taste Contract</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-delta-learning-loop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Delta Learning Loop</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-hkr" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. HKR</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-四层自检" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 四层自检</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-活人感" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 活人感</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-神之一手" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 神之一手</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么把作品喂给-ai-总结风格会失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“把作品喂给 AI 总结风格”会失败？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么作者坚持要人亲手改第一轮稿子" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么作者坚持要人亲手改第一轮稿子？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-3-4-轮是比较合理的区间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 3-4 轮是比较合理的区间？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4什么部分最不应该交给-ai" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：什么部分最不应该交给 AI？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5怎样判断一篇-ai-辅助内容有没有越界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：怎样判断一篇 AI 辅助内容有没有越界？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>这篇文章最有价值的地方，不是“一个博主把自己的写作 Skill 开源了”，而是它把创作类 Skill 的本体重新定义了一遍：<strong>真正的写作 Skill 不是模仿文风的 prompt，而是把一个创作者的价值观、选题判断、人机分工、差异校准机制和多层质检系统，压缩成一套可以长期迭代的人机共创协议。</strong></p>
+</blockquote>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>信息</th></tr></thead><tbody><tr><td>体裁</td><td>方法论文章 + 开源写作 Skill 发布说明</td></tr><tr><td>核心对象</td><td><code>khazix-skills</code> 仓库中的 <code>khazix-writer</code></td></tr><tr><td>当前仓库快照</td><td>公开仓库很轻量，核心公开物基本就是一个 <code>khazix-writer/</code> 目录，内含 <code>SKILL.md</code> 和 <code>references/</code></td></tr><tr><td>文章最重要的主张</td><td>创作 Skill 不该只做“风格蒸馏”，而要编码“如何判断、如何协作、如何自检”</td></tr><tr><td>最关键的人机边界</td><td>AI 可以帮你找证据、找类比、按既定角度扩写；角度、体验、情绪和最终判断必须是人来拥有</td></tr><tr><td>我最看重的点</td><td>这篇真正开源的不是一份文风，而是一套“怎么把自己的味觉迭代进 Skill” 的流程</td></tr></tbody></table>
+<h2 id="快速上手实践">快速上手实践</h2>
+<h3 id="1-仓库里真正公开的是什么">1. 仓库里真正公开的是什么</h3>
+<p>从当前 GitHub 仓库看，公开物不是一个庞大框架，而是一个非常轻的 Skill 包：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>khazix-skills/</span></span>
+<span class="line"><span>  README.md</span></span>
+<span class="line"><span>  khazix-writer/</span></span>
+<span class="line"><span>    SKILL.md</span></span>
+<span class="line"><span>    references/</span></span></code></pre>
+<p>这很重要，因为它说明作者真正想分享的不是一个复杂工具链，而是：</p>
+<ul>
+<li>一套写作协作协议</li>
+<li>一份 taste contract</li>
+<li>一条迭代和质检流程</li>
+</ul>
+<h3 id="2-这个-skill-当前最稳的使用方式">2. 这个 Skill 当前最稳的使用方式</h3>
+<p>仓库 README 写的是：</p>
+<ul>
+<li>让支持 Skill 的 Agent 直接安装仓库</li>
+<li>或通过 release 安装包手动安装</li>
+</ul>
+<p>但当前仓库页面上还没有真正发布 release，所以更现实的路径是：</p>
+<ul>
+<li>直接让支持 Skill 的 Agent 安装这个仓库</li>
+<li>或手动把 <code>khazix-writer/</code> 目录放进本地 skills 目录</li>
+</ul>
+<p>也就是说，它已经是可读、可用、可借鉴的公开资产，但 packaging 仍然偏轻。</p>
+<h3 id="3-这个-skill-公开出来的核心部件">3. 这个 Skill 公开出来的核心部件</h3>
+<p>从文章和仓库 <code>SKILL.md</code> 对照看，当前最值得学的不是具体措辞，而是这 5 个部件：</p>
+<ol>
+<li>价值观底色：好奇、讲人话、真诚、有所为有所不为。</li>
+<li>选题筛选：用 <code>HKR</code> 去判断选题有没有趣味、信息量和情绪共鸣。</li>
+<li>人机分工：AI 擅长补证据、补类比、补扩写；人类负责亲历、创意、情绪和终审。</li>
+<li>文章原型：调查实验型、产品体验型、现象解读型、工具分享型、方法论分享型。</li>
+<li>四层自检：从硬规则到风格一致性、内容质量，再到最终的活人感终审。</li>
+</ol>
+<h3 id="5-作者隐含给出的实际模型分工">5. 作者隐含给出的实际模型分工</h3>
+<p>这篇文章还顺手给了一条很实操的生产经验：</p>
+<ul>
+<li><code>Claude Opus 4.6</code> 更适合做创意型起草和扩写</li>
+<li><code>Codex + GPT-5.4</code> 更适合做事实核验和幻觉扫描</li>
+</ul>
+<p>作者的理由很朴素：</p>
+<ul>
+<li>创意生成需要一定“幻觉空间”</li>
+<li>事实核验则更需要低幻觉率和更稳的推理</li>
+</ul>
+<p>这说明他真正的工作流不是“找一个最强模型包打天下”，而是：</p>
+<p><strong>把创意和校验拆给不同模型。</strong></p>
+<h3 id="4-这套方法最适合谁">4. 这套方法最适合谁</h3>
+<ul>
+<li>已经有稳定写作风格、但想把它外部化的人</li>
+<li>不是想“让 AI 替我写”，而是想“让 AI 更像一个熟悉我味觉的合作者”的人</li>
+<li>有长期输出需求，希望把创作方法论产品化/模块化的人</li>
+</ul>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>一个真正有用的创作 Skill，不是把过去文章喂给 AI 让它总结“你像什么”，而是把你自己对好内容的判断、你不愿放弃的人类部分、你和 AI 的协作边界、你修改初稿时反复出现的差异模式，以及你的质检方法，逐轮蒸馏成一个会跟你一起成长的协议系统。</strong></p>
+</blockquote>
+<h3 id="为什么这是根节点">为什么这是根节点</h3>
+<p>这篇文章最强的地方，是它直接指出了大多数“写作风格 Skill”的致命问题：</p>
+<ul>
+<li>AI 总结出来的是它理解中的你</li>
+<li>不是你真正想保住的你</li>
+</ul>
+<p>这两个版本之间的 gap，才是创作 Skill 的核心难题。</p>
+<p>所以作者给出的解法不是“一次性蒸馏”，而是：</p>
+<ol>
+<li>先做一个粗糙初版</li>
+<li>让 AI 真写一篇</li>
+<li>人亲自大改</li>
+<li>把 AI 版和人改版一起丢回去，让 AI 学差异</li>
+<li>把差异再迭代进 Skill</li>
+<li>重复 3-4 轮</li>
+</ol>
+<p>也就是说，这个 Skill 真正学习的不是表面风格，而是：</p>
+<ul>
+<li>你在哪些地方不满意</li>
+<li>你会如何改</li>
+<li>这些改动背后隐含什么 taste</li>
+</ul>
+<p>所以它可以压成一句公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Creative Skill</span></span>
+<span class="line"><span>  = Taste Contract</span></span>
+<span class="line"><span>  + Human/AI Boundary</span></span>
+<span class="line"><span>  + Delta Learning Loop</span></span>
+<span class="line"><span>  + Multi-Layer Quality Gate</span></span></code></pre>
+<p>不是“风格标签”，而是“创作操作系统”。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>要回答的问题</th><th>这篇文章的答案</th></tr></thead><tbody><tr><td>风格来源</td><td>Skill 学的到底是什么？</td><td>不是风格表象，而是你改稿时暴露出来的 taste</td></tr><tr><td>构建方式</td><td>一次蒸馏还是持续校准？</td><td>持续校准，3-4 轮差异蒸馏</td></tr><tr><td>AI 角色</td><td>AI 是代写者还是协作者？</td><td>协作者，不替代核心判断</td></tr><tr><td>人类角色</td><td>人必须守住什么？</td><td>角度、亲历、情绪、终审、神之一手</td></tr><tr><td>质量机制</td><td>如何防止 AI 写成平均答案？</td><td>四层自检 + 活人感终审</td></tr><tr><td>输出形态</td><td>最终目标是什么？</td><td>不是模仿某人，而是帮你更快写出“仍然像你”的内容</td></tr></tbody></table>
+<h2 id="架构分析">架构分析</h2>
+<h3 id="整体结构">整体结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Past Articles + Whitepapers + Methods</span></span>
+<span class="line"><span>        |</span></span>
+<span class="line"><span>        v</span></span>
+<span class="line"><span>Initial Skill Draft</span></span>
+<span class="line"><span>        |</span></span>
+<span class="line"><span>        v</span></span>
+<span class="line"><span>AI Writes Draft</span></span>
+<span class="line"><span>        |</span></span>
+<span class="line"><span>        v</span></span>
+<span class="line"><span>Human Rewrites Heavily</span></span>
+<span class="line"><span>        |</span></span>
+<span class="line"><span>        v</span></span>
+<span class="line"><span>Compare AI Draft vs Human Rewrite</span></span>
+<span class="line"><span>        |</span></span>
+<span class="line"><span>        v</span></span>
+<span class="line"><span>Distill Delta Back Into Skill</span></span>
+<span class="line"><span>        |</span></span>
+<span class="line"><span>        +----------------------+</span></span>
+<span class="line"><span>        |                      |</span></span>
+<span class="line"><span>        v                      |</span></span>
+<span class="line"><span>Four-Layer Self-Review         |</span></span>
+<span class="line"><span>        |                      |</span></span>
+<span class="line"><span>        +------ iterate 3-4 rounds</span></span></code></pre>
+<h3 id="1-为什么风格总结-prompt不够">1. 为什么“风格总结 prompt”不够？</h3>
+<p>因为那只是从既有文本里抽取表面统计特征：</p>
+<ul>
+<li>爱用什么词</li>
+<li>常见句式</li>
+<li>开头和结尾像什么</li>
+</ul>
+<p>但真正决定你是谁的，不是这些表象，而是：</p>
+<ul>
+<li>你什么时候会忍不住删掉一个句子</li>
+<li>你在什么地方觉得“太端着了”</li>
+<li>哪些词你觉得“这不是我会说的话”</li>
+<li>你会在哪个节点突然把文章转向一个更有力量的角度</li>
+</ul>
+<p>这些都不会自然出现在一次性风格总结里，只有在“AI 写错了，你亲手改了”这一轮里才会暴露出来。</p>
+<p>所以作者的方法本质上是一种：</p>
+<p><strong>用改稿差异反推 taste 的过程。</strong></p>
+<h3 id="2-这套-skill-最强的部分为什么是迭代流程而不是初始-prompt">2. 这套 Skill 最强的部分为什么是“迭代流程”而不是初始 prompt？</h3>
+<p>因为真正的 moat 不在第一版，而在：</p>
+<ul>
+<li>你如何把不满意的地方结构化</li>
+<li>你如何把每轮修改反馈进系统</li>
+<li>你如何避免过拟合</li>
+</ul>
+<p>作者给出的经验是 3-4 轮最合适。<br>
+这背后其实是一个很成熟的判断：</p>
+<ul>
+<li>轮数太少：学不到真实差异</li>
+<li>轮数太多：容易把 AI 压成完全不敢发散的模板机</li>
+</ul>
+<p>所以这不是“训练一个永远稳定的你”，而是：</p>
+<p><strong>在保住你味觉的前提下，保留 AI 的创意波动。</strong></p>
+<h3 id="3-四层自检为什么才是真正的核心资产">3. 四层自检为什么才是真正的核心资产？</h3>
+<p>作者在文中明确说，自己最佩服 Anthropic 的并不是“AI 写代码”，而是它能把代码质量稳定住的评估体系。</p>
+<p>这套想法被迁移到了写作 Skill 里，就变成了四层自检：</p>
+<ol>
+<li>
+<p><strong>硬性规则扫描</strong><br>
+检查禁用词、禁用标点、结构性套话。</p>
+</li>
+<li>
+<p><strong>风格一致性检查</strong><br>
+检查开头切入、句式节奏、口语感、断裂式短段落等。</p>
+</li>
+<li>
+<p><strong>内容质量检查</strong><br>
+检查观点是否有场景支撑、是否只是平庸正确、是否连接到了更大的参照物。</p>
+</li>
+<li>
+<p><strong>活人感终审</strong><br>
+最终只问一句：这像一个有见识的普通人在认真聊一件打动他的事，还是像一个 AI 在输出信息？</p>
+</li>
+</ol>
+<p>这套体系厉害的地方在于：</p>
+<ul>
+<li>前三层尽量结构化</li>
+<li>最后一层保留主观判断</li>
+</ul>
+<p>也就是：</p>
+<p><strong>该量化的量化，该保留人的地方坚决保留人。</strong></p>
+<h3 id="4-这篇文章对ai-正确辅助创作下了什么定义">4. 这篇文章对“AI 正确辅助创作”下了什么定义？</h3>
+<p>作者把 AI 辅助创作和 AI 替你写完明确分开了。</p>
+<p>AI 真正适合插进去的地方有三个：</p>
+<ul>
+<li>找证据写观点</li>
+<li>找类比和比喻</li>
+<li>在角度和框架确定之后做扩写</li>
+</ul>
+<p>这三个点的共同特征是：</p>
+<ul>
+<li>可加速</li>
+<li>可替换</li>
+<li>可校验</li>
+<li>方向仍然由人控制</li>
+</ul>
+<p>作者给出的比喻非常好：</p>
+<ul>
+<li>AI 帮你找的是弹药</li>
+<li>开枪的方向必须是你自己选的</li>
+</ul>
+<p>而当弹药开始混入幻觉时，他的做法也不是一刀切禁掉创意，而是把事实校验交给另一套模型，这本质上是一种：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>creative model</span></span>
+<span class="line"><span>  -></span></span>
+<span class="line"><span>human judgment</span></span>
+<span class="line"><span>  -></span></span>
+<span class="line"><span>verification model</span></span></code></pre>
+<p>的双轨写作流水线。</p>
+<h3 id="5-为什么神之一手是这篇里最重要的人类保留区">5. 为什么“神之一手”是这篇里最重要的人类保留区？</h3>
+<p>文章里最动人的部分，是那个凌晨两点半抬头看到《北京折叠》的瞬间。</p>
+<p>作者想表达的不是“AI 不能联想”，而是：</p>
+<p><strong>真正立住一篇文章的关键角度，往往来自一个具体人，在一个具体时刻，在具体疲惫、经验和环境条件下，完成的一次跨域嫁接。</strong></p>
+<p>这类瞬间具有几个特征：</p>
+<ul>
+<li>不可脚本化</li>
+<li>不可稳定复现</li>
+<li>与个人生命经验强绑定</li>
+</ul>
+<p>这就是作者所谓的“独属于人类的神之一手”。</p>
+<p>也正因为如此，这篇文章并没有滑向一种廉价的“AI 万能论”，反而很清楚地守住了：</p>
+<ul>
+<li>AI 可以放大产能</li>
+<li>但真正决定作品灵魂的，不是产能</li>
+</ul>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1创作-skill-的本体不是文风而是-taste">推论 1：创作 Skill 的本体不是文风，而是 taste</h3>
+<p>文风只是味觉的表面投影。<br>
+真正能稳定迁移的，是：</p>
+<ul>
+<li>你对“好”的判断</li>
+<li>你对“假”的敏感</li>
+<li>你对“平庸正确”的厌恶</li>
+</ul>
+<p>所以一个创作 Skill 的真正输入，不是文章库，而是<strong>文章库 + 你的修改行为</strong>。</p>
+<h3 id="推论-2差异蒸馏比内容蒸馏更重要">推论 2：差异蒸馏比内容蒸馏更重要</h3>
+<p>把旧文章喂给 AI，总结出的只是平均风格。<br>
+把“AI 写的版本”和“你改后的版本”一起喂回去，才会得到真正高价值的 delta。</p>
+<p>也就是说，最该蒸馏的不是作品本身，而是：</p>
+<ul>
+<li>你为什么改</li>
+<li>你改掉了什么</li>
+<li>你坚持不改的是什么</li>
+</ul>
+<h3 id="推论-3自检系统才是创作-skill-的真正护城河">推论 3：自检系统才是创作 Skill 的真正护城河</h3>
+<p>没有自检，Skill 只是一个会不断漂移的生成器。<br>
+有了自检，Skill 才开始拥有：</p>
+<ul>
+<li>一致性</li>
+<li>可回看性</li>
+<li>可迭代性</li>
+</ul>
+<p>真正能稳定产出的，不是“文风指令”，而是“生成后如何质检和回修”。</p>
+<h3 id="推论-4ai-最适合做增强判断不适合做替代判断">推论 4：AI 最适合做“增强判断”，不适合做“替代判断”</h3>
+<p>作者把 AI 用在找证据、找类比、扩写这些环节，本质上都是：</p>
+<ul>
+<li>增强判断</li>
+<li>放大产能</li>
+<li>缩短搜索路径</li>
+</ul>
+<p>但在：</p>
+<ul>
+<li>亲历观察</li>
+<li>核心角度</li>
+<li>情绪表达</li>
+<li>最终审美取舍</li>
+</ul>
+<p>这些地方，作者坚决不让位。</p>
+<h3 id="推论-5真正值得开源的不是像我写而是如何找到你的写法">推论 5：真正值得开源的不是“像我写”，而是“如何找到你的写法”</h3>
+<p>文章最后把“鱼”和“渔”分开了。<br>
+他真正想分享的不是“模仿卡兹克”，而是：</p>
+<ul>
+<li>如何构建自己的创作 Skill</li>
+<li>如何定义自己的边界</li>
+<li>如何在 AI 协作里不丢掉自己</li>
+</ul>
+<p>这使得这篇文章的层级一下抬高了。<br>
+它就不再是一个创作者的资源分享，而是一篇关于：</p>
+<p><strong>AI 时代创作主权该怎么保住</strong> 的方法论文。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1任何-taste-heavy-的工作都不该用一次性蒸馏解决">模式 1：任何 taste-heavy 的工作，都不该用一次性蒸馏解决</h3>
+<p>可迁移到：</p>
+<ul>
+<li>写作</li>
+<li>设计</li>
+<li>产品判断</li>
+<li>品牌语气</li>
+<li>社群运营</li>
+</ul>
+<p>更好的方法是：</p>
+<ul>
+<li>先让 AI 产出</li>
+<li>再看人怎么改</li>
+<li>再从差异里学 taste</li>
+</ul>
+<h3 id="模式-2把-ai-只放进可逆可校验的环节">模式 2：把 AI 只放进可逆、可校验的环节</h3>
+<p>可迁移到：</p>
+<ul>
+<li>研究辅助</li>
+<li>资料整合</li>
+<li>结构建议</li>
+<li>扩写润色</li>
+<li>事实校对</li>
+</ul>
+<p>一旦进入不可逆的核心判断，就应当回到人。</p>
+<h3 id="模式-3质量系统要分层而不是全靠一句再改得像一点">模式 3：质量系统要分层，而不是全靠一句“再改得像一点”</h3>
+<p>可迁移到所有生成式系统：</p>
+<ul>
+<li>规则层</li>
+<li>一致性层</li>
+<li>质量层</li>
+<li>主观终审层</li>
+</ul>
+<p>这跟代码里的 lint / unit test / integration / human review 是同构的。</p>
+<h3 id="模式-4ai-共创的终局不是替你表达而是更快抵达你的表达">模式 4：AI 共创的终局不是“替你表达”，而是“更快抵达你的表达”</h3>
+<p>这是一条很重要的范式线。<br>
+如果 AI 让你越来越懒得判断，它在削弱你。<br>
+如果 AI 让你更快到达自己本来想说的话，它才真在增强你。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="1-taste-contract">1. Taste Contract</h3>
+<p>不是表面的风格词，而是一套：</p>
+<ul>
+<li>价值观</li>
+<li>取舍标准</li>
+<li>禁用项</li>
+<li>偏好表达</li>
+</ul>
+<h3 id="2-delta-learning-loop">2. Delta Learning Loop</h3>
+<p>让 AI 写一版，人重写，再把差异蒸馏回 Skill。<br>
+这才是作者真正的迭代方法。</p>
+<h3 id="3-hkr">3. HKR</h3>
+<p>作者在仓库里定义的选题质检：</p>
+<ul>
+<li><code>H</code>：Happy，够不够有趣</li>
+<li><code>K</code>：Knowledge，有没有信息量</li>
+<li><code>R</code>：Resonance，能不能打到情绪</li>
+</ul>
+<h3 id="4-四层自检">4. 四层自检</h3>
+<ul>
+<li>硬性规则扫描</li>
+<li>风格一致性检查</li>
+<li>内容质量检查</li>
+<li>活人感终审</li>
+</ul>
+<h3 id="5-活人感">5. 活人感</h3>
+<p>不是“带几个错别字”或“故意不完美”，而是：</p>
+<ul>
+<li>有没有真实判断</li>
+<li>有没有真实情绪</li>
+<li>有没有那个具体的人在背后</li>
+</ul>
+<h3 id="6-神之一手">6. 神之一手</h3>
+<p>真正让文章立住的那个角度跳跃。<br>
+作者认为这是当前任何 Skill 都无法生成的部分。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么把作品喂给-ai-总结风格会失败">问题 1：为什么“把作品喂给 AI 总结风格”会失败？</h3>
+<p>因为 AI 学到的是文本分布上的你，不是判断上的你。<br>
+你的创作身份真正藏在改稿动作里，而不只在成品里。</p>
+<h3 id="问题-2为什么作者坚持要人亲手改第一轮稿子">问题 2：为什么作者坚持要人亲手改第一轮稿子？</h3>
+<p>因为只有你亲手改，系统才知道你真正不接受什么。<br>
+否则 Skill 学不到 taste，只会学到表面模式。</p>
+<h3 id="问题-3为什么-3-4-轮是比较合理的区间">问题 3：为什么 3-4 轮是比较合理的区间？</h3>
+<p>因为这个轮数足够让系统收敛到稳定风格，但又不至于把 AI 训成完全不敢创新的模板机器。</p>
+<h3 id="问题-4什么部分最不应该交给-ai">问题 4：什么部分最不应该交给 AI？</h3>
+<p>第一手观察、核心角度、情绪表达、最终判断。<br>
+这些不是因为 AI 永远做不到，而是因为这些正是作者身份存在的地方。</p>
+<h3 id="问题-5怎样判断一篇-ai-辅助内容有没有越界">问题 5：怎样判断一篇 AI 辅助内容有没有越界？</h3>
+<p>不要问“是不是人写的”，而要问：</p>
+<ul>
+<li>背后有没有一个真实的人在做判断？</li>
+<li>有没有一个真实的人在承担情绪表达？</li>
+<li>有没有一个真实的人拒绝那个平庸但安全的版本？</li>
+</ul>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>一个真正强的创作 Skill，最重要的部分不是生成器，而是质检系统。</li>
+<li>最该蒸馏进 Skill 的，不是旧作品，而是你修改 AI 初稿时暴露出来的差异。</li>
+<li>AI 辅助写作最大的风险不是“写得不像你”，而是你逐渐失去判断和表达肌肉。</li>
+<li>活人感不是故意制造瑕疵，而是保住真实判断和真实情绪。</li>
+<li>开源自己的 Skill，并不等于别人就能复制你的灵魂。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>先挑 2-3 篇你自己最满意、最有代表性的文章，不要一上来就喂几十篇。</li>
+<li>先做一个粗糙的初版 Skill，不要追求一次成型。</li>
+<li>让 AI 按这个 Skill 真写一篇，而不是只停留在文风总结。</li>
+<li>亲手重写这篇稿子，把所有“哪都差一点”的地方明确改出来。</li>
+<li>把 AI 稿和你改后的稿子一起喂回去，让 AI 总结差异。</li>
+<li>把差异更新进 Skill，重点记录禁用词、节奏偏差、角度偏差和情绪表达偏差。</li>
+<li>控制在 3-4 轮左右，观察是否已经稳定，不要无限训练。</li>
+<li>为自己的创作流程建立至少三层质检，再额外保留一层“活人感终审”。</li>
+<li>明确哪些环节 AI 可以接管，哪些环节必须保留给人。</li>
+<li>把目标从“让 AI 像你”改成“让 AI 更快帮你到达你真正想表达的东西”。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>说明</th></tr></thead><tbody><tr><td><a href="/blog/humanizer-zh-remove-ai-writing-traces">Humanizer-zh 精读笔记：去除 AI 写作痕迹的 24 种模式</a></td><td>互补</td><td>Humanizer-zh 更像“去 AI 味规则库”，这篇进一步说明真正强的写作 Skill 还需要方法论、边界和自检体系。</td></tr><tr><td><a href="/blog/anthropic-building-agents-with-skills">Building Agents with Skills - 从构建专门 Agent 到构建技能的范式转变</a></td><td>应用</td><td>Anthropic 讲 Skills 的通用结构，这篇是一个创作者如何把 taste 和 workflow 真的封装成 Skill 的具体案例。</td></tr><tr><td><a href="/blog/anthropic-harnessing-claudes-intelligence">Anthropic：构建 Claude 应用的 3 个减法原则</a></td><td>互补</td><td>Anthropic 讲“把什么还给模型、把什么边界留给系统”，这篇则把“什么必须还给人”讲得更具体。</td></tr><tr><td><a href="/blog/prompts-chat-open-context-asset-network">prompts.chat：从 Prompt Library 到开放上下文资产网络</a></td><td>深化</td><td>这篇展示了开放上下文资产网络里的一个具体高价值资产形态：不是泛 prompt，而是可迭代、可共享的个人 taste skill。</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>
+<blockquote>
+<p>“有见识的普通人在认真聊一件打动他的事。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“Skill，或者说一个做创作的Skill，从来都不是一次成型的。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“AI总结出来的，是它认为的你的风格，而并不是你实际的风格。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“你一定一定要动手改。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“构建+自检+迭代，就是我觉得一个正确的Skill的构建流程。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“这个skill是一个文风生成器，不是替代你思考的工具。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“AI帮我找的是弹药，但开枪的方向是我选的。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“AI能帮你做的事情，是在你定好方向之后，极大地加速你的产出。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“我把它称为，独属于人类的。神之一手。”</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>“真正值得问的问题，并不是‘是不是人写的’。”</p>
+</blockquote>
+</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ol>
+<li>开源仓库：<a href="https://github.com/KKKKhazix/khazix-skills">https://github.com/KKKKhazix/khazix-skills</a></li>
+<li><code>khazix-writer</code>：<a href="https://github.com/KKKKhazix/khazix-skills/tree/main/khazix-writer">https://github.com/KKKKhazix/khazix-skills/tree/main/khazix-writer</a></li>
+<li>Agent Skills 开放标准：<a href="https://agentskills.io/">https://agentskills.io/</a></li>
+</ol></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 04-07 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/anthropic-harnessing-claudes-intelligence" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Anthropic：构建 Claude 应用的 3 个减法原则</div> </a> <a href="/blog/claude-usage-limit-token-governance-habits" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude 使用限额：真正限制你的不是消息数，而是无效上下文重读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-仓库里真正公开的是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 仓库里真正公开的是什么</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-这个-skill-当前最稳的使用方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 这个 Skill 当前最稳的使用方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-这个-skill-公开出来的核心部件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 这个 Skill 公开出来的核心部件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-作者隐含给出的实际模型分工" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 作者隐含给出的实际模型分工</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-这套方法最适合谁" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 这套方法最适合谁</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#为什么这是根节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>为什么这是根节点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#整体结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>整体结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-为什么风格总结-prompt不够" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 为什么“风格总结 prompt”不够？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-这套-skill-最强的部分为什么是迭代流程而不是初始-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 这套 Skill 最强的部分为什么是“迭代流程”而不是初始 prompt？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-四层自检为什么才是真正的核心资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 四层自检为什么才是真正的核心资产？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-这篇文章对ai-正确辅助创作下了什么定义" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 这篇文章对“AI 正确辅助创作”下了什么定义？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-为什么神之一手是这篇里最重要的人类保留区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 为什么“神之一手”是这篇里最重要的人类保留区？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1创作-skill-的本体不是文风而是-taste" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：创作 Skill 的本体不是文风，而是 taste</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2差异蒸馏比内容蒸馏更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：差异蒸馏比内容蒸馏更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3自检系统才是创作-skill-的真正护城河" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：自检系统才是创作 Skill 的真正护城河</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4ai-最适合做增强判断不适合做替代判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：AI 最适合做“增强判断”，不适合做“替代判断”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5真正值得开源的不是像我写而是如何找到你的写法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：真正值得开源的不是“像我写”，而是“如何找到你的写法”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1任何-taste-heavy-的工作都不该用一次性蒸馏解决" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：任何 taste-heavy 的工作，都不该用一次性蒸馏解决</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2把-ai-只放进可逆可校验的环节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：把 AI 只放进可逆、可校验的环节</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3质量系统要分层而不是全靠一句再改得像一点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：质量系统要分层，而不是全靠一句“再改得像一点”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4ai-共创的终局不是替你表达而是更快抵达你的表达" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：AI 共创的终局不是“替你表达”，而是“更快抵达你的表达”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-taste-contract" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Taste Contract</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-delta-learning-loop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Delta Learning Loop</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-hkr" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. HKR</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-四层自检" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 四层自检</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-活人感" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 活人感</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-神之一手" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 神之一手</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么把作品喂给-ai-总结风格会失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“把作品喂给 AI 总结风格”会失败？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么作者坚持要人亲手改第一轮稿子" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么作者坚持要人亲手改第一轮稿子？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-3-4-轮是比较合理的区间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 3-4 轮是比较合理的区间？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4什么部分最不应该交给-ai" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：什么部分最不应该交给 AI？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5怎样判断一篇-ai-辅助内容有没有越界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：怎样判断一篇 AI 辅助内容有没有越界？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

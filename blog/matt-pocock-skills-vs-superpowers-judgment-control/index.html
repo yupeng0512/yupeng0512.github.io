@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Agent Skill 体系的根节点不是“有多少 Skill”，而是“判断权放在哪里”：放在流程里，就会长成 `superpowers` 这种强制流水线；放在人手里，就会长成 `mattpocock/skills` 这种小而可组合的工具箱。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/matt-pocock-skills-vs-superpowers-judgment-control/"><!-- Open Graph --><meta property="og:title" content="Matt Pocock Skills vs Superpowers：判断权归谁决定 Skill 体系形态 - Peng Yu（于鹏）"><meta property="og:description" content="Agent Skill 体系的根节点不是“有多少 Skill”，而是“判断权放在哪里”：放在流程里，就会长成 `superpowers` 这种强制流水线；放在人手里，就会长成 `mattpocock/skills` 这种小而可组合的工具箱。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/matt-pocock-skills-vs-superpowers-judgment-control/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Matt Pocock Skills vs Superpowers：判断权归谁决定 Skill 体系形态 - Peng Yu（于鹏）"><meta name="twitter:description" content="Agent Skill 体系的根节点不是“有多少 Skill”，而是“判断权放在哪里”：放在流程里，就会长成 `superpowers` 这种强制流水线；放在人手里，就会长成 `mattpocock/skills` 这种小而可组合的工具箱。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Matt Pocock Skills vs Superpowers：判断权归谁决定 Skill 体系形态 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-07-21</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Matt Pocock Skills vs Superpowers：判断权归谁决定 Skill 体系形态 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skill 体系的根节点不是“有多少 Skill”，而是“判断权放在哪里”：放在流程里，就会长成 `superpowers` 这种强制流水线；放在人手里，就会长成 `mattpocock/skills` 这种小而可组合的工具箱。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Superpowers </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Matt Pocock </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> SKILL.md </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Context Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> TDD </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Subagent </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最小采用只拿一个薄壳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小采用：只拿一个薄壳</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#中度采用替换你流程里的一个环节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>中度采用：替换你流程里的一个环节</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#重度采用让-superpowers-接管长程任务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>重度采用：让 superpowers 接管长程任务</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1替代-superpowers是错问题正确问题是替代哪一段流程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：“替代 superpowers”是错问题，正确问题是“替代哪一段流程”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2superpowers-的强是把-agent-的自由度变成流程确定性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：superpowers 的强，是把 Agent 的自由度变成流程确定性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3matt-pocock-的强是把-skill-从方法论拆成可维护零件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Matt Pocock 的强，是把 Skill 从“方法论”拆成“可维护零件”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4user-invoked--model-invoked-是-skill-生态里很重要的权限分层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：user-invoked / model-invoked 是 Skill 生态里很重要的权限分层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5共享词汇表是-context-compression不只是-ddd-洁癖" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：共享词汇表是 Context Compression，不只是 DDD 洁癖</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6真正的选择原则不是轻重而是风险成熟度和监督成本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：真正的选择原则不是轻重，而是风险、成熟度和监督成本</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么同样是-skill一个会长成流水线一个会长成工具箱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么同样是 Skill，一个会长成流水线，一个会长成工具箱？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2什么时候应该相信-agent-自主推进" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：什么时候应该相信 Agent 自主推进？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3grill-me-为什么值得单独拆成薄壳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：grill-me 为什么值得单独拆成薄壳？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-41-规则为什么有效也为什么危险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：1% 规则为什么有效，也为什么危险？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么共享词汇会减少-thinking-token" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么共享词汇会减少 thinking token？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6开放-skillmd-格式为什么比单个仓库更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：开放 SKILL.md 格式为什么比单个仓库更重要？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1强流程-vs-小插件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：强流程 vs 小插件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2入口壳-vs-可复用逻辑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：入口壳 vs 可复用逻辑</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3先-user-invoked后-model-invoked" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：先 user-invoked，后 model-invoked</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/agent-skill/2026-07-21-matt-pocock-skills-vs-superpowers-judgment-control.assets/mindmap.png" alt="Matt Pocock Skills vs Superpowers 核心脑图：Skill 体系的差异本质是判断权归属"></p>
+<p>这张图的读法：左边是把判断权更多交给流程和 Agent 的 <code>superpowers</code>，右边是把判断权留给开发者、把 Skill 做成可拆小件的 <code>mattpocock/skills</code>。底层共同点是 <code>SKILL.md</code> 开放格式，真正的设计变量是调用权、粒度、约束和验收。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章主题</td><td><code>mattpocock/skills</code> 与 <code>superpowers</code> 的路线差异</td></tr><tr><td>核心问题</td><td>Agent Skill 体系到底应该让 Agent 自主按流程跑，还是让人类保留每一步判断权</td></tr><tr><td><code>superpowers</code> 定位</td><td>完整软件开发方法论，强调 mandatory workflow、自动触发、worktree、subagent、TDD、review、收尾</td></tr><tr><td><code>mattpocock/skills</code> 定位</td><td>小型、可改、可组合的工程 Skill 集，强调开发者控制权、user-invoked / model-invoked 分层</td></tr><tr><td>关键例子</td><td><code>grill-me</code> 只是薄壳，真正逻辑在可复用的 <code>grilling</code> 中</td></tr><tr><td>文章最重要的判断</td><td>“替代”不是准确说法；更准确的是在一些具体环节上，小 Skill 正在替换重流程的一部分</td></tr><tr><td>我的补充校准</td><td>截至 2026-07-21，GitHub 页面显示 <code>mattpocock/skills</code> 约 179k stars、latest v1.1.0；<code>obra/superpowers</code> 约 258k stars、latest v6.1.1。star 和版本是易变信息，只作为当日快照</td></tr><tr><td>最值得学</td><td>Skill 设计不是“写提示词”，而是在定义人、模型、流程、工具之间的判断权分配</td></tr></tbody></table>
+<p>这篇文章表面在比较两个热门仓库，真正值得精读的是它把 Agent Skill 的分歧说透了：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Skill 不是能力包。</span></span>
+<span class="line"><span>Skill 是判断权、流程权、修改权和验收权的分配协议。</span></span></code></pre>
+<p><code>superpowers</code> 的答案是：Agent 容易偷懒、跳步、失控，所以要用一条强流程把它锁进工程纪律里。</p>
+<p><code>mattpocock/skills</code> 的答案是：重流程会接管开发者判断，一旦流程自身出错也难排查，所以要把 Skill 做小、做薄、可拆、可改，让人保持主导。</p>
+<p>这不是谁先进谁落后的问题，而是两种 Harness Philosophy。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>Agent Skill 体系的根节点不是“有多少 Skill”，而是“判断权放在哪里”：放在流程里，就会长成 <code>superpowers</code> 这种强制流水线；放在人手里，就会长成 <code>mattpocock/skills</code> 这种小而可组合的工具箱。</p>
+</blockquote>
+<p>换成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Skill 体系形态</span></span>
+<span class="line"><span>= 调用权归属</span></span>
+<span class="line"><span>+ Skill 粒度</span></span>
+<span class="line"><span>+ 流程强度</span></span>
+<span class="line"><span>+ 修改权</span></span>
+<span class="line"><span>+ 验收权</span></span></code></pre>
+<p>进一步压缩：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>superpowers = 流程替人兜底，Agent 自动推进</span></span>
+<span class="line"><span>mattpocock/skills = 人保留判断，Skill 局部增强</span></span></code></pre>
+<p>这篇文章最有价值的地方，是把“Agent 按需加载”从一个技术机制，提升成了一个协作哲学问题：你到底相信流程、相信 Agent，还是相信操作者的即时判断？</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解两套路线，可以用 6 个维度。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th><code>superpowers</code></th><th><code>mattpocock/skills</code></th><th>本质问题</th></tr></thead><tbody><tr><td>判断权</td><td>交给流程和 Agent</td><td>留给开发者</td><td>谁决定下一步该不该用 Skill</td></tr><tr><td>Skill 粒度</td><td>偏完整方法论链路</td><td>偏小型可组合模块</td><td>Skill 是流水线还是零件</td></tr><tr><td>触发方式</td><td>自动触发、mandatory workflow、1% 规则</td><td>user-invoked / model-invoked 分层</td><td>是默认强制，还是按需调用</td></tr><tr><td>控制方式</td><td>Hook / bootstrap / 自动检查</td><td>手动命令 + 可复用内部逻辑</td><td>是系统接管，还是人显式授权</td></tr><tr><td>修改权</td><td>插件式自动更新，流程较完整</td><td>可复制进项目随时改</td><td>是订阅方法论，还是 fork 方法论</td></tr><tr><td>适用用户</td><td>想让 Agent 长时间自主推进的人</td><td>想自己盯住每一步的工程师</td><td>用户是监督者，还是操作者</td></tr></tbody></table>
+<p>这个表示空间解释了为什么两者看起来像竞品，本质上却不是同一类东西。</p>
+<p><code>superpowers</code> 的核心价值是降低 Agent 任性发挥的概率。它通过强制流程、自动 skill lookup、worktree 隔离、TDD 和 subagent review，让 Agent 在长任务里更像一个被流程管住的执行系统。</p>
+<p><code>mattpocock/skills</code> 的核心价值是降低人类改造流程的成本。它把常见工程动作拆成小 Skill，人可以单独替换 <code>grill-me</code>、<code>tdd</code>、<code>diagnosing-bugs</code>、<code>to-spec</code> 这些局部件，而不是接受整条流水线。</p>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>如果把这篇文章转成自己的使用策略，可以分三档。</p>
+<h3 id="最小采用只拿一个薄壳">最小采用：只拿一个薄壳</h3>
+<p>适合已经有自己工程流程的人。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/grill-me</span></span></code></pre>
+<p>用途：在开工前让 Agent 对计划进行高强度追问。这里最值得学的不是 <code>grill-me</code> 多短，而是它把“人类入口”和“可复用逻辑”拆开：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>grill-me = 人手动触发的薄入口</span></span>
+<span class="line"><span>grilling = 可被多个入口复用的追问循环</span></span></code></pre>
+<p>这是一种很好的 Skill 架构模式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>user-facing shell -> reusable internal routine</span></span></code></pre>
+<h3 id="中度采用替换你流程里的一个环节">中度采用：替换你流程里的一个环节</h3>
+<p>适合已有 <code>AGENTS.md</code>、<code>engineering-quality-loop</code>、TDD 或 PRD 流程的团队。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>grill-me / grill-with-docs</span></span>
+<span class="line"><span>-> to-spec</span></span>
+<span class="line"><span>-> to-tickets</span></span>
+<span class="line"><span>-> tdd</span></span>
+<span class="line"><span>-> code-review</span></span></code></pre>
+<p>关键不是照搬 Matt 的流程，而是把自己流程里最弱的一环换成它。例如：</p>
+<ul>
+<li>需求总是不清楚，就先换 <code>grill-with-docs</code>。</li>
+<li>任务总是拆太大，就引入 <code>to-tickets</code>。</li>
+<li>Agent 总是写完才测，就强化 <code>tdd</code>。</li>
+<li>Review 总是泛泛而谈，就借鉴 <code>code-review</code> 的双轴审查。</li>
+</ul>
+<h3 id="重度采用让-superpowers-接管长程任务">重度采用：让 <code>superpowers</code> 接管长程任务</h3>
+<p>适合想让 Agent 闷头跑一两个小时的人。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>brainstorming</span></span>
+<span class="line"><span>-> using-git-worktrees</span></span>
+<span class="line"><span>-> writing-plans</span></span>
+<span class="line"><span>-> subagent-driven-development</span></span>
+<span class="line"><span>-> test-driven-development</span></span>
+<span class="line"><span>-> requesting-code-review</span></span>
+<span class="line"><span>-> finishing-a-development-branch</span></span></code></pre>
+<p>但采用之前要问清楚一个问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我能否接受流程替我做默认判断？</span></span></code></pre>
+<p>如果答案是能，<code>superpowers</code> 很合适。如果答案是不能，就应该局部借鉴，而不是全量接管。</p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1替代-superpowers是错问题正确问题是替代哪一段流程">推论 1：“替代 superpowers”是错问题，正确问题是“替代哪一段流程”</h3>
+<p>文章说得很准：所谓替代，到现在不是 star 上把 <code>superpowers</code> 干掉，而是在“开工前对齐”这类具体环节上，很多人开始用 Matt 的小 Skill 替换 superpowers 的重流程。</p>
+<p>这意味着 Skill 生态的竞争不一定是仓库级竞争，而可能是流程节点级竞争。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>未来不是 A 仓库替代 B 仓库。</span></span>
+<span class="line"><span>未来是 A 仓库的某个 Skill 替代 B 流水线里的某个环节。</span></span></code></pre>
+<p>这对 Skill 作者很重要。一个完整方法论当然有价值，但真正容易传播的是能被拆下来复用的小件。</p>
+<p>换句话说：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>可替换单元越小，传播半径越大。</span></span></code></pre>
+<h3 id="推论-2superpowers-的强是把-agent-的自由度变成流程确定性">推论 2：<code>superpowers</code> 的强，是把 Agent 的自由度变成流程确定性</h3>
+<p><code>superpowers</code> 的核心不是“Skill 很多”，而是“Agent 必须先检查并使用相关 Skill”。那条 1% 规则很有代表性：只要某个 Skill 有一点点可能相关，就要调用。</p>
+<p>这在传统工程师视角看可能很重，但它解决的是 Agent 的真实失败模式：</p>
+<ul>
+<li>没问清楚就开写。</li>
+<li>没建隔离工作区就改主线。</li>
+<li>没写计划就分散行动。</li>
+<li>没看测试失败就自称完成。</li>
+<li>没 review 就提交。</li>
+</ul>
+<p>所以 <code>superpowers</code> 的设计目标不是让 Agent 更聪明，而是减少 Agent 自作主张的空间。</p>
+<p>它适合三类场景：</p>
+<ol>
+<li>长任务，且过程可以标准化。</li>
+<li>团队需要统一 Agent 行为。</li>
+<li>操作者不想持续盯着每一步。</li>
+</ol>
+<p>它的风险也同样清楚：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>流程一旦过重，就会把低风险任务也拖进高摩擦模式。</span></span>
+<span class="line"><span>流程一旦判断错，用户会先和流程对抗，而不是和代码问题对抗。</span></span></code></pre>
+<h3 id="推论-3matt-pocock-的强是把-skill-从方法论拆成可维护零件">推论 3：Matt Pocock 的强，是把 Skill 从“方法论”拆成“可维护零件”</h3>
+<p><code>grill-me</code> 的 147 字节是一个非常漂亮的例子。它没有把追问逻辑写在自己里面，而只是转调 <code>grilling</code>。</p>
+<p>这背后有两个设计原则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人类入口要薄。</span></span>
+<span class="line"><span>可复用逻辑要独立。</span></span></code></pre>
+<p>因此 <code>grill-me</code> 和 <code>grill-with-docs</code> 可以共享同一段追问能力，但承担不同入口语义：</p>
+<ul>
+<li><code>grill-me</code>：适合一般计划和设计追问。</li>
+<li><code>grill-with-docs</code>：适合代码/项目场景，并把术语、ADR、领域上下文沉淀下来。</li>
+</ul>
+<p>这比“一个大 Skill 覆盖所有对齐场景”更可维护。因为每个 Skill 都可以替换、复用、删除、改名、组合。</p>
+<p>它的代价是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>纪律更多依赖操作者。</span></span>
+<span class="line"><span>你不用，Skill 就不会救你。</span></span></code></pre>
+<h3 id="推论-4user-invoked--model-invoked-是-skill-生态里很重要的权限分层">推论 4：user-invoked / model-invoked 是 Skill 生态里很重要的权限分层</h3>
+<p>文章提到 Matt 把 Skill 分成两类：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>谁触发</th><th>适合放什么</th></tr></thead><tbody><tr><td>user-invoked</td><td>用户手动触发</td><td>编排入口、强意图命令、改变工作模式的动作</td></tr><tr><td>model-invoked</td><td>模型可按需触发</td><td>可复用方法、局部专家逻辑、低风险流程片段</td></tr></tbody></table>
+<p>这其实是 Agent Skill 里的“权限分层”。</p>
+<p>有些 Skill 不能让模型自己决定是否调用。比如 <code>grill-me</code> 会改变对话模式，模型如果自动调用，用户会觉得它在拖延。所以它应该是 user-invoked。</p>
+<p>有些 Skill 则应该让模型自动调用。比如诊断、TDD、代码 review 中的检查规则，本来就是模型在执行时需要按需加载的局部知识。</p>
+<p>这给我们一个通用设计原则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>改变任务方向的 Skill，默认 user-invoked。</span></span>
+<span class="line"><span>提高执行质量的 Skill，可以 model-invoked。</span></span>
+<span class="line"><span>涉及外部副作用的 Skill，要有 harness 审批。</span></span></code></pre>
+<h3 id="推论-5共享词汇表是-context-compression不只是-ddd-洁癖">推论 5：共享词汇表是 Context Compression，不只是 DDD 洁癖</h3>
+<p>文章用 <code>materialization cascade</code> 的例子说明了一个很重要的点：共享词汇表不仅让人沟通更顺，也让 Agent 少花 token、少走弯路。</p>
+<p>没有共享词汇时，一句话要解释一长串：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>课程里某个 section 下的 lesson 被落成实体，在文件系统里占了个位置时，会出问题。</span></span></code></pre>
+<p>有了共享词汇，就压缩成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>materialization cascade 出问题了。</span></span></code></pre>
+<p>这不是文档洁癖，而是上下文工程。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>稳定术语 = 低成本检索入口 + 低 token 表达 + 稳定命名约束</span></span></code></pre>
+<p>更进一步，术语会进入变量名、函数名、文件名、issue 标题、测试名。Agent 之后找代码时也更快，因为语言和代码结构开始同构。</p>
+<h3 id="推论-6真正的选择原则不是轻重而是风险成熟度和监督成本">推论 6：真正的选择原则不是轻重，而是风险、成熟度和监督成本</h3>
+<p>不要用“轻量/重量”简单评判两套路线。更好的选择标准是：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>推荐路线</th><th>原因</th></tr></thead><tbody><tr><td>高风险生产代码</td><td>偏 <code>superpowers</code> 或强 harness</td><td>需要默认强流程和强验收</td></tr><tr><td>低风险探索、方案打磨</td><td>偏 Matt 小 Skill</td><td>人类判断比流程覆盖更重要</td></tr><tr><td>团队新手多、Agent 使用纪律弱</td><td>偏强流程</td><td>流程先兜底，减少随机操作</td></tr><tr><td>高水平工程师主导复杂设计</td><td>偏小 Skill</td><td>工程师需要随时打断、替换、裁剪</td></tr><tr><td>已沉淀稳定 SOP</td><td>可以自动化成强 Skill</td><td>稳定后再交给 Agent 自主跑</td></tr><tr><td>未成熟经验、仍在摸索</td><td>先做 user-invoked 小 Skill</td><td>避免把局部经验误升为强制流程</td></tr></tbody></table>
+<p>一句话：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高风险用强流程。</span></span>
+<span class="line"><span>高判断用小技能。</span></span>
+<span class="line"><span>成熟后再自动化。</span></span></code></pre>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么同样是-skill一个会长成流水线一个会长成工具箱">问题 1：为什么同样是 Skill，一个会长成流水线，一个会长成工具箱？</h3>
+<p>因为二者默认的失败模型不同。</p>
+<p><code>superpowers</code> 默认最大的失败是 Agent 跳过工程纪律，所以要把流程强制化。</p>
+<p><code>mattpocock/skills</code> 默认最大的失败是流程夺走人的控制权，所以要把 Skill 小型化、可组合化。</p>
+<p>同样的 <code>SKILL.md</code> 格式，在不同失败模型下会长出完全不同的产品形态。</p>
+<h3 id="问题-2什么时候应该相信-agent-自主推进">问题 2：什么时候应该相信 Agent 自主推进？</h3>
+<p>当三个条件同时成立时：</p>
+<ol>
+<li>任务可以拆成明确小步。</li>
+<li>每一步都有外部验证信号。</li>
+<li>出错成本可控，并且能回滚。</li>
+</ol>
+<p>如果缺少其中任何一个，就不应该让 Agent 闷头跑太久。此时更适合 Matt 式小 Skill：人类逐步触发，Agent 局部增强。</p>
+<h3 id="问题-3grill-me-为什么值得单独拆成薄壳">问题 3：<code>grill-me</code> 为什么值得单独拆成薄壳？</h3>
+<p>因为入口语义和执行逻辑不是一回事。</p>
+<p>入口语义回答“用户为什么触发我”。执行逻辑回答“触发后怎么做”。如果二者绑死，一个 Skill 很快会变胖，也很难复用。</p>
+<p>把 <code>grill-me</code> 做成薄壳，本质是在给 Skill 做软件工程：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>thin controller + reusable service</span></span></code></pre>
+<h3 id="问题-41-规则为什么有效也为什么危险">问题 4：1% 规则为什么有效，也为什么危险？</h3>
+<p>有效，是因为 Agent 最常见的问题是该用流程时没用流程。1% 规则用过度召回来防漏诊。</p>
+<p>危险，是因为过度召回会带来流程摩擦和上下文污染。低风险小任务也可能被拖进重流程，用户会觉得 Agent 不够直接。</p>
+<p>所以 1% 规则适合兜底型系统，不适合所有人的日常工作流。</p>
+<h3 id="问题-5为什么共享词汇会减少-thinking-token">问题 5：为什么共享词汇会减少 thinking token？</h3>
+<p>模型推理时需要把用户语言映射到代码、模块、业务对象和历史决策。如果没有稳定术语，每次都要重新做语义归一化。</p>
+<p>共享词汇表等于把这一步缓存下来。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>没有术语表：用户表达 -> 模型猜业务概念 -> 搜索代码</span></span>
+<span class="line"><span>有术语表：用户表达 -> 标准术语 -> 稳定代码入口</span></span></code></pre>
+<h3 id="问题-6开放-skillmd-格式为什么比单个仓库更重要">问题 6：开放 <code>SKILL.md</code> 格式为什么比单个仓库更重要？</h3>
+<p>因为开放格式把“流程资产”从某个产品里释放出来。只要 Skill 是 Markdown + frontmatter + 约定目录，它就可以被复制、改写、拆分、组合、迁移。</p>
+<p>这意味着未来更重要的不是谁的仓库最全，而是谁的 Skill 最容易被别人摘出来改成自己的。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>Skill 越大，不一定越强。</strong> 大 Skill 适合兜底，小 Skill 更适合传播和改造。</li>
+<li><strong>自动触发越多，不一定越智能。</strong> 自动触发解决漏用问题，也会制造流程摩擦。</li>
+<li><strong><code>grill-me</code> 的价值不在 147 字节，而在分层。</strong> 薄入口 + 复用逻辑，是 Skill 工程化的关键。</li>
+<li><strong>共享词汇表不是文档，而是压缩协议。</strong> 它减少的是每次 Agent 启动时的语义重建成本。</li>
+<li><strong>“替代”往往发生在环节层，不发生在体系层。</strong> 用户会把不同仓库的 Skill 拆开拼，而不是忠诚于某个方法论。</li>
+<li><strong>真正的权力不是写代码，而是决定何时交给 Agent。</strong> Skill 体系设计的核心就是这件事。</li>
+</ol>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1强流程-vs-小插件">模式 1：强流程 vs 小插件</h3>
+<p>这个分歧不只出现在 coding agent。企业内部所有 Agent 平台都会遇到：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>强流程平台：统一入口、统一 SOP、统一审批、统一验收</span></span>
+<span class="line"><span>小插件生态：每个团队按需组合、按需修改、按需替换</span></span></code></pre>
+<p>前者适合风险控制，后者适合创新扩散。成熟组织通常需要二者共存。</p>
+<h3 id="模式-2入口壳-vs-可复用逻辑">模式 2：入口壳 vs 可复用逻辑</h3>
+<p><code>grill-me -> grilling</code> 是很好的抽象模式，可以迁移到任何 Skill：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/refund-review -> refund-policy-diagnosis</span></span>
+<span class="line"><span>/weekly-report -> report-evidence-collector</span></span>
+<span class="line"><span>/bug-triage -> diagnosis-loop</span></span>
+<span class="line"><span>/release-check -> release-risk-auditor</span></span></code></pre>
+<p>用户触发的是业务入口，模型复用的是底层能力。</p>
+<h3 id="模式-3先-user-invoked后-model-invoked">模式 3：先 user-invoked，后 model-invoked</h3>
+<p>一条经验在还不稳定时，不要急着让模型自动调用。应该先做成手动 Skill，让人反复验证适用范围。</p>
+<p>当它满足三个条件后，再升级为 model-invoked：</p>
+<ol>
+<li>触发条件稳定。</li>
+<li>失败代价可控。</li>
+<li>有评测或检查能证明它不会频繁误触。</li>
+</ol>
+<p>这就是 Skill 的成熟度路线。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th></tr></thead><tbody><tr><td><code>SKILL.md</code></td><td>一种把 Agent 工作方法写成 Markdown 的开放格式，通常包含 frontmatter、描述、步骤、约束和验证方式</td></tr><tr><td>Mandatory Workflow</td><td>强制工作流，不是建议；Agent 在相关任务前必须读取并执行</td></tr><tr><td>1% 规则</td><td>只要某 Skill 有很小概率相关，也要调用；本质是用高召回来防漏用</td></tr><tr><td>User-invoked Skill</td><td>只能由用户手动触发的 Skill，适合编排入口和高判断动作</td></tr><tr><td>Model-invoked Skill</td><td>模型可自动调用的 Skill，适合可复用执行纪律和低风险专家能力</td></tr><tr><td>Thin Shell</td><td>很薄的人类入口，只负责转调真正的可复用逻辑</td></tr><tr><td>Harness</td><td>模型外部的引导、约束、工具、状态、权限、评测和反馈系统</td></tr><tr><td>Judgment Placement</td><td>判断权归属：某一步由人判断、Agent 判断、流程判断，还是系统强制判断</td></tr><tr><td>Context Compression</td><td>用稳定术语、摘要、索引、文件来减少每次会话的上下文重建成本</td></tr><tr><td>Skill Composability</td><td>Skill 能被拆开、组合、替换、复用的程度</td></tr></tbody></table>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>给自己的 Skill 分类。</strong> 把现有 Skill 分成 user-invoked、model-invoked、hook-enforced 三类，不要混在一起。</li>
+<li><strong>检查每个 Skill 的判断权。</strong> 写清楚它应该由用户触发、模型触发，还是系统强制触发。</li>
+<li><strong>把一个重 Skill 拆成薄壳 + 可复用逻辑。</strong> 例如把 <code>/review-before-commit</code> 拆成入口和底层 diff scorer。</li>
+<li><strong>建立团队术语表。</strong> 不要先写百科，先写 20 个高频领域词，把长描述压成短术语。</li>
+<li><strong>为高风险任务保留强流程。</strong> 发版、删除数据、权限变更、财务动作，不要只靠小 Skill。</li>
+<li><strong>为高判断任务保留人类入口。</strong> 架构选择、产品取舍、复杂重构，不要让模型自动决定是否进入。</li>
+<li><strong>给 Skill 加退出条件。</strong> 如果信息不足、风险升高、验证失败，Skill 应该知道何时停下来。</li>
+<li><strong>记录可替换流程节点。</strong> 标出哪些环节可以用外部 Skill 替换，例如 brainstorming、TDD、diagnosis、review。</li>
+<li><strong>用 badcase 决定是否升级自动触发。</strong> 不要因为某次效果好就 model-invoked；看 20-50 个真实 case。</li>
+<li><strong>把 Skill 当生产资产治理。</strong> 版本、owner、适用范围、评测集、回滚路径都要写清。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/matt-pocock-skills-engineering-workflows">Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流</a></td><td>深化</td><td>旧笔记讲 Matt Skills 的内部工程纪律；本文补上它与 <code>superpowers</code> 的路线差异</td></tr><tr><td><a href="/blog/superpowers-claude-code-skills">Superpowers - Claude Code 工程化工作流技能集</a></td><td>对比</td><td>旧笔记把 <code>superpowers</code> 看成流程骨架；本文进一步指出它的核心是判断权交给流程</td></tr><tr><td><a href="/blog/context-harness-engineering-agent-context-workbuddy-codebuddy">Context / Harness Engineering：AI Agent 的上下文工程</a></td><td>应用</td><td>Skill 粒度、触发机制、Prompt Cache、上下文压缩都属于 Harness Engineering</td></tr><tr><td><a href="/blog/sysperf-expert-linux-performance-skill">sysperf-expert：把《性能之巅》的系统诊断方法编译成 Agent Skill</a></td><td>案例</td><td><code>sysperf-expert</code> 更接近强流程 Skill，适合高风险诊断和强制完整性</td></tr><tr><td><a href="/blog/industrial-skill-self-evolution-infra">工业级 Skill 自进化体系：从提示词文件到可治理能力资产</a></td><td>治理</td><td>本文讨论 Skill 形态，工业级笔记讨论 Skill 如何评测、发布、回收和演化</td></tr><tr><td><a href="/blog/agent-evaluation-system-badcase-rca-feedback-loop">Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环</a></td><td>验证</td><td>判断一个 Skill 是否能从 user-invoked 升级到 model-invoked，需要评测闭环</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>“判断权归谁”是这篇文章真正的问题。</li>
+<li>“把 skill 做小，把控制权留给你。”</li>
+<li>“Superpowers gives the agent superpowers, my skills give you superpowers.”</li>
+<li>“只要有 1% 的可能用得上，就必须调用。”</li>
+<li>“<code>grill-me</code> 只是薄壳，真正的逻辑在 <code>grilling</code> 里。”</li>
+<li>“同样是开工前对齐，一个是重方法论里的一环，一个是能单独拆下来用的小件。”</li>
+<li>“所谓替代，更准确地说是具体环节被替换。”</li>
+<li>“开放格式在，skill 才能跨工具拆着用。”</li>
+<li>“小 Skill 的传播力来自可改，强流程的稳定性来自约束。”</li>
+<li>“Skill 体系不是让 Agent 更自由，而是决定自由度该由谁管理。”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/mattpocock/skills">mattpocock/skills GitHub</a></li>
+<li><a href="https://github.com/obra/superpowers">obra/superpowers GitHub</a></li>
+<li><a href="https://blog.fsck.com/2025/10/09/superpowers/">Jesse Vincent: Superpowers: How I’m using coding agents in October 2025</a></li>
+<li><a href="https://www.aihero.dev/posts">AI Hero: Matt Pocock AI Engineering Posts</a></li>
+</ul>
+<h2 id="个人思考">个人思考</h2>
+<p>我最想带走的不是“应该用哪套”，而是一个判断框架：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先问这件事的判断权应该归谁，再决定它应该写成 prompt、skill、hook 还是完整 harness。</span></span></code></pre>
+<p>如果一件事只是经验提醒，它适合写进文档或小 Skill。</p>
+<p>如果一件事已经高度稳定，但模型常漏掉，它适合升级成 model-invoked Skill。</p>
+<p>如果一件事涉及高风险副作用，就不能只靠 Skill，必须进入 harness 审批和系统约束。</p>
+<p>所以 Skill 工程的成熟，不是 Skill 越来越多，而是每个 Skill 的触发权、适用范围和失败处理越来越清楚。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 07-21 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/hy3-preview-h20-inference-optimization" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Hy3 preview 推理优化：H20 上从算子到系统的性能工程</div> </a>  </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最小采用只拿一个薄壳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小采用：只拿一个薄壳</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#中度采用替换你流程里的一个环节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>中度采用：替换你流程里的一个环节</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#重度采用让-superpowers-接管长程任务" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>重度采用：让 superpowers 接管长程任务</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1替代-superpowers是错问题正确问题是替代哪一段流程" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：“替代 superpowers”是错问题，正确问题是“替代哪一段流程”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2superpowers-的强是把-agent-的自由度变成流程确定性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：superpowers 的强，是把 Agent 的自由度变成流程确定性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3matt-pocock-的强是把-skill-从方法论拆成可维护零件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Matt Pocock 的强，是把 Skill 从“方法论”拆成“可维护零件”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4user-invoked--model-invoked-是-skill-生态里很重要的权限分层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：user-invoked / model-invoked 是 Skill 生态里很重要的权限分层</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5共享词汇表是-context-compression不只是-ddd-洁癖" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：共享词汇表是 Context Compression，不只是 DDD 洁癖</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6真正的选择原则不是轻重而是风险成熟度和监督成本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：真正的选择原则不是轻重，而是风险、成熟度和监督成本</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么同样是-skill一个会长成流水线一个会长成工具箱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么同样是 Skill，一个会长成流水线，一个会长成工具箱？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2什么时候应该相信-agent-自主推进" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：什么时候应该相信 Agent 自主推进？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3grill-me-为什么值得单独拆成薄壳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：grill-me 为什么值得单独拆成薄壳？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-41-规则为什么有效也为什么危险" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：1% 规则为什么有效，也为什么危险？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么共享词汇会减少-thinking-token" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么共享词汇会减少 thinking token？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6开放-skillmd-格式为什么比单个仓库更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：开放 SKILL.md 格式为什么比单个仓库更重要？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1强流程-vs-小插件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：强流程 vs 小插件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2入口壳-vs-可复用逻辑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：入口壳 vs 可复用逻辑</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3先-user-invoked后-model-invoked" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：先 user-invoked，后 model-invoked</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

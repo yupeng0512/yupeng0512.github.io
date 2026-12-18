@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Agent 自主高效推进任务的根节点，不是给它更长 prompt 或更多工具，而是把任务变成一个可循环优化的控制系统：目标足够明确，反馈足够机械，评分足够可比较，权限边界足够硬，失败能回流到下一轮，改进才能被保留。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/autoresearch-autonomous-agent-development-loop/"><!-- Open Graph --><meta property="og:title" content="AutoResearch for Development：把 AI Coding 变成自主闭环研发系统 - Peng Yu（于鹏）"><meta property="og:description" content="Agent 自主高效推进任务的根节点，不是给它更长 prompt 或更多工具，而是把任务变成一个可循环优化的控制系统：目标足够明确，反馈足够机械，评分足够可比较，权限边界足够硬，失败能回流到下一轮，改进才能被保留。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/autoresearch-autonomous-agent-development-loop/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AutoResearch for Development：把 AI Coding 变成自主闭环研发系统 - Peng Yu（于鹏）"><meta name="twitter:description" content="Agent 自主高效推进任务的根节点，不是给它更长 prompt 或更多工具，而是把任务变成一个可循环优化的控制系统：目标足够明确，反馈足够机械，评分足够可比较，权限边界足够硬，失败能回流到下一轮，改进才能被保留。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>AutoResearch for Development：把 AI Coding 变成自主闭环研发系统 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-12</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Vibe Engineering</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> AutoResearch for Development：把 AI Coding 变成自主闭环研发系统 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent 自主高效推进任务的根节点，不是给它更长 prompt 或更多工具，而是把任务变成一个可循环优化的控制系统：目标足够明确，反馈足够机械，评分足够可比较，权限边界足够硬，失败能回流到下一轮，改进才能被保留。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AutoResearch </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI Coding </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Autonomous Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Ralph Loop </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Multi-Agent Review </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Quality Gate </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Vibe Engineering </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1autoresearch-的核心不是自动化而是有裁判的自主循环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：AutoResearch 的核心不是自动化，而是“有裁判的自主循环”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2软件开发没有单一-val_bpb所以必须构造近似裁判" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：软件开发没有单一 val_bpb，所以必须构造近似裁判</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3多-agent-互审的价值不是并行数量而是盲区错位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：多 Agent 互审的价值，不是并行数量，而是盲区错位</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4programmd--agentsmd--prd-是-agent-系统的宪法层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：program.md / AGENTS.md / PRD 是 Agent 系统的“宪法层”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5ralph-的优势在记忆smallnest-的优势在交叉审核和端到端收口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Ralph 的优势在记忆，smallnest 的优势在交叉审核和端到端收口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6棘轮机制是长期自主循环的底层安全阀" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：棘轮机制是长期自主循环的底层安全阀</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7人类不是退出系统而是上移到目标边界裁判例外处理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：人类不是退出系统，而是上移到“目标、边界、裁判、例外处理”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#自主研发闭环架构图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>自主研发闭环架构图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四种循环模式对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四种循环模式对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1把任务变成可评分的-issue" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：把任务变成“可评分的 Issue”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2用多-agent-互审替代单-agent-自我确认" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：用多 Agent 互审替代单 Agent 自我确认</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3把继续设计成系统能力而不是人工催促" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：把“继续”设计成系统能力，而不是人工催促</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4把只保留改进作为所有-agent-优化任务的通用协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：把“只保留改进”作为所有 Agent 优化任务的通用协议</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-karpathy-的-autoresearch-能做到完全无人监督" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Karpathy 的 AutoResearch 能做到完全无人监督？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么软件开发不能直接照搬这个方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么软件开发不能直接照搬这个方案？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3多-agent-互审为什么比单-agent-自审更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：多 Agent 互审为什么比单 Agent 自审更可靠？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-programmd-比-prompt-更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 program.md 比 prompt 更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5ralph-的-fresh-context-为什么反而是优势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Ralph 的 fresh context 为什么反而是优势？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么-smallnest-的企业适配很关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么 smallnest 的企业适配很关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7什么时候不应该让-agent-自动合并" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：什么时候不应该让 Agent 自动合并？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-8这套工作模式最值得个人开发者立刻借鉴什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 8：这套工作模式最值得个人开发者立刻借鉴什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>把 Karpathy 的自动研究循环迁移到软件开发，让 Agent 围绕 Issue 自主实现、审核、评分、迭代、合并</td></tr><tr><td>关键项目</td><td><code>karpathy/autoresearch</code>、<code>smallnest/autoresearch</code>、<code>snarktank/ralph</code>、<code>alchaincyf/darwin-skill</code></td></tr><tr><td>用户最关心的问题</td><td>Agent 如何不靠人盯着，也能持续推进任务并只保留改进</td></tr><tr><td>核心机制</td><td>明确任务、可执行验证、多维评分、多 Agent 互审、质量门禁、失败反馈、回滚或继续</td></tr><tr><td>关键差异</td><td>机器学习有 <code>val_bpb</code> 这种单指标；软件开发必须用多维评分和交叉审核近似“客观裁判”</td></tr><tr><td>读后价值</td><td>提炼一套可迁移的 Agent 自主研发闭环设计框架</td></tr></tbody></table>
+<p>这篇文章真正重要的地方，不是“AI 能自动写代码”这个表层故事，而是它把 AI Coding 从单轮辅助变成了一个更接近生产系统的循环：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标定义 -> Agent 实现 -> 工具验证 -> 独立审核 -> 评分门禁</span></span>
+<span class="line"><span>-> 保留 / 回滚 / 继续迭代 -> PR / 合并 / 关闭 Issue</span></span></code></pre>
+<p>它回答的是一个比“模型会不会写代码”更关键的问题：<strong>什么机制有资格宣布一项 AI 研发任务已经完成？</strong></p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>Agent 自主高效推进任务的根节点，不是给它更长 prompt 或更多工具，而是把任务变成一个可循环优化的控制系统：目标足够明确，反馈足够机械，评分足够可比较，权限边界足够硬，失败能回流到下一轮，改进才能被保留。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Autonomous Development Loop</span></span>
+<span class="line"><span>= Structured Task</span></span>
+<span class="line"><span>+ Bounded Workspace</span></span>
+<span class="line"><span>+ Executable Verification</span></span>
+<span class="line"><span>+ Independent Review</span></span>
+<span class="line"><span>+ Quantified Quality Gate</span></span>
+<span class="line"><span>+ Feedback Memory</span></span>
+<span class="line"><span>+ Ratchet Commit</span></span></code></pre>
+<p>其中最关键的是后四项。没有验证，Agent 只是“写了代码”；没有独立审核，Agent 容易自我确认；没有质量门禁，系统没有统一完成标准；没有棘轮式保留/回滚，长循环会积累局部退化。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>核心问题</th><th>Karpathy AutoResearch</th><th>smallnest AutoResearch</th><th>Ralph</th><th>达尔文.skill</th></tr></thead><tbody><tr><td>被优化资产</td><td>Agent 改什么？</td><td><code>train.py</code></td><td>GitHub/local/企业 Issue 系统/Codeup Issue 对应代码</td><td>PRD user story 对应代码</td><td>单个 <code>SKILL.md</code></td></tr><tr><td>目标函数</td><td>什么算好？</td><td><code>val_bpb</code> 下降</td><td>Build/Lint/Test + LLM 评分 ≥ 85</td><td>类型检查、测试、story <code>passes</code></td><td>8 维评分，结构 + 效果</td></tr><tr><td>执行者</td><td>谁改？</td><td>单 Agent</td><td>Claude/Codex/OpenCode 等轮转</td><td>每轮 fresh Agent</td><td>主 Agent 改，子 Agent 评分</td></tr><tr><td>审核机制</td><td>谁判断？</td><td>单一客观 metric</td><td>多 Agent 交叉审核 + 评分</td><td>工具链验证为主</td><td>独立评分 + 人确认</td></tr><tr><td>记忆模型</td><td>跨轮如何积累？</td><td>Git/日志/人维护 <code>program.md</code></td><td>当前版本偏反馈文件与 workflow 记录</td><td>Git history、<code>progress.txt</code>、<code>prd.json</code>、<code>AGENTS.md</code></td><td>Git diff、评分、测试 prompt、人确认</td></tr><tr><td>保留机制</td><td>如何避免退化？</td><td>改善才保留，否则丢弃</td><td>评分达标才 PR/合并；失败继续</td><td>检查通过才 commit / 标记 story</td><td>新分 > 旧分才保留，否则 revert</td></tr><tr><td>人的角色</td><td>人在哪里？</td><td>写 <code>program.md</code> 和约束</td><td>定义 Issue、阈值、规则和平台适配</td><td>写 PRD、拆 story、审结果</td><td>每个 Skill 优化后确认</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1autoresearch-的核心不是自动化而是有裁判的自主循环">推论 1：AutoResearch 的核心不是自动化，而是“有裁判的自主循环”</h3>
+<p>Karpathy 的 <code>autoresearch</code> 很小，但它的控制结构非常强。公开 README 里把机制讲得很清楚：Agent 修改单个 <code>train.py</code>，训练固定 5 分钟，用 <code>val_bpb</code> 判断是否改善，改善才保留，否则丢弃。<code>prepare.py</code> 不允许修改，<code>program.md</code> 提供目标和约束。</p>
+<p>这套机制的关键不在于“跑得久”，而在于有一个稳定裁判：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>modify -> run -> measure -> keep/discard -> repeat</span></span></code></pre>
+<p>如果没有 <code>val_bpb</code>，Agent 只能做开放式探索；有了 <code>val_bpb</code>，探索就变成了优化。这个差异很大。前者是聊天，后者是控制系统。</p>
+<h3 id="推论-2软件开发没有单一-val_bpb所以必须构造近似裁判">推论 2：软件开发没有单一 <code>val_bpb</code>，所以必须构造近似裁判</h3>
+<p>软件工程比模型训练更麻烦。模型训练可以把结果压成一个指标，软件代码不行。</p>
+<p>一段代码可能：</p>
+<ul>
+<li>功能正确，但结构混乱</li>
+<li>测试通过，但安全有洞</li>
+<li>性能不错，但 API 不兼容</li>
+<li>命名漂亮，但边界条件缺失</li>
+<li>实现了需求，但引入隐藏维护成本</li>
+</ul>
+<p>所以 smallnest 的核心贡献，是把单一 metric 替换成多维质量门禁：构建、lint、测试、LLM 审核评分、PR/Issue 状态流。公开 README 显示它支持 Claude、Codex、OpenCode、Claude-Mimo、DeepSeek 等 Agent 轮转，默认 <code>PASSING_SCORE</code> 为 85，并在达标后自动创建 PR、合并、评论并关闭 Issue。</p>
+<p>这不是完美裁判，但它是一个可运行的近似裁判。Agent 自主推进任务的前提，就是把“好不好”尽可能外部化，而不是藏在人的脑子里。</p>
+<h3 id="推论-3多-agent-互审的价值不是并行数量而是盲区错位">推论 3：多 Agent 互审的价值，不是并行数量，而是盲区错位</h3>
+<p>文章里最值得抓住的点，是 smallnest 不满足于单 Agent 自审。</p>
+<p>单 Agent 自审的问题是：写代码的模型也负责判断自己写得好不好。这在有强客观 metric 的场景还能忍受，但软件开发里风险很高。它容易出现：</p>
+<ul>
+<li>自己没想到的边界，也不会在 review 中指出</li>
+<li>对自己刚刚做出的设计产生确认偏差</li>
+<li>误把测试通过当成需求完成</li>
+<li>对安全、性能、维护性等软指标过度自信</li>
+</ul>
+<p>多 Agent 互审的价值不是“模型多就更聪明”，而是不同模型的盲区不完全重合。Codex、Claude、OpenCode 轮转时，一个实现，另一个审核，第三个提供独立视角。它本质上是在用模型差异制造制衡。</p>
+<p>但是这个模式必须配合统一评分和硬门禁。否则多 Agent 只是多人聊天，无法收敛到可提交结果。</p>
+<h3 id="推论-4programmd--agentsmd--prd-是-agent-系统的宪法层">推论 4：<code>program.md</code> / <code>AGENTS.md</code> / PRD 是 Agent 系统的“宪法层”</h3>
+<p>文章把 smallnest 的 <code>program.md</code> 称为宪法，这个类比很准确。</p>
+<p>在自主循环里，Agent 的自由度很高。如果只靠自然语言提醒，它很容易：</p>
+<ul>
+<li>修改不该改的依赖文件</li>
+<li>删除现有文件</li>
+<li>绕过测试</li>
+<li>推送远端</li>
+<li>关闭错误 Issue</li>
+<li>为了达标改裁判</li>
+</ul>
+<p>所以必须有一个高于单轮执行的规则层。它定义：</p>
+<ul>
+<li>哪些目录可写</li>
+<li>哪些文件只读</li>
+<li>哪些命令允许跑</li>
+<li>哪些动作必须人工确认</li>
+<li>哪些提交条件必须满足</li>
+<li>哪些平台操作被禁止</li>
+</ul>
+<p>Karpathy 的 <code>program.md</code> 是研究组织的规则；smallnest 的 <code>program.md</code> 是开发 Agent 的规则；Ralph 的 <code>AGENTS.md</code> 是跨轮知识和约定；达尔文.skill 的 <code>SKILL.md</code> 定义优化器本身的规则。名字不同，作用一致：<strong>把上下文从对话里拿出来，变成系统默认读取的制度。</strong></p>
+<h3 id="推论-5ralph-的优势在记忆smallnest-的优势在交叉审核和端到端收口">推论 5：Ralph 的优势在记忆，smallnest 的优势在交叉审核和端到端收口</h3>
+<p>Ralph 和 smallnest AutoResearch 经常被放在一起比较，但它们解决的是不同问题。</p>
+<p>Ralph 的核心机制是把 PRD 拆成 <code>prd.json</code> 里的 user stories。每轮启动 fresh Agent，干净上下文实现一个 story，跑 typecheck/test，通过则标记 <code>passes: true</code>，并把学习写入 <code>progress.txt</code> 和 <code>AGENTS.md</code>。公开 README 明确提到它的跨轮记忆来自 Git history、<code>progress.txt</code> 和 <code>prd.json</code>，并强调 <code>AGENTS.md</code> 会积累模式、陷阱和约定。</p>
+<p>smallnest 的优势是：</p>
+<ul>
+<li>直接从 Issue 到 PR / merge / close 的端到端链路</li>
+<li>多 Agent 轮转审核</li>
+<li>LLM 评分门禁</li>
+<li>企业平台适配，如 GitHub、本地 Issue、企业 Issue 系统、阿里云效 Codeup</li>
+</ul>
+<p>所以可以这样理解：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Ralph = fresh context + persistent memory + PRD story queue</span></span>
+<span class="line"><span>smallnest AutoResearch = multi-agent review + scoring gate + issue-to-merge control plane</span></span></code></pre>
+<p>两者真正应该结合：Ralph 的记忆通道，补 smallnest 的多 Agent 评分和端到端收口。</p>
+<h3 id="推论-6棘轮机制是长期自主循环的底层安全阀">推论 6：棘轮机制是长期自主循环的底层安全阀</h3>
+<p>达尔文.skill 把这件事说得最直白：分数只能上升。每轮要么让 Skill 变好，要么干净回滚。</p>
+<p>棘轮机制解决的是长循环里最危险的问题：局部退化会累积。Agent 每次看起来只改一点点，如果没有严格的保留条件，十轮之后系统可能变得更复杂、更脆弱、更难理解。</p>
+<p>棘轮机制要求：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>current_best = baseline</span></span>
+<span class="line"><span>candidate = agent_change(current_best)</span></span>
+<span class="line"><span>score(candidate) > score(current_best) ? keep : revert</span></span></code></pre>
+<p>这个思想可以迁移到代码、测试、文档、Skill、提示词、配置甚至运营 SOP。只要你能定义“分数”或“可接受改进”，就可以把自主探索限制在不倒退的轨道里。</p>
+<h3 id="推论-7人类不是退出系统而是上移到目标边界裁判例外处理">推论 7：人类不是退出系统，而是上移到“目标、边界、裁判、例外处理”</h3>
+<p>文章结尾说“离开电脑”，很容易被误读成“人不重要了”。更准确的理解是：人类不再做每轮执行动作，而是负责更上层的控制面。</p>
+<p>人的角色变成：</p>
+<ul>
+<li>定义值得做的任务</li>
+<li>拆出清晰 Issue / PRD / story</li>
+<li>设计验收标准</li>
+<li>维护 <code>program.md</code> / <code>AGENTS.md</code></li>
+<li>决定哪些动作可自动合并，哪些必须确认</li>
+<li>审查系统性失败</li>
+<li>调整评分权重和阈值</li>
+<li>在架构决策点介入</li>
+</ul>
+<p>这不是人离开研发，而是人从执行循环中退出，转向设计循环本身。</p>
+<h2 id="自主研发闭环架构图">自主研发闭环架构图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["需求入口&#x3C;br/>Issue / PRD / Local Task"] --> B["任务筛选&#x3C;br/>边界清晰度 / 优先级 / 复杂度"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["规则层&#x3C;br/>program.md / AGENTS.md / 权限边界"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["实现 Agent&#x3C;br/>首轮实现或补丁"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["机械验证&#x3C;br/>Build / Lint / Test / E2E"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["独立审核&#x3C;br/>另一 Agent review"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["多维评分&#x3C;br/>Correctness / Tests / Quality / Security / Performance"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H{"达标？"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    H -- "是" --> I["提交与收口&#x3C;br/>Commit / PR / Merge / Close Issue"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H -- "否" --> J["反馈沉淀&#x3C;br/>失败原因 / review note / workflow log"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    J --> K{"还能继续？"}</span></span>
+<span class="line"><span style="color:#E1E4E8">    K -- "是" --> D</span></span>
+<span class="line"><span style="color:#E1E4E8">    K -- "否" --> L["升级给人&#x3C;br/>任务过大 / 架构不清 / 信号不足"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I --> M["知识回写&#x3C;br/>AGENTS.md / progress / lessons"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    M --> C</span></span></code></pre>
+<h2 id="四种循环模式对比">四种循环模式对比</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">    K["Karpathy&#x3C;br/>单指标研究循环"] --> S["smallnest&#x3C;br/>多 Agent 软件开发循环"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    R["Ralph&#x3C;br/>PRD story fresh-context 循环"] --> S</span></span>
+<span class="line"><span style="color:#E1E4E8">    D["Darwin.skill&#x3C;br/>Skill 棘轮优化循环"] --> S</span></span>
+<span class="line"><span style="color:#E1E4E8">    S --> G["通用模式&#x3C;br/>量化目标 + 自主迭代 + 只保留改进"]</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1把任务变成可评分的-issue">模式 1：把任务变成“可评分的 Issue”</h3>
+<p>任何想交给 Agent 自主推进的任务，都应该先通过这个检查：</p>
+<ul>
+<li>是否有明确输入？</li>
+<li>是否能拆成单次会话可完成的小任务？</li>
+<li>是否有可执行验证命令？</li>
+<li>是否能给出明确 pass/fail 或分数？</li>
+<li>是否知道失败后反馈给下一轮什么？</li>
+<li>是否知道哪些文件和动作禁止修改？</li>
+</ul>
+<p>如果这些问题答不清，Agent 循环就会变成“自动发散”。</p>
+<h3 id="模式-2用多-agent-互审替代单-agent-自我确认">模式 2：用多 Agent 互审替代单 Agent 自我确认</h3>
+<p>适合场景：</p>
+<ul>
+<li>代码改动涉及边界条件</li>
+<li>测试覆盖不完整</li>
+<li>安全、性能、维护性难以单靠工具判断</li>
+<li>需求和实现之间存在解释空间</li>
+</ul>
+<p>实现方式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent A 实现</span></span>
+<span class="line"><span>Agent B 审核并打分</span></span>
+<span class="line"><span>Agent C 对关键风险做补充视角</span></span>
+<span class="line"><span>统一质量门禁决定是否收口</span></span></code></pre>
+<p>注意：互审不是让 Agent 争论，而是让它们围绕统一 rubric 输出可执行反馈。</p>
+<h3 id="模式-3把继续设计成系统能力而不是人工催促">模式 3：把“继续”设计成系统能力，而不是人工催促</h3>
+<p>传统 AI Coding 经常卡在：</p>
+<ul>
+<li>“继续”</li>
+<li>“再修一下”</li>
+<li>“测试没过，重试”</li>
+<li>“还有一个边界没处理”</li>
+</ul>
+<p>自主循环要把这些人工推动动作编码成状态机：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>failed verification -> extract reason -> append feedback -> rerun next agent</span></span>
+<span class="line"><span>low score -> identify weakest dimension -> targeted repair</span></span>
+<span class="line"><span>timeout -> stop or continue mode</span></span>
+<span class="line"><span>max failures -> escalate to human</span></span></code></pre>
+<p>这样人不再是循环发动机，而是异常处理器。</p>
+<h3 id="模式-4把只保留改进作为所有-agent-优化任务的通用协议">模式 4：把“只保留改进”作为所有 Agent 优化任务的通用协议</h3>
+<p>可迁移场景：</p>
+<ul>
+<li>自动修 Bug</li>
+<li>自动补测试</li>
+<li>自动优化性能</li>
+<li>自动改文档</li>
+<li>自动优化 Skill</li>
+<li>自动清理技术债</li>
+<li>自动生成和验证代码迁移</li>
+</ul>
+<p>协议形式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>baseline</span></span>
+<span class="line"><span>-> candidate change</span></span>
+<span class="line"><span>-> deterministic check + semantic score</span></span>
+<span class="line"><span>-> keep if strictly better</span></span>
+<span class="line"><span>-> revert if worse or unverifiable</span></span></code></pre>
+<p>这套协议比“让 Agent 自由发挥”更稳，因为它把探索和提交分开了。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>在本文中的作用</th></tr></thead><tbody><tr><td>AutoResearch</td><td>给 Agent 一个可测目标，让它自主修改、验证、保留或丢弃改动</td><td>整篇文章的方法论母体</td></tr><tr><td><code>val_bpb</code></td><td>validation bits per byte，Karpathy 用于比较训练实验的指标</td><td>单指标闭环的客观裁判</td></tr><tr><td>质量门禁</td><td>Build/Lint/Test/评分等共同组成的合并条件</td><td>软件开发替代单一 metric 的机制</td></tr><tr><td>多 Agent 交叉审核</td><td>不同模型轮流实现和审核，利用盲区错位发现问题</td><td>降低单 Agent 自证风险</td></tr><tr><td><code>program.md</code></td><td>定义目标、约束、禁止动作和开发规范的规则文件</td><td>Agent 自主循环的宪法层</td></tr><tr><td>Ralph Loop</td><td>让 AI coding tool 反复运行直到 PRD items 完成的循环</td><td>代表 fresh context + persistent memory 路线</td></tr><tr><td><code>prd.json</code></td><td>Ralph 用来记录 user stories 和 <code>passes</code> 状态的结构化任务表</td><td>把 PRD 转成可执行任务队列</td></tr><tr><td>棘轮机制</td><td>只保留分数提升的版本，退步自动回滚</td><td>防止长期循环积累退化</td></tr><tr><td>人在回路</td><td>人不参与每一步实现，但保留确认、裁决和例外处理权</td><td>适合主观质量较强的任务</td></tr><tr><td>端到端收口</td><td>从 Issue 到 PR、merge、comment、close 的自动完成链</td><td>smallnest 相比普通 loop 的关键产品化能力</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么-karpathy-的-autoresearch-能做到完全无人监督">问题 1：为什么 Karpathy 的 AutoResearch 能做到完全无人监督？</h3>
+<p>因为它把任务压缩成了一个高度可比较的实验系统：</p>
+<ul>
+<li>只改一个文件：<code>train.py</code></li>
+<li>只跑固定时间：5 分钟</li>
+<li>只看一个指标：<code>val_bpb</code></li>
+<li>不改基准环境：<code>prepare.py</code> 固定</li>
+<li>通过 Git 保留或丢弃改动</li>
+</ul>
+<p>这个设计把 Agent 的自由度限制在“可归因、可比较、可回滚”的范围里。它不是让 Agent 无边界自主，而是把自主放进一个很窄但很硬的实验轨道。</p>
+<h3 id="问题-2为什么软件开发不能直接照搬这个方案">问题 2：为什么软件开发不能直接照搬这个方案？</h3>
+<p>因为软件开发的质量不是一维的。测试通过不等于需求正确，需求正确不等于结构可维护，结构可维护不等于安全无风险。</p>
+<p>所以软件开发领域要补三层东西：</p>
+<ol>
+<li><strong>多维评分</strong>：正确性、测试、质量、安全、性能。</li>
+<li><strong>独立审核</strong>：避免自己实现自己打分。</li>
+<li><strong>人类边界</strong>：架构重构、业务语义和不可逆操作需要人工或更强制度约束。</li>
+</ol>
+<h3 id="问题-3多-agent-互审为什么比单-agent-自审更可靠">问题 3：多 Agent 互审为什么比单 Agent 自审更可靠？</h3>
+<p>不是因为多 Agent 必然更聪明，而是因为它把错误发现从“自我反省”改成“外部视角”。同一个模型刚写完代码，最容易对自己的假设视而不见。换一个模型看 diff，能更容易发现：</p>
+<ul>
+<li>需求没有完全实现</li>
+<li>测试只覆盖 happy path</li>
+<li>性能路径被忽略</li>
+<li>错误处理太粗糙</li>
+<li>命名和结构不符合项目约定</li>
+</ul>
+<p>但互审需要 rubric。没有 rubric，多个 Agent 只是在表达偏好；有 rubric，审核结果才会变成下一轮可执行反馈。</p>
+<h3 id="问题-4为什么-programmd-比-prompt-更重要">问题 4：为什么 <code>program.md</code> 比 prompt 更重要？</h3>
+<p>Prompt 是一次性会话指导，<code>program.md</code> 是可版本化、可审查、可复用的规则资产。</p>
+<p>长循环中，Agent 会跨多轮运行，甚至换模型、换上下文、换平台。只有把规则写进文件，才能让每轮都读取同一套边界。它还能被 git 管理，被人 review，被不同项目裁剪。</p>
+<p>这就是为什么 Karpathy 说人不再直接改 Python 文件，而是在编写 <code>program.md</code> 这种研究组织代码。对软件开发来说，<code>program.md</code> 就是 Agent 团队的工程制度。</p>
+<h3 id="问题-5ralph-的-fresh-context-为什么反而是优势">问题 5：Ralph 的 fresh context 为什么反而是优势？</h3>
+<p>长上下文并不总是好。长上下文会带来历史包袱、错误假设、过时计划和注意力污染。Ralph 每轮启动 fresh Agent，相当于强制清空短期幻觉，但通过 Git、<code>progress.txt</code>、<code>prd.json</code>、<code>AGENTS.md</code> 保留长期事实。</p>
+<p>这是一种很重要的记忆分层：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>短期推理：每轮清空</span></span>
+<span class="line"><span>长期事实：文件持久化</span></span>
+<span class="line"><span>任务状态：prd.json</span></span>
+<span class="line"><span>经验教训：progress.txt / AGENTS.md</span></span>
+<span class="line"><span>代码结果：git history</span></span></code></pre>
+<p>这比“让一个上下文无限长地跑下去”更稳。</p>
+<h3 id="问题-6为什么-smallnest-的企业适配很关键">问题 6：为什么 smallnest 的企业适配很关键？</h3>
+<p>因为真正的研发自动化不能停在 GitHub demo。企业内部通常有自己的：</p>
+<ul>
+<li>代码托管</li>
+<li>Issue 系统</li>
+<li>CR/MR 流程</li>
+<li>权限体系</li>
+<li>配置中心</li>
+<li>CI/CD</li>
+<li>审计和合规</li>
+</ul>
+<p>smallnest 支持 GitHub、本地 Issue、企业 Issue 系统、阿里云效 Codeup，这说明 AutoResearch 的核心循环可以和外层平台解耦。循环不变，适配层可换。这是它从个人实验走向组织工具的关键。</p>
+<h3 id="问题-7什么时候不应该让-agent-自动合并">问题 7：什么时候不应该让 Agent 自动合并？</h3>
+<p>至少有这些情况应该停下来：</p>
+<ul>
+<li>需求本身不清楚</li>
+<li>需要跨系统架构决策</li>
+<li>涉及数据迁移、权限、安全、计费、删除等不可逆动作</li>
+<li>测试信号明显不足</li>
+<li>连续多轮失败</li>
+<li>多 Agent 分歧大</li>
+<li>分数接近阈值但关键风险维度低</li>
+<li>修改范围超出 Issue</li>
+</ul>
+<p>自主高效不等于全权放任。成熟系统应该有“自动推进”和“升级给人”两种出口。</p>
+<h3 id="问题-8这套工作模式最值得个人开发者立刻借鉴什么">问题 8：这套工作模式最值得个人开发者立刻借鉴什么？</h3>
+<p>不是马上搭一个三 Agent 系统，而是先把自己的 AI coding 任务改造成最小闭环：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>写清楚目标</span></span>
+<span class="line"><span>-> 明确可跑的验证命令</span></span>
+<span class="line"><span>-> 规定可改范围</span></span>
+<span class="line"><span>-> 让 Agent 修到通过</span></span>
+<span class="line"><span>-> 失败时把原因写入下一轮 prompt / AGENTS.md</span></span>
+<span class="line"><span>-> 只提交通过验证的 diff</span></span></code></pre>
+<p>这是 AutoResearch 的个人版。多 Agent 和自动 PR 可以以后再加，先把裁判和边界做出来。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>Agent 自主性的前提不是放权，而是更硬的边界。</strong></li>
+<li><strong>软件开发的难点不是让 Agent 写代码，而是构造一个足够可信的“好代码”裁判。</strong></li>
+<li><strong>多 Agent 的价值不在数量，而在角色隔离和盲区错位。</strong></li>
+<li><strong>fresh context 不是损失记忆，而是把短期推理和长期事实分层。</strong></li>
+<li><strong><code>program.md</code> / <code>AGENTS.md</code> 这种文件，正在变成 AI 时代的组织制度代码。</strong></li>
+<li><strong>棘轮机制比“多试几次”重要：没有只保留改进，长循环会稳定累积垃圾。</strong></li>
+<li><strong>人不是离开研发，而是从每轮执行者变成目标函数和边界条件的设计者。</strong></li>
+<li><strong>从零开发项目的关键不是 AI 会不会写代码，而是人能不能把模糊愿景拆成可验证 Issue。</strong></li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 选一个边界清晰的 repo，挑一个 1 小时内可完成的 Issue 作为 AutoResearch 实验对象。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 为该 Issue 写出验收清单：功能、测试、安全、性能、代码质量各 1 条。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 增加一个最小 <code>program.md</code>：可改目录、禁止文件、必须运行命令、提交条件、停止条件。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把验证命令固定下来：build、lint、test、必要时 E2E。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 为 Agent 输出制定 100 分 rubric，初始阈值不要太激进，可先用 80 或 85。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 做一轮“双 Agent”：一个实现，一个 review；review 必须输出可执行修复清单，不输出泛泛建议。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 失败后不要重写全部 prompt，只把失败原因、日志、review note 追加到下一轮输入。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 连续失败 3 次时停止，记录失败模式，而不是无限烧 token。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把成功经验写入 <code>AGENTS.md</code>，把任务状态写入结构化文件，避免只留在聊天上下文。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 每周复盘一次评分阈值：哪些任务误过、哪些任务误杀、哪些维度需要调权重。</li>
+</ol>
+<p>Top 3 立即可行动作：</p>
+<ol>
+<li><strong>先为一个真实 Issue 写 <code>program.md</code></strong>，明确 Agent 的权限边界和完成条件。</li>
+<li><strong>把“好代码”压成可执行命令 + 多维 rubric</strong>，不要只靠模型自评。</li>
+<li><strong>用双 Agent 互审跑一次小任务</strong>，观察另一个模型能否发现实现模型没看到的问题。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/auto-research-ams-auto-test-skill">Auto Research：把测试验证重构成 AI 自主研究闭环</a></td><td>深化</td><td>那篇强调假设、实验、观测、推理、迭代；本文把同一闭环迁移到 Issue 驱动的软件开发。</td></tr><tr><td><a href="/blog/harness-engineering-practice-autonomous-repair-pipeline">Harness Engineering 一线落地：从验证脚本到无人值守修复 MR</a></td><td>强关联</td><td>两篇都在回答“什么机制有权宣布 done”；本文更强调多 Agent 审核和评分门禁。</td></tr><tr><td>（内部案例已省略）</td><td>互补</td><td>VibeFlow 强调规格、上下文、验证和回写；AutoResearch 强调自主迭代、保留改进和自动收口。</td></tr><tr><td><a href="/blog/ralph-claude-code-automation">Ralph - Claude Code 自动化循环工具</a></td><td>对比</td><td>旧笔记是 Ralph 轻量自动循环；本文补充 snarktank/ralph 的 PRD、fresh context 和持久记忆模型。</td></tr><tr><td><a href="/blog/openclaw-codex-dual-layer-agent-system">OpenClaw + Codex/CC 双层 AI Agent 系统</a></td><td>应用</td><td>那篇的改进版 Ralph Loop 与本文的 failure feedback / multi-agent review 同构。</td></tr><tr><td><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></td><td>类比</td><td>Hatch Pet 用 manifest、provenance、QA、repair 控制视觉生成；本文用 Issue、score、review、gate 控制代码生成。</td></tr><tr><td><a href="/blog/agent-swarm-research">Agent 蜂群：从单体到群体智能的进化</a></td><td>边界校准</td><td>多 Agent 不是越多越好，必须有角色隔离、共享状态和收口机制。</td></tr><tr><td><a href="/blog/anthropic-long-running-agents-harness">Anthropic：长时间运行 Agent 的有效基础设施</a></td><td>基础设施支撑</td><td>长时间运行 Agent 需要上下文压缩、状态管理、工具边界和恢复机制，正是 AutoResearch 类系统的底座。</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>“量化目标加上自主循环，只保留改进，退化就回滚。”</li>
+<li>“把机器学习里的 val loss，替换成软件开发里的多维质量门禁。”</li>
+<li>“一个 Agent 审核自己写的代码，就像学生给自己的考试打分。”</li>
+<li>“单 Agent 的效果远不如双 Agent 对抗。”</li>
+<li>“写清楚你想要什么，本身就是编程。”</li>
+<li>“宪法的作用是在创新和稳定之间划出边界。”</li>
+<li>“不是所有的 GitHub Issue 都应该交给 AI 处理。”</li>
+<li>“核心循环不变，外面那一层壳可以替换。”</li>
+<li>“目标量化，循环自主，只保留改进。”</li>
+<li>“人类设定边界，机器在边界内自由探索。”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/karpathy/autoresearch">karpathy/autoresearch</a> - 原版 AutoResearch，单 GPU、单文件、单指标研究循环。</li>
+<li><a href="https://github.com/smallnest/autoresearch">smallnest/autoresearch</a> - 面向软件开发的多 Agent Issue 到 PR 自动化循环。</li>
+<li><a href="https://github.com/smallnest/DoubleTake">smallnest/DoubleTake</a> - 由 AutoResearch 构建的“谁是卧底”命令行网络游戏案例。</li>
+<li><a href="https://github.com/snarktank/ralph">snarktank/ralph</a> - PRD -> <code>prd.json</code> -> fresh Agent iterations 的自主编码循环。</li>
+<li><a href="https://github.com/alchaincyf/darwin-skill">alchaincyf/darwin-skill</a> - 将 AutoResearch 棘轮思想迁移到 Agent Skill 优化。</li>
+<li><a href="https://ghuntley.com">Geoffrey Huntley: Ralph Wiggum</a> - Ralph 模式的思想源头，具体文章可从 Ralph README 引用入口继续追踪。</li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>提炼为“自主研发闭环 = 任务结构 + 验证 + 审核 + 门禁 + 棘轮”。</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>保留“宪法层”“棘轮机制”“学生给自己打分”“离开电脑”等核心类比。</td></tr><tr><td>关键数据/事实</td><td>已覆盖</td><td>核对了 Karpathy 5 分钟/<code>val_bpb</code>、smallnest 默认 85 分、Ralph 记忆通道、Darwin 8 维评分。</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>摘录并压缩了 10 条核心表达。</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>增加自主研发闭环架构图和四种循环模式对比图。</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>这篇文章的核心不是“AI 可以自动写代码”，而是：当软件任务能被拆成明确 Issue，并配上可执行验证、多 Agent 独立审核、多维评分门禁、失败反馈和棘轮式保留/回滚时，AI Coding 就能从人盯着的单轮助手，升级为可无人值守推进的自主研发系统。人类真正要编写的不只是代码，而是目标函数、边界条件、裁判机制和异常处理规则。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-12 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/ai-browser-content-ops-pipeline" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 浏览器内容运营流水线：从小红书自动化到可接管的运营系统</div> </a> <a href="/blog/feishu-cli-agent-work-operating-system" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1autoresearch-的核心不是自动化而是有裁判的自主循环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：AutoResearch 的核心不是自动化，而是“有裁判的自主循环”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2软件开发没有单一-val_bpb所以必须构造近似裁判" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：软件开发没有单一 val_bpb，所以必须构造近似裁判</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3多-agent-互审的价值不是并行数量而是盲区错位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：多 Agent 互审的价值，不是并行数量，而是盲区错位</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4programmd--agentsmd--prd-是-agent-系统的宪法层" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：program.md / AGENTS.md / PRD 是 Agent 系统的“宪法层”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5ralph-的优势在记忆smallnest-的优势在交叉审核和端到端收口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Ralph 的优势在记忆，smallnest 的优势在交叉审核和端到端收口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6棘轮机制是长期自主循环的底层安全阀" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：棘轮机制是长期自主循环的底层安全阀</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7人类不是退出系统而是上移到目标边界裁判例外处理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：人类不是退出系统，而是上移到“目标、边界、裁判、例外处理”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#自主研发闭环架构图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>自主研发闭环架构图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四种循环模式对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四种循环模式对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1把任务变成可评分的-issue" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：把任务变成“可评分的 Issue”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2用多-agent-互审替代单-agent-自我确认" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：用多 Agent 互审替代单 Agent 自我确认</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3把继续设计成系统能力而不是人工催促" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：把“继续”设计成系统能力，而不是人工催促</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4把只保留改进作为所有-agent-优化任务的通用协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：把“只保留改进”作为所有 Agent 优化任务的通用协议</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-karpathy-的-autoresearch-能做到完全无人监督" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Karpathy 的 AutoResearch 能做到完全无人监督？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么软件开发不能直接照搬这个方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么软件开发不能直接照搬这个方案？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3多-agent-互审为什么比单-agent-自审更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：多 Agent 互审为什么比单 Agent 自审更可靠？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-programmd-比-prompt-更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 program.md 比 prompt 更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5ralph-的-fresh-context-为什么反而是优势" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：Ralph 的 fresh context 为什么反而是优势？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么-smallnest-的企业适配很关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么 smallnest 的企业适配很关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7什么时候不应该让-agent-自动合并" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：什么时候不应该让 Agent 自动合并？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-8这套工作模式最值得个人开发者立刻借鉴什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 8：这套工作模式最值得个人开发者立刻借鉴什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

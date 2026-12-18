@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="本笔记基于用户粘贴文章做结构化精读。文中数据来自作者自测：说明型 Skill 输出 7522 tokens、脚本型 Skill 输出 704 tokens；执行时间从 3 分钟降到 30 秒。本文重点分析这种节省是如何发生的，以及如何迁移到自己的 Agent 工作流。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/scripted-skill-token-saving-workflow/"><!-- Open Graph --><meta property="og:title" content="脚本型 Skill：把固定 Agent 工作流 Token 降低 90% - Peng Yu（于鹏）"><meta property="og:description" content="本笔记基于用户粘贴文章做结构化精读。文中数据来自作者自测：说明型 Skill 输出 7522 tokens、脚本型 Skill 输出 704 tokens；执行时间从 3 分钟降到 30 秒。本文重点分析这种节省是如何发生的，以及如何迁移到自己的 Agent 工作流。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/scripted-skill-token-saving-workflow/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="脚本型 Skill：把固定 Agent 工作流 Token 降低 90% - Peng Yu（于鹏）"><meta name="twitter:description" content="本笔记基于用户粘贴文章做结构化精读。文中数据来自作者自测：说明型 Skill 输出 7522 tokens、脚本型 Skill 输出 704 tokens；执行时间从 3 分钟降到 30 秒。本文重点分析这种节省是如何发生的，以及如何迁移到自己的 Agent 工作流。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>脚本型 Skill：把固定 Agent 工作流 Token 降低 90% - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-20</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> 脚本型 Skill：把固定 Agent 工作流 Token 降低 90% </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 本笔记基于用户粘贴文章做结构化精读。文中数据来自作者自测：说明型 Skill 输出 7522 tokens、脚本型 Skill 输出 704 tokens；执行时间从 3 分钟降到 30 秒。本文重点分析这种节省是如何发生的，以及如何迁移到自己的 Agent 工作流。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skill </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Workflow </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Token Optimization </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> CLI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Scripted Workflow </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Box AI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Deterministic Pipeline </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-190-token-节省来自推理权下放给脚本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：90% token 节省来自“推理权下放给脚本”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2skill-的成熟形态不是更详细而是更可执行" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Skill 的成熟形态不是更详细，而是更可执行</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3三分法的价值是找出ai-不该参与的地方" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：三分法的价值是找出“AI 不该参与的地方”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4无需-ai-也能跑是识别-fixed-的铁律" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：“无需 AI 也能跑”是识别 FIXED 的铁律</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5cli-是脚本和-agent-之间的中断恢复协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：CLI 是脚本和 Agent 之间的中断/恢复协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6工作流的生命周期应该从探索态进入资产态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：工作流的生命周期应该从“探索态”进入“资产态”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#token-节省机制拆解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Token 节省机制拆解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-少读说明书" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 少读说明书</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-少做重复规划" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 少做重复规划</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-少暴露工具全集" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 少暴露工具全集</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-少回注中间结果" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 少回注中间结果</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-少空等" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 少空等</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-少人工澄清" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 少人工澄清</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1workflow-crystallization" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Workflow Crystallization</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2ai-on-interrupt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：AI-on-Interrupt</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3thin-skill-fat-script" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Thin Skill, Fat Script</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4exit-code-contract" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Exit-Code Contract</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#说明型-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>说明型 Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#脚本型-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>脚本型 Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#fixed-节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>FIXED 节点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#ai-节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AI 节点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#human-节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>HUMAN 节点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#box-cli" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Box-CLI</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#应用固化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>应用固化</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式理解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么脚本型-skill-能节省-90-token" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么脚本型 Skill 能节省 90% token？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2是不是所有-skill-都应该脚本化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：是不是所有 Skill 都应该脚本化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3脚本型-skill-会不会降低灵活性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：脚本型 Skill 会不会降低灵活性？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4如何判断某一步是不是-fixed" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：如何判断某一步是不是 FIXED？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么-cli-很关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么 CLI 很关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6这和上下文工程有什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：这和上下文工程有什么关系？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我从这篇文章里真正学到什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我从这篇文章里真正学到什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#哪些地方需要保留怀疑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>哪些地方需要保留怀疑？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我该如何用到自己的工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我该如何用到自己的工作流？</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>本笔记基于用户粘贴文章做结构化精读。文中数据来自作者自测：说明型 Skill 输出 7522 tokens、脚本型 Skill 输出 704 tokens；执行时间从 3 分钟降到 30 秒。本文重点分析这种节省是如何发生的，以及如何迁移到自己的 Agent 工作流。</p>
+</blockquote>
+<h2 id="快速概览">快速概览</h2>
+<p>文章提出一套 AI 工作流降本方法：先用 Agent 跑通一次完整流程，再把流程拆成 <code>FIXED / AI / HUMAN</code> 三类节点，把所有确定性节点固化成脚本管道，只在真正需要智能判断或人工确认的位置唤醒 AI 或人。</p>
+<p>它要解决的问题不是“怎么让模型更强”，而是“为什么一个已经验证过的固定流程，还要让 Agent 每次重新读几千字说明、重新推理每一步、重新选择工具”。文章给出的答案是：不要让 AI 全程在线，应该用脚本做骨架、AI 做灵魂、CLI 做唤醒媒介。</p>
+<p>最关键的实测数据：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>对比维度</th><th align="right">说明型 Skill</th><th align="right">脚本型 Skill</th><th align="right">变化</th></tr></thead><tbody><tr><td>输出 Token</td><td align="right">7522</td><td align="right">704</td><td align="right">约节省 90%</td></tr><tr><td>执行时间</td><td align="right">3 分钟</td><td align="right">30 秒</td><td align="right">约提升 6 倍</td></tr><tr><td>执行中枢</td><td align="right">Agent 全程守护</td><td align="right">脚本主导，AI 按需介入</td><td align="right">从推理循环转为确定性管道</td></tr><tr><td>适用阶段</td><td align="right">首次探索、自由度高</td><td align="right">已跑通、高频、重复、流程固定</td><td align="right">从探索态转为资产态</td></tr></tbody></table>
+<h2 id="根节点命题">根节点命题</h2>
+<p>高频固定 Agent 工作流的 Token 消耗，主要来自“让模型反复阅读和推理已经确定的流程”。一旦流程已经验证稳定，就应该把确定性环节从模型上下文迁移到脚本执行层，只在开放式判断、创作和人工确认节点唤醒 AI 或人。</p>
+<p>可以用一个公式概括：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Token 消耗</span></span>
+<span class="line"><span>= 流程说明 tokens</span></span>
+<span class="line"><span>+ 每步推理 tokens</span></span>
+<span class="line"><span>+ 工具选择 tokens</span></span>
+<span class="line"><span>+ 工具结果回注 tokens</span></span>
+<span class="line"><span>+ 异常解释 tokens</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>脚本型 Skill 的降本</span></span>
+<span class="line"><span>= 固定流程从上下文移出</span></span>
+<span class="line"><span>+ 工具编排从推理改为代码</span></span>
+<span class="line"><span>+ 中间结果不再全部回注给模型</span></span>
+<span class="line"><span>+ AI 只在必要节点被唤醒</span></span></code></pre>
+<p>所以这篇文章的本质不是“写脚本替代 Skill”，而是把 Skill 从“说明书”升级成“可执行资产”：Skill 文档只保留入口、边界、参数和少量人机交互说明，真正的固定流程沉淀到脚本里。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>说明型 Skill</th><th>脚本型 Skill</th><th>Token 影响</th></tr></thead><tbody><tr><td>流程承载</td><td>Markdown 里写完整步骤</td><td>脚本里封装固定管道</td><td>减少每次读取说明的 tokens</td></tr><tr><td>决策中枢</td><td>Agent 每一步判断下一步</td><td>脚本按确定顺序执行</td><td>减少 ReAct/规划 tokens</td></tr><tr><td>工具调用</td><td>Agent 选择 MCP/浏览器/CLI</td><td>脚本直接调用接口/浏览器/CLI</td><td>减少工具 schema 与选择 tokens</td></tr><tr><td>中间观察</td><td>每步结果回到上下文</td><td>仅关键摘要或最终结果回到 Agent</td><td>减少 observation tokens</td></tr><tr><td>长等待</td><td>Agent 在线守护</td><td>脚本轮询，结束后 CLI 唤醒 Agent</td><td>减少空等与断流风险</td></tr><tr><td>人类介入</td><td>对话里频繁追问</td><td>HUMAN 节点精准打断</td><td>减少无效澄清 tokens</td></tr><tr><td>适用阶段</td><td>探索、试错、自由度高</td><td>稳定、高频、重复、边界清楚</td><td>从消耗品变成资产</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-190-token-节省来自推理权下放给脚本">推论 1：90% token 节省来自“推理权下放给脚本”</h3>
+<p>说明型 Skill 的每次运行，本质上都在重演一次小型推理过程：读说明、理解步骤、选择工具、调用工具、观察结果、决定下一步。即使流程每天都一样，模型还是要重新“想一遍”。</p>
+<p>脚本型 Skill 的变化是把推理权下放给脚本：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>说明型 Skill：</span></span>
+<span class="line"><span>用户输入 -> Agent 读几千字说明 -> Agent 推理步骤 -> Agent 调工具 -> Agent 观察 -> Agent 继续推理</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>脚本型 Skill：</span></span>
+<span class="line"><span>用户输入参数 -> 脚本执行固定管道 -> 必要时 CLI 唤醒 Agent -> 返回结果</span></span></code></pre>
+<p>因此 token 不是被“压缩”了，而是被“消灭”了：固定步骤不再进入模型上下文，不再触发模型推理，也不再反复把中间结果回注给模型。</p>
+<h3 id="推论-2skill-的成熟形态不是更详细而是更可执行">推论 2：Skill 的成熟形态不是更详细，而是更可执行</h3>
+<p>很多人写 Skill 时会自然走向“说明越来越详细”：背景、工具、步骤、注意事项、异常处理全部写进 Markdown。这个形态适合探索期，因为模型需要大量语境来处理变化。</p>
+<p>但稳定工作流进入复用期后，更详细反而意味着更贵、更慢、更不稳定。成熟 Skill 应该变薄：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>探索期 Skill：厚文档 + AI 全程在线</span></span>
+<span class="line"><span>固化期 Skill：薄文档 + 脚本执行 + AI 按需回调</span></span></code></pre>
+<p>这和 Dockerfile / CLI / CI pipeline 的演化类似：第一次搭流程需要人理解环境，但一旦跑通，应该变成可重复执行的命令，而不是每次重读部署手册。</p>
+<h3 id="推论-3三分法的价值是找出ai-不该参与的地方">推论 3：三分法的价值是找出“AI 不该参与的地方”</h3>
+<p>文章的 <code>FIXED / AI / HUMAN</code> 三分法看似简单，真正有用的是它改变了默认假设。过去默认是“Agent 全程参与，除非某步特别确定”；现在应该反过来：“流程默认脚本执行，除非某步确实需要 AI 或人”。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>节点类型</th><th>判断标准</th><th>处理方式</th></tr></thead><tbody><tr><td>FIXED</td><td>把 AI 删掉也能稳定跑完</td><td>写进脚本</td></tr><tr><td>AI</td><td>需要语义理解、开放判断、创作或复杂归纳</td><td>唤醒模型</td></tr><tr><td>HUMAN</td><td>涉及输入、登录、授权、审核、风险确认</td><td>精准打断用户</td></tr></tbody></table>
+<p>这套分类本质是 Agent 工作流里的最小权限原则：不要把每一步都授权给 AI，只把 AI 放在真正需要智能的位置。</p>
+<h3 id="推论-4无需-ai-也能跑是识别-fixed-的铁律">推论 4：“无需 AI 也能跑”是识别 FIXED 的铁律</h3>
+<p>文章提出一个非常强的判断句：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>把 AI 删掉，这个流程还能不能正常跑完？</span></span></code></pre>
+<p>如果能，那就是 FIXED。很多“看起来需要 AI”的环节，实际上只是工程还没做：</p>
+<ul>
+<li>“需要 AI 判断页面加载完没” -> 用 selector、network idle、固定等待或重试。</li>
+<li>“需要 AI 找按钮” -> 用稳定 DOM selector 或可访问性标签。</li>
+<li>“需要 AI 决定下一步” -> 用 if-else、状态机或退出码。</li>
+<li>“需要 AI 处理接口参数” -> 用配置文件、schema 或脚本参数。</li>
+</ul>
+<p>这条铁律能避免把确定性自动化伪装成 AI 任务。真正该给 AI 的，是自然语言理解、开放式创作、跨信息源归纳和异常语义判断。</p>
+<h3 id="推论-5cli-是脚本和-agent-之间的中断恢复协议">推论 5：CLI 是脚本和 Agent 之间的中断/恢复协议</h3>
+<p>把执行权交给脚本后，会出现一个新问题：脚本运行到需要 AI 判断时，如何把 Agent 叫回来？</p>
+<p>文章的答案是 CLI。CLI 让脚本具备三种能力：</p>
+<ol>
+<li>发起一段新对话。</li>
+<li>继续某个已有会话。</li>
+<li>把脚本结果作为上下文交还给 Agent。</li>
+</ol>
+<p>这样就形成了“脚本主导、AI 按需登场”的运行模式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>脚本执行 FIXED 管道</span></span>
+<span class="line"><span>  -> 遇到 AI 节点</span></span>
+<span class="line"><span>  -> 通过 Box-CLI 唤醒 Agent</span></span>
+<span class="line"><span>  -> Agent 完成判断/生成</span></span>
+<span class="line"><span>  -> 结果回到脚本或进入下一节点</span></span></code></pre>
+<p>对长任务尤其重要：SQL 跑 5 小时、爬虫等 30 分钟、视频渲染 20 分钟，都不应该让 Agent 在线守护。脚本可以轮询和等待，完成后再唤醒 Agent。</p>
+<h3 id="推论-6工作流的生命周期应该从探索态进入资产态">推论 6：工作流的生命周期应该从“探索态”进入“资产态”</h3>
+<p>这篇文章隐含了一个工作流生命周期模型：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>探索态：Agent 全程在线，帮助发现流程</span></span>
+<span class="line"><span>验证态：跑通多次，识别固定路径和异常路径</span></span>
+<span class="line"><span>固化态：FIXED 节点脚本化，AI/HUMAN 节点保留</span></span>
+<span class="line"><span>资产态：封装成 Skill / Slash command / CLI workflow</span></span>
+<span class="line"><span>演化态：从运行日志中继续发现可脚本化节点</span></span></code></pre>
+<p>很多团队的问题是永远停在探索态：每次都让 Agent 读说明和自由发挥。真正的降本来自把已经跑通的流程及时“结晶”为可执行资产。</p>
+<h2 id="token-节省机制拆解">Token 节省机制拆解</h2>
+<h3 id="1-少读说明书">1. 少读说明书</h3>
+<p>说明型 Skill 每次都要把几千字流程说明喂给模型。脚本型 Skill 只需要告诉模型入口参数、调用方式和边界，例如：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>输入：企微文档 URL</span></span>
+<span class="line"><span>执行：node publish-xhs.js --doc-url "$URL"</span></span>
+<span class="line"><span>输出：发布状态、失败原因、截图路径</span></span></code></pre>
+<p>说明从“完整 SOP”变成“命令契约”，token 自然下降。</p>
+<h3 id="2-少做重复规划">2. 少做重复规划</h3>
+<p>ReAct 循环贵，不只是因为模型输出长，而是每一步都在消耗“Thought / Action / Observation / Next Thought”。固定流程脚本化后，计划不再由模型逐步生成，而是由代码路径承载。</p>
+<h3 id="3-少暴露工具全集">3. 少暴露工具全集</h3>
+<p>说明型 Skill 往往要让模型知道多个 MCP、浏览器操作、文件解析、上传工具。脚本型 Skill 只暴露一个或少数 CLI 入口。工具选择空间变小，模型不需要在工具列表里推理。</p>
+<h3 id="4-少回注中间结果">4. 少回注中间结果</h3>
+<p>脚本可以把中间日志留在文件里，只把最终摘要给模型。模型不需要看到每次点击、每个 DOM、每张图片路径解析细节。需要排查时再读日志即可。</p>
+<h3 id="5-少空等">5. 少空等</h3>
+<p>长等待期间让 Agent 在线，没有信息增量但会增加断流、超时和上下文管理成本。脚本轮询 + CLI 回调，把等待从模型会话移到进程世界。</p>
+<h3 id="6-少人工澄清">6. 少人工澄清</h3>
+<p>HUMAN 节点明确后，只在必要位置向用户要关键输入。用户提供企微文档 URL、扫码登录、审核发布内容即可，不再被 Agent 追问流程细节。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1workflow-crystallization">模式 1：Workflow Crystallization</h3>
+<p>把一次跑通的 Agent 工作流结晶为脚本型 Skill。适合高频、重复、流程固定、异常有限的任务。</p>
+<p>典型场景：</p>
+<ul>
+<li>内容采集 -> 清洗 -> 发布。</li>
+<li>每日监控 -> 数据入库 -> 报告推送。</li>
+<li>报表下载 -> 格式转换 -> 上传飞书。</li>
+<li>浏览器后台固定填表。</li>
+<li>多个 MCP 调用的稳定组合。</li>
+</ul>
+<h3 id="模式-2ai-on-interrupt">模式 2：AI-on-Interrupt</h3>
+<p>AI 不全程在线，只在脚本遇到开放判断节点时被唤醒。适合长等待、多阶段和低交互任务。</p>
+<p>典型场景：</p>
+<ul>
+<li>长 SQL / ETL 完成后做异常分析。</li>
+<li>视频渲染完成后生成标题和分发文案。</li>
+<li>回归测试完成后让 Agent 归因失败。</li>
+<li>实验跑完后让 Agent 写 summary 或下一轮实验建议。</li>
+</ul>
+<h3 id="模式-3thin-skill-fat-script">模式 3：Thin Skill, Fat Script</h3>
+<p>Skill 文档变薄，只描述目的、参数、启动方式、边界和失败处理；脚本变厚，承载确定性步骤、状态机、重试、日志和退出码。</p>
+<p>这能同时降低 token 成本和提升可调试性：Agent 只知道“怎么调用”，工程师可以直接看脚本和日志定位问题。</p>
+<h3 id="模式-4exit-code-contract">模式 4：Exit-Code Contract</h3>
+<p>脚本不要只输出自然语言，而要输出机器可解析状态：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "status"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"need_human"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "reason"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"login_required"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "resume_command"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"box workflow resume xhs-publish --run-id 20260520-001"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>这样 Agent、脚本和人之间可以形成稳定协议，而不是每次重新解释。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="说明型-skill">说明型 Skill</h3>
+<p>以 Markdown 文档为主，详细告诉 Agent 每一步该怎么做。适合探索期、自由度高、需要 Agent 灵活处理的任务。</p>
+<h3 id="脚本型-skill">脚本型 Skill</h3>
+<p>Skill 文档只保留入口和边界，固定步骤由脚本执行。适合稳定高频工作流。</p>
+<h3 id="fixed-节点">FIXED 节点</h3>
+<p>不需要 AI 判断、每次执行路径基本一致的步骤。应写入脚本、状态机或 CLI 管道。</p>
+<h3 id="ai-节点">AI 节点</h3>
+<p>需要语义理解、开放式生成、模糊判断、跨源归纳的步骤。应通过 CLI 精准唤醒模型。</p>
+<h3 id="human-节点">HUMAN 节点</h3>
+<p>需要用户输入、扫码、确认、授权、审核或承担责任的步骤。应显式中断并请求用户处理。</p>
+<h3 id="box-cli">Box-CLI</h3>
+<p>脚本与 Agent 之间的媒介。脚本可以通过 CLI 发起、继续或唤醒 Agent 会话，让 AI 在合适节点接管。</p>
+<h3 id="应用固化">应用固化</h3>
+<p>把跑通的工作流打包为独立可执行应用或脚本，下次执行不再依赖模型逐步推理。文章提到 KroWork 的“应用固化”就是这个方向。</p>
+<h2 id="苏格拉底式理解">苏格拉底式理解</h2>
+<h3 id="问题-1为什么脚本型-skill-能节省-90-token">问题 1：为什么脚本型 Skill 能节省 90% token？</h3>
+<p>因为它不是把模型输出变短，而是让大部分流程不再经过模型。固定步骤进入脚本后，不需要读说明、不需要逐步推理、不需要工具选择、不需要中间观察回注。Token 消耗自然从“整条流程”缩小到“入口参数 + 必要 AI 节点 + 最终摘要”。</p>
+<h3 id="问题-2是不是所有-skill-都应该脚本化">问题 2：是不是所有 Skill 都应该脚本化？</h3>
+<p>不是。探索期、自由度高、需求经常变化的 Skill 更适合说明型。脚本化适合已经跑通、边界清楚、重复执行的流程。过早脚本化会固化错误流程，过晚脚本化会持续浪费 token。</p>
+<h3 id="问题-3脚本型-skill-会不会降低灵活性">问题 3：脚本型 Skill 会不会降低灵活性？</h3>
+<p>会，所以要保留 AI/HUMAN 节点。脚本不是把所有不确定性消灭，而是把确定性部分拿走，让 AI 更集中处理真正不确定的部分。</p>
+<h3 id="问题-4如何判断某一步是不是-fixed">问题 4：如何判断某一步是不是 FIXED？</h3>
+<p>问自己：没有 AI，只靠代码、配置、selector、API、if-else 和重试，这一步能不能稳定完成？如果能，就是 FIXED。不要因为懒得写 selector 或状态机，就把它交给模型。</p>
+<h3 id="问题-5为什么-cli-很关键">问题 5：为什么 CLI 很关键？</h3>
+<p>因为 CLI 让脚本可以主动唤醒 Agent。没有 CLI，脚本和 Agent 是割裂的；有了 CLI，脚本可以在长任务结束、异常发生、需要总结或需要创作时，把控制权交回给 Agent。</p>
+<h3 id="问题-6这和上下文工程有什么关系">问题 6：这和上下文工程有什么关系？</h3>
+<p>脚本化本质上是上下文工程的“物理卸载”：把固定流程从 prompt 上下文移到可执行文件里。模型上下文只保留高价值的任务语义和判断点，低价值重复细节交给代码。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>省 token 的最好方式不是压缩 prompt，而是让固定流程不再进 prompt。</li>
+<li>高质量 Skill 不一定更长，成熟后的 Skill 反而应该变短。</li>
+<li>Agent 全程在线不等于更智能，很多时候只是更贵、更慢。</li>
+<li>“AI 不介入”也是一种重要的 AI 工程能力。</li>
+<li>CLI 不是老派工具，而是 Agent 和脚本之间最稳定的边界协议。</li>
+<li>工作流跑通只是开始，真正的资产化发生在脚本化和可重复执行之后。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>盘点高频工作流</strong>：列出每天/每周重复执行、流程固定、输入变化有限的 Agent 任务。</li>
+<li><strong>做三分法标注</strong>：把每个步骤标为 <code>FIXED / AI / HUMAN</code>。</li>
+<li><strong>套用铁律检查</strong>：对每个疑似 FIXED 的步骤追问“删掉 AI 能不能跑完”。</li>
+<li><strong>先脚本化最长 FIXED 链路</strong>：优先处理连续浏览器操作、MCP 调用、文件解析、上传发布等管道。</li>
+<li><strong>为脚本设计稳定契约</strong>：输入参数、输出 JSON、退出码、日志路径、截图路径、错误类型都要明确。</li>
+<li><strong>保留 AI 回调点</strong>：用 CLI 在需要生成、分析、归因、创作的位置唤醒 Agent。</li>
+<li><strong>保留 HUMAN 中断点</strong>：登录、审核、授权、关键输入要明确打断用户，不要让 Agent 猜。</li>
+<li><strong>记录脚本前后 token 和耗时</strong>：至少比较输出 token、总耗时、失败率、人工介入次数。</li>
+<li><strong>把成功脚本注册成 Slash Skill</strong>：让下一次执行变成一个命令，而不是一段长 prompt。</li>
+<li><strong>定期从日志里继续结晶</strong>：看哪些 AI 节点其实已经稳定，可以继续下沉到脚本。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+<ul>
+<li><a href="/blog/matt-pocock-skills-engineering-workflows">Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流</a>：互补关系。Matt Pocock 强调把工程纪律封装成 Skill，本文强调固定 Skill 进一步脚本化以降低运行成本。</li>
+<li><a href="/blog/skillfactory-eval-driven-skill-production">SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</a>：深化关系。SkillFactory 关注生成和评测 Skill，本文提供 Skill 成熟后的结晶方向：说明型转脚本型。</li>
+<li><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a>：同向关系。两者都把 Skill 视为资产，本文进一步强调可执行脚本是资产化关键。</li>
+<li><a href="/blog/context-layer-trust-layer-ai-entertainment-circle">AI 娱乐圈五月复盘：模型商品化后，上下文层和信任层成为护城河</a>：直接关联。脚本型 Skill 是上下文层资产化的具体做法：把稳定上下文和流程从模型窗口迁移到可执行文件。</li>
+<li><a href="/blog/ai-practice-24h-worker-goal-driven">AI 实践复盘：从多终端手工调度到 Goal-Driven 24h 打工人</a>：应用关系。24h 打工人的文件队列、调度层和 CLI 切换，与本文“脚本骨架 + AI 灵魂”高度一致。</li>
+<li><a href="/blog/ad-agent-production-engineering-case">广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统</a>：对照关系。广告投放案例中的脚本化 Skill、CLI 化业务能力和 token 降本，是本文方法的生产级版本。</li>
+<li><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a>：概念关联。Agent Memory 是把历史信息卸载出上下文，本文是把固定执行流程卸载出上下文。</li>
+<li><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a>：验证关联。脚本化前后需要通过 trace、token、耗时和成功率证明收益。</li>
+</ul>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>“是时候给 Agent 减负了。”</li>
+<li>“这些重复的流程，确实不需要 AI 每次都进行一模一样的思考。”</li>
+<li>“一个优秀的工作流，应该将固定的流程固化下来，只让 AI 和人类在他们有必要介入的地方参与进来。”</li>
+<li>“固定流程脚本化，AI 只在真正需要的地方介入。”</li>
+<li>“把 AI 删掉，这个流程还能不能正常跑完？”</li>
+<li>“能写死的全部写死，能自动传的全部自动传，只有真正不确定的才保留人工入口。”</li>
+<li>“把协调中枢从 Agent 转移到脚本。”</li>
+<li>“脚本主导、AI 按需登场。”</li>
+<li>“脚本化骨架 + AI 灵魂。”</li>
+<li>“给 Agent 减负之后，它反而跑得更快、更稳了。”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>Anthropic: Building Effective Agents：确定性 workflow 与 agentic loop 的边界。</li>
+<li>mcporter / MCP-to-CLI：把 MCP 能力转成可执行 CLI 的工具链思路。</li>
+<li>KroWork 应用固化：从一次性 Agent 执行到本地应用资产。</li>
+<li>Agent Skill / Scripted Skill：如何把 Skill 从说明书变成可执行资产。</li>
+<li>AI Cost Engineering：按任务价值决定是否需要模型介入。</li>
+<li>LLM Observability：用 trace、token、耗时和成功率验证脚本化收益。</li>
+</ul>
+<h2 id="reflexion">Reflexion</h2>
+<h3 id="我从这篇文章里真正学到什么">我从这篇文章里真正学到什么？</h3>
+<p>最重要的不是“用脚本能省 token”，而是 Agent 工作流存在生命周期：探索期需要 AI 全程参与，稳定后必须结晶为脚本资产。AI 的价值在探索、判断、创作和异常归因；固定执行应该交给代码。</p>
+<h3 id="哪些地方需要保留怀疑">哪些地方需要保留怀疑？</h3>
+<p>文中的 90% token 节省来自一个具体工作流自测，不能机械外推到所有场景。越固定、越高频、越多工具调用的流程，收益越大；越开放、越需要创作和临场判断的流程，收益越小。</p>
+<h3 id="我该如何用到自己的工作流">我该如何用到自己的工作流？</h3>
+<p>先找一个每天都跑、流程已经稳定的 Agent 任务。把它拆成 <code>FIXED / AI / HUMAN</code>，把最长 FIXED 链路写成脚本，再用 CLI 在 AI 节点唤醒 Agent。用 token、耗时、失败率三项指标和原说明型 Skill 做对比。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-20 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/ad-agent-production-engineering-case" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统</div> </a> <a href="/blog/ai-infra-math-to-kernel-optimization" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI Infra 入门：从归一化、Softmax 到采样的数学等价变换</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-190-token-节省来自推理权下放给脚本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：90% token 节省来自“推理权下放给脚本”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2skill-的成熟形态不是更详细而是更可执行" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Skill 的成熟形态不是更详细，而是更可执行</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3三分法的价值是找出ai-不该参与的地方" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：三分法的价值是找出“AI 不该参与的地方”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4无需-ai-也能跑是识别-fixed-的铁律" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：“无需 AI 也能跑”是识别 FIXED 的铁律</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5cli-是脚本和-agent-之间的中断恢复协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：CLI 是脚本和 Agent 之间的中断/恢复协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6工作流的生命周期应该从探索态进入资产态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：工作流的生命周期应该从“探索态”进入“资产态”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#token-节省机制拆解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Token 节省机制拆解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-少读说明书" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 少读说明书</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-少做重复规划" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 少做重复规划</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-少暴露工具全集" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 少暴露工具全集</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-少回注中间结果" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 少回注中间结果</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-少空等" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 少空等</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-少人工澄清" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 少人工澄清</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1workflow-crystallization" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Workflow Crystallization</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2ai-on-interrupt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：AI-on-Interrupt</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3thin-skill-fat-script" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Thin Skill, Fat Script</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4exit-code-contract" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Exit-Code Contract</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#说明型-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>说明型 Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#脚本型-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>脚本型 Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#fixed-节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>FIXED 节点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#ai-节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AI 节点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#human-节点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>HUMAN 节点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#box-cli" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Box-CLI</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#应用固化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>应用固化</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式理解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么脚本型-skill-能节省-90-token" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么脚本型 Skill 能节省 90% token？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2是不是所有-skill-都应该脚本化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：是不是所有 Skill 都应该脚本化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3脚本型-skill-会不会降低灵活性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：脚本型 Skill 会不会降低灵活性？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4如何判断某一步是不是-fixed" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：如何判断某一步是不是 FIXED？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么-cli-很关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么 CLI 很关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6这和上下文工程有什么关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：这和上下文工程有什么关系？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我从这篇文章里真正学到什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我从这篇文章里真正学到什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#哪些地方需要保留怀疑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>哪些地方需要保留怀疑？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我该如何用到自己的工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我该如何用到自己的工作流？</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

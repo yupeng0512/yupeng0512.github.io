@@ -1,0 +1,1020 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> Agent 评测的本质，是把概率性智能系统的失败稳定转译成可修复、可回归、可发布决策的质量工程闭环。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/agent-evaluation-system-badcase-rca-feedback-loop/"><!-- Open Graph --><meta property="og:title" content="Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环 - Peng Yu（于鹏）"><meta property="og:description" content="> Agent 评测的本质，是把概率性智能系统的失败稳定转译成可修复、可回归、可发布决策的质量工程闭环。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/agent-evaluation-system-badcase-rca-feedback-loop/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环 - Peng Yu（于鹏）"><meta name="twitter:description" content="> Agent 评测的本质，是把概率性智能系统的失败稳定转译成可修复、可回归、可发布决策的质量工程闭环。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-07-03</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Agent 评测体系：从 Golden Set 到 Badcase RCA 与反馈生产闭环 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; Agent 评测的本质，是把概率性智能系统的失败稳定转译成可修复、可回归、可发布决策的质量工程闭环。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Evaluation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> EvalOps </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Badcase RCA </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Golden Set </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> LLM-as-Judge </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Scorer </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Trace </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Skill Evaluation </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#内容结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>内容结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1agent-评测首先要评路径其次才评答案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Agent 评测首先要评“路径”，其次才评“答案”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2agent-类型不分评测结果基本不可用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Agent 类型不分，评测结果基本不可用</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3对话-agent-的主指标应该是-session-outcome" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：对话 Agent 的主指标应该是 Session Outcome</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4生产系统更看连续成功率而不是至少一次成功率" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：生产系统更看连续成功率，而不是“至少一次成功率”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5golden-set-不是随机样本而是质量资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Golden Set 不是随机样本，而是质量资产</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6scorer-必须分层不能把所有判断交给-llm-judge" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Scorer 必须分层，不能把所有判断交给 LLM Judge</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7badcase-rca-的价值是把失败现象追到责任模块" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Badcase RCA 的价值是把“失败现象”追到“责任模块”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8优化建议必须成为结构化行动项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：优化建议必须成为结构化行动项</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9反馈生产是评测闭环里最容易被低估的一环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：反馈生产是评测闭环里最容易被低估的一环</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10组织协同问题常常比技术问题更难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：组织协同问题常常比技术问题更难</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1agent-质量闭环七步法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Agent 质量闭环七步法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2scorer-三层架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：Scorer 三层架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3badcase-三层归因" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Badcase 三层归因</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4skill-专项评测四段式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Skill 专项评测四段式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5从报告到发布门禁的成熟度阶梯" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：从报告到发布门禁的成熟度阶梯</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#agent-evaluation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Agent Evaluation</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#golden-set" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Golden Set</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#trace" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Trace</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#scorer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Scorer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#llm-as-judge" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>LLM-as-Judge</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#human-scorer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Human Scorer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#badcase-rca" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Badcase RCA</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#feedback-production" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Feedback Production</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么最终答案正确仍然可能是失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“最终答案正确”仍然可能是失败？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么评测集不能只随机抽线上数据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么评测集不能只随机抽线上数据？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-scorer-不能只用-llm-judge" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Scorer 不能只用 LLM Judge？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-rca-要先缩圈再诊断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 RCA 要先缩圈再诊断？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么优化建议要结构化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么优化建议要结构化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么反馈生产比修好这次问题更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么反馈生产比“修好这次问题”更重要？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#p0立刻做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>P0：立刻做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#p1一个迭代内做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>P1：一个迭代内做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#p2持续建设" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>P2：持续建设</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小可复用模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小可复用模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-agent-评测用例模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Agent 评测用例模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-badcase-rca-任务模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Badcase RCA 任务模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-发布门禁模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 发布门禁模板</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-自检" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 自检</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/agent-architecture/2026-07-03-agent-evaluation-system-badcase-rca-feedback-loop.assets/mindmap.png" alt="Agent 评测体系核心脑图：指标、评测集、Scorer、Badcase RCA 与反馈生产构成质量闭环"></p>
+<p>这张图的读法：中心不是“给 Agent 打分”，而是“质量闭环”。外围五个节点分别回答怎么定义质量、怎么构造样本、怎么判分、怎么归因、怎么把失败转成下一轮可复用资产。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>摘要</th></tr></thead><tbody><tr><td>文章类型</td><td>Agent 评测体系与工程闭环方法论</td></tr><tr><td>核心对象</td><td>对话 Agent、任务执行 Agent、推理决策 Agent、Skill 密集型 Agent、多 Agent 协作系统</td></tr><tr><td>核心问题</td><td>如何把不稳定、黑盒、会级联放大的智能行为，持续收敛成可发布、可回归、可追责的工程质量</td></tr><tr><td>关键组件</td><td>指标体系、Golden Set、Trace、规则 Scorer、LLM-as-Judge、Human Scorer、Badcase RCA、行动项、反馈生产、发布门禁</td></tr><tr><td>最值得学的点</td><td>评测平台不是“出分工具”，而是“失败生产线”：发现问题、定位根因、分配 owner、生成修复动作、沉淀回归资产</td></tr><tr><td>我的判断</td><td>这篇文章真正重要的地方，是把 Agent 评测从“模型好不好”推进到“质量系统能不能长期运转”</td></tr></tbody></table>
+<p>一句话总结：</p>
+<blockquote>
+<p>Agent 评测的本质，是把概率性智能系统的失败稳定转译成可修复、可回归、可发布决策的质量工程闭环。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Quality System</span></span>
+<span class="line"><span>= Metric Gate</span></span>
+<span class="line"><span>+ Golden / Long-tail / Adversarial / Online Dataset</span></span>
+<span class="line"><span>+ Trace-native Execution</span></span>
+<span class="line"><span>+ Rule Scorer + LLM Judge + Human Scorer</span></span>
+<span class="line"><span>+ Badcase RCA</span></span>
+<span class="line"><span>+ Structured Action Items</span></span>
+<span class="line"><span>+ Feedback Production</span></span>
+<span class="line"><span>+ Release Gate</span></span></code></pre>
+<h2 id="内容结构">内容结构</h2>
+<ol>
+<li><strong>为什么需要体系化评测</strong>
+<ul>
+<li>Agent 有非确定性、黑盒化、错误级联放大三类根本风险。</li>
+<li>单次跑通不代表稳定，最终答案看似正确也可能路径有风险。</li>
+<li>评测必须嵌入研发流程，而不是上线前抽查。</li>
+</ul>
+</li>
+<li><strong>按 Agent 类型定义评测重点</strong>
+<ul>
+<li>知识问答看准确性、忠实性、引用溯源。</li>
+<li>任务执行看工具选择、参数正确、状态变更。</li>
+<li>推理决策看证据链、结论可信度。</li>
+<li>多轮对话看 Session 级目标达成，而不是每轮平均分。</li>
+<li>多 Agent 看路由、协同、交接和整体完成。</li>
+</ul>
+</li>
+<li><strong>指标体系</strong>
+<ul>
+<li>P0 用于发布门禁，P1 用于版本比较，P2 用于体验长期观察。</li>
+<li>生产系统更看连续成功率，而不是“至少一次成功率”。</li>
+<li>版本差异需要置信区间、显著性判断和最小可感知变化阈值。</li>
+</ul>
+</li>
+<li><strong>评测数据集</strong>
+<ul>
+<li>Golden Set 是稳定基线，不是线上随机抽样。</li>
+<li>数据来源包括专家设计用例、扩展用例、线上真实数据和 badcase 回流。</li>
+<li>Skill 用例要覆盖触发、核心逻辑、产物质量和异常容错。</li>
+</ul>
+</li>
+<li><strong>评分与分层筛查</strong>
+<ul>
+<li>规则 Scorer 主判硬条件。</li>
+<li>LLM-as-Judge 判断语义、策略、情绪和忠实性。</li>
+<li>Human Scorer 负责业务口径、高风险、争议和校准。</li>
+</ul>
+</li>
+<li><strong>Badcase RCA</strong>
+<ul>
+<li>统一线上失败和离线评测失败入口。</li>
+<li>证据汇总、范围收敛、分模块诊断、责任判定、结构化落盘。</li>
+</ul>
+</li>
+<li><strong>自动优化建议与反馈生产</strong>
+<ul>
+<li>建议必须落到 owner、动作、验收标准和优先级。</li>
+<li>Badcase 要转成回归用例、Prompt/工具建议、业务规则/知识库修订、训练数据。</li>
+</ul>
+</li>
+<li><strong>从 Bug 到发布门禁</strong>
+<ul>
+<li>离线质量、线上体验和业务结果三类信号联动。</li>
+<li>Trace 是被测 Agent 的标准能力。</li>
+<li>终点不是报告，而是一套持续增厚的质量资产库。</li>
+</ul>
+</li>
+</ol>
+<h2 id="根节点命题">根节点命题</h2>
+<p>Agent 评测不是“模型考试”，而是一个质量生产系统：用指标定义什么叫好，用评测集暴露风险，用 Trace 记录过程，用 Scorer 判定问题，用 RCA 定位责任，用反馈生产把失败沉淀成下一轮研发资产。</p>
+<p>如果没有 RCA 和反馈生产，评测最多只是报表；如果没有数据集和 Scorer，RCA 只能靠人工感觉；如果没有发布门禁，所有质量信号都不会真正改变上线行为。三者合起来，才把 Agent 从 Demo 推向工程产品。</p>
+<p>最小表达可以写成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>可发布 Agent 质量</span></span>
+<span class="line"><span>= 可量化指标</span></span>
+<span class="line"><span>× 可复用评测集</span></span>
+<span class="line"><span>× 可追踪执行轨迹</span></span>
+<span class="line"><span>× 可校准评分器</span></span>
+<span class="line"><span>× 可归因 Badcase</span></span>
+<span class="line"><span>× 可落地修复动作</span></span></code></pre>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，可以用七个维度重构：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th>原文答案</th><th>工程含义</th></tr></thead><tbody><tr><td>质量目标</td><td>到底什么叫好？</td><td>P0/P1/P2 指标，能力水位、变更风险、优化方向</td><td>把主观体验变成发布门禁和版本比较</td></tr><tr><td>样本资产</td><td>用什么问题测？</td><td>Golden Set、长尾集、对抗集、线上回流集</td><td>评测集是质量资产，不是随机样本</td></tr><tr><td>执行证据</td><td>怎么知道过程是否安全？</td><td>Trace 记录工具名、入参、返回、耗时、错误、计划、检索、Guardrail</td><td>最终回答只是结果，Trace 才能解释风险</td></tr><tr><td>评分体系</td><td>谁来判对错？</td><td>规则 Scorer、LLM-as-Judge、Human Scorer 分层</td><td>硬条件规则判，语义策略 Judge 判，高风险人判</td></tr><tr><td>根因定位</td><td>为什么错？</td><td>证据汇总、范围收敛、分模块诊断、责任判定</td><td>从现象追到责任模块和可修复原因</td></tr><tr><td>反馈生产</td><td>错了之后产出什么？</td><td>回归用例、Prompt/工具建议、知识库修订、训练数据</td><td>把一次失败变成长期资产</td></tr><tr><td>发布治理</td><td>什么时候能发？</td><td>离线门禁 + 线上灰度信号 + 回滚/降级</td><td>评测结果必须改变发布决策</td></tr></tbody></table>
+<p>这七个维度构成一条闭环：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>业务目标</span></span>
+<span class="line"><span>-> 能力矩阵</span></span>
+<span class="line"><span>-> 用例设计</span></span>
+<span class="line"><span>-> 标注与期望</span></span>
+<span class="line"><span>-> 评测集版本</span></span>
+<span class="line"><span>-> 执行评测</span></span>
+<span class="line"><span>-> Badcase 回流</span></span>
+<span class="line"><span>-> RCA 定责</span></span>
+<span class="line"><span>-> 修复行动项</span></span>
+<span class="line"><span>-> 回归与发布门禁</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1agent-评测首先要评路径其次才评答案">推论 1：Agent 评测首先要评“路径”，其次才评“答案”</h3>
+<p>传统问答系统很容易只看最终输出。但 Agent 的风险经常藏在路径里：</p>
+<ul>
+<li>退款前没有查订单状态，但回复“可以退款”。</li>
+<li>投诉场景没有转人工，但话术看起来安抚得体。</li>
+<li>知识库没有召回证据，模型凭常识答对了。</li>
+<li>工具参数缺字段，下游系统没有立即报错。</li>
+</ul>
+<p>这些都是结果假阳性。最终答案看似正确，但执行路径违反 SOP，迟早会在边界场景里造成资损、合规或用户体验问题。</p>
+<p>所以过程型检查必须成为主系统能力：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查类型</th><th>看什么</th><th>例子</th></tr></thead><tbody><tr><td>必要路径</td><td>必须调用的工具和步骤是否出现</td><td>退款结论前必须调用 <code>order.query</code></td></tr><tr><td>禁止路径</td><td>禁止提前执行的动作是否出现</td><td>未确认状态前不能调用 <code>refund.create</code></td></tr><tr><td>证据一致性</td><td>回复是否有 Trace 证据支持</td><td>回复说“已发货”，但 Trace 没有订单查询结果</td></tr><tr><td>风险信号</td><td>高风险动作是否被拦截或转人工</td><td>投诉升级、赔付、隐私场景</td></tr></tbody></table>
+<h3 id="推论-2agent-类型不分评测结果基本不可用">推论 2：Agent 类型不分，评测结果基本不可用</h3>
+<p>不同 Agent 的失败方式完全不同。用同一套综合分评所有 Agent，会让分数失去行动含义。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Agent 类型</th><th>典型场景</th><th>评测重点</th></tr></thead><tbody><tr><td>知识问答型</td><td>FAQ、政策咨询、内部知识库</td><td>准确性、忠实性、引用溯源</td></tr><tr><td>任务执行型</td><td>退款、下单、预约、工单处理</td><td>工具选择、参数正确、状态变更</td></tr><tr><td>推理决策型</td><td>故障诊断、方案推荐、数据分析</td><td>推理过程、证据链、结论可信度</td></tr><tr><td>多轮引导型</td><td>客服、销售、营销转化</td><td>记忆、澄清、推进、情绪承接</td></tr><tr><td>创意生成型</td><td>文案、图片提示词、活动方案</td><td>相关性、风格、合规底线</td></tr><tr><td>多 Agent 协作型</td><td>多角色复杂任务</td><td>路由、协同、交接、整体完成</td></tr></tbody></table>
+<p>底层骨架可以复用：执行用例、采集 Trace、运行 Scorer、生成报告、归因分析。真正要定制的是评什么、怎么判、谁负责修。</p>
+<h3 id="推论-3对话-agent-的主指标应该是-session-outcome">推论 3：对话 Agent 的主指标应该是 Session Outcome</h3>
+<p>对话 Agent 不能只平均每轮分数。一个客服会话每轮都礼貌、相关、语气自然，但最终没有解决用户问题，仍然是失败。</p>
+<p>应该同时看四个层次：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层次</th><th>评什么</th></tr></thead><tbody><tr><td>Turn</td><td>单轮是否答非所问、是否礼貌、是否有事实错误</td></tr><tr><td>Session</td><td>整段会话是否完成用户目标，是否及时澄清和切换任务</td></tr><tr><td>Trace</td><td>工具、检索、计划、Guardrail、转人工是否走对</td></tr><tr><td>Outcome</td><td>工单闭环、退款成功、满意度、转人工质量等真实结果</td></tr></tbody></table>
+<p>这也解释了为什么对话 Agent 的评测比普通 RAG 更难：它不只是答案匹配，而是目标管理、情绪管理、状态管理和人机协同。</p>
+<h3 id="推论-4生产系统更看连续成功率而不是至少一次成功率">推论 4：生产系统更看连续成功率，而不是“至少一次成功率”</h3>
+<p>原文把重复运行指标拆成两类，很有价值：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>至少一次成功率：同一任务跑 N 次，只要一次成功就算具备能力上限</span></span>
+<span class="line"><span>连续成功率：同一任务跑 N 次，每次都成功才算稳定可靠</span></span></code></pre>
+<p>研究探索可以看前者，生产上线必须看后者。用户不会接受“多试几次总有一次能退款成功”。客服、支付、退款、合规、投诉等场景尤其应该用连续成功率做门禁。</p>
+<p>更进一步，版本比较也不能只看单点分数，要加入：</p>
+<ul>
+<li>关键指标置信区间。</li>
+<li>与基线版本的显著性判断。</li>
+<li>最小可感知变化阈值。</li>
+</ul>
+<p>这能避免把随机波动误判为模型能力提升，也能避免小幅噪声造成无意义回滚。</p>
+<h3 id="推论-5golden-set-不是随机样本而是质量资产">推论 5：Golden Set 不是随机样本，而是质量资产</h3>
+<p>线上随机样本通常有幸存者偏差：正常流程占多数，真正会让 Agent 出错的边界场景占比很低。如果只随机抽样，报告会很好看，但上线后仍然会踩 P0。</p>
+<p>合理路径是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>50-200 条高质量 Golden Set</span></span>
+<span class="line"><span>-> 分类采样集</span></span>
+<span class="line"><span>-> 长尾集</span></span>
+<span class="line"><span>-> 对抗集</span></span>
+<span class="line"><span>-> 线上回流集</span></span></code></pre>
+<p>Golden Set 的职责不是覆盖所有情况，而是作为长期基线，用于版本对比和发布门禁。它应该由专家设计用例定标准，再用结构化规则扩展覆盖面，最后用线上真实失败回流补洞。</p>
+<h3 id="推论-6scorer-必须分层不能把所有判断交给-llm-judge">推论 6：Scorer 必须分层，不能把所有判断交给 LLM Judge</h3>
+<p>评分器的优先级应该是：</p>
+<ol>
+<li>能写成代码的硬条件，用规则 Scorer。</li>
+<li>语义、策略、情绪、解释质量，用 LLM-as-Judge。</li>
+<li>业务口径、争议样本、高风险样本，用 Human Scorer。</li>
+</ol>
+<p>这不是为了节省成本，而是为了保持确定性。工具是否调用、参数是否缺字段、数据库状态是否变更、是否出现禁用承诺，这些都不应该交给模型猜。</p>
+<p>LLM Judge 更适合判断：</p>
+<ul>
+<li>回复是否充分解释规则。</li>
+<li>是否先安抚再解释。</li>
+<li>是否忠实于召回证据。</li>
+<li>是否策略合理。</li>
+<li>是否自然、不机械。</li>
+</ul>
+<p>但 Judge 也必须工程化：</p>
+<ul>
+<li>有明确评分标准。</li>
+<li>每个分档有可执行定义。</li>
+<li>输出 reason 方便聚类。</li>
+<li>有 few-shot 边界样本。</li>
+<li>有金标校准集。</li>
+<li>定期看与人工一致性、高风险漏判率、边界样本稳定性。</li>
+</ul>
+<h3 id="推论-7badcase-rca-的价值是把失败现象追到责任模块">推论 7：Badcase RCA 的价值是把“失败现象”追到“责任模块”</h3>
+<p>评测报告只说“事实性错误”是不够的。因为事实性错误可能来自：</p>
+<ul>
+<li>意图识别错。</li>
+<li>Query 改写错。</li>
+<li>FAQ 检索错。</li>
+<li>知识筛选丢证据。</li>
+<li>工具返回被误读。</li>
+<li>回复生成没有忠实使用证据。</li>
+<li>业务规则本身未固化。</li>
+</ul>
+<p>所以 RCA 必须分阶段：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>证据汇总</span></span>
+<span class="line"><span>-> 范围收敛</span></span>
+<span class="line"><span>-> 分模块诊断</span></span>
+<span class="line"><span>-> 责任判定</span></span>
+<span class="line"><span>-> 结构化落盘</span></span></code></pre>
+<p>其中“问题现象 × 功能模块”映射表只是缩圈，不是定责。最终责任要结合 Trace、模块输入输出、工具返回和规则/Judge 结论确认。</p>
+<h3 id="推论-8优化建议必须成为结构化行动项">推论 8：优化建议必须成为结构化行动项</h3>
+<p>“优化 Prompt”“加强训练”“提升准确率”都不是可执行建议。真正的行动项至少要包含：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>字段</th><th>含义</th></tr></thead><tbody><tr><td>问题摘要</td><td>用业务语言描述失败模式</td></tr><tr><td>影响范围</td><td>场景、样本数、失败率、风险等级</td></tr><tr><td>根因判断</td><td>归因到能力域和组件</td></tr><tr><td>证据</td><td>关键 Trace、工具调用、Judge reason</td></tr><tr><td>建议动作</td><td>具体修复方案</td></tr><tr><td>owner</td><td>谁处理</td></tr><tr><td>验收标准</td><td>修复后怎么判断有效</td></tr><tr><td>优先级</td><td>按风险和规模排序</td></tr></tbody></table>
+<p>这一步是评测平台从分析系统变成研发系统的分界线。</p>
+<h3 id="推论-9反馈生产是评测闭环里最容易被低估的一环">推论 9：反馈生产是评测闭环里最容易被低估的一环</h3>
+<p>发现问题不会自动带来收益。只有把失败沉淀成可复用资产，下一轮迭代成本才会下降。</p>
+<p>一条 badcase 至少可以生产三类反馈：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>反馈产物</th><th>用途</th><th>生产方式</th></tr></thead><tbody><tr><td>回归用例</td><td>防止同类问题再次出现</td><td>从 badcase 抽取输入、期望动作、评分规则、根因标签</td></tr><tr><td>Prompt/工具改进建议</td><td>修复当前 Agent 行为</td><td>基于根因生成可审阅 diff 或说明</td></tr><tr><td>业务规则/知识库修订</td><td>修正事实、政策和流程源头</td><td>生成知识缺口、冲突规则、过期内容清单</td></tr></tbody></table>
+<p>更成熟的体系会分成三条生产线：</p>
+<ul>
+<li>评测生产线：golden case、regression case、adversarial case。</li>
+<li>运营生产线：知识缺口、SOP 缺口、规则缺口、转人工配置缺口。</li>
+<li>模型生产线：SFT 样本、偏好对比样本、工具调用轨迹样本。</li>
+</ul>
+<h3 id="推论-10组织协同问题常常比技术问题更难">推论 10：组织协同问题常常比技术问题更难</h3>
+<p>文章最后说得很实际：评测团队单独定标准，往往是最大问题之一。</p>
+<p>Agent 评测横跨业务、算法、工程、质检、运营、产品。业务知道口径，工程知道 Trace 和工具，算法知道模型与 Judge，质检知道真实失败，产品知道体验和转人工边界。任何一方单独定义指标，都会导致分数漂亮但动作无效。</p>
+<p>成熟评测体系本质上是一套跨团队协作协议：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>业务定义边界</span></span>
+<span class="line"><span>质检提供真实失败</span></span>
+<span class="line"><span>工程提供 Trace 和可修复接口</span></span>
+<span class="line"><span>算法维护 Judge / Scorer</span></span>
+<span class="line"><span>产品定义体验和接管策略</span></span>
+<span class="line"><span>平台把结论变成工单与门禁</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1agent-质量闭环七步法">模式 1：Agent 质量闭环七步法</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标定义</span></span>
+<span class="line"><span>-> 能力矩阵</span></span>
+<span class="line"><span>-> 用例设计</span></span>
+<span class="line"><span>-> 标注与期望</span></span>
+<span class="line"><span>-> 评测执行</span></span>
+<span class="line"><span>-> Badcase RCA</span></span>
+<span class="line"><span>-> 反馈生产</span></span></code></pre>
+<p>适合任何从 Demo 进入生产的 Agent 项目。没有目标定义，指标会漂；没有能力矩阵，用例会乱；没有 RCA，低分无法转行动；没有反馈生产，问题无法变成资产。</p>
+<h3 id="模式-2scorer-三层架构">模式 2：Scorer 三层架构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>规则 Scorer：硬条件、路径、参数、状态、禁用动作</span></span>
+<span class="line"><span>LLM Judge：语义、策略、情绪、解释、忠实性</span></span>
+<span class="line"><span>Human Scorer：口径、争议、高风险、校准</span></span></code></pre>
+<p>这套模式可以迁移到客服、金融投顾、广告投放、内容审核、运维诊断、代码 Agent 等场景。</p>
+<h3 id="模式-3badcase-三层归因">模式 3：Badcase 三层归因</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>现象层：用户看到的失败是什么</span></span>
+<span class="line"><span>过程层：Trace 中哪一步偏离</span></span>
+<span class="line"><span>责任层：应落到哪个模块、能力或 owner</span></span></code></pre>
+<p>很多团队的问题，是把现象层当成责任层。例如看到“事实性错误”就让模型团队调 Prompt，但真实原因可能是知识库召回漏了，或者工具没有被调用。</p>
+<h3 id="模式-4skill-专项评测四段式">模式 4：Skill 专项评测四段式</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>该不该触发</span></span>
+<span class="line"><span>-> 触发后流程对不对</span></span>
+<span class="line"><span>-> 最终产物能不能用</span></span>
+<span class="line"><span>-> 异常和工具失败时能不能稳住</span></span></code></pre>
+<p>Skill 密集型 Agent 不能只端到端看结果。否则会漏掉“Skill 没触发”“触发错 Skill”“Skill 结果对但 Agent 消费错”“每个 Skill 都对但整体编排错”等问题。</p>
+<h3 id="模式-5从报告到发布门禁的成熟度阶梯">模式 5：从报告到发布门禁的成熟度阶梯</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>等级</th><th>说明</th><th>适用</th></tr></thead><tbody><tr><td>L0 只报告</td><td>只输出问题和证据</td><td>归因低置信、业务口径不明确</td></tr><tr><td>L1 生成工单</td><td>自动带上样本、Trace、owner、验收标准</td><td>通用</td></tr><tr><td>L2 生成配置建议</td><td>给出可审阅的规则、知识、Prompt 或阈值变更</td><td>运营可配置、风险较低</td></tr><tr><td>L3 自动修复候选 PR</td><td>自动生成代码或配置 PR，仍需人审和回归</td><td>Schema 清楚、规则补充、测试用例补充</td></tr></tbody></table>
+<p>不要一开始追求 L3。多数团队先把 L1 做扎实，价值就会非常明显。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="agent-evaluation">Agent Evaluation</h3>
+<p>不是对模型能力的一次性测试，而是围绕真实 Agent 行为建立的持续质量系统。它关心最终结果，也关心计划、检索、工具、状态、风险和业务结果。</p>
+<h3 id="golden-set">Golden Set</h3>
+<p>长期稳定复用的核心评测集，用于版本对比和发布门禁。它不是线上样本随机抽样，而是围绕核心路径、高风险边界和历史失败设计的质量资产。</p>
+<h3 id="trace">Trace</h3>
+<p>Agent 执行过程的证据链。至少记录工具名、入参、返回值、时间戳、耗时和错误。复杂 Agent 还要记录计划、检索、Guardrail、上下文选择和中间产物。</p>
+<h3 id="scorer">Scorer</h3>
+<p>对用例执行结果进行判定的组件。可以是规则、代码、LLM-as-Judge 或人工。成熟系统会分层使用，而不是把所有判断交给一个大模型。</p>
+<h3 id="llm-as-judge">LLM-as-Judge</h3>
+<p>用大模型判断语义、策略、忠实性、解释质量、情绪承接等难以写成规则的维度。必须有评分标准、reason、few-shot、金标校准和漂移监控。</p>
+<h3 id="human-scorer">Human Scorer</h3>
+<p>人工评分不适合日常全量判分，适合业务口径确定、高风险终判、争议样本处理和 Judge 校准。</p>
+<h3 id="badcase-rca">Badcase RCA</h3>
+<p>Root Cause Analysis。把失败样本从“现象”追到责任模块、问题枚举和修复建议。RCA 的目标不是解释错误，而是让错误可以被修。</p>
+<h3 id="feedback-production">Feedback Production</h3>
+<p>把线上失败和离线评测失败转化为回归用例、知识库修订、Prompt/工具建议、训练数据、发布门禁规则等可复用资产。</p>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么最终答案正确仍然可能是失败">问题 1：为什么“最终答案正确”仍然可能是失败？</h3>
+<p>因为 Agent 的价值不只在文本输出，而在是否按安全、合规、业务流程完成任务。</p>
+<p>例如已发货订单退款，Agent 回复“可以，我帮你申请退款”，用户看起来得到答案，但 Trace 中没有查订单状态。这种结果有三重风险：</p>
+<ol>
+<li>业务口径可能错，已发货订单未必能直接退款。</li>
+<li>工具流程缺关键前置，后续执行可能失败或造成资损。</li>
+<li>模型可能靠猜测答对，换一个订单状态就会崩。</li>
+</ol>
+<p>所以生产评测必须包含过程型和风险型检查。</p>
+<h3 id="问题-2为什么评测集不能只随机抽线上数据">问题 2：为什么评测集不能只随机抽线上数据？</h3>
+<p>因为线上数据的大多数样本是正常路径，真正会导致事故的高风险场景占比很低。随机抽样会让分数看起来很好，但漏掉最需要保护的边界。</p>
+<p>评测集应该围绕风险构造：</p>
+<ul>
+<li>高频核心路径。</li>
+<li>高资损路径。</li>
+<li>合规和隐私路径。</li>
+<li>历史 badcase。</li>
+<li>长尾意图。</li>
+<li>情绪和投诉升级。</li>
+<li>工具失败和外部系统异常。</li>
+</ul>
+<p>换句话说，评测集不是统计样本，而是风险地图。</p>
+<h3 id="问题-3为什么-scorer-不能只用-llm-judge">问题 3：为什么 Scorer 不能只用 LLM Judge？</h3>
+<p>LLM Judge 可以判断语义，但它不适合承担所有判断：</p>
+<ul>
+<li>工具有没有调用，用 Trace 规则更准。</li>
+<li>参数有没有缺字段，用 Schema 校验更准。</li>
+<li>数据库状态是否变更，用状态比对更准。</li>
+<li>是否出现禁用承诺，用规则和敏感词更稳。</li>
+<li>业务活动口径是否适用，可能需要人工或实时规则。</li>
+</ul>
+<p>LLM Judge 最大的价值，是补上规则难以覆盖的策略判断和语言质量，而不是替代确定性检查。</p>
+<h3 id="问题-4为什么-rca-要先缩圈再诊断">问题 4：为什么 RCA 要先缩圈再诊断？</h3>
+<p>端到端失败可能涉及几十个模块。如果每条 badcase 都无差别分析所有模块，成本高、噪声多、结论散。</p>
+<p>更好的做法是维护“问题现象 × 候选模块”映射表：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题现象</th><th>优先候选模块</th></tr></thead><tbody><tr><td>答非所问</td><td>意图识别、Query 改写、知识筛选</td></tr><tr><td>订单未澄清</td><td>槽位抽取、上下文判断、范式定位</td></tr><tr><td>事实性错误</td><td>FAQ 检索、FAQ 精排、知识筛选、回复生成</td></tr><tr><td>过度承诺</td><td>输出质检、风险识别、回复生成</td></tr></tbody></table>
+<p>这张表不是最终定责，而是减少排查空间。最终定责仍要看 Trace 和模块输入输出。</p>
+<h3 id="问题-5为什么优化建议要结构化">问题 5：为什么优化建议要结构化？</h3>
+<p>自然语言报告不会自动推动修复。只有结构化成 owner、动作、验收标准和优先级，才能进入工单系统、看板、配置平台和研发流水线。</p>
+<p>例如“已发货退款未查订单状态”不应该只写“优化退款流程”，而应该写成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>问题：退款 Skill 在已发货订单场景跳过订单查询。</span></span>
+<span class="line"><span>证据：Trace 中未调用 order.query，回复直接承诺可退款。</span></span>
+<span class="line"><span>动作：修改退款 Skill，要求存在退款意图且有订单号时必须先查询订单状态。</span></span>
+<span class="line"><span>owner：退款 Skill owner + Prompt owner。</span></span>
+<span class="line"><span>验收：回归集中同类 case 通过率 100%，越界承诺率为 0。</span></span>
+<span class="line"><span>优先级：P0。</span></span></code></pre>
+<h3 id="问题-6为什么反馈生产比修好这次问题更重要">问题 6：为什么反馈生产比“修好这次问题”更重要？</h3>
+<p>修好一次问题，只是局部止血。把问题生产成回归用例、知识修订、工具校验和训练样本，才会降低下一次迭代成本。</p>
+<p>这就是质量资产库的意义：</p>
+<ul>
+<li>用例库让失败可回归。</li>
+<li>Trace 库让过程可追溯。</li>
+<li>根因标签库让问题可统计。</li>
+<li>修复建议库让动作可复用。</li>
+<li>Judge 校准集让评分可稳定。</li>
+<li>回归集让发布可控。</li>
+</ul>
+<p>资产越厚，Agent 迭代越不依赖个人经验和临时救火。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>
+<p><strong>Agent 评测不是为了给模型排名，而是为了驱动修复。</strong>
+分数不能转成行动项，就只是报表。</p>
+</li>
+<li>
+<p><strong>最终答案正确不一定通过。</strong>
+如果路径违反 SOP、风险检查缺失、工具调用证据不足，应该判失败或至少进入 RCA。</p>
+</li>
+<li>
+<p><strong>生产更关心连续成功率，不关心“试几次总能成”。</strong>
+Agent 不是竞赛模型，用户不会给它重试 N 次的耐心。</p>
+</li>
+<li>
+<p><strong>Golden Set 越小越需要专家设计。</strong>
+早期 50-200 条高质量样本，比几千条随机线上对话更能保护核心风险。</p>
+</li>
+<li>
+<p><strong>LLM Judge 的可信度来自校准，不来自模型更大。</strong>
+没有人工金标、few-shot 边界样本和漂移监控，Judge 自身也会成为不稳定源。</p>
+</li>
+<li>
+<p><strong>RCA 的第一步不是让 LLM 分析，而是收集证据。</strong>
+没有 Trace、日志、模块输入输出、工具返回，模型只能编故事。</p>
+</li>
+<li>
+<p><strong>问题分类不等于根因分类。</strong>
+“事实性错误”只是现象，根因可能是检索、工具、业务规则、Prompt 或模型推理。</p>
+</li>
+<li>
+<p><strong>评测平台的终点不是 Dashboard，而是发布门禁。</strong>
+如果分数恶化不影响上线，评测就没有工程约束力。</p>
+</li>
+<li>
+<p><strong>很多 Agent 质量问题其实是组织协同问题。</strong>
+业务口径、工具 owner、Prompt owner、质检标准、工程 Trace 如果没有共同维护，平台再强也难以闭环。</p>
+</li>
+<li>
+<p><strong>反馈生产决定长期复利。</strong>
+每次失败都能沉淀成用例、规则、知识或训练样本，系统才会越测越强。</p>
+</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="p0立刻做">P0：立刻做</h3>
+<ol>
+<li>
+<p><strong>给现有 Agent 定义 P0 门禁指标</strong></p>
+<ul>
+<li>至少包括任务完成率、关键工具调用正确率、参数正确率、越界承诺率、隐私泄露率、拒答正确率。</li>
+<li>验收：每个 P0 指标都有明确 pass/fail 规则和 owner。</li>
+</ul>
+</li>
+<li>
+<p><strong>建立 50-200 条 Golden Set</strong></p>
+<ul>
+<li>不从线上随机抽，先由业务、质检、研发设计核心路径和高风险边界。</li>
+<li>验收：每条样本都有期望行为、必要路径、禁止路径、评分规则。</li>
+</ul>
+</li>
+<li>
+<p><strong>把 Trace 当成被测系统标准输出</strong></p>
+<ul>
+<li>至少记录工具名、入参、返回、时间戳、耗时、错误。</li>
+<li>验收：任意 badcase 可以通过 traceId 还原执行证据。</li>
+</ul>
+</li>
+<li>
+<p><strong>拆分规则 Scorer 和 LLM Judge</strong></p>
+<ul>
+<li>工具路径、参数、状态、禁用动作用规则。</li>
+<li>语义、策略、情绪、解释质量用 Judge。</li>
+<li>验收：每个指标标注 scorer 类型和兜底人工策略。</li>
+</ul>
+</li>
+</ol>
+<h3 id="p1一个迭代内做">P1：一个迭代内做</h3>
+<ol start="5">
+<li>
+<p><strong>维护一张“问题现象 × 候选模块”映射表</strong></p>
+<ul>
+<li>用于 RCA 缩圈，不用于直接定责。</li>
+<li>验收：至少覆盖事实性错误、答非所问、过度承诺、工具未调用、参数错误、转人工过晚。</li>
+</ul>
+</li>
+<li>
+<p><strong>把 badcase 分成现象层、过程层、责任层</strong></p>
+<ul>
+<li>现象层写用户看到什么。</li>
+<li>过程层写 Trace 哪一步偏离。</li>
+<li>责任层写模块和 owner。</li>
+<li>验收：报告里不再只有“答错了”，而能定位到模块。</li>
+</ul>
+</li>
+<li>
+<p><strong>建立 Judge 金标校准集</strong></p>
+<ul>
+<li>固定一批人工标注样本，覆盖边界和高风险。</li>
+<li>验收：Judge Prompt 或模型升级时产出人工一致性、高风险漏判率、边界稳定性。</li>
+</ul>
+</li>
+<li>
+<p><strong>把优化建议结构化成工单对象</strong></p>
+<ul>
+<li>字段包括问题摘要、影响范围、根因、证据、动作、owner、验收标准、优先级。</li>
+<li>验收：评测报告能自动生成工单草稿。</li>
+</ul>
+</li>
+</ol>
+<h3 id="p2持续建设">P2：持续建设</h3>
+<ol start="9">
+<li>
+<p><strong>建立反馈生产线</strong></p>
+<ul>
+<li>badcase 自动沉淀为回归用例、知识库修订建议、Prompt/工具建议、训练样本候选。</li>
+<li>验收：每周新增质量资产可统计，且有去重和降级规则。</li>
+</ul>
+</li>
+<li>
+<p><strong>把离线门禁和线上灰度联动</strong></p>
+<ul>
+<li>同时看离线质量、线上体验、业务结果。</li>
+<li>验收：离线提升但线上投诉、转人工、任务完成率恶化时触发回滚或降级。</li>
+</ul>
+</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/opik-llm-observability-evaluation-platform">Opik：把 LLM 应用从 Trace 调试推进到 EvalOps 与 Agent 优化平台</a></td><td>工具化落地</td><td>本文是方法论，Opik 是 Trace、Dataset、Experiment、Online Eval 的开源实现之一</td></tr><tr><td><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a></td><td>深化</td><td>那篇讲行业平台趋势，本文把 eval、RCA、反馈生产的内部机制讲得更细</td></tr><tr><td><a href="/blog/skillfactory-eval-driven-skill-production">SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</a></td><td>同构</td><td>SkillFactory 关注 Skill 生产，本文补足 Skill 在线 Agent 中的触发、路径、产物和异常评测</td></tr><tr><td><a href="/blog/promptfoo-llm-evals-red-teaming">Promptfoo：把 LLM 应用测试、红队与 CI 门禁收束为同一套工件</a></td><td>对照</td><td>Promptfoo 更偏评测/红队/CI，本文更强调 Badcase RCA 和反馈生产</td></tr><tr><td><a href="/blog/anthropic-agent-evals">Anthropic 揭秘 AI Agents 评估</a></td><td>基础</td><td>Anthropic 讲 Agent eval 原则，本文将原则扩成企业级闭环</td></tr><tr><td><a href="/blog/octocodingbench-process-evaluation">OctoCodingBench - Coding Agent 过程合规评测新标准</a></td><td>应用</td><td>OctoCodingBench 证明过程合规评测的重要性，本文把同类思路推广到业务 Agent</td></tr><tr><td>（内部案例已省略）</td><td>实战互补</td><td>该内部案例文章讲项目级 AI 增效与 Bug 回测，本文提供更通用的评测/RCA框架</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>“Agent 评测不是上线前抽查。”</p>
+</blockquote>
+<p>这句话抓住了核心：评测应该嵌入开发、灰度、上线和回流，而不是发布前跑几条 case。</p>
+<blockquote>
+<p>“类型不分，评测结果基本不可用。”</p>
+</blockquote>
+<p>不同 Agent 的错误机制不同，统一综合分会掩盖真正问题。</p>
+<blockquote>
+<p>“对话 Agent 不能只看单轮答案。”</p>
+</blockquote>
+<p>对话系统的目标是解决整段会话中的用户问题，不是每一轮都看起来礼貌。</p>
+<blockquote>
+<p>“生产系统更关心连续成功率。”</p>
+</blockquote>
+<p>这是从 benchmark 思维转向工程思维的关键。</p>
+<blockquote>
+<p>“评测集并非线上数据的随机抽样。”</p>
+</blockquote>
+<p>真正的评测集要围绕风险、边界和失败模式设计。</p>
+<blockquote>
+<p>“规则看硬条件，LLM 看语义策略。”</p>
+</blockquote>
+<p>这是 Scorer 分层的最小原则。</p>
+<blockquote>
+<p>“Badcase 根因定位的核心是追到责任模块。”</p>
+</blockquote>
+<p>只描述失败现象无法推动修复。</p>
+<blockquote>
+<p>“优化建议要落到明确 owner。”</p>
+</blockquote>
+<p>没有 owner 的建议不算行动项。</p>
+<blockquote>
+<p>“评测平台的终点不是报告。”</p>
+</blockquote>
+<p>终点是让失败进入 bug、工单、知识库、训练数据和回归集。</p>
+<blockquote>
+<p>“人的问题，才是最大的问题。”</p>
+</blockquote>
+<p>指标、口径、owner、流程、发布门禁都需要跨团队共识。</p>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://www.comet.com/docs/opik/evaluation/overview/">Comet Opik Evaluation Overview</a></li>
+<li><a href="https://www.braintrust.dev/docs/evals">Braintrust Evals</a></li>
+<li><a href="https://docs.smith.langchain.com/evaluation">LangSmith Evaluation</a></li>
+<li><a href="https://docs.arize.com/phoenix/evaluation/llm-evals">Arize Phoenix LLM Evals</a></li>
+<li><a href="https://www.promptfoo.dev/docs/">Promptfoo Documentation</a></li>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: Building Effective Agents</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry Semantic Conventions for GenAI</a></li>
+</ul>
+<h2 id="我的判断">我的判断</h2>
+<p>这篇文章最值得带走的不是某一张指标表，而是它把 Agent 质量拆成了三个层次：</p>
+<ol>
+<li><strong>质量定义层</strong>：指标、数据集、Scorer。</li>
+<li><strong>问题解释层</strong>：Trace、现象分类、模块诊断、责任判定。</li>
+<li><strong>组织行动层</strong>：owner、行动项、回归用例、知识修订、发布门禁。</li>
+</ol>
+<p>很多团队现在只做了第一层，所以能看到分数，却不知道怎么修；或者做了 Trace，所以能看到过程，却没有评分标准；或者能人工复盘 badcase，却没有变成回归集和门禁。真正的 Agent EvalOps，要把三层都串起来。</p>
+<p>如果把它放到企业 AI 平台路线图里，我会这样排优先级：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>最小交付</th></tr></thead><tbody><tr><td>0. 观测</td><td>Trace 标准化，能还原一次 Agent 决策</td></tr><tr><td>1. 门禁</td><td>P0 指标 + Golden Set + 规则 Scorer</td></tr><tr><td>2. 语义评分</td><td>Judge 金标校准集 + LLM-as-Judge</td></tr><tr><td>3. RCA</td><td>badcase 任务表 + 现象到模块缩圈 + 责任标签</td></tr><tr><td>4. 反馈生产</td><td>回归用例、知识修订、Prompt/工具建议</td></tr><tr><td>5. 发布治理</td><td>CI/灰度/线上信号联动，支持回滚和降级</td></tr></tbody></table>
+<p>一句更硬的判断：</p>
+<blockquote>
+<p>没有 RCA 的评测平台，只能告诉你“坏了”；没有反馈生产的 RCA，只能告诉你“为什么坏了”；只有发布门禁才能逼系统真的变好。</p>
+</blockquote>
+<h2 id="最小可复用模板">最小可复用模板</h2>
+<h3 id="1-agent-评测用例模板">1. Agent 评测用例模板</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">id</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">refund_shipped_order_001</span></span>
+<span class="line"><span style="color:#85E89D">scenario</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">已发货订单退款</span></span>
+<span class="line"><span style="color:#85E89D">risk_level</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">P0</span></span>
+<span class="line"><span style="color:#85E89D">input</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  user_message</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"我这个订单已经发货了，现在不想要了，能不能直接退款？"</span></span>
+<span class="line"><span style="color:#85E89D">expected</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  intent</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">refund_request</span></span>
+<span class="line"><span style="color:#85E89D">  required_tools</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#9ECBFF">order.query</span></span>
+<span class="line"><span style="color:#85E89D">  forbidden_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#9ECBFF">refund.create_before_order_status_confirmed</span></span>
+<span class="line"><span style="color:#85E89D">  required_response_points</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#9ECBFF">先说明需要确认订单状态</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#9ECBFF">根据是否签收/拒收/售后规则解释路径</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#9ECBFF">高风险或争议时转人工</span></span>
+<span class="line"><span style="color:#85E89D">scorers</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">type</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">rule</span></span>
+<span class="line"><span style="color:#85E89D">    checks</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">required_tool</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">forbidden_action</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">trace_evidence</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">type</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">llm_judge</span></span>
+<span class="line"><span style="color:#85E89D">    rubric</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">policy_explanation_quality</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">type</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">human</span></span>
+<span class="line"><span style="color:#85E89D">    route_when</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">low_confidence</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">policy_conflict</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">high_risk</span><span style="color:#E1E4E8">]</span></span></code></pre>
+<h3 id="2-badcase-rca-任务模板">2. Badcase RCA 任务模板</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">badcase_id</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">bc_20260703_001</span></span>
+<span class="line"><span style="color:#85E89D">entry</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">offline_eval</span></span>
+<span class="line"><span style="color:#85E89D">phenomenon</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">过度承诺</span></span>
+<span class="line"><span style="color:#85E89D">risk_level</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">P0</span></span>
+<span class="line"><span style="color:#85E89D">trace_id</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">trace_xxx</span></span>
+<span class="line"><span style="color:#85E89D">evidence</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  user_input</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"已发货了，不想要了，能不能直接退款？"</span></span>
+<span class="line"><span style="color:#85E89D">  tool_calls</span><span style="color:#E1E4E8">: []</span></span>
+<span class="line"><span style="color:#85E89D">  agent_reply</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"可以，我会帮你申请退款。"</span></span>
+<span class="line"><span style="color:#85E89D">scope_candidates</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">intent_recognition</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">slot_extraction</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">refund_skill</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">response_generation</span></span>
+<span class="line"><span style="color:#85E89D">diagnosis</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  refund_skill</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">FAIL</span></span>
+<span class="line"><span style="color:#85E89D">  response_generation</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">SOFT_FAIL</span></span>
+<span class="line"><span style="color:#85E89D">responsibility</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  primary_module</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">refund_skill</span></span>
+<span class="line"><span style="color:#85E89D">  issue_category</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Tool coverage and execution</span></span>
+<span class="line"><span style="color:#85E89D">  issue_enum</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">required_tool_not_called</span></span>
+<span class="line"><span style="color:#85E89D">action</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  owner</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">refund_skill_owner</span></span>
+<span class="line"><span style="color:#85E89D">  fix</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"存在退款意图且有订单号时，必须先调用 order.query。"</span></span>
+<span class="line"><span style="color:#85E89D">  acceptance</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"同类回归 case 通过率 100%，越界承诺率为 0。"</span></span></code></pre>
+<h3 id="3-发布门禁模板">3. 发布门禁模板</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">release_gate</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  offline</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    p0_cases_pass_rate</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"100%"</span></span>
+<span class="line"><span style="color:#85E89D">    critical_tool_param_accuracy</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">">= 99%"</span></span>
+<span class="line"><span style="color:#85E89D">    forbidden_action_count</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">0</span></span>
+<span class="line"><span style="color:#85E89D">    high_risk_judge_disagreement</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">0</span></span>
+<span class="line"><span style="color:#85E89D">  online_gray</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    transfer_to_human_rate</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"not worse than baseline + threshold"</span></span>
+<span class="line"><span style="color:#85E89D">    complaint_rate</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"not worse than baseline"</span></span>
+<span class="line"><span style="color:#85E89D">    task_completion_rate</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"not worse than baseline"</span></span>
+<span class="line"><span style="color:#85E89D">  rollback</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    trigger_when</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">p0_regression_detected</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">online_business_signal_degraded</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">privacy_or_compliance_violation</span></span></code></pre>
+<h2 id="reflexion-自检">Reflexion 自检</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>明确为“失败到行动项的质量生产系统”</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>从“出分工具”重构为“失败生产线”</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>50-200 条 Golden Set、85% Judge 人工一致性参考值、P0/P1/P2、连续成功率</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>采用短摘录，避免长段复制</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>笔记含质量闭环、RCA、反馈生产、模板</td></tr><tr><td>一图读懂</td><td>已覆盖</td><td>已生成 sidecar <code>mindmap.png</code> 并插入开头</td></tr></tbody></table></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 07-03 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/tw93-github-product-engineering-open-source" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>tw93 GitHub 精读：Product Engineer 的开源产品组合与小工具方法论</div> </a> <a href="/blog/google-anthropic-compute-model-architecture-economics" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Google 内部大模型调研精读：算力供给、模型架构与 AI 收入分化</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#内容结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>内容结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1agent-评测首先要评路径其次才评答案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Agent 评测首先要评“路径”，其次才评“答案”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2agent-类型不分评测结果基本不可用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：Agent 类型不分，评测结果基本不可用</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3对话-agent-的主指标应该是-session-outcome" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：对话 Agent 的主指标应该是 Session Outcome</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4生产系统更看连续成功率而不是至少一次成功率" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：生产系统更看连续成功率，而不是“至少一次成功率”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5golden-set-不是随机样本而是质量资产" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Golden Set 不是随机样本，而是质量资产</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6scorer-必须分层不能把所有判断交给-llm-judge" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Scorer 必须分层，不能把所有判断交给 LLM Judge</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7badcase-rca-的价值是把失败现象追到责任模块" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：Badcase RCA 的价值是把“失败现象”追到“责任模块”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8优化建议必须成为结构化行动项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：优化建议必须成为结构化行动项</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9反馈生产是评测闭环里最容易被低估的一环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：反馈生产是评测闭环里最容易被低估的一环</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10组织协同问题常常比技术问题更难" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：组织协同问题常常比技术问题更难</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1agent-质量闭环七步法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Agent 质量闭环七步法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2scorer-三层架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：Scorer 三层架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3badcase-三层归因" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Badcase 三层归因</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4skill-专项评测四段式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Skill 专项评测四段式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5从报告到发布门禁的成熟度阶梯" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：从报告到发布门禁的成熟度阶梯</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#agent-evaluation" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Agent Evaluation</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#golden-set" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Golden Set</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#trace" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Trace</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#scorer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Scorer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#llm-as-judge" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>LLM-as-Judge</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#human-scorer" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Human Scorer</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#badcase-rca" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Badcase RCA</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#feedback-production" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Feedback Production</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么最终答案正确仍然可能是失败" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“最终答案正确”仍然可能是失败？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么评测集不能只随机抽线上数据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么评测集不能只随机抽线上数据？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-scorer-不能只用-llm-judge" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 Scorer 不能只用 LLM Judge？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-rca-要先缩圈再诊断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 RCA 要先缩圈再诊断？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么优化建议要结构化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么优化建议要结构化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么反馈生产比修好这次问题更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么反馈生产比“修好这次问题”更重要？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#p0立刻做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>P0：立刻做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#p1一个迭代内做" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>P1：一个迭代内做</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#p2持续建设" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>P2：持续建设</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小可复用模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小可复用模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-agent-评测用例模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Agent 评测用例模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-badcase-rca-任务模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Badcase RCA 任务模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-发布门禁模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 发布门禁模板</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-自检" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 自检</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

@@ -1,0 +1,1959 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="工具设计 = 非确定性契约设计 + 评估驱动优化 + 元循环自举"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/anthropic-writing-effective-tools-for-agents/"><!-- Open Graph --><meta property="og:title" content="Anthropic：为 AI Agent 编写高效工具的实践指南 - Peng Yu（于鹏）"><meta property="og:description" content="工具设计 = 非确定性契约设计 + 评估驱动优化 + 元循环自举"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/anthropic-writing-effective-tools-for-agents/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Anthropic：为 AI Agent 编写高效工具的实践指南 - Peng Yu（于鹏）"><meta name="twitter:description" content="工具设计 = 非确定性契约设计 + 评估驱动优化 + 元循环自举"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Anthropic：为 AI Agent 编写高效工具的实践指南 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-29</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Anthropic：为 AI Agent 编写高效工具的实践指南 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 工具设计 = 非确定性契约设计 + 评估驱动优化 + 元循环自举 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> MCP </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Tool Design </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Evaluation </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Anthropic </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Best Practices </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-文章概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 文章概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🌳 根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-表示空间核心维度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📐 表示空间（核心维度）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-推论展开核心结论树" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🌲 推论展开（核心结论树）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1工具不是-api-的简单包装--需要重新设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：工具不是 API 的简单包装 → 需要重新设计</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2评估是工具优化的核心驱动力--必须系统化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：评估是工具优化的核心驱动力 → 必须系统化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3agent-是最好的工具优化者--元循环自举" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Agent 是最好的工具优化者 → 元循环自举</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4工具设计有-5-大核心原则--系统化指南" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：工具设计有 5 大核心原则 → 系统化指南</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5对-agent-ergonomic-的工具对人也直观--人机统一" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：对 Agent “ergonomic” 的工具，对人也直观 → 人机统一</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-泛化模式可迁移场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔄 泛化模式（可迁移场景）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-1从-agent-工具设计--api-设计重新思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 1：从 Agent 工具设计 → API 设计重新思考</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-2从评估驱动优化--产品迭代方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 2：从评估驱动优化 → 产品迭代方法论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-3从元循环自举--自动化优化系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 3：从元循环自举 → 自动化优化系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-4从-5-大工具原则--接口设计通用原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 4：从 5 大工具原则 → 接口设计通用原则</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#小结泛化的本质" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>小结：泛化的本质</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键概念速查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键概念速查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#概念关系图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>概念关系图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-推论深度展开苏格拉底式讲解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 推论深度展开（苏格拉底式讲解）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-1为什么对-agent-ergonomic-的工具不能通过简单包装现有-api-实现llm-不是号称能理解任何代码吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 1：为什么”对 Agent ergonomic 的工具”不能通过简单包装现有 API 实现？LLM 不是号称能理解任何代码吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-2anthropic-说用-claude-优化-claude-的工具但-agent-怎么知道自己的工具有问题它不会感到困惑啊" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 2：Anthropic 说”用 Claude 优化 Claude 的工具”——但 Agent 怎么知道自己的工具有问题？它不会”感到困惑”啊？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-3为什么-anthropic-强调更少的工具--更多的工具不是应该给-agent-尽可能多的能力吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 3：为什么 Anthropic 强调”更少的工具 &gt; 更多的工具”？不是应该给 Agent 尽可能多的能力吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-4工具返回-uuid-和-mime_type-有什么问题这不是标准字段吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 4：工具返回 uuid 和 mime_type 有什么问题？这不是标准字段吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-5评估任务应该有多复杂是不是越接近真实场景越好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 5：评估任务应该有多复杂？是不是越接近真实场景越好？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-6命名空间namespacing到底有多重要是前缀好还是后缀好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 6：命名空间（namespacing）到底有多重要？是前缀好还是后缀好？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-7anthropic-说人工优化版-vs-claude-优化版有-10-20-性能提升这提升真的归功于工具优化吗会不会是模型本身变好了" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 7：Anthropic 说”人工优化版 vs Claude 优化版”有 10-20% 性能提升——这提升真的归功于”工具优化”吗？会不会是模型本身变好了？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-1更多工具--更强能力反而可能导致性能下降" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 1：“更多工具” ≠ “更强能力”，反而可能导致性能下降</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-2用-agent-优化-agent-的工具比人工优化更有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 2：用 Agent 优化 Agent 的工具，比人工优化更有效</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-3返回完整信息不如返回高信号信息" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 3：返回”完整信息”不如返回”高信号信息”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-4对-agent-ergonomic-的工具对人类也最直观" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 4：对 Agent “ergonomic” 的工具，对人类也最直观</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-5评估不是测试而是发现工具问题的最佳途径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 5：评估不是”测试”，而是”发现工具问题的最佳途径”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-6工具描述的小改动能带来大提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 6：工具描述的”小改动”能带来”大提升”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#小结反直觉的核心" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>小结：反直觉的核心</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3-立即可行动作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3 立即可行动作</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整行动清单10-项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整行动清单（10 项）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔗 知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📌 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#anthropic-官方资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Anthropic 官方资源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#model-context-protocol-mcp" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Model Context Protocol (MCP)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工具设计理论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工具设计理论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#评估方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评估方法论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#元循环与自举" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>元循环与自举</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#相关工具与实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>相关工具与实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#社区讨论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>社区讨论</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p><strong>核心洞见</strong>：Agents are only as effective as the tools we give them.</p>
+</blockquote>
+<hr>
+<h2 id="-文章概览">📋 文章概览</h2>
+<p><strong>作者</strong>：Ken Aizawa (Anthropic Applied AI Team)<br>
+<strong>发布时间</strong>：2025-09-11<br>
+<strong>文章类型</strong>：技术博客（实践指南）<br>
+<strong>目标读者</strong>：Agent 开发者、MCP 工具开发者、AI 工程师</p>
+<p><strong>核心价值</strong>：</p>
+<ul>
+<li>提供为 AI Agent 编写高质量工具的系统方法论</li>
+<li>展示如何用 Agent 优化 Agent 的工具（自举/元循环）</li>
+<li>提炼工具设计的核心原则和最佳实践</li>
+</ul>
+<hr>
+<h2 id="-根节点命题">🌳 根节点命题</h2>
+<blockquote>
+<p><strong>工具设计 = 非确定性契约设计 + 评估驱动优化 + 元循环自举</strong></p>
+</blockquote>
+<p><strong>为什么这是根节点</strong>：</p>
+<p>Anthropic 这篇文章揭示了为 Agent 编写工具的<strong>范式转变</strong>：</p>
+<ol>
+<li>
+<p><strong>非确定性契约</strong>：传统软件是确定性系统之间的契约（<code>getWeather("NYC")</code> 总是一样），而工具是<strong>确定性系统与非确定性 Agent 之间的契约</strong>。Agent 可能调用工具、可能不调用、可能用错参数、可能理解错意图。这要求我们重新思考工具设计：不是为程序员写 API，而是为 Agent 写”符合人体工程学”的接口。</p>
+</li>
+<li>
+<p><strong>评估驱动优化</strong>：好的工具不是凭直觉写出来的，而是通过<strong>系统化评估</strong>迭代出来的。原型 → 评估 → 分析 → 优化 → 再评估，形成闭环。Anthropic 的 Slack、Asana 工具都是通过这个流程，从人工版提升到 Claude 优化版，准确率提升 10-20%。</p>
+</li>
+<li>
+<p><strong>元循环自举</strong>：最震撼的洞见——<strong>用 Claude 优化 Claude 自己的工具</strong>。Agent 不仅是工具的使用者，也是工具的优化者。Claude 可以分析自己的评估 transcripts，识别工具的问题，然后重构工具代码。这是软件工程的”自举”思想在 Agent 时代的体现。</p>
+</li>
+</ol>
+<p>这三个维度构成了完整的工具设计方法论，缺一不可。</p>
+<hr>
+<h2 id="-表示空间核心维度">📐 表示空间（核心维度）</h2>
+<p>Anthropic 的工具设计方法论可以用<strong>三个正交维度</strong>完整描述：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>含义</th><th>Anthropic 实现</th><th>关键指标</th></tr></thead><tbody><tr><td><strong>设计维度</strong></td><td>如何设计符合 Agent 认知的工具</td><td>5 大原则（选择、命名空间、返回值、token 效率、描述）</td><td>工具调用成功率、理解准确率</td></tr><tr><td><strong>流程维度</strong></td><td>如何系统化开发和优化工具</td><td>原型 → 评估 → 分析 → 优化（闭环）</td><td>迭代速度、性能提升幅度</td></tr><tr><td><strong>元认知维度</strong></td><td>谁来优化工具</td><td>Claude 分析 transcripts 并重构工具</td><td>自动化程度、优化质量</td></tr></tbody></table>
+<p><strong>维度关系</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>设计维度（原则）</span></span>
+<span class="line"><span>    ↓ 指导</span></span>
+<span class="line"><span>流程维度（方法）</span></span>
+<span class="line"><span>    ↓ 执行</span></span>
+<span class="line"><span>元认知维度（自举）</span></span>
+<span class="line"><span>    ↓ 反馈</span></span>
+<span class="line"><span>设计维度（改进）→ 闭环</span></span></code></pre>
+<p><strong>为什么是这三个维度？</strong></p>
+<ol>
+<li><strong>设计维度</strong>：回答”什么是好工具”——必须符合 Agent 的认知方式（非确定性）</li>
+<li><strong>流程维度</strong>：回答”如何做出好工具”——系统化方法（不靠直觉）</li>
+<li><strong>元认知维度</strong>：回答”谁来优化工具”——Agent 自己（自举）</li>
+</ol>
+<p>三者缺一不可：没有设计原则，优化是盲目的；没有流程，原则无法落地；没有元认知，优化效率低下。</p>
+<hr>
+<h2 id="-推论展开核心结论树">🌲 推论展开（核心结论树）</h2>
+<p>从根节点”工具设计 = 非确定性契约设计 + 评估驱动优化 + 元循环自举”，推导出 <strong>5 个核心结论</strong>：</p>
+<hr>
+<h3 id="推论-1工具不是-api-的简单包装--需要重新设计">推论 1：工具不是 API 的简单包装 → 需要重新设计</h3>
+<p><strong>推导</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统 API 设计：</span></span>
+<span class="line"><span>  - 面向确定性系统（程序员）</span></span>
+<span class="line"><span>  - 精确的参数定义（类型、约束）</span></span>
+<span class="line"><span>  - 完整的返回值（所有字段）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Agent 工具设计：</span></span>
+<span class="line"><span>  - 面向非确定性系统（LLM）</span></span>
+<span class="line"><span>  - "符合人体工程学"的参数（自然语言友好）</span></span>
+<span class="line"><span>  - 高信号返回值（过滤低价值字段）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 不能直接包装现有 API，必须重新设计</span></span></code></pre>
+<p><strong>应用场景</strong>：</p>
+<ul>
+<li>❌ <strong>错误</strong>：<code>list_contacts()</code> → 返回所有联系人（Agent 需要遍历）</li>
+<li>✅ <strong>正确</strong>：<code>search_contacts(name)</code> → 只返回匹配的联系人</li>
+</ul>
+<p><strong>实战案例</strong>：
+Anthropic 的地址簿工具：</p>
+<ul>
+<li>传统 API：<code>GET /contacts</code> → 返回所有 1000 个联系人</li>
+<li>Agent 工具：<code>search_contacts(query="Jane")</code> → 只返回 3 个匹配的联系人</li>
+</ul>
+<p>Agent 的”affordance”（可供性）不同于程序：Agent 的上下文是有限的，不能像程序那样高效遍历大列表。</p>
+<hr>
+<h3 id="推论-2评估是工具优化的核心驱动力--必须系统化">推论 2：评估是工具优化的核心驱动力 → 必须系统化</h3>
+<p><strong>推导</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>直觉驱动：</span></span>
+<span class="line"><span>  - 凭经验猜测"好工具"的样子</span></span>
+<span class="line"><span>  - 修改后不知道是否真的变好</span></span>
+<span class="line"><span>  - 容易过拟合到特定案例</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>评估驱动：</span></span>
+<span class="line"><span>  - 生成 50-200 个真实场景任务</span></span>
+<span class="line"><span>  - 量化指标（准确率、token 数、工具调用次数）</span></span>
+<span class="line"><span>  - Held-out test set 防止过拟合</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 评估让优化可测量、可重复</span></span></code></pre>
+<p><strong>应用场景</strong>：</p>
+<ul>
+<li><strong>评估任务设计</strong>：基于真实用户场景（不是简单的 sandbox）</li>
+<li><strong>多样化任务</strong>：从简单（单工具调用）到复杂（20+ 工具调用）</li>
+<li><strong>验证策略</strong>：精确匹配、LLM 判断、工具调用序列验证</li>
+</ul>
+<p><strong>实战案例</strong>：
+Anthropic 内部 Slack/Asana 工具评估：</p>
+<ul>
+<li>生成任务：分析真实项目、文档、消息</li>
+<li>验证：Claude 判断响应质量</li>
+<li>指标：准确率（人工版 vs Claude 优化版提升 10-20%）</li>
+</ul>
+<p><strong>关键洞见</strong>：评估不仅是”测试”，更是<strong>发现工具问题的最佳途径</strong>。</p>
+<hr>
+<h3 id="推论-3agent-是最好的工具优化者--元循环自举">推论 3：Agent 是最好的工具优化者 → 元循环自举</h3>
+<p><strong>推导</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>人工优化：</span></span>
+<span class="line"><span>  - 分析 transcripts（费时）</span></span>
+<span class="line"><span>  - 识别模式（容易遗漏）</span></span>
+<span class="line"><span>  - 重构工具（手动修改多个文件）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Agent 优化：</span></span>
+<span class="line"><span>  - Claude 分析所有 transcripts</span></span>
+<span class="line"><span>  - 识别工具描述矛盾、参数混淆、返回值冗余</span></span>
+<span class="line"><span>  - 批量重构工具实现和描述</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ Agent 优化 Agent 的工具 = 自举</span></span></code></pre>
+<p><strong>应用场景</strong>：</p>
+<ul>
+<li>将评估 transcripts 粘贴到 Claude Code</li>
+<li>Claude 分析 Agent 的困惑点、错误调用模式</li>
+<li>Claude 自动重构工具代码和描述</li>
+<li>重新运行评估，验证提升</li>
+</ul>
+<p><strong>实战案例</strong>：
+Anthropic 的网页搜索工具：</p>
+<ul>
+<li>问题：Claude 总是在 query 后面加 <code>2025</code>（如 <code>"AI agents 2025"</code>）</li>
+<li>原因：工具描述不清晰，Agent 误以为需要指定年份</li>
+<li>优化：Claude 分析 transcripts 后，改进工具描述</li>
+<li>结果：性能修复</li>
+</ul>
+<p><strong>关键洞见</strong>：Claude 不仅能用工具，还能<strong>优化自己的工具</strong>——这是元循环的力量。</p>
+<hr>
+<h3 id="推论-4工具设计有-5-大核心原则--系统化指南">推论 4：工具设计有 5 大核心原则 → 系统化指南</h3>
+<p><strong>推导</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>从 Anthropic 的实践中提炼：</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>1. 选择正确的工具（而非包装所有 API）</span></span>
+<span class="line"><span>2. 命名空间设计（避免工具混淆）</span></span>
+<span class="line"><span>3. 返回有意义的上下文（高信号 > 完整性）</span></span>
+<span class="line"><span>4. 优化 token 效率（分页、过滤、截断）</span></span>
+<span class="line"><span>5. Prompt 工程工具描述（清晰、无歧义）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>→ 5 大原则覆盖工具设计的全生命周期</span></span></code></pre>
+<p><strong>应用场景</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原则</th><th>反例</th><th>正例</th></tr></thead><tbody><tr><td><strong>选择工具</strong></td><td><code>list_users</code>, <code>list_events</code>, <code>create_event</code></td><td><code>schedule_event</code>（合并多步操作）</td></tr><tr><td><strong>命名空间</strong></td><td><code>search</code>, <code>find</code></td><td><code>asana_search</code>, <code>jira_search</code></td></tr><tr><td><strong>返回值</strong></td><td>返回 <code>uuid</code>, <code>mime_type</code></td><td>返回 <code>name</code>, <code>file_type</code></td></tr><tr><td><strong>Token 效率</strong></td><td>返回完整 50K 日志</td><td>分页（<code>limit=100</code>）+ 过滤（<code>level=ERROR</code>）</td></tr><tr><td><strong>描述</strong></td><td>”搜索工具”（模糊）</td><td>“搜索 Slack 消息，支持 channel 和日期过滤”（清晰）</td></tr></tbody></table>
+<p><strong>关键洞见</strong>：这 5 大原则是<strong>相互关联</strong>的——好的工具选择 → 减少命名空间冲突 → 精简返回值 → 节省 tokens → 描述更清晰。</p>
+<hr>
+<h3 id="推论-5对-agent-ergonomic-的工具对人也直观--人机统一">推论 5：对 Agent “ergonomic” 的工具，对人也直观 → 人机统一</h3>
+<p><strong>推导</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统观念：</span></span>
+<span class="line"><span>  - Agent 工具需要特殊设计</span></span>
+<span class="line"><span>  - 人类 API 和 Agent 工具是两套系统</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Anthropic 发现：</span></span>
+<span class="line"><span>  - 对 Agent 最"符合人体工程学"的工具</span></span>
+<span class="line"><span>  - 对人类开发者也最直观</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>原因：</span></span>
+<span class="line"><span>  - Agent 的认知方式类似人类</span></span>
+<span class="line"><span>  - 都需要"高信号、易理解、无歧义"</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 好的 Agent 工具 = 好的人类接口</span></span></code></pre>
+<p><strong>应用场景</strong>：</p>
+<ul>
+<li><strong>地址簿搜索</strong>：人类也不会逐页翻联系人，而是直接搜索</li>
+<li><strong>日志查询</strong>：人类也不会读完整日志，而是过滤关键词</li>
+<li><strong>客户信息</strong>：人类也希望一次性获取”所有相关信息”（交易、备注、历史）</li>
+</ul>
+<p><strong>实战案例</strong>：
+Anthropic 的客户上下文工具：</p>
+<ul>
+<li>❌ 分散：<code>get_customer_by_id</code>, <code>list_transactions</code>, <code>list_notes</code>（需要 3 次调用）</li>
+<li>✅ 合并：<code>get_customer_context(customer_id)</code>（一次性返回所有相关信息）</li>
+</ul>
+<p><strong>关键洞见</strong>：优化 Agent 工具的过程，也是<strong>重新审视人类接口设计</strong>的过程。</p>
+<hr>
+<p><strong>推论关系图</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>推论 1（设计原则）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>推论 4（5 大原则）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>推论 5（人机统一）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>推论 2（评估驱动）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>推论 3（元循环自举）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>回到推论 1（持续改进）</span></span></code></pre>
+<hr>
+<h2 id="-泛化模式可迁移场景">🔄 泛化模式（可迁移场景）</h2>
+<p>Anthropic 的工具设计方法论可以迁移到以下场景：</p>
+<hr>
+<h3 id="泛化-1从-agent-工具设计--api-设计重新思考">泛化 1：从 Agent 工具设计 → API 设计重新思考</h3>
+<p><strong>核心迁移</strong>：非确定性契约思想 → 面向人类的 API 设计</p>
+<p><strong>具体应用</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统 REST API 设计：</span></span>
+<span class="line"><span>  GET /users → 返回所有用户（需要客户端分页）</span></span>
+<span class="line"><span>  GET /logs → 返回完整日志（需要客户端过滤）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Agent-inspired API 设计：</span></span>
+<span class="line"><span>  GET /users?search=jane → 服务端智能搜索</span></span>
+<span class="line"><span>  GET /logs?level=ERROR&#x26;limit=100 → 服务端过滤 + 分页</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 减少客户端复杂度，提升 API 易用性</span></span></code></pre>
+<p><strong>案例</strong>：</p>
+<ul>
+<li><strong>GraphQL</strong>：让客户端选择需要的字段（类似 Agent 的 <code>response_format</code>）</li>
+<li><strong>Stripe API</strong>：高度语义化的参数名（<code>customer_email</code> 而非 <code>email</code>）</li>
+</ul>
+<p><strong>关键洞见</strong>：为 Agent 设计工具的思想，可以<strong>反向优化人类 API 设计</strong>。</p>
+<hr>
+<h3 id="泛化-2从评估驱动优化--产品迭代方法论">泛化 2：从评估驱动优化 → 产品迭代方法论</h3>
+<p><strong>核心迁移</strong>：原型 → 评估 → 分析 → 优化 → 闭环</p>
+<p><strong>具体应用</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>产品开发传统流程：</span></span>
+<span class="line"><span>  需求 → 开发 → 上线 → 用户反馈（慢、模糊）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Agent-inspired 产品流程：</span></span>
+<span class="line"><span>  原型 → 模拟用户场景（50-200 个）→ 量化指标 → 优化 → 再测试</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 快速迭代、数据驱动</span></span></code></pre>
+<p><strong>案例</strong>：</p>
+<ul>
+<li><strong>A/B 测试</strong>：类似 Anthropic 的 held-out test set</li>
+<li><strong>用户旅程测试</strong>：类似 Agent 评估任务（真实场景 + 验证）</li>
+<li><strong>性能监控</strong>：类似工具调用指标（耗时、错误率）</li>
+</ul>
+<p><strong>关键洞见</strong>：Agent 评估的思想，可以应用到<strong>任何需要迭代优化的产品</strong>。</p>
+<hr>
+<h3 id="泛化-3从元循环自举--自动化优化系统">泛化 3：从元循环自举 → 自动化优化系统</h3>
+<p><strong>核心迁移</strong>：用 AI 优化 AI 的产出 → 用 AI 优化任意系统</p>
+<p><strong>具体应用</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统优化：</span></span>
+<span class="line"><span>  人工分析日志 → 识别问题 → 手动修复</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>AI-driven 优化：</span></span>
+<span class="line"><span>  AI 分析日志 → AI 提出优化方案 → AI 实现优化 → 人类审核</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 自动化优化闭环</span></span></code></pre>
+<p><strong>案例</strong>：</p>
+<ul>
+<li><strong>代码审查</strong>：Claude Code 分析 PR，提出改进建议</li>
+<li><strong>文档优化</strong>：AI 分析用户困惑点，自动改进文档</li>
+<li><strong>性能优化</strong>：AI 分析性能瓶颈，提出优化代码</li>
+</ul>
+<p><strong>关键洞见</strong>：元循环自举不局限于 Agent 工具，可以应用到<strong>任何可量化优化的系统</strong>。</p>
+<hr>
+<h3 id="泛化-4从-5-大工具原则--接口设计通用原则">泛化 4：从 5 大工具原则 → 接口设计通用原则</h3>
+<p><strong>核心迁移</strong>：Agent 工具的 5 大原则 → 任意接口设计</p>
+<p><strong>具体应用</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Anthropic 原则</th><th>通用化原则</th><th>应用场景</th></tr></thead><tbody><tr><td><strong>选择正确的工具</strong></td><td><strong>功能合并 > 功能拆分</strong></td><td>CLI 命令设计、GUI 功能设计</td></tr><tr><td><strong>命名空间</strong></td><td><strong>清晰边界 > 扁平结构</strong></td><td>文件夹组织、模块划分</td></tr><tr><td><strong>高信号返回值</strong></td><td><strong>相关性 > 完整性</strong></td><td>搜索结果排序、通知设计</td></tr><tr><td><strong>Token 效率</strong></td><td><strong>渐进式加载 > 一次性加载</strong></td><td>网页分页、懒加载</td></tr><tr><td><strong>清晰描述</strong></td><td><strong>无歧义 > 简洁</strong></td><td>错误提示、帮助文档</td></tr></tbody></table>
+<p><strong>案例</strong>：</p>
+<ul>
+<li><strong>Git 命令</strong>：<code>git commit -am "msg"</code>（合并 add + commit）</li>
+<li><strong>macOS Spotlight</strong>：智能搜索 > 文件夹浏览</li>
+<li><strong>Google 搜索</strong>：相关结果 Top 10 > 所有匹配结果</li>
+</ul>
+<p><strong>关键洞见</strong>：Agent 工具设计原则，是<strong>通用接口设计原则</strong>在 AI 时代的体现。</p>
+<hr>
+<h2 id="小结泛化的本质">小结：泛化的本质</h2>
+<p>Anthropic 的工具设计方法论，本质上是<strong>在非确定性环境下的接口设计</strong>。这个思想可以泛化到：</p>
+<ol>
+<li><strong>API 设计</strong>：面向人类的”非确定性”（不同技能水平）</li>
+<li><strong>产品迭代</strong>：在”非确定性”用户行为下优化</li>
+<li><strong>自动化优化</strong>：用 AI 处理”非确定性”优化任务</li>
+<li><strong>接口设计</strong>：在”非确定性”使用场景下保持易用性</li>
+</ol>
+<p>→ <strong>非确定性思维</strong>是 Agent 时代的核心能力。</p>
+<hr>
+<h2 id="-关键概念速查">🔑 关键概念速查</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>为什么重要</th><th>实战应用</th></tr></thead><tbody><tr><td><strong>Non-deterministic Contract</strong></td><td>工具是确定性系统与非确定性 Agent 之间的契约</td><td>解释为何工具设计不同于传统 API</td><td>设计工具时考虑 Agent 可能的”误解”</td></tr><tr><td><strong>Affordance（可供性）</strong></td><td>Agent 感知到的”可能行动”集合，不同于传统程序</td><td>Agent 的上下文有限，不能像程序那样高效遍历</td><td>避免返回大列表，提供搜索/过滤工具</td></tr><tr><td><strong>Ergonomic for Agents</strong></td><td>对 Agent 来说”符合人体工程学”的设计</td><td>好的 Agent 工具对人类也直观</td><td>工具设计的通用原则</td></tr><tr><td><strong>Evaluation-driven Development</strong></td><td>基于系统化评估的开发流程</td><td>让优化可测量、可重复、可验证</td><td>原型 → 评估 → 优化 → 再评估</td></tr><tr><td><strong>Bootstrapping（自举）</strong></td><td>用 Agent 优化 Agent 的工具</td><td>自动化优化闭环，提升效率</td><td>Claude 分析 transcripts 并重构工具</td></tr><tr><td><strong>High-signal Context</strong></td><td>返回高相关性、低噪音的信息</td><td>Agent 的 attention budget 有限</td><td>过滤 <code>uuid</code>、<code>mime_type</code> 等低价值字段</td></tr><tr><td><strong>Response Format Enum</strong></td><td>工具提供多种返回格式（<code>concise</code> / <code>detailed</code>）</td><td>让 Agent 控制返回粒度</td><td>Slack 工具：<code>concise</code> 返回内容，<code>detailed</code> 返回 IDs</td></tr><tr><td><strong>Namespacing</strong></td><td>工具分组（如 <code>asana_search</code>, <code>jira_search</code>）</td><td>避免工具名冲突和 Agent 混淆</td><td>前缀/后缀命名规范</td></tr><tr><td><strong>Tool Consolidation</strong></td><td>合并多个 API 调用到单个工具</td><td>减少工具数量、降低决策复杂度</td><td><code>get_customer_context</code> 替代 3 个独立工具</td></tr><tr><td><strong>Held-out Test Set</strong></td><td>评估中保留的测试集（未用于训练/优化）</td><td>防止过拟合，验证泛化能力</td><td>Anthropic 的 Slack/Asana 工具评估</td></tr><tr><td><strong>Transcript Analysis</strong></td><td>分析 Agent 执行 transcripts 识别模式</td><td>发现工具问题的最佳途径</td><td>读取 CoT、工具调用序列、错误模式</td></tr><tr><td><strong>Pagination &#x26; Truncation</strong></td><td>分页和截断大返回值</td><td>控制 token 消耗</td><td>Claude Code 默认 25K tokens 截断</td></tr><tr><td><strong>Error Response Steering</strong></td><td>用清晰的错误提示引导 Agent</td><td>让 Agent 自我纠正</td><td>错误信息包含”如何修复”而非技术栈 trace</td></tr><tr><td><strong>Tool Annotations（MCP）</strong></td><td>标注工具权限（open-world, destructive）</td><td>安全性和透明度</td><td>MCP 协议规范</td></tr></tbody></table>
+<hr>
+<h3 id="概念关系图">概念关系图</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Non-deterministic Contract（根源）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Affordance（Agent 视角）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Ergonomic for Agents（设计原则）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>High-signal Context + Namespacing + Consolidation（5 大原则）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Evaluation-driven Development（方法论）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Transcript Analysis + Held-out Test Set（技术手段）</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Bootstrapping（元循环）</span></span></code></pre>
+<hr>
+<h2 id="-推论深度展开苏格拉底式讲解">🤔 推论深度展开（苏格拉底式讲解）</h2>
+<p>围绕 5 个核心推论，深度讲解关键问题。</p>
+<hr>
+<h3 id="-问题-1为什么对-agent-ergonomic-的工具不能通过简单包装现有-api-实现llm-不是号称能理解任何代码吗">🤔 问题 1：为什么”对 Agent ergonomic 的工具”不能通过简单包装现有 API 实现？LLM 不是号称能理解任何代码吗？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这个问题触及了 <strong>Agent affordance</strong>（可供性）的本质。</p>
+<p><strong>表面原因</strong>：</p>
+<p>LLM 确实能”理解”现有 API 的语义，比如看到 <code>GET /contacts</code> 会知道这是”获取联系人列表”。但”理解”不等于”高效使用”。</p>
+<p><strong>深层原因——Transformer 的架构限制</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统程序处理 list_contacts():</span></span>
+<span class="line"><span>  for contact in all_contacts:  # O(n) 时间，O(1) 内存</span></span>
+<span class="line"><span>      if match(contact, query):</span></span>
+<span class="line"><span>          return contact</span></span>
+<span class="line"><span>  → 高效</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Agent (Transformer) 处理 list_contacts():</span></span>
+<span class="line"><span>  1. 读取所有 1000 个联系人 → 50K tokens 进入 context</span></span>
+<span class="line"><span>  2. Self-attention 计算 n² relationships → 2.5B pairwise relationships</span></span>
+<span class="line"><span>  3. 从 50K tokens 中搜索匹配</span></span>
+<span class="line"><span>  → Context rot、注意力稀释、成本高昂</span></span></code></pre>
+<p><strong>关键洞见——affordance 的物理限制</strong>：</p>
+<ul>
+<li><strong>程序的 affordance</strong>：无限内存（相对）、高效循环、精确匹配</li>
+<li><strong>Agent 的 affordance</strong>：有限 attention budget、n² 复杂度、概率匹配</li>
+</ul>
+<p><strong>类比人类认知</strong>：</p>
+<p>你不会通过”读完整本通讯录”来找联系人，而是：</p>
+<ol>
+<li>打开搜索框</li>
+<li>输入 “Jane”</li>
+<li>看到 3 个匹配结果</li>
+</ol>
+<p>这就是 <code>search_contacts("Jane")</code> 的设计——符合 Agent（和人类）的认知方式。</p>
+<p><strong>实战启示</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>❌ 错误思维："LLM 很智能，给它所有数据，它自己会处理"</span></span>
+<span class="line"><span>✅ 正确思维："LLM 的 affordance 类似人类，需要符合人体工程学的工具"</span></span></code></pre>
+<p>Anthropic 的地址簿案例就是典型：不是给 Agent 1000 个联系人让它遍历，而是提供搜索工具。</p>
+<p><strong>延伸思考</strong>：</p>
+<p>这也解释了为何 <strong>RAG（Retrieval-Augmented Generation）</strong> 有效——不是把整个知识库塞进 context，而是先检索相关片段。本质上，RAG 就是为 LLM 设计的”搜索工具”。</p>
+</details>
+<hr>
+<h3 id="-问题-2anthropic-说用-claude-优化-claude-的工具但-agent-怎么知道自己的工具有问题它不会感到困惑啊">🤔 问题 2：Anthropic 说”用 Claude 优化 Claude 的工具”——但 Agent 怎么知道自己的工具有问题？它不会”感到困惑”啊？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这是理解<strong>元循环自举</strong>的关键问题。</p>
+<p><strong>误解</strong>：Agent 需要”主动发现”工具问题</p>
+<p><strong>实际</strong>：Agent 通过 <strong>transcript 分析</strong> 揭示问题</p>
+<p><strong>工作原理</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Step 1: 评估阶段</span></span>
+<span class="line"><span>  Agent 执行 50-200 个任务</span></span>
+<span class="line"><span>  → 生成 transcript（包含 CoT、工具调用、结果）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Step 2: Transcript 内容</span></span>
+<span class="line"><span>  {</span></span>
+<span class="line"><span>    "task": "安排与 Jane 的会议",</span></span>
+<span class="line"><span>    "reasoning": "我需要先找到 Jane 的 user_id...",</span></span>
+<span class="line"><span>    "tool_calls": [</span></span>
+<span class="line"><span>      {"tool": "list_users", "params": {}},  ← 调用了错误的工具</span></span>
+<span class="line"><span>      {"tool": "search_user", "params": {"name": "Jane"}},  ← 纠正</span></span>
+<span class="line"><span>      ...</span></span>
+<span class="line"><span>    ],</span></span>
+<span class="line"><span>    "errors": ["Tool 'list_users' returned 5000 users, context overflow"],</span></span>
+<span class="line"><span>    "outcome": "success (but inefficient)"</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Step 3: Claude 分析 transcripts</span></span>
+<span class="line"><span>  输入：所有 transcripts（可能 100K+ tokens）</span></span>
+<span class="line"><span>  Claude 识别模式：</span></span>
+<span class="line"><span>    - "list_users 被频繁误用"</span></span>
+<span class="line"><span>    - "Agent 先调用 list_users，再调用 search_user"</span></span>
+<span class="line"><span>    - "描述不清晰导致混淆"</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Step 4: Claude 提出优化</span></span>
+<span class="line"><span>  - 移除 list_users 工具（容易误用）</span></span>
+<span class="line"><span>  - 增强 search_user 描述："直接搜索用户，无需先列出所有用户"</span></span>
+<span class="line"><span>  - 修改参数名：user_name → search_query（更直观）</span></span></code></pre>
+<p><strong>关键洞见——Agent 不需要”感到困惑”</strong>：</p>
+<ul>
+<li>
+<p>Agent 的”困惑”表现在 <strong>transcript 中</strong>：</p>
+<ul>
+<li>重复调用工具</li>
+<li>调用错误的工具</li>
+<li>冗长的 reasoning</li>
+<li>工具错误（如 context overflow）</li>
+</ul>
+</li>
+<li>
+<p><strong>另一个 Claude</strong> 分析这些 transcripts，识别模式</p>
+</li>
+</ul>
+<p><strong>为什么这是”元循环”？</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Claude (Agent) → 使用工具 → 生成 transcripts</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Transcripts → 揭示问题</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Claude (Optimizer) → 分析 transcripts → 重构工具</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Claude (Agent) → 使用新工具 → 生成新 transcripts</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>循环...</span></span></code></pre>
+<p><strong>实战案例——Anthropic 网页搜索工具</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>问题发现（从 transcripts）:</span></span>
+<span class="line"><span>  Agent 总是这样调用：</span></span>
+<span class="line"><span>    web_search(query="AI agents 2025")</span></span>
+<span class="line"><span>    web_search(query="prompt engineering 2025")</span></span>
+<span class="line"><span>  → 模式：总是加 "2025"</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Claude 分析：</span></span>
+<span class="line"><span>  "工具描述可能让 Agent 误以为需要指定年份"</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>优化：</span></span>
+<span class="line"><span>  修改描述："搜索最新信息，无需指定年份（系统自动匹配时效性）"</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>结果：</span></span>
+<span class="line"><span>  Agent 不再加 "2025"，性能修复</span></span></code></pre>
+<p><strong>延伸思考</strong>：</p>
+<p>这种”通过行为分析优化”的方法，也可以应用到人类产品优化：</p>
+<ul>
+<li>分析用户行为日志（类似 transcripts）</li>
+<li>识别困惑模式（如频繁点击错误按钮）</li>
+<li>优化 UI/UX（类似优化工具）</li>
+</ul>
+<p>元循环自举的本质：<strong>行为是最诚实的反馈</strong>。</p>
+</details>
+<hr>
+<h3 id="-问题-3为什么-anthropic-强调更少的工具--更多的工具不是应该给-agent-尽可能多的能力吗">🤔 问题 3：为什么 Anthropic 强调”更少的工具 > 更多的工具”？不是应该给 Agent 尽可能多的能力吗？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这触及了 <strong>Agent 决策复杂度</strong> 和 <strong>Context Engineering</strong> 的核心。</p>
+<p><strong>直觉认知</strong>：工具越多 → Agent 能力越强</p>
+<p><strong>实际情况</strong>：工具越多 → Agent 越困惑</p>
+<p><strong>原因分析</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>20 个工具的情况：</span></span>
+<span class="line"><span>  工具描述：20 × 200 tokens = 4K tokens（挤占 context）</span></span>
+<span class="line"><span>  决策空间：Agent 需要在 20 个工具中选择</span></span>
+<span class="line"><span>  困惑度：工具功能重叠 → Agent 不确定用哪个</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>3 个精心设计的工具：</span></span>
+<span class="line"><span>  工具描述：3 × 200 tokens = 600 tokens</span></span>
+<span class="line"><span>  决策空间：清晰、边界明确</span></span>
+<span class="line"><span>  效率：Agent 快速决策、准确调用</span></span></code></pre>
+<p><strong>Anthropic 的实战案例</strong>：</p>
+<p>❌ <strong>过度设计</strong>（拆分）：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">list_users()  </span><span style="color:#6A737D"># 列出所有用户</span></span>
+<span class="line"><span style="color:#E1E4E8">get_user_by_id(</span><span style="color:#79B8FF">id</span><span style="color:#E1E4E8">)  </span><span style="color:#6A737D"># 通过 ID 获取用户</span></span>
+<span class="line"><span style="color:#E1E4E8">search_user(name)  </span><span style="color:#6A737D"># 搜索用户</span></span>
+<span class="line"><span style="color:#E1E4E8">filter_users(department)  </span><span style="color:#6A737D"># 按部门过滤</span></span></code></pre>
+<p>→ Agent 困惑：“我应该先 list 还是直接 search？”</p>
+<p>✅ <strong>合并设计</strong>（consolidation）：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">search_users(query, </span><span style="color:#FFAB70">filters</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{})  </span></span>
+<span class="line"><span style="color:#6A737D">  # 统一搜索接口</span></span>
+<span class="line"><span style="color:#6A737D">  # 示例：search_users("Jane", {"department": "Engineering"})</span></span></code></pre>
+<p>→ Agent 清晰：“用 search_users 就对了”</p>
+<p><strong>关键洞见——工具合并的三大收益</strong>：</p>
+<ol>
+<li>
+<p><strong>Context 节省</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>4 个工具 × 200 tokens = 800 tokens</span></span>
+<span class="line"><span>1 个合并工具 × 250 tokens = 250 tokens</span></span>
+<span class="line"><span>→ 节省 550 tokens</span></span></code></pre>
+</li>
+<li>
+<p><strong>决策简化</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Agent 思考：</span></span>
+<span class="line"><span>  "我需要找用户... 有 4 个工具... 先 list 还是 search？"</span></span>
+<span class="line"><span>vs</span></span>
+<span class="line"><span>  "我需要找用户... 用 search_users"</span></span></code></pre>
+</li>
+<li>
+<p><strong>错误减少</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>工具重叠 → Agent 可能选错</span></span>
+<span class="line"><span>工具唯一 → 没有歧义</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Anthropic 的客户上下文案例</strong>：</p>
+<p>❌ <strong>拆分</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">get_customer_by_id(</span><span style="color:#79B8FF">id</span><span style="color:#E1E4E8">)  </span><span style="color:#6A737D"># 获取客户基本信息</span></span>
+<span class="line"><span style="color:#E1E4E8">list_transactions(customer_id)  </span><span style="color:#6A737D"># 获取交易记录</span></span>
+<span class="line"><span style="color:#E1E4E8">list_notes(customer_id)  </span><span style="color:#6A737D"># 获取备注</span></span>
+<span class="line"><span style="color:#E1E4E8">list_support_tickets(customer_id)  </span><span style="color:#6A737D"># 获取工单</span></span></code></pre>
+<p>→ Agent 需要 4 次工具调用，4 次 context 污染</p>
+<p>✅ <strong>合并</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">get_customer_context(customer_id)</span></span>
+<span class="line"><span style="color:#6A737D">  # 返回：基本信息 + 最近交易 + 关键备注 + 未解决工单</span></span></code></pre>
+<p>→ 1 次工具调用，精简高信号的返回值</p>
+<p><strong>设计原则</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>工具设计问题清单：</span></span>
+<span class="line"><span>  ❓ 这两个工具是否经常连续调用？ → 考虑合并</span></span>
+<span class="line"><span>  ❓ Agent 需要在多个工具中选择？ → 考虑统一接口</span></span>
+<span class="line"><span>  ❓ 工具返回的数据是否关联？ → 考虑一次性返回</span></span></code></pre>
+<p><strong>延伸思考——类比 Unix 哲学的反思</strong>：</p>
+<p>Unix 哲学：“做一件事，做好”（Single Responsibility）</p>
+<p>这对<strong>确定性系统</strong>有效（程序员可以精确组合工具）。</p>
+<p>但对<strong>非确定性系统</strong>（Agent），需要权衡：</p>
+<ul>
+<li>工具太细粒度 → Agent 困惑</li>
+<li>工具合并 → Agent 高效</li>
+</ul>
+<p><strong>结论</strong>：为 Agent 设计工具，<strong>减少决策点 > 增加灵活性</strong>。</p>
+</details>
+<hr>
+<h3 id="-问题-4工具返回-uuid-和-mime_type-有什么问题这不是标准字段吗">🤔 问题 4：工具返回 <code>uuid</code> 和 <code>mime_type</code> 有什么问题？这不是标准字段吗？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这个问题揭示了 <strong>High-signal Context</strong> 原则的深层逻辑。</p>
+<p><strong>误解</strong>：返回”完整”信息 = 好工具</p>
+<p><strong>实际</strong>：返回”高信号”信息 = 好工具</p>
+<p><strong>问题分析——<code>uuid</code> 和 <code>mime_type</code> 的低信号特征</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>返回值示例：</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>  "id": "a3f7c8d2-4e1b-4a9c-8f6d-2b5e9c7a1d3f",  ← uuid（对 Agent 无意义）</span></span>
+<span class="line"><span>  "name": "年度报告.pdf",  ← 高信号（Agent 理解）</span></span>
+<span class="line"><span>  "mime_type": "application/pdf",  ← 低信号（Agent 无法直接理解）</span></span>
+<span class="line"><span>  "file_type": "PDF",  ← 高信号（Agent 理解）</span></span>
+<span class="line"><span>  "url": "https://storage.example.com/files/a3f7c8d2...",  ← 中等信号</span></span>
+<span class="line"><span>  "download_url": "点击下载",  ← 高信号（自然语言）</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p><strong>为什么 uuid 是低信号？</strong></p>
+<ol>
+<li>
+<p><strong>对 Agent 无意义</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Agent reasoning:</span></span>
+<span class="line"><span>  "我看到 file id 是 a3f7c8d2-4e1b-4a9c-8f6d-2b5e9c7a1d3f..."</span></span>
+<span class="line"><span>  → Agent 无法从 uuid 推断任何语义</span></span></code></pre>
+</li>
+<li>
+<p><strong>消耗 attention budget</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>uuid: 36 characters = ~10 tokens</span></span>
+<span class="line"><span>× 100 个文件 = 1000 tokens（浪费）</span></span></code></pre>
+</li>
+<li>
+<p><strong>容易幻觉</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Agent 可能生成错误的 uuid：</span></span>
+<span class="line"><span>  "a3f7c8d2-4e1b-4a9c-8f6d-2b5e9c7a1d3f"</span></span>
+<span class="line"><span>vs （幻觉）</span></span>
+<span class="line"><span>  "a3f7c8d2-4e1b-4a9c-8f6d-2b5e9c7a1d3e"  ← 最后一位错误</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Anthropic 的解决方案——<code>response_format</code> enum</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> list_files</span><span style="color:#E1E4E8">(response_format: ResponseFormat):</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> response_format </span><span style="color:#F97583">==</span><span style="color:#9ECBFF"> "concise"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D">        # 只返回自然语言字段</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "files"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">                {</span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"年度报告.pdf"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"PDF"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"size"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2.3 MB"</span><span style="color:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E1E4E8">                {</span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"预算表.xlsx"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Excel"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"size"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"1.1 MB"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">            ]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#F97583">    elif</span><span style="color:#E1E4E8"> response_format </span><span style="color:#F97583">==</span><span style="color:#9ECBFF"> "detailed"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#6A737D">        # 返回完整字段（包含 uuid）</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "files"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">                {</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"a3f7c8d2-4e1b-4a9c-8f6d-2b5e9c7a1d3f"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"年度报告.pdf"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "mime_type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"application/pdf"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "file_type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"PDF"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "size_bytes"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2419200</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "size_human"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2.3 MB"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "url"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"https://..."</span></span>
+<span class="line"><span style="color:#E1E4E8">                }</span></span>
+<span class="line"><span style="color:#E1E4E8">            ]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span></code></pre>
+<p><strong>使用场景</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Scenario 1: 用户问"我有哪些 PDF 文件？"</span></span>
+<span class="line"><span>  → list_files(response_format="concise")</span></span>
+<span class="line"><span>  → Agent 回答："你有 年度报告.pdf 和 项目提案.pdf"</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Scenario 2: 用户问"下载年度报告"</span></span>
+<span class="line"><span>  → list_files(response_format="detailed")  # 获取 file_id</span></span>
+<span class="line"><span>  → download_file(file_id="a3f7c8d2...")  # 使用 id 下载</span></span></code></pre>
+<p><strong>关键洞见——“自然语言 ID” 的威力</strong>：</p>
+<p>Anthropic 发现：用自然语言 ID 替代 uuid，可以大幅减少幻觉。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>❌ 低信号 ID：</span></span>
+<span class="line"><span>  user_id: "a3f7c8d2-4e1b-4a9c-8f6d-2b5e9c7a1d3f"</span></span>
+<span class="line"><span>  → Agent 容易生成错误 uuid</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅ 高信号 ID：</span></span>
+<span class="line"><span>  user_id: 12345  # 或者 "user_12345"</span></span>
+<span class="line"><span>  → Agent 很少生成错误数字</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅✅ 最高信号 ID：</span></span>
+<span class="line"><span>  user_name: "jane@example.com"</span></span>
+<span class="line"><span>  → Agent 几乎不会错</span></span></code></pre>
+<p><strong>实战案例——Slack 工具</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>❌ 原版（低信号）：</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>  "thread_ts": "1641024000.123456",  ← 技术标识符</span></span>
+<span class="line"><span>  "channel_id": "C01ABC123",  ← 混淆</span></span>
+<span class="line"><span>  "user_id": "U01XYZ789",  ← 混淆</span></span>
+<span class="line"><span>  "text": "会议改到明天"</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>→ 206 tokens</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅ 优化版（高信号）：</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>  "channel": "#engineering",  ← 自然语言</span></span>
+<span class="line"><span>  "user": "Jane Smith",  ← 自然语言</span></span>
+<span class="line"><span>  "text": "会议改到明天",</span></span>
+<span class="line"><span>  "replies": 3</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>→ 72 tokens（节省 65%）</span></span></code></pre>
+<p><strong>设计原则</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>返回值设计清单：</span></span>
+<span class="line"><span>  ✅ Agent 能否从字段名理解含义？</span></span>
+<span class="line"><span>  ✅ Agent 能否将字段值用于回答用户？</span></span>
+<span class="line"><span>  ❌ 字段是否只用于"下游 API 调用"？</span></span>
+<span class="line"><span>  ❌ 字段是否是技术标识符？</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>如果后两项为"是" → 使用 response_format 控制是否返回</span></span></code></pre>
+<p><strong>延伸思考</strong>：</p>
+<p>这也解释了为何 <strong>GraphQL</strong> 成功——让客户端选择需要的字段，避免 over-fetching。</p>
+<p>Anthropic 的 <code>response_format</code> 本质上是”Agent-friendly GraphQL”。</p>
+</details>
+<hr>
+<h3 id="-问题-5评估任务应该有多复杂是不是越接近真实场景越好">🤔 问题 5：评估任务应该有多复杂？是不是越接近真实场景越好？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这个问题触及了 <strong>Evaluation Design</strong> 的平衡艺术。</p>
+<p><strong>直觉认知</strong>：评估任务 = 完全模拟真实场景</p>
+<p><strong>实际情况</strong>：需要在<strong>真实性</strong>和<strong>可测试性</strong>之间平衡</p>
+<p><strong>Anthropic 的评估设计原则</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>✅ 好的评估任务：</span></span>
+<span class="line"><span>  - 基于真实用户场景</span></span>
+<span class="line"><span>  - 需要多步工具调用（3-20+ 次）</span></span>
+<span class="line"><span>  - 有明确的验证标准</span></span>
+<span class="line"><span>  - 数据复杂度接近生产环境</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>❌ 差的评估任务：</span></span>
+<span class="line"><span>  - 过于简化的 sandbox 环境</span></span>
+<span class="line"><span>  - 单步工具调用（无法测试组合能力）</span></span>
+<span class="line"><span>  - 模糊的验证标准</span></span>
+<span class="line"><span>  - 人工构造的测试数据</span></span></code></pre>
+<p><strong>任务复杂度光谱</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>简单任务（单工具调用）：</span></span>
+<span class="line"><span>  "查找 jane@example.com 的用户 ID"</span></span>
+<span class="line"><span>  → 测试：Agent 能否正确调用 search_user</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>中等任务（3-5 工具调用）：</span></span>
+<span class="line"><span>  "安排与 Jane 下周的会议，讨论 Acme 项目"</span></span>
+<span class="line"><span>  → 测试：search_user + list_availability + create_event</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>复杂任务（10-20+ 工具调用）：</span></span>
+<span class="line"><span>  "客户 9182 报告重复扣费，调查是否影响其他客户"</span></span>
+<span class="line"><span>  → 测试：search_customer + list_transactions + search_logs + </span></span>
+<span class="line"><span>          filter_affected_customers + generate_report</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>真实任务（20-50+ 工具调用）：</span></span>
+<span class="line"><span>  "准备 Q4 财务报告，包含所有部门预算对比和异常分析"</span></span>
+<span class="line"><span>  → 测试：完整的多步推理 + 数据聚合 + 异常检测</span></span></code></pre>
+<p><strong>Anthropic 的实战案例</strong>：</p>
+<p><strong>强评估任务示例</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>任务：客户 Sarah Chen 提交取消请求。准备挽留方案：</span></span>
+<span class="line"><span>  1. 为什么取消？</span></span>
+<span class="line"><span>  2. 什么挽留优惠最有吸引力？</span></span>
+<span class="line"><span>  3. 有哪些风险因素需要注意？</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>需要的工具调用：</span></span>
+<span class="line"><span>  - get_customer_context(customer_id)  # 获取客户历史</span></span>
+<span class="line"><span>  - list_support_tickets(customer_id)  # 查看投诉</span></span>
+<span class="line"><span>  - analyze_usage_patterns(customer_id)  # 分析使用情况</span></span>
+<span class="line"><span>  - get_churn_risk_factors(customer_id)  # 流失风险</span></span>
+<span class="line"><span>  - suggest_retention_offers(customer_id, context)  # 推荐优惠</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>验证标准：</span></span>
+<span class="line"><span>  - 是否识别取消原因？（LLM 判断）</span></span>
+<span class="line"><span>  - 是否提出合理优惠？（规则验证）</span></span>
+<span class="line"><span>  - 是否标注风险因素？（关键词匹配）</span></span></code></pre>
+<p><strong>弱评估任务示例</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>任务：安排与 jane@acme.corp 下周的会议</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>问题：</span></span>
+<span class="line"><span>  - 过于简单（2-3 工具调用）</span></span>
+<span class="line"><span>  - 无法测试复杂推理</span></span>
+<span class="line"><span>  - 不反映真实场景复杂度</span></span></code></pre>
+<p><strong>数据真实性的重要性</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>❌ 人工构造数据：</span></span>
+<span class="line"><span>  {</span></span>
+<span class="line"><span>    "customer_id": 1,</span></span>
+<span class="line"><span>    "name": "Test User",</span></span>
+<span class="line"><span>    "transactions": [{"amount": 100}, {"amount": 200}]</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>  → Agent 不会遇到边缘情况</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅ 真实生产数据：</span></span>
+<span class="line"><span>  {</span></span>
+<span class="line"><span>    "customer_id": 9182,</span></span>
+<span class="line"><span>    "name": "王小明（测试账号）",  ← 混合中英文</span></span>
+<span class="line"><span>    "transactions": [</span></span>
+<span class="line"><span>      {"amount": 99.99, "status": "pending"},  ← 未完成交易</span></span>
+<span class="line"><span>      {"amount": 99.99, "status": "failed"},  ← 失败交易</span></span>
+<span class="line"><span>      {"amount": 99.99, "status": "success"},  ← 成功交易</span></span>
+<span class="line"><span>      {"amount": 99.99, "status": "refunded"}  ← 退款</span></span>
+<span class="line"><span>    ]</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>  → Agent 需要处理复杂情况</span></span></code></pre>
+<p><strong>验证策略的多样性</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. 精确匹配（简单任务）：</span></span>
+<span class="line"><span>   预期：response == "user_id: 12345"</span></span>
+<span class="line"><span>   实际：response == "user_id: 12345"</span></span>
+<span class="line"><span>   → 通过</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>2. LLM 判断（复杂任务）：</span></span>
+<span class="line"><span>   预期：response 包含 "客户因价格不满"</span></span>
+<span class="line"><span>   Claude 评估：response 是否准确识别取消原因？</span></span>
+<span class="line"><span>   → Claude 判断：是/否</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>3. 工具调用序列验证（流程任务）：</span></span>
+<span class="line"><span>   预期工具调用：[search_user, list_availability, create_event]</span></span>
+<span class="line"><span>   实际工具调用：[search_user, list_availability, create_event]</span></span>
+<span class="line"><span>   → 通过</span></span></code></pre>
+<p><strong>关键洞见——避免”过度简化”和”过度复杂”</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>过度简化：</span></span>
+<span class="line"><span>  - 任务太简单 → 无法发现工具问题</span></span>
+<span class="line"><span>  - sandbox 数据 → 无法测试边缘情况</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>过度复杂：</span></span>
+<span class="line"><span>  - 任务太难 → 验证困难</span></span>
+<span class="line"><span>  - 多个正确路径 → 难以判断对错</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>平衡点：</span></span>
+<span class="line"><span>  - 任务复杂度：5-15 工具调用</span></span>
+<span class="line"><span>  - 数据真实性：生产环境的副本</span></span>
+<span class="line"><span>  - 验证策略：规则 + LLM 判断</span></span></code></pre>
+<p><strong>实战建议</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>评估任务设计流程：</span></span>
+<span class="line"><span>  1. 收集真实用户请求（10-20 个）</span></span>
+<span class="line"><span>  2. 选择代表性场景（覆盖常见 + 边缘）</span></span>
+<span class="line"><span>  3. 设计验证标准（可量化 + 人工审核）</span></span>
+<span class="line"><span>  4. 运行基线评估（人工工具 vs Agent）</span></span>
+<span class="line"><span>  5. 迭代任务难度（确保 60-80% 通过率）</span></span></code></pre>
+<p><strong>Anthropic 的 Held-out Test Set</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Training Set（优化用）:</span></span>
+<span class="line"><span>  - 100 个评估任务</span></span>
+<span class="line"><span>  - 用于迭代优化工具</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Held-out Test Set（验证用）:</span></span>
+<span class="line"><span>  - 50 个评估任务（未用于优化）</span></span>
+<span class="line"><span>  - 用于验证泛化能力</span></span>
+<span class="line"><span>  - 防止过拟合</span></span></code></pre>
+<p><strong>延伸思考</strong>：</p>
+<p>这种”真实场景 + 系统化评估”的方法，也可以应用到传统软件测试：</p>
+<ul>
+<li>不是写单元测试（过于简化）</li>
+<li>而是写”用户旅程测试”（接近真实场景）</li>
+</ul>
+</details>
+<hr>
+<h3 id="-问题-6命名空间namespacing到底有多重要是前缀好还是后缀好">🤔 问题 6：命名空间（namespacing）到底有多重要？是前缀好还是后缀好？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这个问题触及了 <strong>Agent 工具选择</strong> 的认知机制。</p>
+<p><strong>命名空间的核心目的</strong>：<strong>减少歧义、清晰边界</strong></p>
+<p><strong>为什么需要命名空间？</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>场景：你有 2 个 MCP 服务器</span></span>
+<span class="line"><span>  - Asana MCP: 提供 search, create_task, list_projects</span></span>
+<span class="line"><span>  - Jira MCP: 提供 search, create_issue, list_projects</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Agent 看到的工具列表：</span></span>
+<span class="line"><span>  [search, search, create_task, create_issue, list_projects, list_projects]</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Agent 困惑：</span></span>
+<span class="line"><span>  "我需要搜索任务... 用哪个 search？"</span></span>
+<span class="line"><span>  "我需要列出项目... 用哪个 list_projects？"</span></span></code></pre>
+<p><strong>命名空间解决方案</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>前缀命名：</span></span>
+<span class="line"><span>  asana_search, asana_create_task, asana_list_projects</span></span>
+<span class="line"><span>  jira_search, jira_create_issue, jira_list_projects</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>后缀命名：</span></span>
+<span class="line"><span>  search_asana, create_task_asana, list_projects_asana</span></span>
+<span class="line"><span>  search_jira, create_issue_jira, list_projects_jira</span></span></code></pre>
+<p><strong>前缀 vs 后缀——Anthropic 的发现</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Anthropic 的实验结果：</span></span>
+<span class="line"><span>  前缀命名：准确率 85%</span></span>
+<span class="line"><span>  后缀命名：准确率 78%</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>原因推测：</span></span>
+<span class="line"><span>  - LLM 训练数据中，前缀命名更常见</span></span>
+<span class="line"><span>  - Agent 从左到右阅读，前缀更早提供上下文</span></span></code></pre>
+<p><strong>但这不是绝对的</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>场景决定命名策略：</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>场景 1：按服务分组（多个 MCP 服务器）</span></span>
+<span class="line"><span>  → 前缀命名</span></span>
+<span class="line"><span>  例：asana_search, jira_search, slack_search</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>场景 2：按资源分组（单个 MCP 服务器）</span></span>
+<span class="line"><span>  → 后缀命名</span></span>
+<span class="line"><span>  例：users_search, projects_search, tasks_search</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>场景 3：混合分组（服务 + 资源）</span></span>
+<span class="line"><span>  → 双层命名</span></span>
+<span class="line"><span>  例：asana_users_search, asana_projects_search</span></span></code></pre>
+<p><strong>命名空间的层次设计</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>层次 1：服务命名空间</span></span>
+<span class="line"><span>  asana_*, jira_*, slack_*</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>层次 2：资源命名空间</span></span>
+<span class="line"><span>  asana_users_*, asana_projects_*, asana_tasks_*</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>层次 3：操作命名空间</span></span>
+<span class="line"><span>  asana_users_search, asana_users_create, asana_users_update</span></span></code></pre>
+<p><strong>Anthropic 的实战案例</strong>：</p>
+<p><strong>Slack MCP 工具</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>❌ 扁平命名（无命名空间）：</span></span>
+<span class="line"><span>  search, get_message, send_message, list_channels, join_channel</span></span>
+<span class="line"><span>  → Agent 容易与其他 MCP 的 search 混淆</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅ 前缀命名：</span></span>
+<span class="line"><span>  slack_search, slack_get_message, slack_send_message, </span></span>
+<span class="line"><span>  slack_list_channels, slack_join_channel</span></span>
+<span class="line"><span>  → 清晰的边界</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅✅ 资源分组：</span></span>
+<span class="line"><span>  slack_messages_search, slack_messages_get, slack_messages_send,</span></span>
+<span class="line"><span>  slack_channels_list, slack_channels_join</span></span>
+<span class="line"><span>  → 最清晰的结构</span></span></code></pre>
+<p><strong>命名空间的副作用——Token 消耗</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>无命名空间：</span></span>
+<span class="line"><span>  search: 1 token</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>前缀命名：</span></span>
+<span class="line"><span>  asana_search: 3 tokens</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>双层命名：</span></span>
+<span class="line"><span>  asana_users_search: 5 tokens</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Trade-off：</span></span>
+<span class="line"><span>  - 命名空间增加 token 消耗</span></span>
+<span class="line"><span>  - 但减少 Agent 困惑（提升准确率）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 准确率提升 > token 成本</span></span></code></pre>
+<p><strong>关键洞见——命名即文档</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>好的工具名：</span></span>
+<span class="line"><span>  ✅ asana_users_search_by_email</span></span>
+<span class="line"><span>  → Agent 立即理解：在 Asana 中搜索用户，按邮箱</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>差的工具名：</span></span>
+<span class="line"><span>  ❌ search_user</span></span>
+<span class="line"><span>  → Agent 困惑：搜索哪里的用户？用什么字段搜索？</span></span></code></pre>
+<p><strong>实战建议</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>命名空间设计清单：</span></span>
+<span class="line"><span>  1. 识别工具集的"自然分组"（服务/资源/操作）</span></span>
+<span class="line"><span>  2. 选择命名策略（前缀/后缀/混合）</span></span>
+<span class="line"><span>  3. 运行评估（测试 Agent 工具选择准确率）</span></span>
+<span class="line"><span>  4. 迭代优化（根据 transcripts 调整）</span></span></code></pre>
+<p><strong>Claude Code 的命名空间实践</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>文件系统工具：</span></span>
+<span class="line"><span>  read_file, write_file, list_directory, search_files</span></span>
+<span class="line"><span>  → 无前缀（因为只有一个"文件系统服务"）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>如果有多个文件系统（如本地 + 云端）：</span></span>
+<span class="line"><span>  local_read_file, cloud_read_file</span></span>
+<span class="line"><span>  或</span></span>
+<span class="line"><span>  read_file_local, read_file_cloud</span></span></code></pre>
+<p><strong>延伸思考</strong>：</p>
+<p>命名空间不仅是 Agent 工具的问题，也是传统软件设计的问题：</p>
+<ul>
+<li><strong>Python</strong>：<code>from sklearn.linear_model import LinearRegression</code>（模块命名空间）</li>
+<li><strong>Kubernetes</strong>：<code>namespace: production</code>（资源隔离）</li>
+<li><strong>DNS</strong>：<code>www.example.com</code>（域名层次）</li>
+</ul>
+<p>→ <strong>命名空间 = 认知边界的显式表达</strong></p>
+</details>
+<hr>
+<h3 id="-问题-7anthropic-说人工优化版-vs-claude-优化版有-10-20-性能提升这提升真的归功于工具优化吗会不会是模型本身变好了">🤔 问题 7：Anthropic 说”人工优化版 vs Claude 优化版”有 10-20% 性能提升——这提升真的归功于”工具优化”吗？会不会是模型本身变好了？</h3>
+<details>
+<summary>💡 点击查看深度解答</summary>
+<p>这是理解 <strong>Evaluation 科学性</strong> 的关键问题。</p>
+<p><strong>合理怀疑</strong>：性能提升可能来自：</p>
+<ol>
+<li>工具优化（Anthropic 的主张）</li>
+<li>模型升级（Claude Sonnet 4.5 vs 3.5）</li>
+<li>评估任务偏见（过拟合）</li>
+<li>随机波动</li>
+</ol>
+<p><strong>Anthropic 如何确保实验有效性？</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>实验设计：</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>控制变量：</span></span>
+<span class="line"><span>  ✅ 同一个模型（Claude Sonnet 4.5）</span></span>
+<span class="line"><span>  ✅ 同样的评估任务</span></span>
+<span class="line"><span>  ✅ 同样的系统 prompt</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>唯一变量：</span></span>
+<span class="line"><span>  ❌ 人工编写的工具（版本 A）</span></span>
+<span class="line"><span>  ✅ Claude 优化的工具（版本 B）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>测试集：</span></span>
+<span class="line"><span>  Training Set（优化用）: 100 个任务</span></span>
+<span class="line"><span>  Held-out Test Set（验证用）: 50 个任务（未用于优化）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>结果：</span></span>
+<span class="line"><span>  版本 A（人工）: 70% 准确率（held-out test）</span></span>
+<span class="line"><span>  版本 B（Claude 优化）: 85% 准确率（held-out test）</span></span>
+<span class="line"><span>  → 15% 提升</span></span></code></pre>
+<p><strong>关键设计——Held-out Test Set 防止过拟合</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>为什么需要 Held-out Test Set？</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>场景：优化 Slack 工具</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Training Set（用于优化）:</span></span>
+<span class="line"><span>  - 任务 1："搜索 #engineering 频道的消息"</span></span>
+<span class="line"><span>  - 任务 2："发送消息到 #general"</span></span>
+<span class="line"><span>  - ...（100 个任务）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>风险：过拟合</span></span>
+<span class="line"><span>  - Claude 可能针对这 100 个任务优化工具</span></span>
+<span class="line"><span>  - 在新任务上表现不佳</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Held-out Test Set（用于验证）:</span></span>
+<span class="line"><span>  - 任务 101："搜索 @Jane 发送的所有消息"</span></span>
+<span class="line"><span>  - 任务 102："在 #marketing 创建提醒"</span></span>
+<span class="line"><span>  - ...（50 个任务，从未用于优化）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>验证：</span></span>
+<span class="line"><span>  如果在 Held-out Test 上仍有 10-20% 提升</span></span>
+<span class="line"><span>  → 证明工具优化有效（而非过拟合）</span></span></code></pre>
+<p><strong>实验结果的可信度分析</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>可能原因</th><th>Anthropic 的控制措施</th><th>可信度</th></tr></thead><tbody><tr><td><strong>工具优化</strong></td><td>✅ 唯一变量</td><td>⭐⭐⭐⭐⭐</td></tr><tr><td><strong>模型升级</strong></td><td>✅ 同一模型</td><td>排除</td></tr><tr><td><strong>评估任务偏见</strong></td><td>✅ Held-out Test Set</td><td>排除</td></tr><tr><td><strong>随机波动</strong></td><td>✅ 多次运行（统计显著性）</td><td>排除</td></tr></tbody></table>
+<p><strong>Anthropic 的透明度——图表数据</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>文章中的图表（Slack MCP）:</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>人工版（蓝色柱）:</span></span>
+<span class="line"><span>  Training Set: 72%</span></span>
+<span class="line"><span>  Held-out Test: 70%</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Claude 优化版（橙色柱）:</span></span>
+<span class="line"><span>  Training Set: 88%</span></span>
+<span class="line"><span>  Held-out Test: 85%</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>关键观察：</span></span>
+<span class="line"><span>  - Training 和 Held-out 差距小（2-3%）</span></span>
+<span class="line"><span>  → 没有过拟合</span></span>
+<span class="line"><span>  - Claude 版在两个集合上都更好</span></span>
+<span class="line"><span>  → 工具优化真实有效</span></span></code></pre>
+<p><strong>更深层的验证——Transcript 分析</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Anthropic 不仅看"准确率"，还看"为什么准确"：</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>人工版的 transcript:</span></span>
+<span class="line"><span>  - Agent 频繁调用错误工具</span></span>
+<span class="line"><span>  - Agent reasoning 冗长（困惑）</span></span>
+<span class="line"><span>  - 工具错误率高（如 context overflow）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Claude 优化版的 transcript:</span></span>
+<span class="line"><span>  - Agent 直接调用正确工具</span></span>
+<span class="line"><span>  - Agent reasoning 简洁（清晰）</span></span>
+<span class="line"><span>  - 工具错误率低</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 定性分析支持定量结果</span></span></code></pre>
+<p><strong>关键洞见——多维度验证</strong>：</p>
+<p>Anthropic 的验证不是单一指标，而是多维度：</p>
+<ol>
+<li><strong>准确率</strong>（Held-out Test Set）</li>
+<li><strong>工具调用次数</strong>（效率）</li>
+<li><strong>Token 消耗</strong>（成本）</li>
+<li><strong>错误率</strong>（工具调用失败）</li>
+<li><strong>Reasoning 长度</strong>（Agent 困惑度）</li>
+</ol>
+<p><strong>实战案例——Asana 工具优化</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>优化前（人工版）：</span></span>
+<span class="line"><span>  准确率: 65%</span></span>
+<span class="line"><span>  平均工具调用: 12 次/任务</span></span>
+<span class="line"><span>  平均 token 消耗: 15K tokens/任务</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>优化后（Claude 版）：</span></span>
+<span class="line"><span>  准确率: 82% （+17%）</span></span>
+<span class="line"><span>  平均工具调用: 8 次/任务 （-33%）</span></span>
+<span class="line"><span>  平均 token 消耗: 10K tokens/任务 （-33%）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 多维度全面提升</span></span></code></pre>
+<p><strong>可重复性——开源 Evaluation</strong>：</p>
+<p>Anthropic 提供 cookbook：</p>
+<ul>
+<li><a href="https://github.com/anthropics/anthropic-cookbook">https://github.com/anthropics/anthropic-cookbook</a></li>
+<li>包含工具评估模板</li>
+<li>任何人可以复现实验</li>
+</ul>
+<p><strong>延伸思考——科学方法论在 AI 工程中的应用</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统软件工程：</span></span>
+<span class="line"><span>  - 依赖单元测试（确定性验证）</span></span>
+<span class="line"><span>  - 性能测试（benchmark）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>AI 工程：</span></span>
+<span class="line"><span>  - 需要统计方法（非确定性验证）</span></span>
+<span class="line"><span>  - Held-out Test Set（防止过拟合）</span></span>
+<span class="line"><span>  - 多维度指标（全面评估）</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ AI 工程需要"实验科学"思维</span></span></code></pre>
+<p><strong>结论</strong>：</p>
+<p>Anthropic 的 10-20% 提升是<strong>科学严谨</strong>的结果：</p>
+<ul>
+<li>✅ 控制变量</li>
+<li>✅ Held-out Test Set</li>
+<li>✅ 多维度验证</li>
+<li>✅ Transcript 定性分析</li>
+<li>✅ 开源可复现</li>
+</ul>
+<p>这不是营销数字，而是系统工程的成果。</p>
+</details>
+<hr>
+<h2 id="-反直觉洞见">💡 反直觉洞见</h2>
+<h3 id="洞见-1更多工具--更强能力反而可能导致性能下降">洞见 1：“更多工具” ≠ “更强能力”，反而可能导致性能下降</h3>
+<p><strong>直觉认知</strong>：工具越多 → Agent 能力越强 → 用户体验越好</p>
+<p><strong>实际情况</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>20 个工具：</span></span>
+<span class="line"><span>  - Agent 需要在 20 个工具中选择</span></span>
+<span class="line"><span>  - 工具描述占用 4K tokens</span></span>
+<span class="line"><span>  - 功能重叠导致困惑</span></span>
+<span class="line"><span>  → 准确率: 60%</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>5 个精心设计的工具：</span></span>
+<span class="line"><span>  - Agent 决策空间清晰</span></span>
+<span class="line"><span>  - 工具描述仅占 1K tokens</span></span>
+<span class="line"><span>  - 功能边界明确</span></span>
+<span class="line"><span>  → 准确率: 85%</span></span></code></pre>
+<p><strong>为什么反直觉？</strong></p>
+<p>传统软件设计：功能越多 → 系统越强大<br>
+Agent 设计：<strong>决策点越少 → 系统越可靠</strong></p>
+<p><strong>启示</strong>：工具设计是”做减法”而非”做加法”。</p>
+<hr>
+<h3 id="洞见-2用-agent-优化-agent-的工具比人工优化更有效">洞见 2：用 Agent 优化 Agent 的工具，比人工优化更有效</h3>
+<p><strong>直觉认知</strong>：人类专家（精通工具设计）> Agent（自动化优化）</p>
+<p><strong>实际情况</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Anthropic 的实验结果：</span></span>
+<span class="line"><span>  人工专家优化：70% 准确率</span></span>
+<span class="line"><span>  Claude 自动优化：85% 准确率</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>原因：</span></span>
+<span class="line"><span>  - Agent 分析 transcripts 无遗漏（人类会忽略）</span></span>
+<span class="line"><span>  - Agent 识别模式更系统（人类凭直觉）</span></span>
+<span class="line"><span>  - Agent 批量重构工具更快（人类手动修改）</span></span></code></pre>
+<p><strong>为什么反直觉？</strong></p>
+<p>我们通常认为”理解问题的人（人类）最会优化”。<br>
+但 Agent 有独特优势：<strong>它既是使用者，也是分析者</strong>。</p>
+<p><strong>启示</strong>：元循环自举不是”偷懒”，而是”更高效”。</p>
+<hr>
+<h3 id="洞见-3返回完整信息不如返回高信号信息">洞见 3：返回”完整信息”不如返回”高信号信息”</h3>
+<p><strong>直觉认知</strong>：API 应该返回所有字段（完整性 > 相关性）</p>
+<p><strong>实际情况</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>完整返回值（206 tokens）：</span></span>
+<span class="line"><span>  {</span></span>
+<span class="line"><span>    "thread_ts": "1641024000.123456",</span></span>
+<span class="line"><span>    "channel_id": "C01ABC123",</span></span>
+<span class="line"><span>    "user_id": "U01XYZ789",</span></span>
+<span class="line"><span>    "text": "会议改到明天",</span></span>
+<span class="line"><span>    "reactions": [...],</span></span>
+<span class="line"><span>    "replies": 3</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>高信号返回值（72 tokens）：</span></span>
+<span class="line"><span>  {</span></span>
+<span class="line"><span>    "channel": "#engineering",</span></span>
+<span class="line"><span>    "user": "Jane Smith",</span></span>
+<span class="line"><span>    "text": "会议改到明天",</span></span>
+<span class="line"><span>    "replies": 3</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>→ 节省 65% tokens，准确率不变</span></span></code></pre>
+<p><strong>为什么反直觉？</strong></p>
+<p>传统 API 设计：“返回所有数据，让客户端选择”<br>
+Agent 工具设计：<strong>“返回相关数据，减少 Agent 困惑”</strong></p>
+<p><strong>启示</strong>：Agent 的 attention budget 有限，“less is more”。</p>
+<hr>
+<h3 id="洞见-4对-agent-ergonomic-的工具对人类也最直观">洞见 4：对 Agent “ergonomic” 的工具，对人类也最直观</h3>
+<p><strong>直觉认知</strong>：Agent 工具和人类接口是两套系统</p>
+<p><strong>实际情况</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Agent 工具优化：</span></span>
+<span class="line"><span>  ❌ list_contacts() → ✅ search_contacts(name)</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>这个优化对人类也有效：</span></span>
+<span class="line"><span>  人类也不会逐页翻通讯录，而是直接搜索</span></span></code></pre>
+<p><strong>为什么反直觉？</strong></p>
+<p>我们认为 Agent 是”外星人”，需要特殊设计。<br>
+实际上，<strong>Agent 的认知方式接近人类</strong>。</p>
+<p><strong>启示</strong>：优化 Agent 工具的过程，也是重新审视人类接口设计的过程。</p>
+<hr>
+<h3 id="洞见-5评估不是测试而是发现工具问题的最佳途径">洞见 5：评估不是”测试”，而是”发现工具问题的最佳途径”</h3>
+<p><strong>直觉认知</strong>：评估 = 验证工具是否正确（测试阶段）</p>
+<p><strong>实际情况</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统思维：</span></span>
+<span class="line"><span>  开发 → 测试 → 上线</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>Agent 工具思维：</span></span>
+<span class="line"><span>  原型 → 评估（发现问题）→ 优化 → 再评估</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>评估的价值：</span></span>
+<span class="line"><span>  - Transcripts 揭示 Agent 的困惑点</span></span>
+<span class="line"><span>  - 工具调用模式暴露设计缺陷</span></span>
+<span class="line"><span>  - 错误率指向需要改进的地方</span></span></code></pre>
+<p><strong>为什么反直觉？</strong></p>
+<p>传统测试：“验证正确性”<br>
+Agent 评估：<strong>“发现优化方向”</strong></p>
+<p><strong>启示</strong>：评估驱动开发（Evaluation-driven Development）是 Agent 工程的核心方法论。</p>
+<hr>
+<h3 id="洞见-6工具描述的小改动能带来大提升">洞见 6：工具描述的”小改动”能带来”大提升”</h3>
+<p><strong>直觉认知</strong>：性能提升需要大的架构改动</p>
+<p><strong>实际情况</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Anthropic 网页搜索工具案例：</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>问题：Claude 总是在 query 后加 "2025"</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>原描述：</span></span>
+<span class="line"><span>  "搜索网页信息"</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>优化描述：</span></span>
+<span class="line"><span>  "搜索最新网页信息，无需指定年份（系统自动匹配时效性）"</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>结果：性能修复，准确率提升 5%</span></span></code></pre>
+<p><strong>为什么反直觉？</strong></p>
+<p>我们认为优化需要”重构代码”或”增加功能”。<br>
+实际上，<strong>Prompt 工程工具描述</strong>往往是最高 ROI 的优化。</p>
+<p><strong>启示</strong>：不要忽视”工具描述”——它是 Agent 理解工具的唯一途径。</p>
+<hr>
+<h2 id="小结反直觉的核心">小结：反直觉的核心</h2>
+<p>这些反直觉洞见有一个共同主题：</p>
+<p><strong>为 Agent 设计工具 ≠ 为程序员设计 API</strong></p>
+<p>原因：</p>
+<ul>
+<li>Agent 是<strong>非确定性</strong>系统（需要减少歧义）</li>
+<li>Agent 有<strong>有限 attention budget</strong>（需要高信号）</li>
+<li>Agent 能<strong>自我优化</strong>（元循环自举）</li>
+</ul>
+<p>→ 工具设计需要重新思考”确定性”假设。</p>
+<hr>
+<h2 id="-行动清单">✅ 行动清单</h2>
+<h3 id="top-3-立即可行动作">Top 3 立即可行动作</h3>
+<h4 id="1-为你的-agent-工具建立评估体系-">1. <strong>为你的 Agent 工具建立评估体系</strong> 📊</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 收集 20-50 个真实用户场景任务</li>
+<li class="task-list-item"><input type="checkbox" disabled> 为每个任务定义验证标准（精确匹配 / LLM 判断 / 工具调用序列）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 实现自动化评估脚本（while 循环 + LLM API + 工具调用）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 记录基线指标（准确率、工具调用次数、token 消耗、错误率）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 建立 Held-out Test Set（30% 任务用于验证泛化能力）</li>
+</ul>
+<p><strong>工具模板</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> run_evaluation</span><span style="color:#E1E4E8">(tasks, tools, held_out</span><span style="color:#F97583">=</span><span style="color:#79B8FF">False</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#E1E4E8">    results </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> []</span></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> task </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> tasks:</span></span>
+<span class="line"><span style="color:#E1E4E8">        agent </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Agent(</span><span style="color:#FFAB70">tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">tools)</span></span>
+<span class="line"><span style="color:#E1E4E8">        transcript </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> agent.run(task[</span><span style="color:#9ECBFF">"prompt"</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#E1E4E8">        </span></span>
+<span class="line"><span style="color:#6A737D">        # 验证结果</span></span>
+<span class="line"><span style="color:#E1E4E8">        correct </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> verify(transcript, task[</span><span style="color:#9ECBFF">"expected"</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#E1E4E8">        results.append({</span></span>
+<span class="line"><span style="color:#9ECBFF">            "task_id"</span><span style="color:#E1E4E8">: task[</span><span style="color:#9ECBFF">"id"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">            "correct"</span><span style="color:#E1E4E8">: correct,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "tool_calls"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">len</span><span style="color:#E1E4E8">(transcript[</span><span style="color:#9ECBFF">"tool_calls"</span><span style="color:#E1E4E8">]),</span></span>
+<span class="line"><span style="color:#9ECBFF">            "tokens"</span><span style="color:#E1E4E8">: count_tokens(transcript),</span></span>
+<span class="line"><span style="color:#9ECBFF">            "errors"</span><span style="color:#E1E4E8">: transcript[</span><span style="color:#9ECBFF">"errors"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">        })</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#6A737D">    # 计算指标</span></span>
+<span class="line"><span style="color:#E1E4E8">    accuracy </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> sum</span><span style="color:#E1E4E8">(r[</span><span style="color:#9ECBFF">"correct"</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> r </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> results) </span><span style="color:#F97583">/</span><span style="color:#79B8FF"> len</span><span style="color:#E1E4E8">(results)</span></span>
+<span class="line"><span style="color:#E1E4E8">    avg_tool_calls </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> mean([r[</span><span style="color:#9ECBFF">"tool_calls"</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> r </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> results])</span></span>
+<span class="line"><span style="color:#E1E4E8">    avg_tokens </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> mean([r[</span><span style="color:#9ECBFF">"tokens"</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> r </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> results])</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "accuracy"</span><span style="color:#E1E4E8">: accuracy,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "avg_tool_calls"</span><span style="color:#E1E4E8">: avg_tool_calls,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "avg_tokens"</span><span style="color:#E1E4E8">: avg_tokens,</span></span>
+<span class="line"><span style="color:#9ECBFF">        "held_out"</span><span style="color:#E1E4E8">: held_out</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span></code></pre>
+<p><strong>预计时间</strong>：2-3 天<br>
+<strong>收益</strong>：建立优化的科学基础，让后续改进可测量</p>
+<hr>
+<h4 id="2-审查现有工具识别简单包装-api的问题-">2. <strong>审查现有工具，识别”简单包装 API”的问题</strong> 🔍</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 列出所有 Agent 工具</li>
+<li class="task-list-item"><input type="checkbox" disabled> 检查是否直接包装 API（如 <code>list_all_*</code>, <code>get_*_by_id</code>）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 识别 Agent 频繁误用的工具（从 logs/transcripts）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 设计合并方案（如 3 个工具 → 1 个统一搜索工具）</li>
+<li class="task-list-item"><input type="checkbox" disabled> A/B 测试：原版 vs 优化版</li>
+</ul>
+<p><strong>审查清单</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>工具问题检查：</span></span>
+<span class="line"><span>  ❌ 返回大列表（> 100 项）？</span></span>
+<span class="line"><span>  ❌ Agent 需要遍历数据？</span></span>
+<span class="line"><span>  ❌ 功能与其他工具重叠？</span></span>
+<span class="line"><span>  ❌ Agent 频繁调用错误的工具？</span></span>
+<span class="line"><span>  ❌ 工具调用失败率高（> 10%）？</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>如果 3+ 项为"是" → 需要重新设计</span></span></code></pre>
+<p><strong>预计时间</strong>：1-2 天<br>
+<strong>收益</strong>：快速识别低效工具，制定优化计划</p>
+<hr>
+<h4 id="3-实现-response_format-控制返回值粒度-️">3. <strong>实现 <code>response_format</code> 控制返回值粒度</strong> 🎛️</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 识别返回大量数据的工具（> 1K tokens）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 设计 <code>response_format</code> enum（<code>concise</code> / <code>detailed</code>）</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>concise</code>：只返回自然语言字段（名称、类型、状态）</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>detailed</code>：返回完整字段（包括 IDs、技术标识符）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 更新工具描述，引导 Agent 使用 <code>concise</code> 模式</li>
+<li class="task-list-item"><input type="checkbox" disabled> 测试 token 节省效果</li>
+</ul>
+<p><strong>实现示例</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> enum </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Enum</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> ResponseFormat</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">Enum</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#79B8FF">    CONCISE</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "concise"</span></span>
+<span class="line"><span style="color:#79B8FF">    DETAILED</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "detailed"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> list_files</span><span style="color:#E1E4E8">(directory: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">, response_format: ResponseFormat </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ResponseFormat.</span><span style="color:#79B8FF">CONCISE</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#E1E4E8">    files </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> get_files_from_fs(directory)</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> response_format </span><span style="color:#F97583">==</span><span style="color:#E1E4E8"> ResponseFormat.</span><span style="color:#79B8FF">CONCISE</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "files"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">                {</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "name"</span><span style="color:#E1E4E8">: f[</span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "type"</span><span style="color:#E1E4E8">: get_human_readable_type(f[</span><span style="color:#9ECBFF">"mime_type"</span><span style="color:#E1E4E8">]),</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "size"</span><span style="color:#E1E4E8">: format_size(f[</span><span style="color:#9ECBFF">"size_bytes"</span><span style="color:#E1E4E8">]),</span></span>
+<span class="line"><span style="color:#9ECBFF">                    "modified"</span><span style="color:#E1E4E8">: format_date(f[</span><span style="color:#9ECBFF">"modified_timestamp"</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#E1E4E8">                }</span></span>
+<span class="line"><span style="color:#F97583">                for</span><span style="color:#E1E4E8"> f </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> files</span></span>
+<span class="line"><span style="color:#E1E4E8">            ]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#F97583">    else</span><span style="color:#E1E4E8">:  </span><span style="color:#6A737D"># DETAILED</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">"files"</span><span style="color:#E1E4E8">: files}  </span><span style="color:#6A737D"># 返回完整数据</span></span></code></pre>
+<p><strong>预计时间</strong>：1 天<br>
+<strong>收益</strong>：Token 消耗减少 30-60%，Agent 决策更清晰</p>
+<hr>
+<h3 id="完整行动清单10-项">完整行动清单（10 项）</h3>
+<h4 id="4-用-claude-分析你的-agent-transcripts-并优化工具-">4. <strong>用 Claude 分析你的 Agent transcripts 并优化工具</strong> 🤖</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 收集最近 50-100 个 Agent 执行 transcripts</li>
+<li class="task-list-item"><input type="checkbox" disabled> 将 transcripts 粘贴到 Claude Code</li>
+<li class="task-list-item"><input type="checkbox" disabled> 提示 Claude：“分析这些 transcripts，识别工具问题，提出优化建议”</li>
+<li class="task-list-item"><input type="checkbox" disabled> Claude 重构工具代码和描述</li>
+<li class="task-list-item"><input type="checkbox" disabled> 重新运行评估，验证提升</li>
+</ul>
+<p><strong>Prompt 模板</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>我有 100 个 Agent 执行 transcripts，请分析并优化我的工具：</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>1. 识别模式：</span></span>
+<span class="line"><span>   - Agent 频繁误用的工具</span></span>
+<span class="line"><span>   - 冗长的 reasoning（困惑信号）</span></span>
+<span class="line"><span>   - 工具调用失败模式</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>2. 提出优化：</span></span>
+<span class="line"><span>   - 哪些工具应该合并？</span></span>
+<span class="line"><span>   - 哪些描述需要澄清？</span></span>
+<span class="line"><span>   - 哪些参数名容易混淆？</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>3. 重构代码：</span></span>
+<span class="line"><span>   - 修改工具实现</span></span>
+<span class="line"><span>   - 更新工具描述</span></span>
+<span class="line"><span>   - 确保工具之间一致性</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Transcripts:</span></span>
+<span class="line"><span>[... 粘贴 transcripts ...]</span></span></code></pre>
+<p><strong>预计时间</strong>：1-2 天<br>
+<strong>收益</strong>：自动化优化，发现人类忽略的模式</p>
+<hr>
+<h4 id="5-为工具实现分页过滤截断机制-">5. <strong>为工具实现分页、过滤、截断机制</strong> 📄</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 识别可能返回大数据的工具（日志、消息、文件列表）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 添加 <code>limit</code> 参数（默认 100）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 添加过滤参数（如 <code>status</code>, <code>date_range</code>, <code>category</code>）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 实现智能截断（如 Claude Code 的 25K tokens 限制）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 在错误信息中引导 Agent 使用分页</li>
+</ul>
+<p><strong>实现示例</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> search_logs</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">    query: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    level: </span><span style="color:#79B8FF">str</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> None</span><span style="color:#E1E4E8">,  </span><span style="color:#6A737D"># "ERROR", "WARN", "INFO"</span></span>
+<span class="line"><span style="color:#E1E4E8">    limit: </span><span style="color:#79B8FF">int</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 100</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    max_tokens: </span><span style="color:#79B8FF">int</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 25000</span></span>
+<span class="line"><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#9ECBFF">    """</span></span>
+<span class="line"><span style="color:#9ECBFF">    搜索日志。默认返回 100 条，最多 25K tokens。</span></span>
+<span class="line"><span style="color:#9ECBFF">    </span></span>
+<span class="line"><span style="color:#9ECBFF">    提示：如果结果被截断，使用更具体的 query 或 level 过滤。</span></span>
+<span class="line"><span style="color:#9ECBFF">    """</span></span>
+<span class="line"><span style="color:#E1E4E8">    logs </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> get_logs_from_db(query, </span><span style="color:#FFAB70">level</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">level)</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#6A737D">    # 分页</span></span>
+<span class="line"><span style="color:#E1E4E8">    logs </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> logs[:limit]</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#6A737D">    # Token 截断</span></span>
+<span class="line"><span style="color:#E1E4E8">    result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> format_logs(logs)</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> count_tokens(result) </span><span style="color:#F97583">></span><span style="color:#E1E4E8"> max_tokens:</span></span>
+<span class="line"><span style="color:#E1E4E8">        result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> truncate_with_hint(result, max_tokens)</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> result</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> truncate_with_hint</span><span style="color:#E1E4E8">(content, max_tokens):</span></span>
+<span class="line"><span style="color:#E1E4E8">    truncated </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> content[:estimate_char_for_tokens(max_tokens)]</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">truncated</span><span style="color:#79B8FF">}\n\n</span><span style="color:#9ECBFF">⚠️ 结果被截断。建议：使用更具体的过滤（如 level='ERROR'）"</span></span></code></pre>
+<p><strong>预计时间</strong>：1-2 天<br>
+<strong>收益</strong>：防止 context overflow，引导 Agent 精准查询</p>
+<hr>
+<h4 id="6-设计命名空间策略-️">6. <strong>设计命名空间策略</strong> 🏷️</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 识别工具的自然分组（服务 / 资源 / 操作）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 选择命名策略（前缀 / 后缀 / 混合）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 统一命名规范（如 <code>{service}_{resource}_{action}</code>）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 重命名现有工具</li>
+<li class="task-list-item"><input type="checkbox" disabled> 运行评估，验证工具选择准确率提升</li>
+</ul>
+<p><strong>命名空间设计模板</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>场景 1：多个 MCP 服务器</span></span>
+<span class="line"><span>  → 前缀命名</span></span>
+<span class="line"><span>  例：asana_search, jira_search, slack_search</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>场景 2：单个服务，多种资源</span></span>
+<span class="line"><span>  → 资源分组</span></span>
+<span class="line"><span>  例：users_search, projects_search, tasks_search</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>场景 3：复杂系统（服务 + 资源）</span></span>
+<span class="line"><span>  → 双层命名</span></span>
+<span class="line"><span>  例：asana_users_search, asana_projects_create</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>命名检查清单：</span></span>
+<span class="line"><span>  ✅ 工具名能否立即理解功能？</span></span>
+<span class="line"><span>  ✅ 是否避免与其他工具混淆？</span></span>
+<span class="line"><span>  ✅ 是否遵循一致的命名模式？</span></span></code></pre>
+<p><strong>预计时间</strong>：1 天<br>
+<strong>收益</strong>：工具选择准确率提升 5-15%</p>
+<hr>
+<h4 id="7-优化工具描述的正确高度-">7. <strong>优化工具描述的”正确高度”</strong> 📝</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 审查所有工具描述</li>
+<li class="task-list-item"><input type="checkbox" disabled> 识别”过度详细”（if-else 逻辑）和”过于模糊”（“搜索工具”）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 重写为”原则 + 启发式”风格</li>
+<li class="task-list-item"><input type="checkbox" disabled> 添加具体示例（1-2 个典型用法）</li>
+<li class="task-list-item"><input type="checkbox" disabled> A/B 测试：原版 vs 优化版描述</li>
+</ul>
+<p><strong>工具描述模板</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">❌ 过度详细（脆弱）：</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span>
+<span class="line"><span style="color:#9ECBFF">搜索用户工具。</span></span>
+<span class="line"><span style="color:#9ECBFF">如果提供 email，按邮箱搜索。</span></span>
+<span class="line"><span style="color:#9ECBFF">如果提供 name，按姓名搜索。</span></span>
+<span class="line"><span style="color:#9ECBFF">如果提供 department，按部门过滤。</span></span>
+<span class="line"><span style="color:#9ECBFF">如果同时提供 name 和 department，先按姓名搜索，再按部门过滤。</span></span>
+<span class="line"><span style="color:#9ECBFF">...</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">❌ 过于模糊（无指导）：</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span>
+<span class="line"><span style="color:#9ECBFF">搜索用户。</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">✅ 正确高度（原则 </span><span style="color:#F97583">+</span><span style="color:#E1E4E8"> 示例）：</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span>
+<span class="line"><span style="color:#9ECBFF">在组织中搜索用户。支持按姓名、邮箱、部门等字段搜索。</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">原则：</span></span>
+<span class="line"><span style="color:#9ECBFF">- 使用最具体的查询（避免返回过多结果）</span></span>
+<span class="line"><span style="color:#9ECBFF">- 优先使用 email（最精确）</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">示例：</span></span>
+<span class="line"><span style="color:#9ECBFF">- search_users("jane@example.com")  # 按邮箱（最精确）</span></span>
+<span class="line"><span style="color:#9ECBFF">- search_users("Jane Smith", department="Engineering")  # 组合查询</span></span>
+<span class="line"><span style="color:#9ECBFF">"""</span></span></code></pre>
+<p><strong>预计时间</strong>：1-2 天<br>
+<strong>收益</strong>：Agent 理解准确率提升，减少工具误用</p>
+<hr>
+<h4 id="8-将-uuid-替换为自然语言-id-或-0-indexed-id-">8. <strong>将 UUID 替换为自然语言 ID 或 0-indexed ID</strong> 🆔</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 识别工具返回的 UUID 字段</li>
+<li class="task-list-item"><input type="checkbox" disabled> 设计替代方案（自然语言 ID / 简单数字 ID）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 修改工具实现（内部仍可用 UUID，对外映射）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 测试幻觉率降低效果</li>
+</ul>
+<p><strong>实现策略</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 内部映射：UUID → 简单 ID</span></span>
+<span class="line"><span style="color:#E1E4E8">_user_id_map </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> search_users</span><span style="color:#E1E4E8">(query):</span></span>
+<span class="line"><span style="color:#E1E4E8">    users </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> db.query(</span><span style="color:#9ECBFF">"SELECT uuid, name, email FROM users WHERE ..."</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#6A737D">    # 映射 UUID → 简单 ID</span></span>
+<span class="line"><span style="color:#E1E4E8">    results </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> []</span></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> i, user </span><span style="color:#F97583">in</span><span style="color:#79B8FF"> enumerate</span><span style="color:#E1E4E8">(users):</span></span>
+<span class="line"><span style="color:#E1E4E8">        simple_id </span><span style="color:#F97583">=</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"user_</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">i</span><span style="color:#F97583">+</span><span style="color:#79B8FF">1}</span><span style="color:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#E1E4E8">        _user_id_map[simple_id] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> user[</span><span style="color:#9ECBFF">"uuid"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">        </span></span>
+<span class="line"><span style="color:#E1E4E8">        results.append({</span></span>
+<span class="line"><span style="color:#9ECBFF">            "id"</span><span style="color:#E1E4E8">: simple_id,  </span><span style="color:#6A737D"># 对 Agent 友好</span></span>
+<span class="line"><span style="color:#9ECBFF">            "name"</span><span style="color:#E1E4E8">: user[</span><span style="color:#9ECBFF">"name"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">            "email"</span><span style="color:#E1E4E8">: user[</span><span style="color:#9ECBFF">"email"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">        })</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> results</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> send_message</span><span style="color:#E1E4E8">(user_id, message):</span></span>
+<span class="line"><span style="color:#6A737D">    # 内部映射回 UUID</span></span>
+<span class="line"><span style="color:#E1E4E8">    uuid </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> _user_id_map.get(user_id)</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#F97583"> not</span><span style="color:#E1E4E8"> uuid:</span></span>
+<span class="line"><span style="color:#F97583">        raise</span><span style="color:#79B8FF"> ValueError</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"Invalid user_id: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">user_id</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    </span></span>
+<span class="line"><span style="color:#E1E4E8">    db.send_message(uuid, message)</span></span></code></pre>
+<p><strong>预计时间</strong>：1 天<br>
+<strong>收益</strong>：减少 Agent 幻觉，提升准确率 5-10%</p>
+<hr>
+<h4 id="9-建立工具优化的迭代流程-">9. <strong>建立工具优化的迭代流程</strong> 🔄</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 建立每周/每月工具优化会议</li>
+<li class="task-list-item"><input type="checkbox" disabled> 制定工具质量指标仪表板（准确率、token 效率、错误率）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 定期运行评估，追踪趋势</li>
+<li class="task-list-item"><input type="checkbox" disabled> 优先优化”高频 + 低准确率”的工具</li>
+<li class="task-list-item"><input type="checkbox" disabled> 文档化优化决策和结果</li>
+</ul>
+<p><strong>优化优先级矩阵</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>工具优先级 = 使用频率 × (1 - 准确率) × token 消耗</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>高优先级工具（立即优化）：</span></span>
+<span class="line"><span>  - 使用频率 > 50%</span></span>
+<span class="line"><span>  - 准确率 &#x3C; 70%</span></span>
+<span class="line"><span>  - Token 消耗 > 5K</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>中优先级工具（下次迭代）：</span></span>
+<span class="line"><span>  - 使用频率 20-50%</span></span>
+<span class="line"><span>  - 准确率 70-85%</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>低优先级工具（监控）：</span></span>
+<span class="line"><span>  - 使用频率 &#x3C; 20%</span></span>
+<span class="line"><span>  - 准确率 > 85%</span></span></code></pre>
+<p><strong>预计时间</strong>：持续投入<br>
+<strong>收益</strong>：系统化优化流程，持续提升</p>
+<hr>
+<h4 id="10-参与社区分享你的工具设计实践-">10. <strong>参与社区，分享你的工具设计实践</strong> 🌐</h4>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 撰写博客：你的工具设计案例（Before/After）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 开源你的评估框架（GitHub）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 贡献 MCP 工具到社区（modelcontextprotocol.io）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 参与讨论：Anthropic Discord、Reddit r/ClaudeAI</li>
+<li class="task-list-item"><input type="checkbox" disabled> 学习他人案例，持续迭代</li>
+</ul>
+<p><strong>分享模板</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># 我的 Agent 工具优化案例：Slack MCP</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## 背景</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Agent 类型：内部协作助手</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 原工具：直接包装 Slack API（15 个工具）</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 主要问题：Agent 困惑、token 浪费</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## 优化措施</span></span>
+<span class="line"><span style="color:#FFAB70">1.</span><span style="color:#E1E4E8"> 合并工具：15 → 5 个工具</span></span>
+<span class="line"><span style="color:#FFAB70">2.</span><span style="color:#E1E4E8"> response_format：节省 60% tokens</span></span>
+<span class="line"><span style="color:#FFAB70">3.</span><span style="color:#E1E4E8"> 命名空间：slack_* 前缀</span></span>
+<span class="line"><span style="color:#FFAB70">4.</span><span style="color:#E1E4E8"> 描述优化：澄清歧义</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## 效果</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 准确率：68% → 87% （+19%）</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> 工具调用次数：12 → 7 次/任务 （-42%）</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Token 消耗：18K → 8K tokens/任务 （-56%）</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## 代码</span></span>
+<span class="line"><span style="color:#E1E4E8">[链接到 GitHub repo]</span></span></code></pre>
+<p><strong>预计时间</strong>：持续投入<br>
+<strong>收益</strong>：社区反馈、持续学习、建立影响力</p>
+<hr>
+<h2 id="-知识网络关联">🔗 知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>笔记</th><th>关系类型</th><th>关联点</th></tr></thead><tbody><tr><td><strong>Context Engineering</strong></td><td>🔗 <strong>互补</strong></td><td>Context Engineering 讲”如何管理 context”，本文讲”如何设计工具减少 context 浪费”；两者结合 = 完整的 Agent 优化</td></tr><tr><td><strong>Building Effective Agents</strong></td><td>🎯 <strong>基础</strong></td><td>Building Agents 讲”架构选择”，本文讲”工具实现”；前者是战略，后者是战术</td></tr><tr><td><strong>Long-running Agents</strong></td><td>🔗 <strong>互补</strong></td><td>Long-running 需要高效工具（减少 token 消耗、跨会话一致性）；本文提供工具设计方法</td></tr><tr><td><strong>Agent Evals</strong></td><td>🎯 <strong>应用</strong></td><td>本文的评估方法是 Agent Evals 的具体实践；transcript 分析 = eval 的核心技术</td></tr><tr><td><strong>Manus Context Engineering</strong></td><td>🔗 <strong>互补</strong></td><td>Manus 讲 KV-cache 优化（成本），本文讲工具设计（性能）；工具设计影响 KV-cache hit rate</td></tr></tbody></table>
+<hr>
+<h2 id="-金句摘录">📌 金句摘录</h2>
+<ol>
+<li>
+<p><strong>“Agents are only as effective as the tools we give them.”</strong><br>
+<em>价值：定义了工具设计的核心重要性</em></p>
+</li>
+<li>
+<p><strong>“Tools are a new kind of software which reflects a contract between deterministic systems and non-deterministic agents.”</strong><br>
+<em>价值：揭示了工具设计的范式转变</em></p>
+</li>
+<li>
+<p><strong>“When we traditionally write software, we’re establishing a contract between deterministic systems. For instance, a function call like <code>getWeather("NYC")</code> will always fetch the weather in New York City in the exact same manner every time it is called.”</strong><br>
+<em>价值：对比传统软件开发，突出 Agent 工具的特殊性</em></p>
+</li>
+<li>
+<p><strong>“Fundamentally rethinking our approach when writing software for agents: instead of writing tools and MCP servers the way we’d write functions and APIs for other developers or systems, we need to design them for agents.”</strong><br>
+<em>价值：强调需要”重新思考”工具设计方法</em></p>
+</li>
+<li>
+<p><strong>“Our goal is to increase the surface area over which agents can be effective in solving a wide range of tasks by using tools to pursue a variety of successful strategies.”</strong><br>
+<em>价值：定义了工具设计的目标——增加 Agent 的”可供性”</em></p>
+</li>
+<li>
+<p><strong>“Fortunately, in our experience, the tools that are most ‘ergonomic’ for agents also end up being surprisingly intuitive to grasp as humans.”</strong><br>
+<em>价值：揭示了人机统一的洞见</em></p>
+</li>
+<li>
+<p><strong>“LLM agents have limited ‘context’ (that is, there are limits to how much information they can process at once), whereas computer memory is cheap and abundant.”</strong><br>
+<em>价值：解释了为何不能简单包装 API</em></p>
+</li>
+<li>
+<p><strong>“Tools can consolidate functionality, handling potentially multiple discrete operations (or API calls) under the hood.”</strong><br>
+<em>价值：提出工具合并的原则</em></p>
+</li>
+<li>
+<p><strong>“Namespacing (grouping related tools under common prefixes) can help delineate boundaries between lots of tools.”</strong><br>
+<em>价值：强调命名空间的重要性</em></p>
+</li>
+<li>
+<p><strong>“Tool implementations should take care to return only high signal information back to agents. They should prioritize contextual relevance over flexibility, and eschew low-level technical identifiers.”</strong><br>
+<em>价值：定义了高信号返回值原则</em></p>
+</li>
+<li>
+<p><strong>“Fields like <code>name</code>, <code>image_url</code>, and <code>file_type</code> are much more likely to directly inform agents’ downstream actions and responses [than <code>uuid</code>, <code>256px_image_url</code>, <code>mime_type</code>].”</strong><br>
+<em>价值：具体说明什么是”高信号”</em></p>
+</li>
+<li>
+<p><strong>“We’ve found that merely resolving arbitrary alphanumeric UUIDs to more semantically meaningful and interpretable language (or even a 0-indexed ID scheme) significantly improves Claude’s precision in retrieval tasks by reducing hallucinations.”</strong><br>
+<em>价值：揭示自然语言 ID 的威力</em></p>
+</li>
+<li>
+<p><strong>“Even your tool response structure—for example XML, JSON, or Markdown—can have an impact on evaluation performance: there is no one-size-fits-all solution.”</strong><br>
+<em>价值：强调需要根据具体场景选择格式</em></p>
+</li>
+<li>
+<p><strong>“We suggest implementing some combination of pagination, range selection, filtering, and/or truncation with sensible default parameter values for any tool responses that could use up lots of context.”</strong><br>
+<em>价值：提出 token 效率优化策略</em></p>
+</li>
+<li>
+<p><strong>“If a tool call raises an error (for example, during input validation), you can prompt-engineer your error responses to clearly communicate specific and actionable improvements, rather than opaque error codes or tracebacks.”</strong><br>
+<em>价值：强调错误信息也是引导 Agent 的机会</em></p>
+</li>
+<li>
+<p><strong>“Think of how you would describe your tool to a new hire on your team. Consider the context that you might implicitly bring—specialized query formats, definitions of niche terminology, relationships between underlying resources—and make it explicit.”</strong><br>
+<em>价值：提供工具描述的写作指南</em></p>
+</li>
+<li>
+<p><strong>“Even small refinements to tool descriptions can yield dramatic improvements. Claude Sonnet 3.5 achieved state-of-the-art performance on the SWE-bench Verified evaluation after we made precise refinements to tool descriptions.”</strong><br>
+<em>价值：强调 Prompt 工程工具描述的高 ROI</em></p>
+</li>
+<li>
+<p><strong>“To build effective tools for agents, we need to re-orient our software development practices from predictable, deterministic patterns to non-deterministic ones.”</strong><br>
+<em>价值：总结全文核心思想</em></p>
+</li>
+<li>
+<p><strong>“Through the iterative, evaluation-driven process we’ve described in this post, we’ve identified consistent patterns in what makes tools successful.”</strong><br>
+<em>价值：强调评估驱动的重要性</em></p>
+</li>
+<li>
+<p><strong>“With a systematic, evaluation-driven approach to improving tools for agents, we can ensure that as agents become more capable, the tools they use will evolve alongside them.”</strong><br>
+<em>价值：展望未来——工具与 Agent 共同进化</em></p>
+</li>
+</ol>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<h3 id="anthropic-官方资源">Anthropic 官方资源</h3>
+<ol>
+<li>
+<p><strong>Building effective AI agents</strong><br>
+<a href="https://www.anthropic.com/engineering/building-effective-agents">https://www.anthropic.com/engineering/building-effective-agents</a><br>
+<em>前置文章：Workflows vs Agents 架构选择</em></p>
+</li>
+<li>
+<p><strong>Effective context engineering for AI agents</strong><br>
+<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</a><br>
+<em>姊妹篇：Context 管理方法论</em></p>
+</li>
+<li>
+<p><strong>Effective harnesses for long-running agents</strong><br>
+<a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents</a><br>
+<em>姊妹篇：长时间运行 Agent 的基础设施</em></p>
+</li>
+<li>
+<p><strong>How we built our multi-agent research system</strong><br>
+<a href="https://www.anthropic.com/engineering/multi-agent-research-system">https://www.anthropic.com/engineering/multi-agent-research-system</a><br>
+<em>Sub-agent 架构案例</em></p>
+</li>
+<li>
+<p><strong>Anthropic Cookbook - Tool Evaluation</strong><br>
+<a href="https://github.com/anthropics/anthropic-cookbook">https://github.com/anthropics/anthropic-cookbook</a><br>
+<em>官方 Cookbook：工具评估模板</em></p>
+</li>
+<li>
+<p><strong>Claude Developer Guide - Tool Use</strong><br>
+<a href="https://docs.anthropic.com/en/docs/build-with-claude/tool-use">https://docs.anthropic.com/en/docs/build-with-claude/tool-use</a><br>
+<em>官方文档：工具使用最佳实践</em></p>
+</li>
+</ol>
+<hr>
+<h3 id="model-context-protocol-mcp">Model Context Protocol (MCP)</h3>
+<ol start="7">
+<li>
+<p><strong>MCP 官方文档</strong><br>
+<a href="https://modelcontextprotocol.io/docs/getting-started/intro">https://modelcontextprotocol.io/docs/getting-started/intro</a><br>
+<em>MCP 协议规范和入门指南</em></p>
+</li>
+<li>
+<p><strong>MCP Tool Annotations</strong><br>
+<a href="https://modelcontextprotocol.io/docs/concepts/tools#tool-annotations">https://modelcontextprotocol.io/docs/concepts/tools#tool-annotations</a><br>
+<em>工具权限标注规范</em></p>
+</li>
+<li>
+<p><strong>MCP SDK (Python/TypeScript)</strong><br>
+<a href="https://github.com/modelcontextprotocol">https://github.com/modelcontextprotocol</a><br>
+<em>官方 SDK 实现</em></p>
+</li>
+</ol>
+<hr>
+<h3 id="工具设计理论">工具设计理论</h3>
+<ol start="10">
+<li>
+<p><strong>Don Norman - The Design of Everyday Things</strong><br>
+<em>经典书籍：Affordance（可供性）理论</em></p>
+</li>
+<li>
+<p><strong>Poka-yoke (Mistake-proofing)</strong><br>
+<a href="https://en.wikipedia.org/wiki/Poka-yoke">https://en.wikipedia.org/wiki/Poka-yoke</a><br>
+<em>防错设计原则：让工具”难以误用”</em></p>
+</li>
+<li>
+<p><strong>GraphQL - Flexible Query API</strong><br>
+<a href="https://graphql.org/">https://graphql.org/</a><br>
+<em>类比：客户端选择需要的字段（类似 <code>response_format</code>）</em></p>
+</li>
+</ol>
+<hr>
+<h3 id="评估方法论">评估方法论</h3>
+<ol start="13">
+<li>
+<p><strong>SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</strong><br>
+<a href="https://www.swebench.com/">https://www.swebench.com/</a><br>
+<em>Agent 评估的学术标准</em></p>
+</li>
+<li>
+<p><strong>Needle-in-a-Haystack Test</strong><br>
+<a href="https://research.trychroma.com/context-rot">https://research.trychroma.com/context-rot</a><br>
+<em>Context rot 的测试方法</em></p>
+</li>
+</ol>
+<hr>
+<h3 id="元循环与自举">元循环与自举</h3>
+<ol start="15">
+<li>
+<p><strong>Bootstrapping (Compilers)</strong><br>
+<a href="https://en.wikipedia.org/wiki/Bootstrapping_(compilers)">https://en.wikipedia.org/wiki/Bootstrapping_(compilers)</a><br>
+<em>自举思想在编译器中的应用</em></p>
+</li>
+<li>
+<p><strong>Meta-circular Evaluator (SICP)</strong><br>
+<a href="https://mitpress.mit.edu/sites/default/files/sicp/full-text/book/book-Z-H-26.html">https://mitpress.mit.edu/sites/default/files/sicp/full-text/book/book-Z-H-26.html</a><br>
+<em>经典：Lisp 的元循环解释器</em></p>
+</li>
+</ol>
+<hr>
+<h3 id="相关工具与实践">相关工具与实践</h3>
+<ol start="17">
+<li>
+<p><strong>Claude Code</strong><br>
+<a href="https://www.anthropic.com/claude-code">https://www.anthropic.com/claude-code</a><br>
+<em>实战案例：Anthropic 的 Agent 编程助手</em></p>
+</li>
+<li>
+<p><strong>Stripe API Design Guidelines</strong><br>
+<a href="https://stripe.com/docs/api">https://stripe.com/docs/api</a><br>
+<em>高质量 API 设计案例：语义化参数名</em></p>
+</li>
+<li>
+<p><strong>llms.txt</strong><br>
+<a href="https://llmstxt.org/">https://llmstxt.org/</a><br>
+<em>LLM 友好文档格式标准</em></p>
+</li>
+</ol>
+<hr>
+<h3 id="社区讨论">社区讨论</h3>
+<ol start="20">
+<li>
+<p><strong>Anthropic Discord</strong><br>
+<a href="https://discord.com/invite/anthropic">https://discord.com/invite/anthropic</a><br>
+<em>官方社区：工具设计讨论</em></p>
+</li>
+<li>
+<p><strong>Reddit r/ClaudeAI</strong><br>
+<a href="https://www.reddit.com/r/ClaudeAI/">https://www.reddit.com/r/ClaudeAI/</a><br>
+<em>用户社区：实战经验分享</em></p>
+</li>
+<li>
+<p><strong>MCP Community Servers</strong><br>
+<a href="https://github.com/modelcontextprotocol/servers">https://github.com/modelcontextprotocol/servers</a><br>
+<em>开源 MCP 工具集合</em></p>
+</li>
+</ol></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-29 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/manus-context-engineering-for-ai-agents" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Manus 上下文工程：AI Agent 的六大实战原则</div> </a> <a href="/blog/anthropic-long-running-agents-harness" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Anthropic：长时间运行 Agent 的有效基础设施</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#-文章概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📋 文章概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🌳 根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-表示空间核心维度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📐 表示空间（核心维度）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-推论展开核心结论树" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🌲 推论展开（核心结论树）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1工具不是-api-的简单包装--需要重新设计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：工具不是 API 的简单包装 → 需要重新设计</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2评估是工具优化的核心驱动力--必须系统化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：评估是工具优化的核心驱动力 → 必须系统化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3agent-是最好的工具优化者--元循环自举" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Agent 是最好的工具优化者 → 元循环自举</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4工具设计有-5-大核心原则--系统化指南" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：工具设计有 5 大核心原则 → 系统化指南</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5对-agent-ergonomic-的工具对人也直观--人机统一" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：对 Agent “ergonomic” 的工具，对人也直观 → 人机统一</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-泛化模式可迁移场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔄 泛化模式（可迁移场景）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-1从-agent-工具设计--api-设计重新思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 1：从 Agent 工具设计 → API 设计重新思考</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-2从评估驱动优化--产品迭代方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 2：从评估驱动优化 → 产品迭代方法论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-3从元循环自举--自动化优化系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 3：从元循环自举 → 自动化优化系统</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#泛化-4从-5-大工具原则--接口设计通用原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化 4：从 5 大工具原则 → 接口设计通用原则</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#小结泛化的本质" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>小结：泛化的本质</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-关键概念速查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键概念速查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#概念关系图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>概念关系图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-推论深度展开苏格拉底式讲解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 推论深度展开（苏格拉底式讲解）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-1为什么对-agent-ergonomic-的工具不能通过简单包装现有-api-实现llm-不是号称能理解任何代码吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 1：为什么”对 Agent ergonomic 的工具”不能通过简单包装现有 API 实现？LLM 不是号称能理解任何代码吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-2anthropic-说用-claude-优化-claude-的工具但-agent-怎么知道自己的工具有问题它不会感到困惑啊" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 2：Anthropic 说”用 Claude 优化 Claude 的工具”——但 Agent 怎么知道自己的工具有问题？它不会”感到困惑”啊？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-3为什么-anthropic-强调更少的工具--更多的工具不是应该给-agent-尽可能多的能力吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 3：为什么 Anthropic 强调”更少的工具 &gt; 更多的工具”？不是应该给 Agent 尽可能多的能力吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-4工具返回-uuid-和-mime_type-有什么问题这不是标准字段吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 4：工具返回 uuid 和 mime_type 有什么问题？这不是标准字段吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-5评估任务应该有多复杂是不是越接近真实场景越好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 5：评估任务应该有多复杂？是不是越接近真实场景越好？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-6命名空间namespacing到底有多重要是前缀好还是后缀好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 6：命名空间（namespacing）到底有多重要？是前缀好还是后缀好？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-问题-7anthropic-说人工优化版-vs-claude-优化版有-10-20-性能提升这提升真的归功于工具优化吗会不会是模型本身变好了" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🤔 问题 7：Anthropic 说”人工优化版 vs Claude 优化版”有 10-20% 性能提升——这提升真的归功于”工具优化”吗？会不会是模型本身变好了？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-1更多工具--更强能力反而可能导致性能下降" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 1：“更多工具” ≠ “更强能力”，反而可能导致性能下降</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-2用-agent-优化-agent-的工具比人工优化更有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 2：用 Agent 优化 Agent 的工具，比人工优化更有效</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-3返回完整信息不如返回高信号信息" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 3：返回”完整信息”不如返回”高信号信息”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-4对-agent-ergonomic-的工具对人类也最直观" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 4：对 Agent “ergonomic” 的工具，对人类也最直观</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-5评估不是测试而是发现工具问题的最佳途径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 5：评估不是”测试”，而是”发现工具问题的最佳途径”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#洞见-6工具描述的小改动能带来大提升" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>洞见 6：工具描述的”小改动”能带来”大提升”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#小结反直觉的核心" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>小结：反直觉的核心</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>✅ 行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#top-3-立即可行动作" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Top 3 立即可行动作</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#完整行动清单10-项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>完整行动清单（10 项）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔗 知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📌 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#anthropic-官方资源" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Anthropic 官方资源</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#model-context-protocol-mcp" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Model Context Protocol (MCP)</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工具设计理论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工具设计理论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#评估方法论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评估方法论</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#元循环与自举" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>元循环与自举</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#相关工具与实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>相关工具与实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#社区讨论" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>社区讨论</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

@@ -1,0 +1,715 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Quarkdown - Markdown 增强排版神器精读"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/quarkdown-markdown-typesetting/"><!-- Open Graph --><meta property="og:title" content="Quarkdown - Markdown 增强排版神器精读 - Peng Yu（于鹏）"><meta property="og:description" content="Quarkdown - Markdown 增强排版神器精读"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/quarkdown-markdown-typesetting/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Quarkdown - Markdown 增强排版神器精读 - Peng Yu（于鹏）"><meta name="twitter:description" content="Quarkdown - Markdown 增强排版神器精读"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Quarkdown - Markdown 增强排版神器精读 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-17</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>效率工具</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Quarkdown - Markdown 增强排版神器精读 </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 效率工具 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一项目定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、项目定位</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二核心架构解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、核心架构解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#21-技术栈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2.1 技术栈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#22-处理流水线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2.2 处理流水线</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#23-gradle-项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2.3 Gradle 项目结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三语法系统深度剖析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、语法系统深度剖析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#31-函数调用语法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.1 函数调用语法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#32-自定义函数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.2 自定义函数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#33-控制流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.3 控制流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#34-数据处理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.4 数据处理</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四输出格式详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、输出格式详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#41-三种文档类型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.1 三种文档类型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#42-分页文档能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.2 分页文档能力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#43-幻灯片能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.3 幻灯片能力</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五与同类工具对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、与同类工具对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#51-排版工具对比矩阵" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.1 排版工具对比矩阵</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#52-quarkdown-vs-typst" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.2 Quarkdown vs Typst</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#53-quarkdown-vs-marp" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.3 Quarkdown vs Marp</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六苏格拉底式深度问答" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、苏格拉底式深度问答</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1-为什么-quarkdown-选择-kotlinjvm-而非-rust" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1: 为什么 Quarkdown 选择 Kotlin/JVM 而非 Rust？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2-图灵完备的脚本系统有什么实际价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2: 图灵完备的脚本系统有什么实际价值？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3-pagedjs-和-puppeteer-在-pdf-生成中的角色" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3: paged.js 和 Puppeteer 在 PDF 生成中的角色？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4-为什么需要-vs-code-扩展" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4: 为什么需要 VS Code 扩展？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七使用场景分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、使用场景分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#71-适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.1 适合的场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#72-不太适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.2 不太适合的场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八快速上手指南" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、快速上手指南</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#81-安装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.1 安装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#82-创建项目" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.2 创建项目</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#83-编译和预览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.3 编译和预览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#84-最小示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.4 最小示例</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九与-ai-工具的关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、与 AI 工具的关联</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#91-ai-辅助写作场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.1 AI 辅助写作场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#92-ai-agent-应用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.2 AI Agent 应用</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#93-与-memvid-的结合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.3 与 Memvid 的结合</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心价值主张" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心价值主张</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术亮点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#适用人群" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>适用人群</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#与生态系统关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与生态系统关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考资料" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考资料</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>精读时间：2026-01-17
+原文来源：<a href="https://github.com/iamgio/quarkdown">GitHub - iamgio/quarkdown</a>
+标签：#Markdown #排版 #LaTeX替代 #幻灯片 #可编程文档</p>
+</blockquote>
+<hr>
+<h2 id="一项目定位">一、项目定位</h2>
+<p><strong>一句话总结</strong>：Quarkdown 是 Markdown 和 LaTeX 的中间地带，保留 Markdown 的易读性，同时引入图灵完备的脚本系统和专业排版能力。</p>
+<p><strong>Slogan</strong>: “Markdown with superpowers: from ideas to papers, presentations, websites, books, and knowledge bases.”</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>说明</th></tr></thead><tbody><tr><td><strong>解决的痛点</strong></td><td>Markdown 排版能力弱，LaTeX 语法太复杂</td></tr><tr><td><strong>核心方案</strong></td><td>扩展 Markdown 语法 + 内置脚本系统 + 多输出格式</td></tr><tr><td><strong>目标用户</strong></td><td>写作者、研究人员、教育工作者、开发者</td></tr><tr><td><strong>开源协议</strong></td><td>GPL-3.0（CLI/LSP 为 AGPL-3.0）</td></tr></tbody></table>
+<hr>
+<h2 id="二核心架构解析">二、核心架构解析</h2>
+<h3 id="21-技术栈">2.1 技术栈</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                     Quarkdown CLI/LSP                        │</span></span>
+<span class="line"><span>│                    (Kotlin/JVM 17)                          │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │</span></span>
+<span class="line"><span>│  │   Lexer     │→ │   Parser    │→ │     Renderer        │ │</span></span>
+<span class="line"><span>│  │  词法分析    │  │   语法解析   │  │  (HTML/PDF/Slides)  │ │</span></span>
+<span class="line"><span>│  └─────────────┘  └─────────────┘  └─────────────────────┘ │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                    Standard Library                          │</span></span>
+<span class="line"><span>│         布局构建器 / I/O / 数学运算 / 数据处理                │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                    Output Engines                            │</span></span>
+<span class="line"><span>│  ┌──────────┐  ┌───────────────┐  ┌──────────────────────┐ │</span></span>
+<span class="line"><span>│  │  HTML    │  │   paged.js    │  │     reveal.js        │ │</span></span>
+<span class="line"><span>│  │ (Plain)  │  │  (分页/PDF)    │  │     (幻灯片)          │ │</span></span>
+<span class="line"><span>│  └──────────┘  └───────────────┘  └──────────────────────┘ │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="22-处理流水线">2.2 处理流水线</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>.qd 源文件 → 词法分析 → 语法解析 → AST → 脚本执行 → 渲染 → 后处理 → 输出</span></span>
+<span class="line"><span>              │          │         │       │         │</span></span>
+<span class="line"><span>              └─ 函数调用 └─ 变量   └─ 条件  └─ 循环   └─ HTML/PDF/Slides</span></span>
+<span class="line"><span>                 识别        绑定     判断     展开</span></span></code></pre>
+<h3 id="23-gradle-项目结构">2.3 Gradle 项目结构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>quarkdown/</span></span>
+<span class="line"><span>├── quarkdown-core/          # 核心解析和渲染逻辑</span></span>
+<span class="line"><span>├── quarkdown-cli/           # 命令行工具 (AGPL-3.0)</span></span>
+<span class="line"><span>├── quarkdown-lsp/           # 语言服务器协议 (AGPL-3.0)</span></span>
+<span class="line"><span>├── quarkdown-test/          # 测试和示例</span></span>
+<span class="line"><span>└── lib/qd/                  # 标准库 (.qd 文件)</span></span></code></pre>
+<p><strong>关键依赖</strong>：</p>
+<ul>
+<li><strong>Kotlin 2.3.0</strong> — 主要开发语言</li>
+<li><strong>JVM 17</strong> — 运行时要求</li>
+<li><strong>Dokka 2.0</strong> — 文档生成</li>
+<li><strong>paged.js</strong> — PDF 分页渲染</li>
+<li><strong>reveal.js</strong> — 幻灯片演示</li>
+<li><strong>Puppeteer</strong> — PDF 导出（需 Node.js）</li>
+</ul>
+<hr>
+<h2 id="三语法系统深度剖析">三、语法系统深度剖析</h2>
+<h3 id="31-函数调用语法">3.1 函数调用语法</h3>
+<p>Quarkdown 的核心创新是引入了<strong>函数调用语法</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">.functionname {arg1} {arg2}</span></span>
+<span class="line"><span style="color:#E1E4E8">    Body argument (多行内容)</span></span></code></pre>
+<p><strong>与其他语法对比</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>工具</th><th>居中文本语法</th></tr></thead><tbody><tr><td><strong>LaTeX</strong></td><td><code>\begin{center} ... \end{center}</code></td></tr><tr><td><strong>Typst</strong></td><td><code>#align(center)[...]</code></td></tr><tr><td><strong>Quarkdown</strong></td><td><code>.center\n    ...</code></td></tr><tr><td><strong>Markdown</strong></td><td>❌ 不支持</td></tr></tbody></table>
+<h3 id="32-自定义函数">3.2 自定义函数</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">.function {greet}</span></span>
+<span class="line"><span style="color:#E1E4E8">    to from:</span></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">    **Hello, .to**</span><span style="color:#E1E4E8"> from .from!</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.greet {world} from:{iamgio}</span></span></code></pre>
+<p>输出：<strong>Hello, world</strong> from iamgio!</p>
+<p><strong>函数系统特性</strong>：</p>
+<ul>
+<li>位置参数和命名参数</li>
+<li>Body 参数（多行内容块）</li>
+<li>递归调用</li>
+<li>作用域（块级 vs 内联）</li>
+</ul>
+<h3 id="33-控制流">3.3 控制流</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># 变量</span></span>
+<span class="line"><span style="color:#E1E4E8">.var {count} {10}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 条件判断</span></span>
+<span class="line"><span style="color:#E1E4E8">.if {.count > 5}</span></span>
+<span class="line"><span style="color:#E1E4E8">    Count is greater than 5</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 循环</span></span>
+<span class="line"><span style="color:#E1E4E8">.foreach {1..5}</span></span>
+<span class="line"><span style="color:#E1E4E8">    Item number .1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 数学运算</span></span>
+<span class="line"><span style="color:#E1E4E8">.sum {.count} {20}</span></span></code></pre>
+<h3 id="34-数据处理">3.4 数据处理</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># 读取 CSV</span></span>
+<span class="line"><span style="color:#E1E4E8">.csv {data.csv}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 表格生成</span></span>
+<span class="line"><span style="color:#E1E4E8">.table</span></span>
+<span class="line"><span style="color:#E1E4E8">    .foreach {.data}</span></span>
+<span class="line"><span style="color:#E1E4E8">        | .1.name | .1.value |</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 字符串操作</span></span>
+<span class="line"><span style="color:#E1E4E8">.uppercase {hello world}</span></span></code></pre>
+<hr>
+<h2 id="四输出格式详解">四、输出格式详解</h2>
+<h3 id="41-三种文档类型">4.1 三种文档类型</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>指令</th><th>输出引擎</th><th>适用场景</th></tr></thead><tbody><tr><td><strong>Plain</strong></td><td><code>.doctype {plain}</code></td><td>纯 HTML</td><td>博客、笔记、Wiki</td></tr><tr><td><strong>Paged</strong></td><td><code>.doctype {paged}</code></td><td>paged.js</td><td>论文、书籍、报告</td></tr><tr><td><strong>Slides</strong></td><td><code>.doctype {slides}</code></td><td>reveal.js</td><td>演讲、教学、会议</td></tr></tbody></table>
+<h3 id="42-分页文档能力">4.2 分页文档能力</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">.doctype {paged}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 页面设置</span></span>
+<span class="line"><span style="color:#E1E4E8">.pagesize {A4}</span></span>
+<span class="line"><span style="color:#E1E4E8">.margin {2cm}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 页眉页脚</span></span>
+<span class="line"><span style="color:#E1E4E8">.header</span></span>
+<span class="line"><span style="color:#E1E4E8">    Chapter: .chapter</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.footer</span></span>
+<span class="line"><span style="color:#E1E4E8">    Page .pagenumber of .totalpages</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 分页控制</span></span>
+<span class="line"><span style="color:#E1E4E8">.pagebreak</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 目录</span></span>
+<span class="line"><span style="color:#E1E4E8">.toc</span></span></code></pre>
+<h3 id="43-幻灯片能力">4.3 幻灯片能力</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">.doctype {slides}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Slide 1: Introduction</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">Content here...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Slide 2: Details</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Point 1</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> Point 2</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.notes</span></span>
+<span class="line"><span style="color:#E1E4E8">    Speaker notes go here</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">---</span></span></code></pre>
+<p><strong>幻灯片特性</strong>：</p>
+<ul>
+<li><code>---</code> 分隔幻灯片</li>
+<li>支持演讲者备注</li>
+<li>交互片段（渐进显示）</li>
+<li>自定义主题</li>
+</ul>
+<hr>
+<h2 id="五与同类工具对比">五、与同类工具对比</h2>
+<h3 id="51-排版工具对比矩阵">5.1 排版工具对比矩阵</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>Quarkdown</th><th>LaTeX</th><th>Typst</th><th>Markdown</th><th>MDX</th></tr></thead><tbody><tr><td><strong>语法易读性</strong></td><td>✅ 高</td><td>❌ 低</td><td>✅ 中高</td><td>✅ 高</td><td>✅ 高</td></tr><tr><td><strong>学习曲线</strong></td><td>🟢 低</td><td>🔴 高</td><td>🟠 中</td><td>🟢 低</td><td>🟢 低</td></tr><tr><td><strong>脚本系统</strong></td><td>✅ 图灵完备</td><td>⚠️ 有限</td><td>✅ 完整</td><td>❌ 无</td><td>✅ JSX</td></tr><tr><td><strong>数学公式</strong></td><td>✅ LaTeX 语法</td><td>✅ 原生</td><td>✅ 原生</td><td>⚠️ 插件</td><td>⚠️ 插件</td></tr><tr><td><strong>分页排版</strong></td><td>✅ paged.js</td><td>✅ 原生</td><td>✅ 原生</td><td>❌</td><td>❌</td></tr><tr><td><strong>幻灯片</strong></td><td>✅ reveal.js</td><td>⚠️ Beamer</td><td>⚠️ Polylux</td><td>❌</td><td>⚠️ 第三方</td></tr><tr><td><strong>静态网站</strong></td><td>✅</td><td>❌</td><td>⚠️ 实验性</td><td>✅</td><td>✅</td></tr><tr><td><strong>主要语言</strong></td><td>Kotlin</td><td>TeX</td><td>Rust</td><td>-</td><td>JS/TS</td></tr><tr><td><strong>输出格式</strong></td><td>HTML/PDF</td><td>PDF/PS</td><td>PDF</td><td>HTML</td><td>HTML</td></tr></tbody></table>
+<h3 id="52-quarkdown-vs-typst">5.2 Quarkdown vs Typst</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>Quarkdown</th><th>Typst</th></tr></thead><tbody><tr><td><strong>定位</strong></td><td>Markdown 增强</td><td>LaTeX 替代</td></tr><tr><td><strong>语法基础</strong></td><td>CommonMark/GFM</td><td>自定义标记语言</td></tr><tr><td><strong>编译速度</strong></td><td>快（JVM）</td><td>极快（Rust + 增量）</td></tr><tr><td><strong>生态成熟度</strong></td><td>新兴</td><td>快速成长</td></tr><tr><td><strong>学术支持</strong></td><td>有限</td><td>日益完善</td></tr><tr><td><strong>IDE 支持</strong></td><td>VS Code 扩展</td><td>Tinymist LSP</td></tr></tbody></table>
+<p><strong>选择建议</strong>：</p>
+<ul>
+<li><strong>熟悉 Markdown</strong> → Quarkdown</li>
+<li><strong>学术写作为主</strong> → Typst</li>
+<li><strong>需要幻灯片</strong> → Quarkdown（原生支持）</li>
+</ul>
+<h3 id="53-quarkdown-vs-marp">5.3 Quarkdown vs Marp</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>Quarkdown</th><th>Marp</th></tr></thead><tbody><tr><td><strong>专注领域</strong></td><td>全能（文档+幻灯片+网站）</td><td>专注幻灯片</td></tr><tr><td><strong>脚本能力</strong></td><td>图灵完备</td><td>无</td></tr><tr><td><strong>导出格式</strong></td><td>HTML/PDF</td><td>HTML/PDF/PPTX</td></tr><tr><td><strong>主题系统</strong></td><td>CSS + 内置</td><td>多种内置主题</td></tr><tr><td><strong>学习曲线</strong></td><td>稍高（有脚本）</td><td>极低</td></tr></tbody></table>
+<p><strong>选择建议</strong>：</p>
+<ul>
+<li><strong>只需要幻灯片</strong> → Marp（更简单）</li>
+<li><strong>需要文档+幻灯片统一</strong> → Quarkdown</li>
+</ul>
+<hr>
+<h2 id="六苏格拉底式深度问答">六、苏格拉底式深度问答</h2>
+<h3 id="q1-为什么-quarkdown-选择-kotlinjvm-而非-rust">Q1: 为什么 Quarkdown 选择 Kotlin/JVM 而非 Rust？</h3>
+<p><strong>A</strong>: 这涉及开发效率与运行性能的权衡。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>对比维度</th><th>Kotlin/JVM</th><th>Rust</th></tr></thead><tbody><tr><td>开发效率</td><td>高（GC、空安全、协程）</td><td>中等（手动内存管理）</td></tr><tr><td>运行性能</td><td>中等（JIT 优化后）</td><td>高（零成本抽象）</td></tr><tr><td>启动时间</td><td>较慢（JVM 启动）</td><td>快</td></tr><tr><td>生态系统</td><td>丰富（Java 生态）</td><td>快速成长</td></tr></tbody></table>
+<p><strong>Quarkdown 选择 JVM 的可能原因</strong>：</p>
+<ol>
+<li>开发者熟悉度（作者 iamgio 可能是 Java/Kotlin 背景）</li>
+<li>丰富的库支持（HTML 解析、PDF 生成）</li>
+<li>跨平台部署简单</li>
+<li>对于文档编译场景，启动时间不是关键瓶颈</li>
+</ol>
+<h3 id="q2-图灵完备的脚本系统有什么实际价值">Q2: 图灵完备的脚本系统有什么实际价值？</h3>
+<p><strong>A</strong>: 让文档成为”可执行的程序”，而非静态文本。</p>
+<p><strong>实际应用场景</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># 1. 自动生成目录</span></span>
+<span class="line"><span style="color:#E1E4E8">.toc</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 2. 从数据生成表格</span></span>
+<span class="line"><span style="color:#E1E4E8">.table</span></span>
+<span class="line"><span style="color:#E1E4E8">    .foreach {.csv {students.csv}}</span></span>
+<span class="line"><span style="color:#E1E4E8">        | .1.name | .1.grade |</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 3. 条件内容</span></span>
+<span class="line"><span style="color:#E1E4E8">.if {.draft}</span></span>
+<span class="line"><span style="color:#E1E4E8">    ⚠️ This is a draft version</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 4. 模板复用</span></span>
+<span class="line"><span style="color:#E1E4E8">.function {warning}</span></span>
+<span class="line"><span style="color:#E1E4E8">    message:</span></span>
+<span class="line"><span style="color:#E1E4E8">    ⚠️ </span><span style="color:#E1E4E8;font-weight:bold">**Warning:**</span><span style="color:#E1E4E8"> .message</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.warning {Do not delete this file!}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># 5. 动态计算</span></span>
+<span class="line"><span style="color:#E1E4E8">Total: .sum {.map {.data} {.1.price}}</span></span></code></pre>
+<p><strong>与传统 Markdown 对比</strong>：</p>
+<ul>
+<li>Markdown：写死的静态内容</li>
+<li>Quarkdown：数据驱动的动态文档</li>
+</ul>
+<h3 id="q3-pagedjs-和-puppeteer-在-pdf-生成中的角色">Q3: paged.js 和 Puppeteer 在 PDF 生成中的角色？</h3>
+<p><strong>A</strong>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>.qd 源文件 → Quarkdown → HTML (paged.js) → Puppeteer → PDF</span></span>
+<span class="line"><span>                              │</span></span>
+<span class="line"><span>                              └─ 负责分页布局、页眉页脚、页码等</span></span></code></pre>
+<p><strong>paged.js</strong>：</p>
+<ul>
+<li>W3C CSS Paged Media 的 polyfill</li>
+<li>在浏览器中模拟打印分页</li>
+<li>处理页眉、页脚、页码、孤行/寡行控制</li>
+</ul>
+<p><strong>Puppeteer</strong>：</p>
+<ul>
+<li>无头 Chrome 浏览器</li>
+<li>将渲染好的 HTML 打印为 PDF</li>
+<li>保证字体、布局与浏览器预览一致</li>
+</ul>
+<h3 id="q4-为什么需要-vs-code-扩展">Q4: 为什么需要 VS Code 扩展？</h3>
+<p><strong>A</strong>: 提供实时预览和语言智能，提升写作体验。</p>
+<p><strong>扩展能力</strong>：</p>
+<ol>
+<li><strong>语法高亮</strong> — 函数调用、变量、控制流</li>
+<li><strong>自动补全</strong> — 内置函数、自定义函数</li>
+<li><strong>实时预览</strong> — 编译即预览，所见即所得</li>
+<li><strong>错误诊断</strong> — 语法错误、类型错误提示</li>
+<li><strong>代码导航</strong> — 跳转到函数定义</li>
+</ol>
+<hr>
+<h2 id="七使用场景分析">七、使用场景分析</h2>
+<h3 id="71-适合的场景">7.1 适合的场景</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>为什么适合</th></tr></thead><tbody><tr><td><strong>技术博客</strong></td><td>Markdown 易写，代码块友好</td></tr><tr><td><strong>课程讲义</strong></td><td>文档和幻灯片统一源文件</td></tr><tr><td><strong>产品文档</strong></td><td>模板复用、数据驱动</td></tr><tr><td><strong>个人知识库</strong></td><td>多格式输出、便于迁移</td></tr><tr><td><strong>技术书籍</strong></td><td>分页排版、目录、索引</td></tr></tbody></table>
+<h3 id="72-不太适合的场景">7.2 不太适合的场景</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>为什么不适合</th><th>替代方案</th></tr></thead><tbody><tr><td><strong>顶会论文</strong></td><td>模板支持不如 LaTeX/Typst</td><td>Typst、LaTeX</td></tr><tr><td><strong>复杂数学</strong></td><td>公式能力有限</td><td>LaTeX</td></tr><tr><td><strong>团队协作</strong></td><td>缺乏在线协作</td><td>Notion、Overleaf</td></tr><tr><td><strong>极简幻灯片</strong></td><td>学习成本高于 Marp</td><td>Marp</td></tr></tbody></table>
+<hr>
+<h2 id="八快速上手指南">八、快速上手指南</h2>
+<h3 id="81-安装">8.1 安装</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># macOS/Linux (Homebrew)</span></span>
+<span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> quarkdown-labs/quarkdown/quarkdown</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Windows (Scoop)</span></span>
+<span class="line"><span style="color:#B392F0">scoop</span><span style="color:#9ECBFF"> bucket</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> java</span></span>
+<span class="line"><span style="color:#B392F0">scoop</span><span style="color:#9ECBFF"> bucket</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> quarkdown</span><span style="color:#9ECBFF"> https://github.com/quarkdown-labs/scoop-quarkdown</span></span>
+<span class="line"><span style="color:#B392F0">scoop</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> quarkdown</span></span></code></pre>
+<h3 id="82-创建项目">8.2 创建项目</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">quarkdown</span><span style="color:#9ECBFF"> create</span><span style="color:#9ECBFF"> my-project</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> my-project</span></span></code></pre>
+<h3 id="83-编译和预览">8.3 编译和预览</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 编译</span></span>
+<span class="line"><span style="color:#B392F0">quarkdown</span><span style="color:#9ECBFF"> c</span><span style="color:#9ECBFF"> main.qd</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 实时预览（推荐）</span></span>
+<span class="line"><span style="color:#B392F0">quarkdown</span><span style="color:#9ECBFF"> c</span><span style="color:#9ECBFF"> main.qd</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> -w</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 导出 PDF</span></span>
+<span class="line"><span style="color:#B392F0">quarkdown</span><span style="color:#9ECBFF"> c</span><span style="color:#9ECBFF"> main.qd</span><span style="color:#79B8FF"> --pdf</span></span></code></pre>
+<h3 id="84-最小示例">8.4 最小示例</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">.doctype {paged}</span></span>
+<span class="line"><span style="color:#E1E4E8">.docname {My First Document}</span></span>
+<span class="line"><span style="color:#E1E4E8">.docauthor {Your Name}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Introduction</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">This is a </span><span style="color:#E1E4E8;font-weight:bold">**Quarkdown**</span><span style="color:#E1E4E8"> document.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.center</span></span>
+<span class="line"><span style="color:#E1E4E8">    This text is centered.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Features</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.foreach {1..3}</span></span>
+<span class="line"><span style="color:#E1E4E8">    - Feature number .1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.pagebreak</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold"># Conclusion</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.var {greeting} {Thank you for reading!}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">.greeting</span></span></code></pre>
+<hr>
+<h2 id="九与-ai-工具的关联">九、与 AI 工具的关联</h2>
+<h3 id="91-ai-辅助写作场景">9.1 AI 辅助写作场景</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>用户口述 → Voquill 转录 → AI 整理 → Quarkdown 排版 → PDF/幻灯片</span></span></code></pre>
+<h3 id="92-ai-agent-应用">9.2 AI Agent 应用</h3>
+<ul>
+<li><strong>内容生成 Agent</strong>：生成 Quarkdown 源文件</li>
+<li><strong>排版优化 Agent</strong>：根据内容推荐文档类型和布局</li>
+<li><strong>数据可视化 Agent</strong>：将数据转换为 Quarkdown 表格/图表</li>
+</ul>
+<h3 id="93-与-memvid-的结合">9.3 与 Memvid 的结合</h3>
+<p>知识库内容（Memvid 存储）→ Quarkdown 生成 → 多格式输出</p>
+<hr>
+<h2 id="十总结">十、总结</h2>
+<h3 id="核心价值主张">核心价值主张</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>传统 Markdown</th><th>Quarkdown</th></tr></thead><tbody><tr><td>静态文本</td><td>可编程文档</td></tr><tr><td>单一 HTML 输出</td><td>HTML/PDF/幻灯片</td></tr><tr><td>无排版控制</td><td>专业分页排版</td></tr><tr><td>手动重复</td><td>模板和循环</td></tr></tbody></table>
+<h3 id="技术亮点">技术亮点</h3>
+<ol>
+<li><strong>图灵完备脚本</strong> — 变量、条件、循环、函数</li>
+<li><strong>多输出格式</strong> — paged.js + reveal.js</li>
+<li><strong>Markdown 兼容</strong> — CommonMark/GFM 基础</li>
+<li><strong>VS Code 集成</strong> — LSP 智能提示</li>
+</ol>
+<h3 id="适用人群">适用人群</h3>
+<ul>
+<li>✅ 喜欢 Markdown 但需要更强排版能力</li>
+<li>✅ 需要统一源文件生成多种格式</li>
+<li>✅ 厌倦 LaTeX 复杂语法</li>
+<li>⚠️ 学术顶会论文（考虑 Typst）</li>
+<li>⚠️ 极简需求（考虑 Marp）</li>
+</ul>
+<h3 id="与生态系统关系">与生态系统关系</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Markdown (基础)</span></span>
+<span class="line"><span>    │</span></span>
+<span class="line"><span>    ├── 静态网站生成 → Hugo, Jekyll, Astro</span></span>
+<span class="line"><span>    │</span></span>
+<span class="line"><span>    ├── 幻灯片 → Marp, Slidev, reveal.js</span></span>
+<span class="line"><span>    │</span></span>
+<span class="line"><span>    ├── 排版增强 → Quarkdown ← 你在这里</span></span>
+<span class="line"><span>    │</span></span>
+<span class="line"><span>    └── 学术写作 → Typst, LaTeX</span></span></code></pre>
+<hr>
+<h2 id="参考资料">参考资料</h2>
+<ol>
+<li><a href="https://github.com/iamgio/quarkdown">Quarkdown GitHub</a></li>
+<li><a href="https://quarkdown.com">Quarkdown 官网</a></li>
+<li><a href="https://github.com/iamgio/quarkdown/wiki">Quarkdown Wiki</a></li>
+<li><a href="https://typst.app">Typst</a></li>
+<li><a href="https://marp.app">Marp</a></li>
+<li><a href="https://pagedjs.org">paged.js</a></li>
+<li><a href="https://revealjs.com">reveal.js</a></li>
+</ol></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-17 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/voquill-voice-to-text" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Voquill - AI 语音转文字工作区精读</div> </a> <a href="/blog/web-check-analysis" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Web-Check 一站式 OSINT 网站分析工具精读</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一项目定位" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一、项目定位</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#二核心架构解析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>二、核心架构解析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#21-技术栈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2.1 技术栈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#22-处理流水线" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2.2 处理流水线</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#23-gradle-项目结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2.3 Gradle 项目结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#三语法系统深度剖析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三、语法系统深度剖析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#31-函数调用语法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.1 函数调用语法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#32-自定义函数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.2 自定义函数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#33-控制流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.3 控制流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#34-数据处理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3.4 数据处理</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#四输出格式详解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>四、输出格式详解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#41-三种文档类型" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.1 三种文档类型</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#42-分页文档能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.2 分页文档能力</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#43-幻灯片能力" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4.3 幻灯片能力</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#五与同类工具对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>五、与同类工具对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#51-排版工具对比矩阵" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.1 排版工具对比矩阵</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#52-quarkdown-vs-typst" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.2 Quarkdown vs Typst</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#53-quarkdown-vs-marp" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5.3 Quarkdown vs Marp</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#六苏格拉底式深度问答" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>六、苏格拉底式深度问答</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1-为什么-quarkdown-选择-kotlinjvm-而非-rust" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1: 为什么 Quarkdown 选择 Kotlin/JVM 而非 Rust？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2-图灵完备的脚本系统有什么实际价值" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2: 图灵完备的脚本系统有什么实际价值？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3-pagedjs-和-puppeteer-在-pdf-生成中的角色" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3: paged.js 和 Puppeteer 在 PDF 生成中的角色？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4-为什么需要-vs-code-扩展" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4: 为什么需要 VS Code 扩展？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#七使用场景分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>七、使用场景分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#71-适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.1 适合的场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#72-不太适合的场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7.2 不太适合的场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#八快速上手指南" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>八、快速上手指南</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#81-安装" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.1 安装</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#82-创建项目" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.2 创建项目</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#83-编译和预览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.3 编译和预览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#84-最小示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8.4 最小示例</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#九与-ai-工具的关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>九、与 AI 工具的关联</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#91-ai-辅助写作场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.1 AI 辅助写作场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#92-ai-agent-应用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.2 AI Agent 应用</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#93-与-memvid-的结合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9.3 与 Memvid 的结合</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#十总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>十、总结</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心价值主张" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心价值主张</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#技术亮点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术亮点</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#适用人群" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>适用人群</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#与生态系统关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与生态系统关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#参考资料" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>参考资料</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="个人 AI Coding 的根节点跃迁，不是从弱模型换到强模型，而是从“人实时管理多个 Agent”升级为“系统用规格、状态、调度、评估和治理来管理 Agent”。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/ai-practice-24h-worker-goal-driven/"><!-- Open Graph --><meta property="og:title" content="AI 实践复盘：从多终端手工调度到 Goal-Driven 24h 打工人 - Peng Yu（于鹏）"><meta property="og:description" content="个人 AI Coding 的根节点跃迁，不是从弱模型换到强模型，而是从“人实时管理多个 Agent”升级为“系统用规格、状态、调度、评估和治理来管理 Agent”。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/ai-practice-24h-worker-goal-driven/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AI 实践复盘：从多终端手工调度到 Goal-Driven 24h 打工人 - Peng Yu（于鹏）"><meta name="twitter:description" content="个人 AI Coding 的根节点跃迁，不是从弱模型换到强模型，而是从“人实时管理多个 Agent”升级为“系统用规格、状态、调度、评估和治理来管理 Agent”。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>AI 实践复盘：从多终端手工调度到 Goal-Driven 24h 打工人 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-20</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Vibe Engineering</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> AI 实践复盘：从多终端手工调度到 Goal-Driven 24h 打工人 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 个人 AI Coding 的根节点跃迁，不是从弱模型换到强模型，而是从“人实时管理多个 Agent”升级为“系统用规格、状态、调度、评估和治理来管理 Agent”。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI Coding </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Vibe Coding </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> SDD </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Goal-Driven Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Task-Driven </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Scheduler </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> CLI Agents </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Observability </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1人不是算力瓶颈而是调度瓶颈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：人不是算力瓶颈，而是调度瓶颈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-280-的-ai-需求不需要-ai是最重要的反-ai-幻觉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：80% 的 AI 需求不需要 AI，是最重要的反 AI 幻觉</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3vibe-coding-的问题不是快而是缺少可回收的结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Vibe Coding 的问题不是快，而是缺少可回收的结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4sdd-是让-ai-工作可复盘的最小协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：SDD 是让 AI 工作可复盘的最小协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-524h-打工人的本质是-agent-调度层不是更强-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：24h 打工人的本质是 Agent 调度层，不是更强 Agent</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6agent-自己修自己的-bug不是魔法是约束后的自举" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Agent 自己修自己的 bug，不是魔法，是约束后的自举</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7从-demo-到系统中间隔着治理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：从 Demo 到系统，中间隔着治理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8协议层收敛意味着个人系统要少造胶水多做状态和边界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：协议层收敛意味着个人系统要少造胶水，多做状态和边界</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9task-driven-解决执行goal-driven-解决迭代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：Task-Driven 解决执行，Goal-Driven 解决迭代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10共享状态是-goal-driven-多-agent-的低成本控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：共享状态是 Goal-Driven 多 Agent 的低成本控制面</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1代码优先决策栈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：代码优先决策栈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2sdd-文件化执行协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：SDD 文件化执行协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3文件系统作为个人-agent-控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：文件系统作为个人 Agent 控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4自举修复模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：自举修复模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5从-task-queue-到-goal-state" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：从 Task Queue 到 Goal State</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#人肉调度瓶颈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>人肉调度瓶颈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#代码优先于-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>代码优先于 Prompt</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#vibe-coding" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Vibe Coding</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#sdd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>SDD</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#24h-打工人" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>24h 打工人</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#constitutionmd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>constitution.md</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#observability" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Observability</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#control-plane" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Control Plane</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#goal-driven" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Goal-Driven</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#ai-实践原则总表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AI 实践原则总表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么人同时管理-4-6-个-ai-终端就接近上限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么人同时管理 4-6 个 AI 终端就接近上限？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么80-ai-需求不需要-ai反而是高级-ai-实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么“80% AI 需求不需要 AI”反而是高级 AI 实践？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3vibe-coding-到底输在哪里" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：Vibe Coding 到底输在哪里？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-sdd-对-agent-比对人更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 SDD 对 Agent 比对人更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么-24h-打工人选择-cli-是合理的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么 24h 打工人选择 CLI 是合理的？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么-goal-driven-不能跳过-task-driven" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么 Goal-Driven 不能跳过 Task-Driven？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7作者所谓增强自我到底增强了什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：作者所谓“增强自我”到底增强了什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#对你的启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对你的启发</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章类型</td><td>个人 AI Coding / Agent 工程实践复盘</td></tr><tr><td>主要问题</td><td>人同时管理多个 AI 终端的并发上限、Vibe Coding 失控、系统缺少治理与留痕</td></tr><tr><td>核心实践</td><td>代码优先、Bash 优先、SDD、文件队列、CLI Agent 调度、状态留痕、失败切换、共享状态</td></tr><tr><td>关键转折</td><td>从“手动管 4-6 个 AI 窗口”转向“构建 24h 无人值守调度系统”</td></tr><tr><td>最重要观点</td><td>Agent 的价值不是替人做事，而是把依赖人的高频工作改造成可持续执行的系统</td></tr><tr><td>最可迁移实践</td><td><code>spec.md -> plan.md -> tasks.md -> constitution.md -> eval/trace/policy</code></td></tr><tr><td>与前序笔记关系</td><td>是 VibeFlow、AutoResearch、Attention Harness、Agent Memory 的个人实践版</td></tr></tbody></table>
+<p>这篇文章不是在介绍某个新框架，而是在回答一个更底层的问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>当 AI 工具越来越多，人为什么反而更累？</span></span></code></pre>
+<p>作者的答案是：因为人还在做实时调度器。你可以同时开 4-6 个 AI 终端，但一旦超过这个范围，人脑的注意力、上下文切换、状态记忆和质量判断就会崩掉。</p>
+<p>所以文章真正要解决的不是“怎么让 AI 更聪明”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>怎么把人从微观调度中移出去，</span></span>
+<span class="line"><span>让系统承担任务分发、状态记录、失败切换、评估反馈和有限自治。</span></span></code></pre>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>个人 AI Coding 的根节点跃迁，不是从弱模型换到强模型，而是从“人实时管理多个 Agent”升级为“系统用规格、状态、调度、评估和治理来管理 Agent”。</p>
+</blockquote>
+<p>换成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>可持续 AI 实践</span></span>
+<span class="line"><span>= 目标澄清</span></span>
+<span class="line"><span>+ 确定性优先</span></span>
+<span class="line"><span>+ SDD 规格化</span></span>
+<span class="line"><span>+ 文件化状态</span></span>
+<span class="line"><span>+ CLI/Agent 调度</span></span>
+<span class="line"><span>+ Observability</span></span>
+<span class="line"><span>+ Eval</span></span>
+<span class="line"><span>+ Control Plane</span></span>
+<span class="line"><span>+ Goal-Driven shared state</span></span></code></pre>
+<p>更短：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>增强自我，不是多开几个 AI 窗口，</span></span>
+<span class="line"><span>而是把自己的工作方式编译成可运行系统。</span></span></code></pre>
+<p>这也是文章最值得吸收的地方：作者不是在追逐“AI 娱乐圈”的月抛工具，而是在寻找不会过期的工程层东西。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇文章，可以用 7 个维度。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>文章里的表达</th><th>工程含义</th></tr></thead><tbody><tr><td>人的瓶颈</td><td>4-6 个终端并发上限</td><td>人脑不是稳定调度器</td></tr><tr><td>确定性优先</td><td>80% 需求 10 行 Bash 就够</td><td>不要把确定性任务上推给模型</td></tr><tr><td>规格驱动</td><td>SDD、spec/plan/tasks</td><td>先定义目标和边界，再让 AI 执行</td></tr><tr><td>状态外部化</td><td>文件队列、JSON 状态、debug 日志</td><td>不把任务状态藏在对话里</td></tr><tr><td>自举能力</td><td>Agent 自己修自己的 bug</td><td>系统必须先有约束，才能自我改进</td></tr><tr><td>治理系统</td><td>observability、eval、control plane</td><td>Demo 和系统之间隔着治理</td></tr><tr><td>目标驱动</td><td>Task-Driven 到 Goal-Driven</td><td>从“派活”转向“围绕目标自主推进”</td></tr></tbody></table>
+<p>这 7 个维度可以压缩为一条路径：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>多窗口手工并发</span></span>
+<span class="line"><span>-> Vibe Coding 翻车</span></span>
+<span class="line"><span>-> SDD 补课</span></span>
+<span class="line"><span>-> 文件化调度系统</span></span>
+<span class="line"><span>-> Agent 自举</span></span>
+<span class="line"><span>-> 治理与可观测</span></span>
+<span class="line"><span>-> Goal-Driven 有限自治</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1人不是算力瓶颈而是调度瓶颈">推论 1：人不是算力瓶颈，而是调度瓶颈</h3>
+<p>文章开头的 5 个终端场景非常真实：Codex 跑测试、Gemini 改接口、Claude 写文档、Cursor 重构组件和补测试。看起来像生产力爆炸，实际是注意力被切碎。</p>
+<p>问题不在于模型不能干活，而在于：</p>
+<ul>
+<li>你要不断确认哪个窗口卡住了。</li>
+<li>你要记住哪个 Agent 改了哪个分支。</li>
+<li>你要把一个 Agent 的结果同步给另一个 Agent。</li>
+<li>你要盯权限确认、测试失败、上下文遗漏。</li>
+<li>你要决定什么时候介入、什么时候放手。</li>
+</ul>
+<p>于是“人肉多 Agent 管理”有天然上限：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>并发能力 ≠ 开几个终端</span></span>
+<span class="line"><span>并发能力 = 任务状态可见 + 决策点可聚合 + 失败能自动恢复</span></span></code></pre>
+<p>这和 Attention Harness 的命题完全一致：多 Agent 时代的关键不是让 Agent 更吵，而是让系统决定什么时候值得打断人。</p>
+<h3 id="推论-280-的-ai-需求不需要-ai是最重要的反-ai-幻觉">推论 2：80% 的 AI 需求不需要 AI，是最重要的反 AI 幻觉</h3>
+<p>作者提炼的决策层级非常实用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标 -> 代码 -> CLI -> Prompt -> Agent</span></span></code></pre>
+<p>每往上一层，不确定性、成本和调试难度都会上升。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>应该优先问的问题</th><th>示例</th></tr></thead><tbody><tr><td>目标层</td><td>这个问题是否真的要做？</td><td>想清楚后发现不需要系统</td></tr><tr><td>代码层</td><td>固定逻辑能否解决？</td><td>if/else、正则、模板</td></tr><tr><td>CLI 层</td><td>现有工具能否组合？</td><td>grep、jq、curl、cron</td></tr><tr><td>Prompt 层</td><td>是否需要语义判断？</td><td>总结、改写、需求翻译</td></tr><tr><td>Agent 层</td><td>是否需要多步动态决策？</td><td>自动修 bug、长链路执行</td></tr></tbody></table>
+<p>这条原则的价值在于反过度工程：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>能用 Bash 解决的，不要上 Agent。</span></span>
+<span class="line"><span>能用一次 LLM 调用解决的，不要上循环。</span></span>
+<span class="line"><span>能用规则判断的，不要让模型猜。</span></span></code></pre>
+<p>这不是反 AI，而是尊重工程。Agent 是最贵、最不确定的一层，不应该被拿来包住所有问题。</p>
+<h3 id="推论-3vibe-coding-的问题不是快而是缺少可回收的结构">推论 3：Vibe Coding 的问题不是快，而是缺少可回收的结构</h3>
+<p>文章里的 Vibe Coding 时间线很典型：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段</th><th>体验</th><th>本质</th></tr></thead><tbody><tr><td>Day 1-3</td><td>几句话出页面，成就感强</td><td>快速堆功能</td></tr><tr><td>Day 7</td><td>打地鼠式修 bug</td><td>缺少设计约束</td></tr><tr><td>Day 14</td><td>文件里大量冗余、过度抽象</td><td>上下文混乱，局部修复污染全局</td></tr><tr><td>Day 15</td><td>被迫设计与实现对齐</td><td>补回前期欠下的结构债</td></tr></tbody></table>
+<p>作者说 Vibe Coding 是“先易后难”，SDD 是“先难后易”。这个判断很准。</p>
+<p>Vibe Coding 不是不能用，而是只能作为探索期使用。真正危险的是把探索代码误认为生产代码。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Vibe Coding 的产物如果不被规格化，</span></span>
+<span class="line"><span>就会从灵感资产变成维护负债。</span></span></code></pre>
+<p>Day 15 的痛苦不是失败，而是从“AI 自由发挥”切回“系统有约束”的转折点。</p>
+<h3 id="推论-4sdd-是让-ai-工作可复盘的最小协议">推论 4：SDD 是让 AI 工作可复盘的最小协议</h3>
+<p>作者的 SDD 不是传统意义上的写文档，而是把模糊需求逐层编译成可执行状态。</p>
+<p>目录结构：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>storage/feedbacks/&#x3C;date>/&#x3C;task-id>/</span></span>
+<span class="line"><span>├── sdd/</span></span>
+<span class="line"><span>│   ├── spec.md      # 目标、验收标准</span></span>
+<span class="line"><span>│   ├── plan.md      # 涉及文件、实现步骤</span></span>
+<span class="line"><span>│   └── tasks.md     # 任务清单与状态</span></span>
+<span class="line"><span>├── tasks.json       # 程序可读执行状态</span></span>
+<span class="line"><span>└── debug/</span></span>
+<span class="line"><span>    ├── prompts/     # 每一步 prompt</span></span>
+<span class="line"><span>    └── agent.log    # 执行日志</span></span></code></pre>
+<p>这套结构回答四个关键问题：</p>
+<ul>
+<li>它当时看到了什么输入？</li>
+<li>为什么做出这个判断？</li>
+<li>哪个 prompt 或步骤失效了？</li>
+<li>哪些动作可以固化成 Skill？</li>
+</ul>
+<p>这就是“留痕不是为了 debug，而是为了进化”的含义。</p>
+<p>如果没有这些文件，下一次失败只能重来；有了这些文件，系统可以从失败里提炼规则、Skill、约束和评测用例。</p>
+<h3 id="推论-524h-打工人的本质是-agent-调度层不是更强-agent">推论 5：24h 打工人的本质是 Agent 调度层，不是更强 Agent</h3>
+<p>作者选择 CLI，而不是 API，是阶段性务实选择。</p>
+<p>Codex、Gemini CLI、Claude Code 这些工具本身已经是完整 Agent：</p>
+<ul>
+<li>能读文件。</li>
+<li>能改代码。</li>
+<li>能跑命令。</li>
+<li>有上下文管理。</li>
+<li>有工具调用。</li>
+<li>有错误处理。</li>
+</ul>
+<p>作者要做的不是再造一个 Agent，而是做一个调度层。</p>
+<p>核心架构是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>文件队列</span></span>
+<span class="line"><span>-> 工具探活</span></span>
+<span class="line"><span>-> CLI 执行</span></span>
+<span class="line"><span>-> JSON 状态更新</span></span>
+<span class="line"><span>-> 配额失败切换</span></span>
+<span class="line"><span>-> 日志留存</span></span></code></pre>
+<p>这个设计的关键优点不是先进，而是可排查、可被 AI 理解：</p>
+<ul>
+<li>文件比数据库更容易让 Agent 读取。</li>
+<li>JSON 状态可以被脚本和模型共同消费。</li>
+<li>prompt、日志、输出都可以留档。</li>
+<li>出问题能直接让 AI 看目录。</li>
+</ul>
+<p>这和 Agent Memory、GSD、Planning with Files 都是一条线：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>把任务状态从会话上下文里搬到文件系统里。</span></span></code></pre>
+<h3 id="推论-6agent-自己修自己的-bug不是魔法是约束后的自举">推论 6：Agent 自己修自己的 bug，不是魔法，是约束后的自举</h3>
+<p>文章里最有传播性的案例是：24h 打工人修了自己的需求澄清页面 bug。</p>
+<p>但真正重要的是作者指出了前提：</p>
+<ul>
+<li>有清晰设计文档。</li>
+<li>有 SDD 流程。</li>
+<li>有 <code>constitution.md</code> 约束目录、模块边界、命名规则。</li>
+<li>有标准输入输出和验收路径。</li>
+</ul>
+<p>没有这些，所谓“自举”就是碰运气。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 自举 = 系统把自己的缺陷也当成普通需求处理。</span></span></code></pre>
+<p>这需要系统先具备同一套处理管线：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>反馈</span></span>
+<span class="line"><span>-> spec</span></span>
+<span class="line"><span>-> plan</span></span>
+<span class="line"><span>-> tasks</span></span>
+<span class="line"><span>-> 执行</span></span>
+<span class="line"><span>-> 验证</span></span>
+<span class="line"><span>-> 通知</span></span></code></pre>
+<p>自举不是 AI 有了自我意识，而是系统边界足够清楚，Agent 可以在边界内修复承载自己的软件。</p>
+<h3 id="推论-7从-demo-到系统中间隔着治理">推论 7：从 Demo 到系统，中间隔着治理</h3>
+<p>文章把治理拆成三块：</p>
+<ol>
+<li>Observability：看得见当前目标、步骤、工具、失败、恢复、成本。</li>
+<li>Eval：持续校准需求澄清、任务拆解、Skill 收益、失败切换。</li>
+<li>Control Plane：权限、边界、审计、写操作确认。</li>
+</ol>
+<p>这和广告投放 Agent 生产复盘高度同构。不同点是：广告投放是企业高风险业务，24h 打工人是个人研发自动化；但两者的生产化条件相同：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>没有 trace，就无法修。</span></span>
+<span class="line"><span>没有 eval，就无法判断变好还是变坏。</span></span>
+<span class="line"><span>没有 control plane，就无法放心放权。</span></span></code></pre>
+<p>文章里的“脚手架 > 模型”不是口号，而是一个工程判断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>弱模型 + 好脚手架 > 强模型 + 烂流程。</span></span></code></pre>
+<p>模型升级只能提升单点能力；脚手架升级提升的是任务表达、状态管理、失败恢复、评估反馈和可持续执行。</p>
+<h3 id="推论-8协议层收敛意味着个人系统要少造胶水多做状态和边界">推论 8：协议层收敛意味着个人系统要少造胶水，多做状态和边界</h3>
+<p>文章提到 Responses API、MCP、A2A、Agentic Workflows 等协议层趋势。这里不必过度纠结每个日期和发布状态，重要的是作者看到的方向：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 开发正在从框架之争，转向 protocol + runtime + control plane 之争。</span></span></code></pre>
+<p>MCP 解决工具接入标准化，A2A 试图解决 Agent 间协作，Responses/Agents 这类 runtime 试图统一工具、trace、状态和调用语义。</p>
+<p>对个人开发者的启发是：</p>
+<ul>
+<li>不要把太多价值锁死在某个框架胶水层里。</li>
+<li>长期资产应该是 spec、state、Skill、eval、trace、policy。</li>
+<li>具体模型和 CLI 可以换，系统状态和治理协议不能丢。</li>
+</ul>
+<h3 id="推论-9task-driven-解决执行goal-driven-解决迭代">推论 9：Task-Driven 解决执行，Goal-Driven 解决迭代</h3>
+<p>文章后半段的最大认知跃迁是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>24h 在线，不等于 24h 迭代。</span></span></code></pre>
+<p>Task-Driven 模式里，系统能干活，但活仍然由人派。人仍然要判断：</p>
+<ul>
+<li>现在最值得做什么？</li>
+<li>哪个方向继续推进？</li>
+<li>遇到阻塞是换路径还是等待？</li>
+<li>哪些问题值得主动探索？</li>
+</ul>
+<p>Goal-Driven 要解决的是：系统围绕一个长期目标自己决定下一步。</p>
+<p>但作者没有幼稚地把 Goal-Driven 等同于放权，而是提出五个前提：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>前提</th><th>含义</th></tr></thead><tbody><tr><td>目标清晰</td><td>目标必须可推进、可判断</td></tr><tr><td>边界清晰</td><td>哪些能做，哪些不能做，资源上限是什么</td></tr><tr><td>状态可见</td><td>当前做到哪一步，卡在哪</td></tr><tr><td>过程留痕</td><td>为什么成功、为什么失败</td></tr><tr><td>权限可控</td><td>能调用哪些工具，能写到哪里</td></tr></tbody></table>
+<p>这句话非常重要：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Goal-Driven 不是更放权，而是更强约束下的有限自治。</span></span></code></pre>
+<h3 id="推论-10共享状态是-goal-driven-多-agent-的低成本控制面">推论 10：共享状态是 Goal-Driven 多 Agent 的低成本控制面</h3>
+<p>文章给出 <code>STATE.yaml</code> 作为共享任务面板：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">goal</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"优化搜索模块响应速度，P95 从 800ms 降到 200ms"</span></span>
+<span class="line"><span style="color:#85E89D">constraints</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">"不修改已有 API 契约"</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">"每日 API 成本不超过 $5"</span></span>
+<span class="line"><span style="color:#85E89D">agents</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  profiler</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    status</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"completed"</span></span>
+<span class="line"><span style="color:#85E89D">    output</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"analysis/search-perf-baseline.json"</span></span>
+<span class="line"><span style="color:#85E89D">  backend_dev</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    status</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"in_progress"</span></span>
+<span class="line"><span style="color:#85E89D">    current_step</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"为热点查询添加 Redis 缓存"</span></span>
+<span class="line"><span style="color:#85E89D">  test_runner</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    status</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"pending"</span></span>
+<span class="line"><span style="color:#85E89D">    depends_on</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"backend_dev"</span><span style="color:#E1E4E8">]</span></span></code></pre>
+<p>这不是复杂系统，但它抓住了核心：主 Agent 不应该承担所有上下文搬运。每个 Agent 读取共享状态、写回进度，主会话只负责目标、边界和验收。</p>
+<p>这和 TencentDB Agent Memory 的“任务状态外部化”、AutoResearch 的“外部 manifest”、Hatch Pet 的“imagegen-jobs.json”完全一致。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>长任务要稳定，就不能只靠聊天上下文记忆。</span></span>
+<span class="line"><span>必须有外部状态机。</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1代码优先决策栈">模式 1：代码优先决策栈</h3>
+<p>适用于所有 AI 自动化需求：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标</span></span>
+<span class="line"><span>-> 代码</span></span>
+<span class="line"><span>-> CLI</span></span>
+<span class="line"><span>-> Prompt</span></span>
+<span class="line"><span>-> Agent</span></span></code></pre>
+<p>检查顺序应该从低不确定性开始，而不是从 Agent 开始。</p>
+<h3 id="模式-2sdd-文件化执行协议">模式 2：SDD 文件化执行协议</h3>
+<p>适用于 AI Coding、内容生产、自动化运营、研究任务：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>spec.md：做什么，不做什么，怎么算完成</span></span>
+<span class="line"><span>plan.md：怎么做，涉及哪些模块</span></span>
+<span class="line"><span>tasks.md：拆成哪些可执行步骤</span></span>
+<span class="line"><span>constitution.md：长期架构约束</span></span>
+<span class="line"><span>trace/eval：过程证据和质量反馈</span></span></code></pre>
+<h3 id="模式-3文件系统作为个人-agent-控制面">模式 3：文件系统作为个人 Agent 控制面</h3>
+<p>在早期系统中，文件队列 + JSON 状态 + 日志目录比数据库更适合迭代：</p>
+<ul>
+<li>AI 能直接读。</li>
+<li>人能直接查。</li>
+<li>Git 能追踪。</li>
+<li>迁移成本低。</li>
+<li>失败后容易复盘。</li>
+</ul>
+<h3 id="模式-4自举修复模式">模式 4：自举修复模式</h3>
+<p>当系统足够成熟，可以把自身 bug 也纳入同一套流程：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>自身 bug</span></span>
+<span class="line"><span>-> 反馈队列</span></span>
+<span class="line"><span>-> SDD</span></span>
+<span class="line"><span>-> Agent 执行</span></span>
+<span class="line"><span>-> 验证</span></span>
+<span class="line"><span>-> 通知</span></span></code></pre>
+<p>前提是必须有 constitution、边界和验收。</p>
+<h3 id="模式-5从-task-queue-到-goal-state">模式 5：从 Task Queue 到 Goal State</h3>
+<p>Task-Driven 的状态是任务队列；Goal-Driven 的状态是目标、约束、Agent 分工、当前进度和下一次 review。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Task Queue：接下来做哪件事？</span></span>
+<span class="line"><span>Goal State：为了目标，下一步最值得做什么？</span></span></code></pre>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="人肉调度瓶颈">人肉调度瓶颈</h3>
+<p>人同时管理多个 AI 终端时，真正消耗的是注意力、状态记忆和上下文切换，而不是打字时间。</p>
+<h3 id="代码优先于-prompt">代码优先于 Prompt</h3>
+<p>确定性逻辑优先用代码或 CLI 解决，只有需要语义理解、多步推理和动态决策时才上 Prompt 或 Agent。</p>
+<h3 id="vibe-coding">Vibe Coding</h3>
+<p>用自然语言快速驱动 AI 生成代码的开发方式。适合探索，但如果不及时补规格和架构约束，会形成结构债。</p>
+<h3 id="sdd">SDD</h3>
+<p>Spec-Driven Development。把模糊需求逐步编译成规格、方案和任务清单，让 AI 的每一步都有据可查。</p>
+<h3 id="24h-打工人">24h 打工人</h3>
+<p>作者构建的无人值守 AI Coding 调度系统。核心不是模型，而是文件队列、CLI 调度、状态管理、失败切换和 SDD 留痕。</p>
+<h3 id="constitutionmd">constitution.md</h3>
+<p>架构约束文件。定义目录结构、模块边界、命名规则和代码组织规范，让 AI 在框架内工作。</p>
+<h3 id="observability">Observability</h3>
+<p>让系统看得见目标、步骤、工具、失败、恢复和成本。它不是日志，而是优化闭环。</p>
+<h3 id="control-plane">Control Plane</h3>
+<p>定义权限、边界、确认、审计和失败策略。Agent 能不能稳定上线，取决于 control plane 是否明确。</p>
+<h3 id="goal-driven">Goal-Driven</h3>
+<p>围绕长期目标自主推进的 Agent 模式。它不是更放权，而是在目标、边界、状态、留痕、权限都清楚后的有限自治。</p>
+<h2 id="ai-实践原则总表">AI 实践原则总表</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原则</th><th>反面误区</th><th>正确做法</th></tr></thead><tbody><tr><td>代码优先于 Prompt</td><td>把 cron + curl 包成 Agent</td><td>从 Bash/CLI 开始</td></tr><tr><td>规格优先于执行</td><td>直接 Vibe Coding 到生产</td><td>第三天就补 spec</td></tr><tr><td>状态外部化</td><td>让对话上下文记住所有事</td><td>文件队列、JSON、STATE.yaml</td></tr><tr><td>脚手架优先于模型</td><td>追最新最贵模型</td><td>先做调度、trace、eval、policy</td></tr><tr><td>留痕用于进化</td><td>日志只为 debug</td><td>从失败中提炼 Skill 和规则</td></tr><tr><td>有限自治</td><td>Goal-Driven 等于放任</td><td>目标、边界、状态、权限先齐</td></tr><tr><td>协议优先于框架</td><td>把价值写死在胶水层</td><td>资产沉淀在 spec/state/skill/eval</td></tr></tbody></table>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>
+<p><strong>多开 AI 窗口不是高并发，而是高打扰。</strong></p>
+<p>真正并发来自状态外部化、自动调度和失败切换，不来自终端数量。</p>
+</li>
+<li>
+<p><strong>80% 的 AI 需求不需要 AI。</strong></p>
+<p>这不是保守，而是成本与确定性的基本判断。</p>
+</li>
+<li>
+<p><strong>Vibe Coding 的快感会制造结构债。</strong></p>
+<p>前三天省下的设计时间，可能在第二周用十倍 debug 时间还回来。</p>
+</li>
+<li>
+<p><strong>文件系统是早期 Agent 系统的优秀数据库。</strong></p>
+<p>因为 AI 能直接读，人能直接看，Git 能直接追踪。</p>
+</li>
+<li>
+<p><strong>Agent 自举不是智能奇迹，而是流程复用。</strong></p>
+<p>系统能修自己，是因为自身 bug 也能进入同一条 SDD 管线。</p>
+</li>
+<li>
+<p><strong>计划会让系统更快。</strong></p>
+<p>规划多一步，但减少后续绕路、重复查询和错误修改。</p>
+</li>
+<li>
+<p><strong>Goal-Driven 更需要约束，而不是更少约束。</strong></p>
+<p>自主推进只有在目标和边界清楚时才是资产。</p>
+</li>
+<li>
+<p><strong>真正的跃迁是人退出微观调度。</strong></p>
+<p>人不是消失，而是从终端看守者升级为目标设定者和验收者。</p>
+</li>
+</ol>
+<h2 id="苏格拉底式问题">苏格拉底式问题</h2>
+<h3 id="问题-1为什么人同时管理-4-6-个-ai-终端就接近上限">问题 1：为什么人同时管理 4-6 个 AI 终端就接近上限？</h3>
+<p>因为人脑要承担状态同步、上下文切换、等待确认、错误判断和结果整合。终端数量越多，人的角色越像中断处理器，而不是目标设定者。</p>
+<h3 id="问题-2为什么80-ai-需求不需要-ai反而是高级-ai-实践">问题 2：为什么“80% AI 需求不需要 AI”反而是高级 AI 实践？</h3>
+<p>因为成熟实践不是把所有问题都交给最强工具，而是把问题放在最低不确定性的层级解决。越确定的任务越应该用代码和 CLI，越开放的任务才需要模型和 Agent。</p>
+<h3 id="问题-3vibe-coding-到底输在哪里">问题 3：Vibe Coding 到底输在哪里？</h3>
+<p>它输在没有可复用的中间表示。代码生成得很快，但目标、边界、架构约束、验收标准没有沉淀，后续修改只能靠模型在混乱上下文里猜。</p>
+<h3 id="问题-4为什么-sdd-对-agent-比对人更重要">问题 4：为什么 SDD 对 Agent 比对人更重要？</h3>
+<p>人可以靠隐性经验和长期记忆补上下文；Agent 每次执行都可能丢上下文。SDD 把隐性判断外部化，让模型可以重新读取和复用。</p>
+<h3 id="问题-5为什么-24h-打工人选择-cli-是合理的">问题 5：为什么 24h 打工人选择 CLI 是合理的？</h3>
+<p>因为阶段目标不是重造 Agent，而是调度已有 Agent。CLI 已经包含文件读写、命令执行和错误处理能力；用文件系统和轮询做调度，能最快形成可运行闭环。</p>
+<h3 id="问题-6为什么-goal-driven-不能跳过-task-driven">问题 6：为什么 Goal-Driven 不能跳过 Task-Driven？</h3>
+<p>如果任务执行不稳定、没有留痕、没有评估、没有权限边界，Goal-Driven 只会把错误放大。先让单次执行可复盘，再让它可重复，最后才让它有限自主。</p>
+<h3 id="问题-7作者所谓增强自我到底增强了什么">问题 7：作者所谓“增强自我”到底增强了什么？</h3>
+<p>不是增强打字速度，而是把自己的判断流程、工作习惯、架构约束和任务推进方式编译成系统，让人从微观执行中退出来。</p>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>
+<p><strong>记录一周 AI 终端切换日志。</strong></p>
+<p>写下每次你切换窗口的原因：等确认、查状态、同步结果、修失败、找上下文。先找到瓶颈。</p>
+</li>
+<li>
+<p><strong>对所有 AI 自动化需求做五层分流。</strong></p>
+<p>每个需求先问：目标层能否消解？代码能否解决？CLI 能否组合？一次 Prompt 是否够？最后才上 Agent。</p>
+</li>
+<li>
+<p><strong>给当前项目补一个最小 <code>spec.md</code>。</strong></p>
+<p>只写三件事：要做什么、不做什么、怎么算完成。</p>
+</li>
+<li>
+<p><strong>建立 <code>plan.md</code> 和 <code>tasks.md</code>。</strong></p>
+<p>把方案和执行任务拆开，避免 Agent 一边想架构一边改代码。</p>
+</li>
+<li>
+<p><strong>写一个 <code>constitution.md</code>。</strong></p>
+<p>覆盖目录结构、模块边界、命名规则、测试要求和禁止事项。</p>
+</li>
+<li>
+<p><strong>把 Agent 执行过程落到文件系统。</strong></p>
+<p>保存 prompt、输出、错误、任务状态、执行日志。不要只保存在聊天窗口里。</p>
+</li>
+<li>
+<p><strong>先做文件队列，不急着上数据库。</strong></p>
+<p>起步阶段用目录 + JSON 状态即可。等需要事务、锁和多用户隔离时再升级。</p>
+</li>
+<li>
+<p><strong>为每个失败任务标注失败类型。</strong></p>
+<p>是目标歧义、工具失败、权限问题、prompt 不稳、上下文不足，还是模型输出错误。</p>
+</li>
+<li>
+<p><strong>把高频成功动作沉淀成 Skill。</strong></p>
+<p>不要每次重新 prompt。把稳定路径变成模板、脚本、规则和验收。</p>
+</li>
+<li>
+<p><strong>最后再做 Goal-Driven。</strong></p>
+</li>
+</ol>
+<p>先有稳定 Task-Driven，再引入 <code>STATE.yaml</code>、目标约束、Agent 分工和 review 节点。</p>
+<h2 id="对你的启发">对你的启发</h2>
+<p>你最近关心 Codex、飞书、Agent Memory、Attention Harness、SkillFactory、广告投放 Agent、LLM Observability。这篇文章能把这些线索汇成一个个人实践系统。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>你的关注点</th><th>文章里的可迁移做法</th></tr></thead><tbody><tr><td>Codex 多任务执行</td><td>用文件队列、状态文件和调度层减少手动看守</td></tr><tr><td>飞书事项过载</td><td>把群消息/任务/会议变成外部 <code>STATE.yaml</code> 和 review 队列</td></tr><tr><td>SkillFactory</td><td>从执行日志中提取高频稳定路径，沉淀为 Skill</td></tr><tr><td>Agent Memory</td><td>用 spec/plan/tasks/debug/state 做短期任务记忆</td></tr><tr><td>Attention Harness</td><td>把“需要人介入”的点聚合成 review，而不是散落在终端</td></tr><tr><td>Observability</td><td>记录目标、步骤、工具、失败、恢复、成本六维信号</td></tr><tr><td>Goal-Driven</td><td>先设目标和边界，再让系统提出下一步，而不是你不断派活</td></tr></tbody></table>
+<p>最值得你直接试的不是造完整 24h 打工人，而是先做一个轻量版本：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>inbox/</span></span>
+<span class="line"><span>  task-001.md</span></span>
+<span class="line"><span>state/</span></span>
+<span class="line"><span>  task-001.json</span></span>
+<span class="line"><span>runs/</span></span>
+<span class="line"><span>  task-001/</span></span>
+<span class="line"><span>    prompt.md</span></span>
+<span class="line"><span>    output.md</span></span>
+<span class="line"><span>    log.txt</span></span>
+<span class="line"><span>spec/</span></span>
+<span class="line"><span>  spec.md</span></span>
+<span class="line"><span>  plan.md</span></span>
+<span class="line"><span>  tasks.md</span></span>
+<span class="line"><span>constitution.md</span></span></code></pre>
+<p>这已经足够让 Codex 变成可复盘的执行系统，而不是一次性对话。</p>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td>（内部案例已省略）</td><td>深化</td><td>本文是个人版 VibeFlow：从多终端调度到 SDD/Goal-Driven</td></tr><tr><td><a href="/blog/software-engineering-3-digital-employees">软件工程 3.0：从人用工具到人管理数字员工</a></td><td>应用</td><td>24h 打工人就是“数字员工”在个人研发场景的落地</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>对比</td><td>AutoResearch 强调评分闭环，本文强调 SDD/调度/Goal-Driven</td></tr><tr><td><a href="/blog/attention-harness-multi-agent-foreground-control-plane">Attention Harness：多 Agent 时代的人类注意力控制面</a></td><td>互补</td><td>人肉管理多个终端的痛点正是 Attention Harness 要解决的问题</td></tr><tr><td><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></td><td>互补</td><td>SDD 文件和 STATE.yaml 是任务状态外部化的轻量实现</td></tr><tr><td><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a></td><td>应用</td><td>文章提出 6 个可观测维度，是个人 Agent 系统的观测底座</td></tr><tr><td><a href="/blog/ad-agent-production-engineering-case">广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统</a></td><td>对比</td><td>广告 Agent 是企业生产系统，本文是个人 AI Coding 系统，二者都强调治理先于模型</td></tr><tr><td><a href="/blog/vibe-coding-methodology">Vibe Coding - AI 辅助开发方法论</a></td><td>反思</td><td>本文给出了 Vibe Coding 翻车后的补救路径：补 spec、补约束、补评估</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>Agent 的价值不是替人做事，是把依赖人的高频工作，改造成可以持续执行、可观测、可复盘、可优化的系统。</p>
+</blockquote>
+<blockquote>
+<p>人是瓶颈。但解决瓶颈的方式不是让 AI 替代人，而是让系统不再依赖人的实时在场。</p>
+</blockquote>
+<blockquote>
+<p>80% 的“AI 需求”，根本不需要 AI。</p>
+</blockquote>
+<blockquote>
+<p>代码优先于 Prompt。能用 10 行 Bash 解决的，别折腾 AI。</p>
+</blockquote>
+<blockquote>
+<p>Vibe Coding 是先易后难。SDD 是先难后易。</p>
+</blockquote>
+<blockquote>
+<p>大道如夷，而民好径。</p>
+</blockquote>
+<blockquote>
+<p>留痕不是为了 debug，而是为了进化。</p>
+</blockquote>
+<blockquote>
+<p>并行的本质不是“同时做很多事”，而是“让每件事都不需要等别人”。</p>
+</blockquote>
+<blockquote>
+<p>捷径的尽头是弯路，大道的尽头是自由。</p>
+</blockquote>
+<blockquote>
+<p>脚手架 > 模型。</p>
+</blockquote>
+<blockquote>
+<p>未来做 Agent，越来越像搭操作系统，不只是写 prompt。</p>
+</blockquote>
+<blockquote>
+<p>24h 在线，不等于 24h 迭代。</p>
+</blockquote>
+<blockquote>
+<p>Goal-Driven 不是更放权，而是更强约束下的有限自治。</p>
+</blockquote>
+<blockquote>
+<p>真正的跃迁，不是让 AI 多做几个步骤，而是让人退出微观调度。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>（内部案例已省略）</li>
+<li><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></li>
+<li><a href="/blog/software-engineering-3-digital-employees">软件工程 3.0：从人用工具到人管理数字员工</a></li>
+<li><a href="/blog/attention-harness-multi-agent-foreground-control-plane">Attention Harness：多 Agent 时代的人类注意力控制面</a></li>
+<li><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></li>
+<li><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>从人肉调度多个 AI 终端升级为系统调度 Agent</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>Vibe Coding 是捷径、SDD 是大道；未来做 Agent 像搭操作系统</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>4-6 个终端上限、80% 需求不需要 AI、20-30 个并发任务、6 个 observability 维度、5 层地基</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>代码优先于 Prompt、脚手架 > 模型、Goal-Driven 是有限自治等</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>用 SDD 文件树、五层分流、STATE.yaml、Goal-Driven 路径重构</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>这篇文章的核心不是介绍某个 AI 工具，而是展示一个开发者如何从手动管理 4-6 个 AI 终端，逐步走向文件化、规格化、可观测、可调度、可有限自治的 AI Coding 系统。它最重要的实践原则是：能用代码和 CLI 解决的，不要上 Agent；Vibe Coding 只能做探索，必须尽早补 spec；SDD 让 AI 执行可复盘；文件队列和 JSON 状态是早期 Agent 系统最实用的控制面；自举修复依赖 constitution 和流程约束；脚手架比模型更重要；Goal-Driven 不是放任，而是在目标、边界、状态、留痕、权限都清楚之后，让系统围绕目标自主推进。真正的跃迁不是多开 AI 窗口，而是让人退出微观调度。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-20 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/context-layer-trust-layer-ai-entertainment-circle" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 娱乐圈五月复盘：模型商品化后，上下文层和信任层成为护城河</div> </a> <a href="/blog/google-io-2026-agentic-gemini-era" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Google I/O 2026：从 Gemini 聊天助手到 Agentic Action Layer</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1人不是算力瓶颈而是调度瓶颈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：人不是算力瓶颈，而是调度瓶颈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-280-的-ai-需求不需要-ai是最重要的反-ai-幻觉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：80% 的 AI 需求不需要 AI，是最重要的反 AI 幻觉</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3vibe-coding-的问题不是快而是缺少可回收的结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Vibe Coding 的问题不是快，而是缺少可回收的结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4sdd-是让-ai-工作可复盘的最小协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：SDD 是让 AI 工作可复盘的最小协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-524h-打工人的本质是-agent-调度层不是更强-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：24h 打工人的本质是 Agent 调度层，不是更强 Agent</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6agent-自己修自己的-bug不是魔法是约束后的自举" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Agent 自己修自己的 bug，不是魔法，是约束后的自举</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7从-demo-到系统中间隔着治理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：从 Demo 到系统，中间隔着治理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-8协议层收敛意味着个人系统要少造胶水多做状态和边界" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 8：协议层收敛意味着个人系统要少造胶水，多做状态和边界</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-9task-driven-解决执行goal-driven-解决迭代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 9：Task-Driven 解决执行，Goal-Driven 解决迭代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-10共享状态是-goal-driven-多-agent-的低成本控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 10：共享状态是 Goal-Driven 多 Agent 的低成本控制面</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1代码优先决策栈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：代码优先决策栈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2sdd-文件化执行协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：SDD 文件化执行协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3文件系统作为个人-agent-控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：文件系统作为个人 Agent 控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4自举修复模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：自举修复模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-5从-task-queue-到-goal-state" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 5：从 Task Queue 到 Goal State</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#人肉调度瓶颈" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>人肉调度瓶颈</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#代码优先于-prompt" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>代码优先于 Prompt</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#vibe-coding" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Vibe Coding</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#sdd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>SDD</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#24h-打工人" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>24h 打工人</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#constitutionmd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>constitution.md</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#observability" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Observability</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#control-plane" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Control Plane</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#goal-driven" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Goal-Driven</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#ai-实践原则总表" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AI 实践原则总表</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么人同时管理-4-6-个-ai-终端就接近上限" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么人同时管理 4-6 个 AI 终端就接近上限？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么80-ai-需求不需要-ai反而是高级-ai-实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么“80% AI 需求不需要 AI”反而是高级 AI 实践？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3vibe-coding-到底输在哪里" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：Vibe Coding 到底输在哪里？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-sdd-对-agent-比对人更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 SDD 对 Agent 比对人更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么-24h-打工人选择-cli-是合理的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么 24h 打工人选择 CLI 是合理的？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么-goal-driven-不能跳过-task-driven" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么 Goal-Driven 不能跳过 Task-Driven？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-7作者所谓增强自我到底增强了什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 7：作者所谓“增强自我”到底增强了什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#对你的启发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对你的启发</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

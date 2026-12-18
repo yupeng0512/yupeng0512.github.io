@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="本笔记基于用户粘贴文章和两个 GitHub 仓库源码快照整理：`smallnest/chao-go-sync@b70b424`、`smallnest/chao-go-perf@7a60c67`。重点不是复述“两个 Skill 很强”，而是分析它们如何把 Go 并发与性能专家知识变成 Agent 可调用的上下文资产，以及日常 Go 开发中应该如何用。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/chao-go-sync-perf-go-expert-skills/"><!-- Open Graph --><meta property="og:title" content="chao-go-sync / chao-go-perf：把 Go 并发与性能知识做成 Agent Skill - Peng Yu（于鹏）"><meta property="og:description" content="本笔记基于用户粘贴文章和两个 GitHub 仓库源码快照整理：`smallnest/chao-go-sync@b70b424`、`smallnest/chao-go-perf@7a60c67`。重点不是复述“两个 Skill 很强”，而是分析它们如何把 Go 并发与性能专家知识变成 Agent 可调用的上下文资产，以及日常 Go 开发中应该如何用。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/chao-go-sync-perf-go-expert-skills/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="chao-go-sync / chao-go-perf：把 Go 并发与性能知识做成 Agent Skill - Peng Yu（于鹏）"><meta name="twitter:description" content="本笔记基于用户粘贴文章和两个 GitHub 仓库源码快照整理：`smallnest/chao-go-sync@b70b424`、`smallnest/chao-go-perf@7a60c67`。重点不是复述“两个 Skill 很强”，而是分析它们如何把 Go 并发与性能专家知识变成 Agent 可调用的上下文资产，以及日常 Go 开发中应该如何用。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>chao-go-sync / chao-go-perf：把 Go 并发与性能知识做成 Agent Skill - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-27</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> chao-go-sync / chao-go-perf：把 Go 并发与性能知识做成 Agent Skill </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 本笔记基于用户粘贴文章和两个 GitHub 仓库源码快照整理：`smallnest/chao-go-sync@b70b424`、`smallnest/chao-go-perf@7a60c67`。重点不是复述“两个 Skill 很强”，而是分析它们如何把 Go 并发与性能专家知识变成 Agent 可调用的上下文资产，以及日常 Go 开发中应该如何用。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Go </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skill </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Go Concurrency </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Go Performance </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> pprof </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Benchmark </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Escape Analysis </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Sync </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#仓库事实快照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>仓库事实快照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1这两个-skill-解决的是模型不知道该用哪个专家视角看-go-代码" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：这两个 Skill 解决的是“模型不知道该用哪个专家视角看 Go 代码”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2chao-go-sync-是并发正确性的检查表不只是-sync-包速查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：chao-go-sync 是并发正确性的检查表，不只是 sync 包速查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3chao-go-perf-强调数据驱动优化比普通性能建议更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：chao-go-perf 强调“数据驱动优化”，比普通性能建议更可靠</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4这两个-skill-的组合顺序应该是先-sync-后-perf" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：这两个 Skill 的组合顺序应该是先 sync 后 perf</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5它们最适合作为review--diagnosis-skill不适合作为自动重构开关" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：它们最适合作为“Review / Diagnosis Skill”，不适合作为自动重构开关</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6go-版本感知是亮点但也需要二次核验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Go 版本感知是亮点，但也需要二次核验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#如何用于实际-go-开发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>如何用于实际 Go 开发</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-1并发代码审查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 1：并发代码审查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-2线上延迟吞吐异常诊断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 2：线上延迟/吞吐异常诊断</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-3性能优化-pr-审查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 3：性能优化 PR 审查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-4go-版本升级审查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 4：Go 版本升级审查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1domain-expert-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Domain Expert Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2reference-backed-review" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：Reference-Backed Review</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3evidence-gated-optimization" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Evidence-Gated Optimization</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4correctness-before-speed" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Correctness-Before-Speed</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#并发正确性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>并发正确性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#happens-before" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Happens-Before</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#benchmark--benchstat" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Benchmark / benchstat</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#pprof--trace" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>pprof / trace</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#逃逸分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>逃逸分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#bce" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>BCE</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#false-sharing" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>False Sharing</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#pgo" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>PGO</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式理解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-go-并发和性能特别适合做成-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Go 并发和性能特别适合做成 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2这些-skill-能替代-go-testrace-detectorpprof-吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：这些 Skill 能替代 go test、race detector、pprof 吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么不能直接让-agent-自动优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么不能直接让 Agent 自动优化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4这两个-skill-对老-go-程序员还有价值吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：这两个 Skill 对老 Go 程序员还有价值吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5什么时候不该用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：什么时候不该用？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6如何判断建议质量" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：如何判断建议质量？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我从这两个-skill-里真正学到什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我从这两个 Skill 里真正学到什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#哪些地方需要保留怀疑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>哪些地方需要保留怀疑？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我该如何用到自己的-go-开发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我该如何用到自己的 Go 开发？</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>本笔记基于用户粘贴文章和两个 GitHub 仓库源码快照整理：<code>smallnest/chao-go-sync@b70b424</code>、<code>smallnest/chao-go-perf@7a60c67</code>。重点不是复述“两个 Skill 很强”，而是分析它们如何把 Go 并发与性能专家知识变成 Agent 可调用的上下文资产，以及日常 Go 开发中应该如何用。</p>
+</blockquote>
+<h2 id="快速概览">快速概览</h2>
+<p>这两个 Skill 是一对互补的 Go 开发专家上下文包：</p>
+<ul>
+<li><code>chao-go-sync</code>：面向 Go 并发。覆盖 <code>sync</code> 原语、channel、context、atomic、官方扩展并发库、第三方并发库、13+ 并发模式、分布式同步原语和经典并发问题。</li>
+<li><code>chao-go-perf</code>：面向 Go 性能。覆盖 benchmark、benchstat、pprof、逃逸分析、BCE、内联、GC、内存布局、CPU cache、false sharing、PGO、版本性能差异等。</li>
+</ul>
+<p>它们的价值不是“替你跑工具”，而是把分散在书、博客、工作坊、Go 文档和实践经验里的知识组织成 Agent 可检索、可引用、可执行审查的上下文。对于 Codex / Claude Code / Cursor 这类 Coding Agent，它们相当于给模型装了两个 Go 专家视角：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Go 代码问题</span></span>
+<span class="line"><span>  ├─ 正确性 / 并发安全 / 生命周期 / 死锁 / goroutine 泄漏 -> chao-go-sync</span></span>
+<span class="line"><span>  └─ 性能 / 分配 / GC / 编译器 / CPU cache / benchmark -> chao-go-perf</span></span></code></pre>
+<h2 id="仓库事实快照">仓库事实快照</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>仓库</th><th>当前快照</th><th>结构</th><th align="right">知识规模</th><th>核心定位</th></tr></thead><tbody><tr><td><code>smallnest/chao-go-sync</code></td><td><code>b70b424</code></td><td><code>SKILL.md</code> + 10 个 <code>references/*.md</code></td><td align="right">约 2444 行</td><td>Go 并发编程专家</td></tr><tr><td><code>smallnest/chao-go-perf</code></td><td><code>7a60c67</code></td><td><code>SKILL.md</code> + 8 个 <code>references/*.md</code></td><td align="right">约 2677 行</td><td>Go 性能分析专家</td></tr></tbody></table>
+<p><code>chao-go-sync</code> 的 reference 目录包括：</p>
+<ul>
+<li><code>traps.md</code>：<code>Mutex</code>、<code>WaitGroup</code>、<code>Once</code>、<code>Pool</code>、<code>sync.Map</code>、channel、context 的常见错误。</li>
+<li><code>patterns.md</code>：临界区保护、读写分离、分片锁、fan-out/fan-in、pipeline、errgroup、并发测试。</li>
+<li><code>deadlock.md</code>：死锁条件、goroutine profile、race detector、goroutine 泄漏检测。</li>
+<li><code>memory-model.md</code>：happens-before、数据竞争、channel/lock/atomic 同步保证。</li>
+<li><code>extended-primitives.md</code>：Semaphore、SingleFlight、ErrGroup、Rate Limiter。</li>
+<li><code>third-party-libs.md</code>：CyclicBarrier、SizedGroup、断路器、Worker Pool、限流库、buffer pool。</li>
+<li><code>distributed-primitives.md</code>：基于 etcd 的 Leader 选举、分布式锁、队列、屏障、STM。</li>
+<li><code>concurrency-patterns.md</code>：Half-Async/Half-Sync、Active Object、Circuit Breaker、Reactor、Proactor、Per-CPU 等模式。</li>
+<li><code>classic-problems.md</code>：哲学家就餐、理发师、水工厂、Fizz Buzz 等经典并发题。</li>
+<li><code>version-changes.md</code>：Go 1.20 到 1.27 的并发相关变化。</li>
+</ul>
+<p><code>chao-go-perf</code> 的 reference 目录包括：</p>
+<ul>
+<li><code>benchmarking.md</code>：benchmark 写法、sink 变量、<code>b.ResetTimer</code>、benchstat。</li>
+<li><code>tooling.md</code>：pprof、trace、benchstat、fieldalignment、race detector、持续 profile。</li>
+<li><code>memory-optimization.md</code>：逃逸分析、分配减少、<code>sync.Pool</code>、GC 调优。</li>
+<li><code>cpu-optimization.md</code>：BCE、内联、编译器 flag、SSA/GOSSAFUNC。</li>
+<li><code>cache-optimization.md</code>：cache line、false sharing、struct 布局、AoS/SoA、分支预测。</li>
+<li><code>concurrency-perf.md</code>：并发扩展性、锁选择、lock-free、<code>sync.Map</code>、channel vs mutex、goroutine 泄漏。</li>
+<li><code>pgo.md</code>：PGO 完整工作流。</li>
+<li><code>version-changes.md</code>：Go 1.12 到 1.27 的性能变化。</li>
+</ul>
+<h2 id="根节点命题">根节点命题</h2>
+<p>这两个 Skill 的本质，是把 Go 并发和性能这两类“高专业密度、低可见性、强上下文依赖”的代码审查能力，封装成 Agent 可加载的专家上下文层。</p>
+<p>普通 LLM 会给出“可能有 race condition”“建议用 pprof”这类泛泛建议；带上这两个 Skill 后，Agent 有机会按更专业的检查框架工作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Go Expert Skill = 领域知识压缩包 + 诊断框架 + 工具链清单 + 版本差异 + 常见陷阱索引</span></span></code></pre>
+<p>它们不是 Go 编译器、不是静态分析器、也不是 pprof 替代品。更准确地说，它们是“让 AI 更懂得该看哪里、该问什么、该建议跑什么工具、该如何解释结果”的专家提示层。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>chao-go-sync</th><th>chao-go-perf</th><th>实际开发意义</th></tr></thead><tbody><tr><td>关注目标</td><td>正确性、并发安全、生命周期</td><td>吞吐、延迟、分配、GC、CPU/内存效率</td><td>先保证不出错，再谈跑得快</td></tr><tr><td>典型问题</td><td>死锁、数据竞争、泄漏、锁顺序、channel 关闭</td><td>pprof 热点、allocs/op、逃逸、BCE、false sharing</td><td>覆盖 Go 最难靠肉眼判断的两类问题</td></tr><tr><td>分析方式</td><td>原语陷阱 + 模式选择 + happens-before</td><td>测量先行 + profile + compiler/runtime evidence</td><td>一个偏逻辑，一个偏证据</td></tr><tr><td>关键工具</td><td><code>go test -race</code>、goroutine profile、<code>go vet</code>、synctest</td><td>benchmark、benchstat、pprof、trace、<code>-gcflags=-m</code>、BCE flag</td><td>Skill 应该引导工具验证，而不是只给主观建议</td></tr><tr><td>知识形态</td><td>书籍知识结构化</td><td>多份性能资料整合</td><td>把专家阅读路径变成 Agent 可读 reference</td></tr><tr><td>风险</td><td>可能给出版本超前或场景过度泛化建议</td><td>可能过早优化、忽略统计显著性</td><td>需要和真实代码、Go 版本、profile 数据配合</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1这两个-skill-解决的是模型不知道该用哪个专家视角看-go-代码">推论 1：这两个 Skill 解决的是“模型不知道该用哪个专家视角看 Go 代码”</h3>
+<p>Go 并发问题和性能问题的共同特点是：表面代码很短，真实原因隐藏在运行时行为里。</p>
+<p>例如 <code>sync.Mutex.Lock</code> 出现在火焰图热点里，普通 Agent 很容易泛泛地说“锁竞争严重，可以减少锁粒度”。但专业排查至少要分叉：</p>
+<ul>
+<li>临界区是否太大？</li>
+<li>是否可以先复制数据、锁外计算？</li>
+<li>读写比例是否适合 <code>RWMutex</code>？</li>
+<li>是否适合分片锁？</li>
+<li>是否存在 false sharing？</li>
+<li><code>sync.Map</code> 是否真的适合当前 key 写入模式？</li>
+<li>pprof mutex profile、trace、benchmark 是否支持这个结论？</li>
+</ul>
+<p><code>chao-go-sync</code> 和 <code>chao-go-perf</code> 的价值，是把这些分叉问题提前组织成工作流，让 Agent 不停留在“泛化建议”层面。</p>
+<h3 id="推论-2chao-go-sync-是并发正确性的检查表不只是-sync-包速查">推论 2：chao-go-sync 是并发正确性的检查表，不只是 sync 包速查</h3>
+<p><code>chao-go-sync</code> 的 <code>SKILL.md</code> 把问题分成 Bug 诊断、性能优化、代码审查、设计建议和版本升级。reference 文件进一步把并发问题拆成多个审查面：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>并发正确性审查</span></span>
+<span class="line"><span>  -> 数据竞争：race detector / happens-before</span></span>
+<span class="line"><span>  -> 死锁：锁顺序 / channel 阻塞 / WaitGroup 计数 / Once 递归</span></span>
+<span class="line"><span>  -> 生命周期：context.Done / goroutine 泄漏 / cancel 传播</span></span>
+<span class="line"><span>  -> 原语误用：复制 Mutex / Add 放 goroutine 内 / Pool 状态假设</span></span>
+<span class="line"><span>  -> 架构选择：channel vs mutex / errgroup vs WaitGroup / semaphore vs worker pool</span></span></code></pre>
+<p>它真正适合的场景，是让 Agent 在 code review 或 bug diagnosis 时按固定清单扫一遍，而不是只在你已经知道“这里有 Mutex 问题”时才问它。</p>
+<h3 id="推论-3chao-go-perf-强调数据驱动优化比普通性能建议更可靠">推论 3：chao-go-perf 强调“数据驱动优化”，比普通性能建议更可靠</h3>
+<p><code>chao-go-perf</code> 最重要的底层哲学是：不要猜性能瓶颈，先测量，再优化，最后验证。</p>
+<p>它的工作流是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>性能问题</span></span>
+<span class="line"><span>  -> 写 benchmark 或采集真实 profile</span></span>
+<span class="line"><span>  -> 用 pprof / trace / benchstat 找证据</span></span>
+<span class="line"><span>  -> 用逃逸分析 / BCE / 内联 / cache 视角解释原因</span></span>
+<span class="line"><span>  -> 改代码</span></span>
+<span class="line"><span>  -> 再跑 benchstat 验证显著性</span></span></code></pre>
+<p>这对 AI Coding 很关键。没有这种约束，Agent 很容易“为了优化而优化”：把代码改复杂，却没有证明变快。<code>chao-go-perf</code> 的价值是把“证据门槛”写进上下文，让 Agent 输出优化建议时带上验证命令。</p>
+<h3 id="推论-4这两个-skill-的组合顺序应该是先-sync-后-perf">推论 4：这两个 Skill 的组合顺序应该是先 sync 后 perf</h3>
+<p>并发和性能经常交织，但排查顺序不能乱。</p>
+<p>更合理的顺序是：</p>
+<ol>
+<li>先用 <code>chao-go-sync</code> 检查正确性：race、deadlock、goroutine leak、context 生命周期、原语误用。</li>
+<li>再用 <code>chao-go-perf</code> 检查性能：锁竞争、分配、GC、BCE、cache line、PGO。</li>
+</ol>
+<p>原因很简单：错误的并发代码即使 benchmark 更快，也不能接受。Go 性能优化尤其容易引入共享状态和锁粒度变化，因此要先确认并发语义正确。</p>
+<h3 id="推论-5它们最适合作为review--diagnosis-skill不适合作为自动重构开关">推论 5：它们最适合作为“Review / Diagnosis Skill”，不适合作为自动重构开关</h3>
+<p>这两个 Skill 的知识密度很高，但 Go 并发和性能优化都属于高风险改动。直接让 Agent 自动大改并发模型或性能热路径，风险很大。</p>
+<p>更合理的使用方式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>第一轮：只审查，不改代码</span></span>
+<span class="line"><span>第二轮：要求它输出证据、风险、验证命令</span></span>
+<span class="line"><span>第三轮：挑一个最小改动做实验</span></span>
+<span class="line"><span>第四轮：跑 race / benchmark / benchstat / pprof 验证</span></span>
+<span class="line"><span>第五轮：再决定是否扩大改动范围</span></span></code></pre>
+<p>换句话说，它们应该先增强 Agent 的“判断力”，再逐步转化为修改行为。</p>
+<h3 id="推论-6go-版本感知是亮点但也需要二次核验">推论 6：Go 版本感知是亮点，但也需要二次核验</h3>
+<p>两个仓库都包含 Go 版本变化信息，例如 <code>sync.OnceValue</code>、<code>WaitGroup.Go</code>、<code>sync.Map</code> 方法、PGO、<code>GOMEMLIMIT</code>、BCE/内联变化等。这对版本迁移很有价值，因为 Agent 可以提醒你“这个版本有更干净的 API”。</p>
+<p>但 reference 中也包含未来版本或预期版本条目。生产使用时必须以本机 <code>go version</code> 和官方 release notes 为准。一个稳妥的提示方式是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>请先读取 go.mod 的 Go 版本和本机 go version；</span></span>
+<span class="line"><span>所有版本相关建议必须标注：当前可用 / 需要升级 / 仅参考。</span></span></code></pre>
+<p>这能避免 Agent 把未来 API 当成当前可用能力。</p>
+<h2 id="如何用于实际-go-开发">如何用于实际 Go 开发</h2>
+<h3 id="场景-1并发代码审查">场景 1：并发代码审查</h3>
+<p>适合提示：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/chao-go-sync</span></span>
+<span class="line"><span>请只做并发安全审查，不要改代码。</span></span>
+<span class="line"><span>重点检查：race、deadlock、goroutine leak、WaitGroup 用法、channel 关闭、context 生命周期、sync 原语复制。</span></span>
+<span class="line"><span>输出：问题位置、风险级别、复现/验证命令、最小修复建议。</span></span></code></pre>
+<p>适合在合并涉及 goroutine、channel、sync、context 的 PR 前运行。</p>
+<h3 id="场景-2线上延迟吞吐异常诊断">场景 2：线上延迟/吞吐异常诊断</h3>
+<p>适合提示：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/chao-go-perf</span></span>
+<span class="line"><span>我有 P99 延迟上升和 CPU/内存 profile。</span></span>
+<span class="line"><span>请先给诊断路径，不要直接优化代码。</span></span>
+<span class="line"><span>要求：指出需要哪些 profile/benchmark/trace 证据，并给出验证命令。</span></span></code></pre>
+<p>适合避免“看一眼火焰图就改代码”的冲动。</p>
+<h3 id="场景-3性能优化-pr-审查">场景 3：性能优化 PR 审查</h3>
+<p>适合提示：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/chao-go-perf</span></span>
+<span class="line"><span>审查这个性能优化 PR。</span></span>
+<span class="line"><span>请检查是否有 benchmark、benchstat 显著性、allocs/op、BCE/逃逸分析证据。</span></span>
+<span class="line"><span>如果没有证据，只能提出补测建议，不要声称性能提升成立。</span></span></code></pre>
+<p>这能把“性能优化是否有效”从感觉转成证据。</p>
+<h3 id="场景-4go-版本升级审查">场景 4：Go 版本升级审查</h3>
+<p>适合提示：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/chao-go-sync /chao-go-perf</span></span>
+<span class="line"><span>基于 go.mod 和当前 go version，列出本项目能利用的新 Go 并发/性能能力。</span></span>
+<span class="line"><span>必须区分：已可用、升级后可用、未来版本仅供关注。</span></span></code></pre>
+<p>适合 Go 版本迁移、CI 镜像升级、编译器优化收益评估。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1domain-expert-skill">模式 1：Domain Expert Skill</h3>
+<p>把一个窄领域专家的知识体系封装成 Skill。它不是提供工具执行能力，而是提供审查视角、问题分类、证据要求和参考路径。</p>
+<p>适用场景：</p>
+<ul>
+<li>Go 并发 / 性能。</li>
+<li>数据库索引和慢 SQL。</li>
+<li>Kubernetes 故障诊断。</li>
+<li>前端渲染性能。</li>
+<li>安全代码审查。</li>
+</ul>
+<h3 id="模式-2reference-backed-review">模式 2：Reference-Backed Review</h3>
+<p>Skill 不只写一份 <code>SKILL.md</code>，而是把知识拆成多个 reference 文件，按主题分层。Agent 先读核心工作流，必要时下钻到陷阱、模式、版本、工具链。</p>
+<p>这个结构比一份超长 Prompt 更好维护，也更接近“渐进式披露”。</p>
+<h3 id="模式-3evidence-gated-optimization">模式 3：Evidence-Gated Optimization</h3>
+<p>所有性能建议都要绑定证据：benchmark、benchstat、pprof、trace、逃逸分析、编译器 flag。没有证据就只能称为假设，不能称为优化结论。</p>
+<p>这对所有性能类 Skill 都适用。</p>
+<h3 id="模式-4correctness-before-speed">模式 4：Correctness-Before-Speed</h3>
+<p>涉及并发时，先用正确性 Skill 检查 race/deadlock/leak，再用性能 Skill 做吞吐和延迟优化。不要为了性能先破坏并发语义。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="并发正确性">并发正确性</h3>
+<p>并发代码在所有 interleaving 下都满足预期语义。常见问题包括数据竞争、死锁、goroutine 泄漏、channel 关闭错误、context 生命周期错误。</p>
+<h3 id="happens-before">Happens-Before</h3>
+<p>Go 内存模型里判断可见性和同步关系的核心概念。没有 happens-before 的共享读写，就可能形成数据竞争。</p>
+<h3 id="benchmark--benchstat">Benchmark / benchstat</h3>
+<p>benchmark 提供可重复测量，benchstat 提供统计显著性判断。性能优化必须用它们验证。</p>
+<h3 id="pprof--trace">pprof / trace</h3>
+<p>pprof 定位 CPU、内存、锁、阻塞等热点；trace 观察 goroutine 调度、阻塞、网络和系统调用时间线。</p>
+<h3 id="逃逸分析">逃逸分析</h3>
+<p>编译器决定变量放栈还是堆。堆分配会增加 GC 压力，热路径中的逃逸通常值得关注。</p>
+<h3 id="bce">BCE</h3>
+<p>Bounds Check Elimination，边界检查消除。编译器如果能证明索引安全，就能去掉运行时边界检查。</p>
+<h3 id="false-sharing">False Sharing</h3>
+<p>不同 goroutine 更新不同变量，但变量落在同一个 cache line，导致缓存行反复失效，吞吐下降。</p>
+<h3 id="pgo">PGO</h3>
+<p>Profile-Guided Optimization。用真实 profile 指导编译器优化，适合有稳定生产负载的服务。</p>
+<h2 id="苏格拉底式理解">苏格拉底式理解</h2>
+<h3 id="问题-1为什么-go-并发和性能特别适合做成-skill">问题 1：为什么 Go 并发和性能特别适合做成 Skill？</h3>
+<p>因为这两类问题高度依赖专家检查表。普通模型知道 Go 语法，但不一定系统性记得 WaitGroup 误用、Once panic 语义、sync.Map 场景边界、BCE 验证 flag、benchstat 显著性。Skill 把这些专家路径显式放到上下文里。</p>
+<h3 id="问题-2这些-skill-能替代-go-testrace-detectorpprof-吗">问题 2：这些 Skill 能替代 go test、race detector、pprof 吗？</h3>
+<p>不能。它们应该指导你何时运行这些工具、如何解释结果、如何把结果转成最小改动。工具给证据，Skill 帮你建立诊断路径。</p>
+<h3 id="问题-3为什么不能直接让-agent-自动优化">问题 3：为什么不能直接让 Agent 自动优化？</h3>
+<p>因为并发和性能优化常常会改变语义、扩大临界区、引入共享状态或让代码变复杂。没有 benchmark 和 race 验证的自动优化，很可能只是更复杂的错代码。</p>
+<h3 id="问题-4这两个-skill-对老-go-程序员还有价值吗">问题 4：这两个 Skill 对老 Go 程序员还有价值吗？</h3>
+<p>有。老手不缺单点知识，缺的是在压力下不漏检查项。Skill 的价值是把专家经验变成稳定审查流程，尤其适合 code review、事故排查、版本升级和性能 PR 审核。</p>
+<h3 id="问题-5什么时候不该用">问题 5：什么时候不该用？</h3>
+<p>普通 CRUD、无并发共享状态、没有性能目标、没有 profile/benchmark 数据时，不应该强行使用性能 Skill 做重优化。它会增加不必要复杂度。</p>
+<h3 id="问题-6如何判断建议质量">问题 6：如何判断建议质量？</h3>
+<p>看它是否给出具体位置、风险类型、验证命令、最小修复方案，以及是否承认假设和证据的边界。泛泛说“建议减少锁竞争”不够。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>专家 Skill 的核心价值不是“多知道一点”，而是“少漏检查项”。</li>
+<li>性能 Skill 最重要的能力不是给优化方案，而是阻止没有证据的优化。</li>
+<li>并发 Skill 不应该先教你用更多并发原语，而应该先帮你减少共享状态。</li>
+<li><code>sync.Map</code>、<code>RWMutex</code>、<code>sync.Pool</code> 都不是默认优化选项，只有特定场景才成立。</li>
+<li>Go 版本建议很有价值，但必须先读 <code>go.mod</code> 和 <code>go version</code>。</li>
+<li>对高风险并发代码，AI 最适合作为审查官，不是直接操刀重构者。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>把两个 Skill 装到常用 Coding Agent 中</strong>：先只作为审查工具使用，不要默认允许自动修改。</li>
+<li><strong>为 Go 项目加审查提示模板</strong>：区分并发安全审查、性能诊断、性能 PR 审核、版本升级审查。</li>
+<li><strong>在 PR 流程中加并发检查项</strong>：涉及 <code>goroutine/channel/sync/context</code> 的改动，必须跑 <code>go test -race</code> 或说明不能跑的原因。</li>
+<li><strong>为性能优化建立证据门槛</strong>：没有 benchmark、benchstat 或 profile 的“优化”不算成立。</li>
+<li><strong>要求 Agent 先读 Go 版本</strong>：所有版本相关建议必须基于 <code>go.mod</code> 和 <code>go version</code>。</li>
+<li><strong>把 pprof 和 benchmark 输出作为输入给 Agent</strong>：不要只问“有没有性能问题”，要给证据让它解释。</li>
+<li><strong>限制自动修改范围</strong>：第一次只让它输出报告；第二次挑一个最小、安全、可验证的改动。</li>
+<li><strong>为并发问题建立复现路径</strong>：race、deadlock、leak 都需要测试或 profile 证据。</li>
+<li><strong>把常见结论沉淀到项目 AGENTS/CLAUDE 文件</strong>：例如本项目首选 errgroup、context 取消规则、benchmark 命令。</li>
+<li><strong>定期回看版本变更</strong>：Go 升级时用两个 Skill 生成“可利用的新并发/性能能力清单”。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+<ul>
+<li><a href="/blog/matt-pocock-skills-engineering-workflows">Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流</a>：同属工程化 Skill。Matt Pocock 强调 TDD、诊断和架构工作流，这两个 Go Skill 则提供语言/领域专家审查视角。</li>
+<li><a href="/blog/scripted-skill-token-saving-workflow">脚本型 Skill：把固定 Agent 工作流 Token 降低 90%</a>：互补关系。脚本型 Skill 适合固定流程，这两个 Go Skill 更偏专家诊断上下文，不一定要脚本化执行。</li>
+<li><a href="/blog/skillfactory-eval-driven-skill-production">SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</a>：延展关系。未来可以用 Go 并发/性能测试集评估这类专家 Skill 的实际命中率。</li>
+<li><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a>：同向关系。两个 Go Skill 是“专业书籍/资料 -> Agent 资产”的典型样本。</li>
+<li><a href="/blog/context-layer-trust-layer-ai-entertainment-circle">AI 娱乐圈五月复盘：模型商品化后，上下文层和信任层成为护城河</a>：直接关联。这两个 Skill 证明上下文层的价值：领域知识资产可能比底层模型更决定产出质量。</li>
+<li><a href="/blog/llm-observability-3-quality-eval-trace">LLM Observability 3.0：从看见调用到验证智能系统质量</a>：验证关联。Go 性能建议必须有 benchmark/pprof/benchstat 证据，对应 Observability 3.0 的 Score/Eval 思路。</li>
+<li><a href="/blog/ad-agent-production-engineering-case">广告投放 Agent 生产落地：从调通 API 到可控、可评测、可审计的业务执行系统</a>：方法论关联。广告 Agent 用评测和 Guardrail 约束业务执行；Go Skill 应用时也应有 race/benchmark/benchstat 门禁。</li>
+</ul>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>“两个 Skill，把 Go 的两座大山装进 AI。”</li>
+<li>“一个管并发，一个管性能。Go 编程的左右护法，齐了。”</li>
+<li>“性能问题难排查，因为瓶颈在哪本身就是一个需要专业知识才能回答的问题。”</li>
+<li>“不再凭直觉猜瓶颈。”</li>
+<li>“先测量，再优化，最后验证。”</li>
+<li>“答案分散在无数本书、无数篇博客、无数个 GitHub Issue 里。”</li>
+<li>“有几个程序员会随身带着一本书写代码？”</li>
+<li>“你的智能体会变成 Go 并发编程专家和 Go 性能分析专家。”</li>
+<li>“你可以决定要不要让 AI 自动优化。”</li>
+<li>“装完之后，不需要手动触发。”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><code>smallnest/chao-go-sync</code>：Go 并发专家 Skill。</li>
+<li><code>smallnest/chao-go-perf</code>：Go 性能专家 Skill。</li>
+<li>《Go 并发编程实战》：<code>chao-go-sync</code> 的核心知识来源。</li>
+<li>Dave Cheney, High Performance Go Workshop。</li>
+<li>dgryski/go-perfbook。</li>
+<li>Effective Go。</li>
+<li>Go 101 Optimizations。</li>
+<li>Go 官方文档：race detector、pprof、trace、PGO、memory model。</li>
+</ul>
+<h2 id="reflexion">Reflexion</h2>
+<h3 id="我从这两个-skill-里真正学到什么">我从这两个 Skill 里真正学到什么？</h3>
+<p>它们把“领域专家如何看代码”做成了可加载上下文。并发专家看的是 happens-before、生命周期、原语陷阱和模式选择；性能专家看的是证据、profile、benchmark、编译器和硬件路径。这个视角比“让 AI 帮我看看代码有没有问题”精确得多。</p>
+<h3 id="哪些地方需要保留怀疑">哪些地方需要保留怀疑？</h3>
+<p>第一，版本相关内容要二次核验，尤其涉及未来或预期版本。第二，Skill 给出的优化建议必须经过真实 benchmark、benchstat、race、pprof 或 trace 验证。第三，它们是专家上下文，不是静态分析器，不能替代工具链。</p>
+<h3 id="我该如何用到自己的-go-开发">我该如何用到自己的 Go 开发？</h3>
+<p>把它们放进 Go 项目的审查流程，而不是只在事故后临时问一句。并发相关 PR 先跑 <code>chao-go-sync</code> 做报告；性能优化 PR 先跑 <code>chao-go-perf</code> 要证据。默认只审查不自动改，只有在验证路径明确后再让 Agent 做最小修改。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-27 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/claude-md-context-budget-rules" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>CLAUDE.md 不是说明书：Agent 配置的上下文预算与规则分层</div> </a> <a href="/blog/claude-code-self-healing-hooks-codex-harness" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Claude Code 自修复配置：把 CLAUDE.md、Hooks 和记忆迁移成 Codex Harness</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#仓库事实快照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>仓库事实快照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1这两个-skill-解决的是模型不知道该用哪个专家视角看-go-代码" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：这两个 Skill 解决的是“模型不知道该用哪个专家视角看 Go 代码”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2chao-go-sync-是并发正确性的检查表不只是-sync-包速查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：chao-go-sync 是并发正确性的检查表，不只是 sync 包速查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3chao-go-perf-强调数据驱动优化比普通性能建议更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：chao-go-perf 强调“数据驱动优化”，比普通性能建议更可靠</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4这两个-skill-的组合顺序应该是先-sync-后-perf" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：这两个 Skill 的组合顺序应该是先 sync 后 perf</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5它们最适合作为review--diagnosis-skill不适合作为自动重构开关" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：它们最适合作为“Review / Diagnosis Skill”，不适合作为自动重构开关</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6go-版本感知是亮点但也需要二次核验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：Go 版本感知是亮点，但也需要二次核验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#如何用于实际-go-开发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>如何用于实际 Go 开发</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-1并发代码审查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 1：并发代码审查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-2线上延迟吞吐异常诊断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 2：线上延迟/吞吐异常诊断</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-3性能优化-pr-审查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 3：性能优化 PR 审查</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#场景-4go-版本升级审查" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>场景 4：Go 版本升级审查</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1domain-expert-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Domain Expert Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2reference-backed-review" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：Reference-Backed Review</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3evidence-gated-optimization" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Evidence-Gated Optimization</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4correctness-before-speed" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：Correctness-Before-Speed</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#并发正确性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>并发正确性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#happens-before" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Happens-Before</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#benchmark--benchstat" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Benchmark / benchstat</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#pprof--trace" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>pprof / trace</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#逃逸分析" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>逃逸分析</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#bce" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>BCE</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#false-sharing" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>False Sharing</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#pgo" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>PGO</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式理解" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式理解</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么-go-并发和性能特别适合做成-skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么 Go 并发和性能特别适合做成 Skill？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2这些-skill-能替代-go-testrace-detectorpprof-吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：这些 Skill 能替代 go test、race detector、pprof 吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么不能直接让-agent-自动优化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么不能直接让 Agent 自动优化？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4这两个-skill-对老-go-程序员还有价值吗" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：这两个 Skill 对老 Go 程序员还有价值吗？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5什么时候不该用" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：什么时候不该用？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6如何判断建议质量" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：如何判断建议质量？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我从这两个-skill-里真正学到什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我从这两个 Skill 里真正学到什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#哪些地方需要保留怀疑" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>哪些地方需要保留怀疑？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我该如何用到自己的-go-开发" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我该如何用到自己的 Go 开发？</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

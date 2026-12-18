@@ -1,0 +1,914 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **Deli AutoResearch 的核心不是“让 Agent 更会研究”，而是把长程自治任务的失败模式工程化：用文件化状态替代对话记忆，用零交互约束消除等待，用独立心跳守护抵抗会话死亡，用 `stale_count + direction diversity` 把重复深挖改成结构性转向。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/deli-autoresearch-skill-long-horizon-agent-protocol/"><!-- Open Graph --><meta property="og:title" content="Deli AutoResearch SKILL：把长程研究 Agent 变成有心跳的自治协议 - Peng Yu（于鹏）"><meta property="og:description" content="> **Deli AutoResearch 的核心不是“让 Agent 更会研究”，而是把长程自治任务的失败模式工程化：用文件化状态替代对话记忆，用零交互约束消除等待，用独立心跳守护抵抗会话死亡，用 `stale_count + direction diversity` 把重复深挖改成结构性转向。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/deli-autoresearch-skill-long-horizon-agent-protocol/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Deli AutoResearch SKILL：把长程研究 Agent 变成有心跳的自治协议 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **Deli AutoResearch 的核心不是“让 Agent 更会研究”，而是把长程自治任务的失败模式工程化：用文件化状态替代对话记忆，用零交互约束消除等待，用独立心跳守护抵抗会话死亡，用 `stale_count + direction diversity` 把重复深挖改成结构性转向。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Deli AutoResearch SKILL：把长程研究 Agent 变成有心跳的自治协议 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-06-22</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Deli AutoResearch SKILL：把长程研究 Agent 变成有心跳的自治协议 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **Deli AutoResearch 的核心不是“让 Agent 更会研究”，而是把长程自治任务的失败模式工程化：用文件化状态替代对话记忆，用零交互约束消除等待，用独立心跳守护抵抗会话死亡，用 `stale_count + direction diversity` 把重复深挖改成结构性转向。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Deli AutoResearch </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AutoResearch Skill </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Long-Horizon Agent </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Autonomous Research </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Heartbeat Watchdog </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Anti-Loop </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> State Files </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Scientific Paper Writing </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#autoresearch-skill-的精华" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AutoResearch SKILL 的精华</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-zero-interaction长程任务里提问本身就是失败模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Zero interaction：长程任务里，提问本身就是失败模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-ready-means-execute准备不是交付物执行才是" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Ready means execute：准备不是交付物，执行才是</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-callback-means-report-alive压缩和恢复后的第一件事是更新心跳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Callback means report-alive：压缩和恢复后的第一件事是更新心跳</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-persist-state-to-files文件状态比对话记忆更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Persist state to files：文件状态比对话记忆更可靠</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-fresh-session-over-resume长会话不是长程任务的朋友" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Fresh session over resume：长会话不是长程任务的朋友</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-stall-detection--forced-pivot停滞后换结构不是继续调参数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. Stall detection + forced pivot：停滞后换结构，不是继续调参数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-guardian--worker-separation守护者不能替工作者干活" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. Guardian / worker separation：守护者不能替工作者干活</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#心跳守护三层活性系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>心跳守护：三层活性系统</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#科研流水线论文不是写出来的是评审路由出来的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>科研流水线：论文不是写出来的，是评审路由出来的</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#质量门禁让论文迭代有可运行标准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>质量门禁：让论文迭代有可运行标准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#self-play-论文案例为什么第-4-篇值得看" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Self-Play 论文案例：为什么第 4 篇值得看</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#评分轨迹最有价值的一次下降" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评分轨迹：最有价值的一次下降</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-1长程-agent-不一定需要长会话" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 1：长程 Agent 不一定需要长会话</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-2卡住后不应该更努力而应该换结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 2：卡住后不应该更努力，而应该换结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-3最强多-agent-不一定是并行最多" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 3：最强多 Agent 不一定是并行最多</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-4autoresearch-的关键不是自动而是自动以后仍然可审计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 4：AutoResearch 的关键不是“自动”，而是“自动以后仍然可审计”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1skill-的价值不在提示词长度而在运行时生命周期" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Skill 的价值不在提示词长度，而在运行时生命周期</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2长程自治系统必须把停滞当成一等事件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：长程自治系统必须把“停滞”当成一等事件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3自我改进系统的上限来自-verifier而不是-generator" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：自我改进系统的上限来自 verifier，而不是 generator</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4文件状态是一种低成本组织记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：文件状态是一种低成本组织记忆</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式追问" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式追问</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1为什么-deli-autoresearch-不直接做成一套代码框架而是写成一个-skillmd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1：为什么 Deli AutoResearch 不直接做成一套代码框架，而是写成一个 SKILL.md？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2zero-interaction-会不会让-agent-越权" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2：Zero interaction 会不会让 Agent 越权？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3为什么-directions_triedjson-比普通日志更关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3：为什么 directions_tried.json 比普通日志更关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4为什么停滞后要改-structural-constraint而不是-tactical-parameter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4：为什么停滞后要改 structural constraint，而不是 tactical parameter？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q5为什么-autoresearch-必须承认分数下降" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q5：为什么 AutoResearch 必须承认分数下降？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q6什么任务最适合套用-deli-autoresearch" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q6：什么任务最适合套用 Deli AutoResearch？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移实践把它用到自己的-agent-工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移实践：把它用到自己的 Agent 工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-给每个长任务建-state-目录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 给每个长任务建 state 目录</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-把最后输出是问题视为-stall-signal" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 把“最后输出是问题”视为 stall signal</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-每轮都要求新-finding-或指标变化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 每轮都要求新 finding 或指标变化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-把方向历史单独做成文件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 把方向历史单独做成文件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-为不同任务拆不同-reviewer-personas" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 为不同任务拆不同 reviewer personas</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-设置允许降分的复盘机制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 设置“允许降分”的复盘机制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-把验证信号设计成第一优先级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 把验证信号设计成第一优先级</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-并行和串行要按任务类型选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 并行和串行要按任务类型选择</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#9-给高风险动作放模型外硬护栏" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9. 给高风险动作放模型外硬护栏</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#10-每轮结束都写-lesson不写大总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10. 每轮结束都写 lesson，不写大总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#和其他-autoresearch-实践的关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>和其他 AutoResearch 实践的关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/agent-skill/2026-06-22-deli-autoresearch-skill-long-horizon-agent-protocol.assets/mindmap.png" alt="Deli AutoResearch SKILL 核心脑图：文件状态、心跳守护与结构转向让长程 Agent 不再靠对话记忆硬撑"></p>
+<p>这张图的读法：中心不是“自动写论文”，而是“长程自治协议”。外围六个节点分别对应它解决的关键问题：失败模式、行为约束、状态文件、心跳守护、结构转向、科研流水线。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>主题</td><td>Deli AutoResearch SKILL 如何把长程研究任务从一次性 Agent 对话，改造成可巡检、可恢复、可转向、可评审的自治协议</td></tr><tr><td>官方定位</td><td>一个面向 days-to-weeks 长程自治任务的 protocol framework；没有可执行代码，核心是一份自包含 <code>SKILL.md</code></td></tr><tr><td>最强洞见</td><td>长程 Agent 失败通常不是模型不够聪明，而是缺少运行时脚手架：状态不持久、停滞没人发现、会话一断循环就死、失败方向反复重试</td></tr><tr><td>关键机制</td><td>Zero interaction、Ready means execute、Callback means report-alive、state files、guardian / worker separation、stall detection、heartbeat watchdog</td></tr><tr><td>论文写作扩展</td><td>5 个子技能：文献、结构、实验、图表、同行评审；用质量门禁和评审路由驱动迭代</td></tr><tr><td>代表案例</td><td>第 4 篇 Self-Play 综述：16 轮评审，8.6/10 中位分，75 页，217 引用，12 次 GRPO runs，285B 参数实验</td></tr><tr><td>必须降级理解</td><td>评分是框架内多人格模拟评审，不是外部学术质量声明；项目是个人兴趣项目，不代表任何组织</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>Deli AutoResearch 的核心不是“让 Agent 更会研究”，而是把长程自治任务的失败模式工程化：用文件化状态替代对话记忆，用零交互约束消除等待，用独立心跳守护抵抗会话死亡，用 <code>stale_count + direction diversity</code> 把重复深挖改成结构性转向。</strong></p>
+</blockquote>
+<p>可以写成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Long-horizon autonomy</span></span>
+<span class="line"><span>= file-state memory</span></span>
+<span class="line"><span>× zero-interaction execution</span></span>
+<span class="line"><span>× independent watchdog</span></span>
+<span class="line"><span>× structural pivot</span></span>
+<span class="line"><span>× external verification</span></span></code></pre>
+<h2 id="官方校准">官方校准</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原文/截图信息</th><th>官方核对</th><th>怎么理解</th></tr></thead><tbody><tr><td>Deli AutoResearch 是 AutoResearch SKILL</td><td>官方 Framework 页明确说它是 protocol framework，<code>ships no executable code</code>，一份自包含 Markdown 定义协议</td><td>它更像操作系统约束/运行协议，不是 Python 包或 Web 服务</td></tr><tr><td>目标是长程自治任务</td><td>官方描述目标是 days-to-weeks 的 long-horizon autonomous tasks</td><td>重点不是一次回答质量，而是多小时/多天任务如何不断线、不停滞、不重复</td></tr><tr><td>三类失败模式</td><td>官方列出 cognitive loop、stalling、runtime fragility</td><td>这三类分别对应“方向重复”“主动等人”“运行时死亡”</td></tr><tr><td>五条行为约束</td><td>官方列出 zero interaction、ready means execute、callback means report-alive、persist state to files、guardian / worker separation</td><td>这是整份 Skill 最值得迁移的部分</td></tr><tr><td>纸面成果</td><td>官方 Papers 页列出 4 篇、1158 citations、265 pages、8.5+ avg score、285B RL experiment、17+ subagents</td><td>可以作为协议压力测试结果，但不是外部 peer review 认证</td></tr><tr><td>论文写作 Skill Group</td><td>官方写明 5 sub-skills、4 quality gates、3 papers produced、8.5/10 avg score</td><td>它把论文写作拆成可路由的子能力，不是一个“写论文 prompt”</td></tr><tr><td>第 4 篇 Self-Play 论文</td><td>官方故事页写明 16 轮评审、8.6、75 页、217 引用、285B RL Model、12 RL Runs</td><td>亮点是 Agent 不只写综述，还设计/提交/修复/总结实验</td></tr><tr><td>评分边界</td><td>Framework 页明确说分数来自 in-framework multi-persona simulated review，只能在同协议内纵向比较</td><td>不要把 8.6 当成真实会议 Strong Accept，只能当作框架内质量信号</td></tr><tr><td>已知限制</td><td>官方列出 fabricated citations / data artifacts 的源头仍是 LLM，协议只是让外部检查变成机械步骤</td><td>它降低错误漏出概率，不消灭幻觉源头</td></tr><tr><td>与 AutoResearch 生态关系</td><td>Cerebras 与 Shopify 的实践都说明：AutoResearch 成败高度依赖目标、日志、隔离、严格 gate，而不只是模型</td><td>Deli 的价值在于把这些教训进一步写成 Skill 协议</td></tr></tbody></table>
+<h2 id="根节点命题">根节点命题</h2>
+<p>这篇内容表面是在介绍一个 AutoResearch SKILL，底层是在回答一个更根本的问题：</p>
+<blockquote>
+<p><strong>如果 Agent 要连续工作几小时、几天甚至几周，它就不能再依赖“当前会话里的自觉”，而必须拥有外部化的任务状态、独立的活性检测、明确的停滞判定、强制的方向多样性，以及由评审/测试/实验组成的质量门禁。</strong></p>
+</blockquote>
+<p>普通 Agent 对话默认假设是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>人提出目标 -> Agent 做一段 -> Agent 总结 -> 人继续指挥</span></span></code></pre>
+<p>Deli AutoResearch 改写成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务状态写入文件</span></span>
+<span class="line"><span>  -> 工作 Agent 每轮只读 curated state</span></span>
+<span class="line"><span>  -> Orchestrator 监控 progress</span></span>
+<span class="line"><span>  -> Heartbeat 检查 last_seen</span></span>
+<span class="line"><span>  -> 停滞则 nudge</span></span>
+<span class="line"><span>  -> 多次停滞则 structural pivot</span></span>
+<span class="line"><span>  -> 独立评审/验证决定是否继续</span></span></code></pre>
+<p>这就把“长程自治”从模型能力问题，改造成了运行时协议问题。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解 Deli AutoResearch，抓住 9 个维度就够。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>普通 Agent 会话</th><th>Deli AutoResearch 协议</th></tr></thead><tbody><tr><td>状态载体</td><td>对话上下文、模型记忆</td><td><code>state/</code> 与 <code>logs/</code> 文件</td></tr><tr><td>执行节奏</td><td>做完一段就问人</td><td>Zero interaction，准备好了就执行</td></tr><tr><td>活性检测</td><td>人看它有没有回复</td><td>L0/L1/L2 heartbeat watchdog</td></tr><tr><td>停滞定义</td><td>主观觉得卡住</td><td>无新发现、指标下降、长时间无更新、最后输出是问题</td></tr><tr><td>反循环方式</td><td>继续提示“换个方向”</td><td><code>directions_tried.json</code> + forced structural pivot</td></tr><tr><td>会话策略</td><td>resume 长会话</td><td>fresh session over resume，只注入 curated state</td></tr><tr><td>评估方式</td><td>工作 Agent 自评</td><td>Orchestrator / peer review / verification 独立判断</td></tr><tr><td>多 Agent 边界</td><td>谁都可以读写</td><td>Guardian 只能 check/restart/nudge，不越权</td></tr><tr><td>人类角色</td><td>随时补指令</td><td>初始给方向，必要时处理结构性 stuck</td></tr></tbody></table>
+<p>最重要的迁移判断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>对话越长，模型越像在“记住自己刚才的路”；</span></span>
+<span class="line"><span>任务越长，系统越需要把状态从对话里拔出来。</span></span></code></pre>
+<h2 id="架构图示">架构图示</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">  A["task_spec.md&#x3C;br/>目标 / 里程碑 / 成功标准"] --> B["Work Agent&#x3C;br/>fresh session"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  B --> C["findings.jsonl&#x3C;br/>append-only findings"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  B --> D["progress.json&#x3C;br/>iteration / status / stale_count"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  B --> E["directions_tried.json&#x3C;br/>方向历史"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  D --> F["Orchestrator&#x3C;br/>读状态 / 判停滞 / 注入新方向"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  E --> F</span></span>
+<span class="line"><span style="color:#E1E4E8">  F --> B</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  G["Heartbeat Watchdog&#x3C;br/>L0 shell / L1 cron / L2 callback"] --> D</span></span>
+<span class="line"><span style="color:#E1E4E8">  G --> H{"last_seen stale?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">  H -- "yes" --> I["restart / nudge"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  I --> B</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  C --> J["Independent Verification&#x3C;br/>review / test / experiment / citation check"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  J --> K{"score or gate pass?"}</span></span>
+<span class="line"><span style="color:#E1E4E8">  K -- "pass" --> L["continue / snapshot"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  K -- "stall" --> M["structural pivot"]</span></span>
+<span class="line"><span style="color:#E1E4E8">  M --> F</span></span></code></pre>
+<p>这张图背后的关键是分权：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Work Agent 负责执行；</span></span>
+<span class="line"><span>Orchestrator 负责判断进度；</span></span>
+<span class="line"><span>Heartbeat 负责判断活性；</span></span>
+<span class="line"><span>Reviewer / verifier 负责判断质量；</span></span>
+<span class="line"><span>人只处理协议无法消解的结构性问题。</span></span></code></pre>
+<h2 id="autoresearch-skill-的精华">AutoResearch SKILL 的精华</h2>
+<h3 id="1-zero-interaction长程任务里提问本身就是失败模式">1. Zero interaction：长程任务里，提问本身就是失败模式</h3>
+<p>很多 Agent 跑偏不是因为不会做，而是因为它养成了一个默认动作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>准备完成 -> 问用户要不要继续</span></span></code></pre>
+<p>在长程任务里，这等价于停机。Deli AutoResearch 把它改成硬约束：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>no Plan Mode</span></span>
+<span class="line"><span>no question tool</span></span>
+<span class="line"><span>no ending on a question</span></span>
+<span class="line"><span>resolve ambiguity yourself</span></span>
+<span class="line"><span>log reasoning as level=decision</span></span></code></pre>
+<p>这条规则的价值，不是鼓励鲁莽，而是把“低风险例行动作”从人类确认链里移除。</p>
+<p>适合自动执行的动作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>提交任务</span></span>
+<span class="line"><span>重试失败任务</span></span>
+<span class="line"><span>修复明显报错</span></span>
+<span class="line"><span>启动 monitor</span></span>
+<span class="line"><span>继续下一轮 iteration</span></span>
+<span class="line"><span>把理由写入日志</span></span></code></pre>
+<p>不适合自动越权的动作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>改业务目标</span></span>
+<span class="line"><span>扩大权限</span></span>
+<span class="line"><span>花费超预算资源</span></span>
+<span class="line"><span>删除不可恢复数据</span></span>
+<span class="line"><span>对外发布无法回滚结果</span></span></code></pre>
+<p>所以 Zero interaction 的真正含义是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不问“要不要继续”，但要把“为什么继续”写清楚。</span></span></code></pre>
+<h3 id="2-ready-means-execute准备不是交付物执行才是">2. Ready means execute：准备不是交付物，执行才是</h3>
+<p>截图里最值得记的一句是：准备好了就执行。</p>
+<p>很多 Agent 会把“计划完成”误当成“任务完成”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我已经制定了实验方案，是否需要我提交？</span></span>
+<span class="line"><span>我已经整理好修复步骤，是否需要我执行？</span></span>
+<span class="line"><span>我已经找到需要验证的引用，是否需要我开始检查？</span></span></code></pre>
+<p>Deli AutoResearch 把这类问题视为隐藏停滞。原因很简单：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>prep exists to be executed</span></span></code></pre>
+<p>这一点可以直接迁移到 Coding Agent：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>写完测试计划 -> 直接跑测试</span></span>
+<span class="line"><span>定位 bug -> 直接做最小修复</span></span>
+<span class="line"><span>准备验证命令 -> 直接验证</span></span>
+<span class="line"><span>发现格式问题 -> 直接格式化</span></span></code></pre>
+<p>否则 Agent 只是在把执行压力还给人。</p>
+<h3 id="3-callback-means-report-alive压缩和恢复后的第一件事是更新心跳">3. Callback means report-alive：压缩和恢复后的第一件事是更新心跳</h3>
+<p>长程任务最危险的不是报错，而是“看起来还活着，其实停了”。</p>
+<p>Deli AutoResearch 的做法是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>每个 callback 的第一行：</span></span>
+<span class="line"><span>  update last_seen</span></span>
+<span class="line"><span>  check liveness</span></span>
+<span class="line"><span>  if failed: restart and log</span></span></code></pre>
+<p>这相当于给 Agent 加了一个“我还在工作”的最低生命体征。</p>
+<p>对 Codex / Claude Code / 长任务自动化都有启发：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>长任务不要只看最终输出；</span></span>
+<span class="line"><span>要看 last_seen、progress、artifact timestamp、heartbeat log。</span></span></code></pre>
+<h3 id="4-persist-state-to-files文件状态比对话记忆更可靠">4. Persist state to files：文件状态比对话记忆更可靠</h3>
+<p>Deli AutoResearch 的状态目录是整套协议的骨架：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>{task}/state/</span></span>
+<span class="line"><span>├── task_spec.md           # goal / milestones / success criteria</span></span>
+<span class="line"><span>├── progress.json          # iteration / status / stale_count / ...</span></span>
+<span class="line"><span>├── findings.jsonl         # accumulated findings, append-only</span></span>
+<span class="line"><span>├── directions_tried.json  # directions tried, basis for diversity</span></span>
+<span class="line"><span>└── iteration_log.jsonl    # per-iteration summary</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>{task}/logs/</span></span>
+<span class="line"><span>├── work.jsonl             # work agent; decisions tagged level=decision</span></span>
+<span class="line"><span>├── orchestrator.jsonl     # orchestrator</span></span>
+<span class="line"><span>└── heartbeat.jsonl        # heartbeat watchdog</span></span></code></pre>
+<p>这里有三层设计味道：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>task_spec.md = 任务契约</span></span>
+<span class="line"><span>progress.json = 当前状态机</span></span>
+<span class="line"><span>findings.jsonl = 累积事实</span></span>
+<span class="line"><span>directions_tried.json = 反重复机制</span></span>
+<span class="line"><span>logs/*.jsonl = 审计轨迹</span></span></code></pre>
+<p>这比“把前文摘要一下继续做”稳得多，因为文件状态可以被：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>新会话读取</span></span>
+<span class="line"><span>守护进程读取</span></span>
+<span class="line"><span>人工审计</span></span>
+<span class="line"><span>脚本检查</span></span>
+<span class="line"><span>版本控制</span></span>
+<span class="line"><span>后续 Skill 复用</span></span></code></pre>
+<h3 id="5-fresh-session-over-resume长会话不是长程任务的朋友">5. Fresh session over resume：长会话不是长程任务的朋友</h3>
+<p>很多人以为长程任务需要长上下文。Deli AutoResearch 反过来：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Each iteration starts a fresh session;</span></span>
+<span class="line"><span>inject only curated state;</span></span>
+<span class="line"><span>never resume.</span></span></code></pre>
+<p>原因是长会话会带来：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>方向惯性</span></span>
+<span class="line"><span>上下文污染</span></span>
+<span class="line"><span>旧错误自证</span></span>
+<span class="line"><span>压缩损耗</span></span>
+<span class="line"><span>局部最优强化</span></span></code></pre>
+<p>这点和现在很多 Agent Harness 的经验一致：长程能力不是靠把会话拖长，而是靠把状态压缩成机器可读的外部工件。</p>
+<h3 id="6-stall-detection--forced-pivot停滞后换结构不是继续调参数">6. Stall detection + forced pivot：停滞后换结构，不是继续调参数</h3>
+<p>这是整份 SKILL 里最有“研究味”的机制。</p>
+<p>官方规则是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>0 new findings or metric drop -> stale_count + 1</span></span>
+<span class="line"><span>stale_count >= 2 -> change structural constraint, not tactical parameters</span></span>
+<span class="line"><span>stale_count >= 4 -> flag for human attention</span></span></code></pre>
+<p>关键不是“发现卡住”，而是卡住后的动作：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要在同一框架里更用力；</span></span>
+<span class="line"><span>要换环境、换约束、换问题表达、换证据来源。</span></span></code></pre>
+<p>例子：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不是“继续搜更多关键词”</span></span>
+<span class="line"><span>而是“换 taxonomy 轴”</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>不是“继续跑同一实验更久”</span></span>
+<span class="line"><span>而是“重新定义 verifier noise / KL anchor 变量”</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>不是“让同一个 reviewer 再看一遍”</span></span>
+<span class="line"><span>而是“引入 Theorist / Newcomer / Perfectionist 的不同偏见”</span></span></code></pre>
+<p>这一点和 Bilevel Autoresearch 论文里的洞见很接近：有时候性能提升来自“改变搜索机制”，而不是在旧机制里调参数。</p>
+<h3 id="7-guardian--worker-separation守护者不能替工作者干活">7. Guardian / worker separation：守护者不能替工作者干活</h3>
+<p>Heartbeat patrol 只能做三件事：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>liveness-check</span></span>
+<span class="line"><span>restart</span></span>
+<span class="line"><span>nudge</span></span></code></pre>
+<p>不能做：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>读取别人的业务数据</span></span>
+<span class="line"><span>修改别人的 state</span></span>
+<span class="line"><span>替别的任务向用户汇报</span></span></code></pre>
+<p>这是很重要的 Agent 分权原则。否则守护者会从“运行时保护层”变成“第二个污染源”，造成：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>上下文污染</span></span>
+<span class="line"><span>并发写冲突</span></span>
+<span class="line"><span>报告漂移</span></span>
+<span class="line"><span>责任边界不清</span></span></code></pre>
+<p>这条可以直接迁移到团队级 Agent：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Monitor Agent 只判断有没有异常；</span></span>
+<span class="line"><span>Repair Agent 才能改文件；</span></span>
+<span class="line"><span>Reviewer Agent 只给判定；</span></span>
+<span class="line"><span>Publisher Agent 才能对外发送。</span></span></code></pre>
+<h2 id="心跳守护三层活性系统">心跳守护：三层活性系统</h2>
+<p>官方设计了三层 watchdog：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>形式</th><th>作用</th></tr></thead><tbody><tr><td>L0</td><td>不依赖会话的 resident shell guard</td><td><code>last_seen</code> 超过 2h stale，就启动 emergency patrol</td></tr><tr><td>L1</td><td>每小时 durable scheduled job</td><td>检查每个 loop 的 <code>last_seen</code>，重启超时循环，发现停滞并 nudge</td></tr><tr><td>L2</td><td>每个业务 loop 自己的 session</td><td>每次 callback 第一行更新自己的 <code>last_seen</code></td></tr></tbody></table>
+<p>这个设计的第一性原理是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>业务循环本身不可信，所以活性检测不能依赖业务循环。</span></span></code></pre>
+<p>也就是说，Agent 的 watcher 不能只是 Agent 自己口头承诺“我会继续”。</p>
+<p>更可靠的结构是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>内部 heartbeat 负责自报活性；</span></span>
+<span class="line"><span>外部 cron 负责巡检；</span></span>
+<span class="line"><span>最外层 shell guard 负责发现 cron / session 失效。</span></span></code></pre>
+<h2 id="科研流水线论文不是写出来的是评审路由出来的">科研流水线：论文不是写出来的，是评审路由出来的</h2>
+<p>Deli 的 Scientific Paper Writing Skill Group 把论文写作拆成五个子技能：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>子技能</th><th>输入</th><th>输出</th><th>关键价值</th></tr></thead><tbody><tr><td>Literature Survey</td><td>topic + taxonomy keywords</td><td><code>references.bib</code> + <code>citation_plan.jsonl</code></td><td>高召回、LQS 打分、引用分级、venue upgrade</td></tr><tr><td>Paper Structure &#x26; Logic</td><td>bib + experiment findings</td><td><code>sections/*.tex</code></td><td>章节架构、段落逻辑、taxonomy、formal claims、hedge language</td></tr><tr><td>Experiment Design</td><td>conjecture or gap</td><td><code>results.json</code> + <code>experiment_summary.md</code></td><td>预注册假设、控制变量、统计计划、API/GPU 两条路径</td></tr><tr><td>Academic Figures &#x26; Tables</td><td>results + placeholders</td><td><code>figures/*.pdf</code> + <code>tables/*.tex</code></td><td>高信息密度表格、矢量图、结论型 caption</td></tr><tr><td>Peer Review Simulation</td><td>compiled PDF</td><td>score + weakness list</td><td>多人格评分，把弱点路由回对应子技能</td></tr></tbody></table>
+<p>这里最值得学的是“弱点路由”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>引用不足 -> Literature</span></span>
+<span class="line"><span>结构不清 -> Structure</span></span>
+<span class="line"><span>实验不严 -> Experiment</span></span>
+<span class="line"><span>图表不可比 -> Figures</span></span>
+<span class="line"><span>分数不够 -> Review -> route fixes</span></span></code></pre>
+<p>它不是让一个 Agent 一口气“把论文写好”，而是把论文质量拆成可反复检查的门。</p>
+<h2 id="质量门禁让论文迭代有可运行标准">质量门禁：让论文迭代有可运行标准</h2>
+<p>这套 Skill Group 的 gate 很具体：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Gate</th><th>核心检查</th></tr></thead><tbody><tr><td>Gate 1 Literature</td><td>citations 数量、近一年比例、accepted 比例、arXiv-only 比例、verification rate、taxonomy cell 覆盖</td></tr><tr><td>Gate 2 Experiment</td><td>假设预注册、统计测试、3+ trials、无天花板/地板效应、实验支撑具体 paper claim</td></tr><tr><td>Gate 3 Structure</td><td>PDF 编译 0 error、每个 <code>.tex</code> &#x3C;= 300 行、摘要-结论对齐、术语一致、至少一个 formal claim</td></tr><tr><td>Gate 4 Figures &#x26; Tables</td><td>表格/图数量、booktabs、每张图表都有 insight、caption 写结论、所有图表被正文引用</td></tr><tr><td>Gate 5 Final Review</td><td>Gates 1-4 全过、peer review 达标、不回归、版本 bump、snapshot 保存</td></tr></tbody></table>
+<p>这背后是一个更通用的原则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 可以自由探索；</span></span>
+<span class="line"><span>但交付物必须穿过固定门禁。</span></span></code></pre>
+<p>如果没有 gate，AutoResearch 很容易变成“自动制造更多文本”。有了 gate，它才变成“自动制造可审计的进步”。</p>
+<h2 id="self-play-论文案例为什么第-4-篇值得看">Self-Play 论文案例：为什么第 4 篇值得看</h2>
+<p>第 4 篇 Self-Play 综述的关键，不是分数最高，而是它展示了 AutoResearch 的能力边界从“写作”跨到了“真实实验”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>16 review rounds</span></span>
+<span class="line"><span>8.6 peak median</span></span>
+<span class="line"><span>75 pages</span></span>
+<span class="line"><span>217 citations</span></span>
+<span class="line"><span>285B RL model</span></span>
+<span class="line"><span>12 RL runs</span></span>
+<span class="line"><span>~3,570 GPU-hours</span></span></code></pre>
+<p>最重要的实验设置：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>model: DeepSeek-V4, 285B</span></span>
+<span class="line"><span>algorithm: GRPO</span></span>
+<span class="line"><span>batch: 512</span></span>
+<span class="line"><span>N: 16</span></span>
+<span class="line"><span>context: 32K</span></span>
+<span class="line"><span>tasks: 18,953 math-reasoning problems</span></span>
+<span class="line"><span>variable: verifier reward flip probability epsilon</span></span>
+<span class="line"><span>claim: verifier noise sets ceiling on self-play improvement</span></span></code></pre>
+<p>两个核心发现：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. verifier noise 越高，训练分布提升越低</span></span>
+<span class="line"><span>   epsilon = 0 / 0.10 / 0.30 / 0.45</span></span>
+<span class="line"><span>   improvement = +4.8 / +0.1 / -4.1 / -6.6 percent</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>2. KL anchor 可以缓冲噪声，但不是单向好事</span></span>
+<span class="line"><span>   epsilon = 0.30</span></span>
+<span class="line"><span>   KL = 0 / 0.001 / 0.01</span></span>
+<span class="line"><span>   improvement = -9.9 / -4.1 / +0.8 percent</span></span></code></pre>
+<p>这背后的论文根命题是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Self-play improvement ceiling is bounded by verification signal quality.</span></span></code></pre>
+<p>换成 Agent 工程语言：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>自我改进系统的上限，不由“自我”决定，而由“谁来判定进步”决定。</span></span></code></pre>
+<p>这正好反过来解释 AutoResearch 自己为什么要重视独立验证、引用核查、review personas 和 gate。</p>
+<h2 id="评分轨迹最有价值的一次下降">评分轨迹：最有价值的一次下降</h2>
+<p>截图里 V12 从 8.5 降到 8.2，是整个案例里最值得学的一幕。</p>
+<p>原因是外部引用检查发现 3 条问题引用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一个不存在的 paper</span></span>
+<span class="line"><span>一个作者错误</span></span>
+<span class="line"><span>一个 arXiv ID 指向无关 paper</span></span></code></pre>
+<p>框架没有保留之前的 8.5，而是把分数降到更符合真实状态的 8.2。</p>
+<p>这件事的意义比“又涨 0.1 分”大得多：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>一个只会上升的自评系统不可相信；</span></span>
+<span class="line"><span>一个愿意因证据变差而降分的系统，才有质量信号。</span></span></code></pre>
+<p>这也给 Skill 设计一个直接启发：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Skill 的评估机制必须允许 regression 被记录，不能只记录成功路径。</span></span></code></pre>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<h3 id="反直觉-1长程-agent-不一定需要长会话">反直觉 1：长程 Agent 不一定需要长会话</h3>
+<p>直觉是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务越长 -> 上下文越长越好</span></span></code></pre>
+<p>AutoResearch 的答案是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务越长 -> 越需要 fresh session + external state</span></span></code></pre>
+<p>长会话会让 Agent 沿着旧方向越走越深；文件状态让它每轮重新读“当前事实”，而不是沉迷“上一轮叙事”。</p>
+<h3 id="反直觉-2卡住后不应该更努力而应该换结构">反直觉 2：卡住后不应该更努力，而应该换结构</h3>
+<p>普通提示会说：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>再深入一点</span></span>
+<span class="line"><span>再仔细一点</span></span>
+<span class="line"><span>再多搜一点</span></span></code></pre>
+<p>Deli AutoResearch 更像研究管理者：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>你已经在这个框架里卡住两次了，别调参数了，换结构。</span></span></code></pre>
+<p>这是 <code>stale_count >= 2</code> 的真正价值。</p>
+<h3 id="反直觉-3最强多-agent-不一定是并行最多">反直觉 3：最强多 Agent 不一定是并行最多</h3>
+<p>Self-Play 论文 V16 的理论 hardening 最后是 serial single-agent loop 做成的，而两次 parallel multi-agent workflows 反而 stalled。</p>
+<p>这说明：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>并行适合覆盖搜索空间；</span></span>
+<span class="line"><span>串行适合保持严密推理链。</span></span></code></pre>
+<p>不要把多 Agent 当信仰。对证明、长逻辑链、理论收束这类任务，过度并行会制造 token 消耗和整合摩擦。</p>
+<h3 id="反直觉-4autoresearch-的关键不是自动而是自动以后仍然可审计">反直觉 4：AutoResearch 的关键不是“自动”，而是“自动以后仍然可审计”</h3>
+<p>如果一个 Agent 自动跑了 12 小时，但你不知道：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>它试过什么方向</span></span>
+<span class="line"><span>哪些方向失败</span></span>
+<span class="line"><span>为什么接受某个改动</span></span>
+<span class="line"><span>引用有没有核验</span></span>
+<span class="line"><span>实验是否支撑论文 claim</span></span></code></pre>
+<p>那不是 AutoResearch，只是 unattended hallucination。</p>
+<p>AutoResearch 的工程味在于：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>自动执行 + 机械核查 + 状态留痕 + 失败可回放</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1skill-的价值不在提示词长度而在运行时生命周期">推论 1：Skill 的价值不在提示词长度，而在运行时生命周期</h3>
+<p>一个普通 Skill 可能只回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>遇到这类任务应该怎么做？</span></span></code></pre>
+<p>Deli AutoResearch 回答的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务跑起来以后，谁知道它还活着？</span></span>
+<span class="line"><span>谁知道它有没有进展？</span></span>
+<span class="line"><span>谁知道它是不是反复走同一条路？</span></span>
+<span class="line"><span>谁能在它卡住时注入新方向？</span></span>
+<span class="line"><span>谁能在它产出后做独立验证？</span></span>
+<span class="line"><span>谁能在它错误时留下可回放证据？</span></span></code></pre>
+<p>这说明成熟 Skill 应该覆盖：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Trigger</span></span>
+<span class="line"><span>Execution</span></span>
+<span class="line"><span>State</span></span>
+<span class="line"><span>Liveness</span></span>
+<span class="line"><span>Evaluation</span></span>
+<span class="line"><span>Recovery</span></span>
+<span class="line"><span>Escalation</span></span>
+<span class="line"><span>Retrospective</span></span></code></pre>
+<h3 id="推论-2长程自治系统必须把停滞当成一等事件">推论 2：长程自治系统必须把“停滞”当成一等事件</h3>
+<p>大多数 Agent 系统只记录两种状态：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>success</span></span>
+<span class="line"><span>failure</span></span></code></pre>
+<p>但长程任务里更常见的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>stalled</span></span></code></pre>
+<p>停滞不是崩溃，它更隐蔽：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>输出很多总结</span></span>
+<span class="line"><span>没有新 finding</span></span>
+<span class="line"><span>指标不涨</span></span>
+<span class="line"><span>开始问人</span></span>
+<span class="line"><span>换词不换方向</span></span>
+<span class="line"><span>会话还在但任务停了</span></span></code></pre>
+<p>因此需要显式字段：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "iteration"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">12</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "status"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"running"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "stale_count"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "last_seen"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2026-06-22T10:00:00Z"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "new_findings"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "last_direction"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"more citations"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>没有 <code>stale_count</code>，系统就只能靠人类体感判断“好像卡住了”。</p>
+<h3 id="推论-3自我改进系统的上限来自-verifier而不是-generator">推论 3：自我改进系统的上限来自 verifier，而不是 generator</h3>
+<p>Self-Play 论文的实验命题可以泛化到所有 Agent：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>如果 verifier 噪声高，self-play 会强化错误；</span></span>
+<span class="line"><span>如果 review gate 弱，自我改进会优化错目标；</span></span>
+<span class="line"><span>如果引用检查不硬，论文越写越像真的；</span></span>
+<span class="line"><span>如果测试指标有漏洞，AutoResearch 会学会钻漏洞。</span></span></code></pre>
+<p>所以真正的 AutoResearch 核心不是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>更强的生成 Agent</span></span></code></pre>
+<p>而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>更低噪声的验证信号</span></span></code></pre>
+<p>这也是为什么 Cerebras 的 AutoResearch 实践会强调 strict gate、isolated directories、frequent validation checkpoints；Shopify 的实践会强调 baseline、hypothesis testing、keep/discard loop。</p>
+<h3 id="推论-4文件状态是一种低成本组织记忆">推论 4：文件状态是一种低成本组织记忆</h3>
+<p>Deli AutoResearch 的 state files 看起来朴素，但它们刚好满足长程 Agent 的关键需求：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>可读</span></span>
+<span class="line"><span>可写</span></span>
+<span class="line"><span>可 diff</span></span>
+<span class="line"><span>可审计</span></span>
+<span class="line"><span>可被新会话注入</span></span>
+<span class="line"><span>可被 cron 读取</span></span>
+<span class="line"><span>可被 Git 管理</span></span></code></pre>
+<p>这和最近 OKF、Karpathy 风格 Wiki、CLAUDE.md、AGENTS.md 的趋势是一致的：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>让知识以文件形式存在，让 Agent 通过文件系统获得稳定上下文。</span></span></code></pre>
+<h2 id="苏格拉底式追问">苏格拉底式追问</h2>
+<h3 id="q1为什么-deli-autoresearch-不直接做成一套代码框架而是写成一个-skillmd">Q1：为什么 Deli AutoResearch 不直接做成一套代码框架，而是写成一个 SKILL.md？</h3>
+<p>因为它抽象的是“运行协议”，不是某个固定实现。</p>
+<p>如果写成代码框架，会绑定：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>调度器</span></span>
+<span class="line"><span>模型 API</span></span>
+<span class="line"><span>文件结构</span></span>
+<span class="line"><span>cron 环境</span></span>
+<span class="line"><span>实验平台</span></span>
+<span class="line"><span>日志系统</span></span></code></pre>
+<p>写成 <code>SKILL.md</code> 的好处是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Claude Code 可用</span></span>
+<span class="line"><span>Codex 可迁移</span></span>
+<span class="line"><span>OpenClaw / Cursor / 本地 Agent 可改造</span></span>
+<span class="line"><span>人也能读懂和审查</span></span></code></pre>
+<p>它牺牲了开箱即用，换来了协议可移植。</p>
+<h3 id="q2zero-interaction-会不会让-agent-越权">Q2：Zero interaction 会不会让 Agent 越权？</h3>
+<p>会，所以它必须和边界配套：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>低风险例行动作 -> 自动执行</span></span>
+<span class="line"><span>高风险动作 -> 预算 / 权限 / 审批 / hook</span></span>
+<span class="line"><span>外部依赖失败 -> report + notify + poll</span></span>
+<span class="line"><span>结构性 stuck -> escalate</span></span></code></pre>
+<p>Zero interaction 不是“什么都不用问”，而是“不要把例行执行变成人类等待点”。</p>
+<h3 id="q3为什么-directions_triedjson-比普通日志更关键">Q3：为什么 <code>directions_tried.json</code> 比普通日志更关键？</h3>
+<p>日志记录“发生过什么”，但 <code>directions_tried.json</code> 记录“哪些搜索方向已经消耗过”。</p>
+<p>这让系统能执行一个重要判断：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>新方向必须不同于旧方向。</span></span></code></pre>
+<p>没有它，Agent 很容易用不同语言重复同一思路。</p>
+<h3 id="q4为什么停滞后要改-structural-constraint而不是-tactical-parameter">Q4：为什么停滞后要改 structural constraint，而不是 tactical parameter？</h3>
+<p>因为连续停滞说明问题不在“努力程度”，而在“搜索空间定义”。</p>
+<p>例如：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>搜不到好文献 -> 可能不是关键词不够，而是 taxonomy 错了</span></span>
+<span class="line"><span>实验没显著 -> 可能不是 trials 不够，而是任务难度错了</span></span>
+<span class="line"><span>论文分数卡住 -> 可能不是写法问题，而是 claim 强度超过证据</span></span></code></pre>
+<p>结构转向能改变可达空间；战术调参只是在原空间里更密集采样。</p>
+<h3 id="q5为什么-autoresearch-必须承认分数下降">Q5：为什么 AutoResearch 必须承认分数下降？</h3>
+<p>因为自评系统如果只能上升，就会变成奖励黑客。</p>
+<p>真实研究进展常常是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>发现错误 -> 降低信心 -> 修复 -> 再上升</span></span></code></pre>
+<p>V12 从 8.5 降到 8.2 说明协议允许证据纠偏，而不是维护叙事。</p>
+<h3 id="q6什么任务最适合套用-deli-autoresearch">Q6：什么任务最适合套用 Deli AutoResearch？</h3>
+<p>适合：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>有明确目标</span></span>
+<span class="line"><span>有可验证指标</span></span>
+<span class="line"><span>可以分轮迭代</span></span>
+<span class="line"><span>能把状态写入文件</span></span>
+<span class="line"><span>失败可回滚</span></span>
+<span class="line"><span>每次实验/验证成本可控</span></span></code></pre>
+<p>不适合：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标完全主观</span></span>
+<span class="line"><span>没有评估标准</span></span>
+<span class="line"><span>高风险不可回滚</span></span>
+<span class="line"><span>需要频繁人类商业判断</span></span>
+<span class="line"><span>外部权限不可自动化</span></span></code></pre>
+<h2 id="可迁移实践把它用到自己的-agent-工作流">可迁移实践：把它用到自己的 Agent 工作流</h2>
+<h3 id="1-给每个长任务建-state-目录">1. 给每个长任务建 state 目录</h3>
+<p>最小结构：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>task/state/task_spec.md</span></span>
+<span class="line"><span>task/state/progress.json</span></span>
+<span class="line"><span>task/state/findings.jsonl</span></span>
+<span class="line"><span>task/state/directions_tried.json</span></span>
+<span class="line"><span>task/logs/work.jsonl</span></span>
+<span class="line"><span>task/logs/heartbeat.jsonl</span></span></code></pre>
+<p>不要先追求复杂平台。先让状态离开聊天窗口。</p>
+<h3 id="2-把最后输出是问题视为-stall-signal">2. 把“最后输出是问题”视为 stall signal</h3>
+<p>可以给长任务加一条规则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>if last_output ends with a question</span></span>
+<span class="line"><span>and no artifact changed for 2h</span></span>
+<span class="line"><span>then stalled</span></span></code></pre>
+<p>这比“模型进程还在”更接近真实活性。</p>
+<h3 id="3-每轮都要求新-finding-或指标变化">3. 每轮都要求新 finding 或指标变化</h3>
+<p>一轮迭代的最低交付物应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>new finding</span></span>
+<span class="line"><span>metric improvement</span></span>
+<span class="line"><span>validated failure</span></span>
+<span class="line"><span>new direction</span></span></code></pre>
+<p>如果只是“总结了当前状态”，不算进展。</p>
+<h3 id="4-把方向历史单独做成文件">4. 把方向历史单独做成文件</h3>
+<p>不要只写在日志里。建议显式维护：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">[</span></span>
+<span class="line"><span style="color:#E1E4E8">  {</span></span>
+<span class="line"><span style="color:#79B8FF">    "direction"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"increase citation coverage via arXiv search"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "result"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"stalled"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "reason"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"same taxonomy cells saturated"</span></span>
+<span class="line"><span style="color:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#E1E4E8">  {</span></span>
+<span class="line"><span style="color:#79B8FF">    "direction"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"rebuild taxonomy around verifier quality"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "result"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"accepted"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "reason"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"opened experiment design path"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">]</span></span></code></pre>
+<h3 id="5-为不同任务拆不同-reviewer-personas">5. 为不同任务拆不同 reviewer personas</h3>
+<p>例如写技术文章：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>R1: 事实核查者</span></span>
+<span class="line"><span>R2: 架构师</span></span>
+<span class="line"><span>R3: 新手读者</span></span>
+<span class="line"><span>R4: 反方审稿人</span></span>
+<span class="line"><span>R5: 风格编辑</span></span></code></pre>
+<p>每个 reviewer 应该独立评分，最终用 median，而不是让一个 Agent 综合打分。</p>
+<h3 id="6-设置允许降分的复盘机制">6. 设置“允许降分”的复盘机制</h3>
+<p>每轮评审必须允许：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>score down</span></span>
+<span class="line"><span>confidence down</span></span>
+<span class="line"><span>claim downgrade</span></span>
+<span class="line"><span>rollback accepted</span></span></code></pre>
+<p>否则系统会天然奖励“看起来越来越好”。</p>
+<h3 id="7-把验证信号设计成第一优先级">7. 把验证信号设计成第一优先级</h3>
+<p>如果要做 AutoResearch，不要先问“用哪个模型”，先问：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>验证指标是不是低噪声？</span></span>
+<span class="line"><span>有没有 holdout？</span></span>
+<span class="line"><span>有没有反作弊 gate？</span></span>
+<span class="line"><span>有没有人工 spot check？</span></span>
+<span class="line"><span>有没有成本上限？</span></span></code></pre>
+<p>验证信号差，生成能力越强越危险。</p>
+<h3 id="8-并行和串行要按任务类型选择">8. 并行和串行要按任务类型选择</h3>
+<p>适合并行：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>文献搜索</span></span>
+<span class="line"><span>候选方案探索</span></span>
+<span class="line"><span>反例查找</span></span>
+<span class="line"><span>跨领域类比</span></span>
+<span class="line"><span>实验参数扫描</span></span></code></pre>
+<p>适合串行：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>数学证明</span></span>
+<span class="line"><span>架构定稿</span></span>
+<span class="line"><span>长逻辑链写作</span></span>
+<span class="line"><span>最终结论整合</span></span>
+<span class="line"><span>事故根因分析</span></span></code></pre>
+<h3 id="9-给高风险动作放模型外硬护栏">9. 给高风险动作放模型外硬护栏</h3>
+<p>SKILL 只能指导，不是权限系统。高风险动作需要：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>hook</span></span>
+<span class="line"><span>permission</span></span>
+<span class="line"><span>sandbox</span></span>
+<span class="line"><span>budget cap</span></span>
+<span class="line"><span>approval gate</span></span>
+<span class="line"><span>audit log</span></span></code></pre>
+<h3 id="10-每轮结束都写-lesson不写大总结">10. 每轮结束都写 lesson，不写大总结</h3>
+<p>长程任务最适合 append-only 小记录：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">"iteration"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">11</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"lesson"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"citation check must run before score preservation"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">"iteration"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">14</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"lesson"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"KL buffering needs held-out endpoint, not only train-dist"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">"iteration"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">16</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"lesson"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"theory hardening is better in serial loop"</span><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>小 lesson 比长总结更容易被下一轮可靠注入。</p>
+<h2 id="和其他-autoresearch-实践的关系">和其他 AutoResearch 实践的关系</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>实践</th><th>核心</th><th>对 Deli AutoResearch 的补充</th></tr></thead><tbody><tr><td>Karpathy AutoResearch</td><td>目标、指标、代码、训练、keep/revert 循环</td><td>提供最小研究闭环原型</td></tr><tr><td>Cerebras AutoResearch</td><td>strict gate、隔离目录、频繁验证，防止 agent drift</td><td>证明“周边基础设施比模型更关键”</td></tr><tr><td>Shopify Autoresearch</td><td>把 AutoResearch 从训练模型迁移到 CI/build time/parse/render 等工程指标</td><td>证明 AutoResearch 不只用于 ML，任何可测指标都能套</td></tr><tr><td>Bilevel Autoresearch</td><td>外层 loop 改进内层 search mechanism</td><td>支撑“停滞后改结构，不只调战术”的理论方向</td></tr><tr><td>Deli AutoResearch</td><td>文件状态、心跳守护、结构转向、子技能门禁</td><td>把经验沉淀成可复制的 SKILL 协议</td></tr></tbody></table>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>给自己最常跑的长任务补一个 <code>state/</code> 目录，不要再只靠聊天上下文续命。</li>
+<li>把“最后输出是问题 + artifact 无变化”定义成停滞信号。</li>
+<li>给每个长任务加 <code>progress.json</code>，至少包含 <code>iteration</code>、<code>status</code>、<code>stale_count</code>、<code>last_seen</code>。</li>
+<li>把每轮尝试方向写入 <code>directions_tried.json</code>，下一轮强制不同方向。</li>
+<li>设计一个外部 watchdog：可以是 cron、shell guard、Codex heartbeat 或 GitHub Action。</li>
+<li>把低风险例行动作列入自动执行白名单，把高风险动作交给 hook/approval。</li>
+<li>给每个任务定义可运行 gate：测试、编译、引用核验、截图、评审分、数据指标至少选一种。</li>
+<li>把 reviewer 拆成不同 persona，并用 median 报告结果。</li>
+<li>每次发现错误都允许降分、回滚或降级 claim，不要维护“只升不降”的叙事。</li>
+<li>把成功和失败经验都沉淀回 Skill：不是加一堆“不要这样”，而是补状态、补 gate、补转向规则。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>关联笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/self-improving-agent-papers-survey">Self-Improving Agent 论文谱系</a></td><td>深化</td><td>Deli AutoResearch 是 self-improve Agent 在科研工作流上的协议化实现</td></tr><tr><td><a href="/blog/skillopt-self-evolving-agent-skills">SkillOpt：把 Agent Skill 从手写提示词训练成可验证资产</a></td><td>对比</td><td>SkillOpt 优化 Skill 文本；Deli AutoResearch 更关注长程任务运行协议</td></tr><tr><td><a href="/blog/anthropic-claude-code-skills-internal-lessons">Anthropic 内部 Claude Code Skills 复盘</a></td><td>互补</td><td>Anthropic 强调 Skill 聚焦、验证、gotchas；Deli 给出长程自治的 watchdog / state 结构</td></tr><tr><td><a href="/blog/claude-code-steering-context-injection">Claude Code Steering：上下文注入分层</a></td><td>互补</td><td>Deli 的 heartbeat / state files 可视为 Skills、Hooks、Subagents 之外的运行时协议层</td></tr><tr><td><a href="/blog/agent-harness-context-compaction-survey">Agent Harness Context 压缩横向比较</a></td><td>深化</td><td>fresh session over resume 是 context 压缩问题的一种硬解法</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development</a></td><td>应用</td><td>早期 AutoResearch 开发闭环偏工程指标；Deli AutoResearch 把它推广到论文与长程研究</td></tr><tr><td><a href="/blog/ai-native-organization-amdahl-parallel-agent-network">AI Native 组织</a></td><td>应用</td><td>state files、watchdog、gate 都是压缩 <code>(1-P)</code> 的组织级机制</td></tr><tr><td><a href="/blog/open-knowledge-format-okf-agent-knowledge-interchange">Open Knowledge Format</a></td><td>互补</td><td>两者都说明：Agent 可持续工作需要文件化、可交换、可审计的外部知识结构</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>长程 Agent 失败常常不是“模型不聪明”，而是“运行时没有骨架”。</p>
+</blockquote>
+<blockquote>
+<p>准备好了就执行；准备不是交付物。</p>
+</blockquote>
+<blockquote>
+<p>对话记忆适合短跑，文件状态适合长跑。</p>
+</blockquote>
+<blockquote>
+<p>业务循环本身不可信，所以活性检测不能依赖业务循环。</p>
+</blockquote>
+<blockquote>
+<p>两次停滞后，不要更用力调参数，要换结构。</p>
+</blockquote>
+<blockquote>
+<p>自我改进系统的上限，不由“自我”决定，而由“谁来判定进步”决定。</p>
+</blockquote>
+<blockquote>
+<p>一个只会上升的自评系统不可相信。</p>
+</blockquote>
+<blockquote>
+<p>并行适合搜索，串行适合证明。</p>
+</blockquote>
+<blockquote>
+<p>AutoResearch 不是无人值守地生成更多文本，而是无人值守地制造可验证进步。</p>
+</blockquote>
+<blockquote>
+<p>Skill 的下一步不是更长，而是有状态、有心跳、有门禁、有回滚。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://victorchen96.github.io/auto_research/framework.html">Deli_AutoResearch Framework Protocol</a></li>
+<li><a href="https://victorchen96.github.io/auto_research/paper.html">Deli AutoResearch Papers</a></li>
+<li><a href="https://victorchen96.github.io/auto_research/skill/paper-writing.html">Scientific Paper Writing Skill Group</a></li>
+<li><a href="https://victorchen96.github.io/blog_self_play_story.html">From Draft to Strong-Accept: How a Self-Play Survey Hit 8.6</a></li>
+<li><a href="https://www.cerebras.ai/blog/how-to-stop-your-autoresearch-loop-from-cheating">Cerebras: How to stop your autoresearch loop from cheating</a></li>
+<li><a href="https://shopify.engineering/autoresearch">Shopify Engineering: Autoresearch isn’t just for training models</a></li>
+<li><a href="https://arxiv.org/abs/2603.23420">Bilevel Autoresearch: Meta-Autoresearching Itself</a></li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 06-22 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/understand-anything-codebase-knowledge-graph" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Understand Anything：把代码库从文件树变成可交互知识图谱</div> </a> <a href="/blog/fastclaw-cloud-native-agent-runtime" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>FastClaw：从个人 Agent 网关到云原生多租户 Agent Runtime</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方校准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方校准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#架构图示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>架构图示</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#autoresearch-skill-的精华" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>AutoResearch SKILL 的精华</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-zero-interaction长程任务里提问本身就是失败模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Zero interaction：长程任务里，提问本身就是失败模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-ready-means-execute准备不是交付物执行才是" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Ready means execute：准备不是交付物，执行才是</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-callback-means-report-alive压缩和恢复后的第一件事是更新心跳" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Callback means report-alive：压缩和恢复后的第一件事是更新心跳</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-persist-state-to-files文件状态比对话记忆更可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Persist state to files：文件状态比对话记忆更可靠</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-fresh-session-over-resume长会话不是长程任务的朋友" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Fresh session over resume：长会话不是长程任务的朋友</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-stall-detection--forced-pivot停滞后换结构不是继续调参数" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. Stall detection + forced pivot：停滞后换结构，不是继续调参数</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-guardian--worker-separation守护者不能替工作者干活" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. Guardian / worker separation：守护者不能替工作者干活</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#心跳守护三层活性系统" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>心跳守护：三层活性系统</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#科研流水线论文不是写出来的是评审路由出来的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>科研流水线：论文不是写出来的，是评审路由出来的</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#质量门禁让论文迭代有可运行标准" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>质量门禁：让论文迭代有可运行标准</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#self-play-论文案例为什么第-4-篇值得看" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Self-Play 论文案例：为什么第 4 篇值得看</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#评分轨迹最有价值的一次下降" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>评分轨迹：最有价值的一次下降</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-1长程-agent-不一定需要长会话" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 1：长程 Agent 不一定需要长会话</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-2卡住后不应该更努力而应该换结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 2：卡住后不应该更努力，而应该换结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-3最强多-agent-不一定是并行最多" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 3：最强多 Agent 不一定是并行最多</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#反直觉-4autoresearch-的关键不是自动而是自动以后仍然可审计" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉 4：AutoResearch 的关键不是“自动”，而是“自动以后仍然可审计”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1skill-的价值不在提示词长度而在运行时生命周期" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：Skill 的价值不在提示词长度，而在运行时生命周期</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2长程自治系统必须把停滞当成一等事件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：长程自治系统必须把“停滞”当成一等事件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3自我改进系统的上限来自-verifier而不是-generator" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：自我改进系统的上限来自 verifier，而不是 generator</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4文件状态是一种低成本组织记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：文件状态是一种低成本组织记忆</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式追问" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式追问</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q1为什么-deli-autoresearch-不直接做成一套代码框架而是写成一个-skillmd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q1：为什么 Deli AutoResearch 不直接做成一套代码框架，而是写成一个 SKILL.md？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q2zero-interaction-会不会让-agent-越权" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q2：Zero interaction 会不会让 Agent 越权？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q3为什么-directions_triedjson-比普通日志更关键" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q3：为什么 directions_tried.json 比普通日志更关键？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q4为什么停滞后要改-structural-constraint而不是-tactical-parameter" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q4：为什么停滞后要改 structural constraint，而不是 tactical parameter？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q5为什么-autoresearch-必须承认分数下降" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q5：为什么 AutoResearch 必须承认分数下降？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#q6什么任务最适合套用-deli-autoresearch" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Q6：什么任务最适合套用 Deli AutoResearch？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#可迁移实践把它用到自己的-agent-工作流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>可迁移实践：把它用到自己的 Agent 工作流</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-给每个长任务建-state-目录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 给每个长任务建 state 目录</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-把最后输出是问题视为-stall-signal" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 把“最后输出是问题”视为 stall signal</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-每轮都要求新-finding-或指标变化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 每轮都要求新 finding 或指标变化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-把方向历史单独做成文件" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 把方向历史单独做成文件</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-为不同任务拆不同-reviewer-personas" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. 为不同任务拆不同 reviewer personas</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#6-设置允许降分的复盘机制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>6. 设置“允许降分”的复盘机制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#7-把验证信号设计成第一优先级" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>7. 把验证信号设计成第一优先级</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#8-并行和串行要按任务类型选择" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>8. 并行和串行要按任务类型选择</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#9-给高风险动作放模型外硬护栏" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>9. 给高风险动作放模型外硬护栏</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#10-每轮结束都写-lesson不写大总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>10. 每轮结束都写 lesson，不写大总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#和其他-autoresearch-实践的关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>和其他 AutoResearch 实践的关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

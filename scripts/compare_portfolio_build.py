@@ -10,16 +10,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from portfolio_publication import is_omitted_unpublished_asset, repair_html
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ASTRO_ISLAND_UID = re.compile(rb'(<astro-island\b[^>]*?\s)uid="[^"]+"')
 
 
 def normalize_for_comparison(path: Path, content: bytes) -> bytes:
-    """Remove only Astro's non-semantic, per-build island UID from HTML."""
+    """Normalize per-build HTML that is allowed to differ from the source build."""
 
     if path.suffix.lower() != ".html":
         return content
+    content = repair_html(content)
     return ASTRO_ISLAND_UID.sub(rb'\1uid="NORMALIZED"', content)
 
 
@@ -30,6 +37,8 @@ def compare_build(source_dist: Path, deployed_root: Path) -> list[str]:
     source_paths = sorted(path for path in source_dist.rglob("*") if path.is_file())
     for source_path in source_paths:
         relative_path = source_path.relative_to(source_dist)
+        if is_omitted_unpublished_asset(relative_path.as_posix()):
+            continue
         deployed_path = deployed_root / relative_path
         if not deployed_path.is_file():
             failures.append(f"missing: {relative_path.as_posix()}")

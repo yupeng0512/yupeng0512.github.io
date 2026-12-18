@@ -1,0 +1,713 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Agent 不再只是你的写作或编程助手，而是站在企业协同系统之上，替你读取、汇总、判断、写回、追踪和提醒的工作操作层。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/feishu-cli-agent-work-operating-system/"><!-- Open Graph --><meta property="og:title" content="Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统 - Peng Yu（于鹏）"><meta property="og:description" content="Agent 不再只是你的写作或编程助手，而是站在企业协同系统之上，替你读取、汇总、判断、写回、追踪和提醒的工作操作层。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/feishu-cli-agent-work-operating-system/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统 - Peng Yu（于鹏）"><meta name="twitter:description" content="Agent 不再只是你的写作或编程助手，而是站在企业协同系统之上，替你读取、汇总、判断、写回、追踪和提醒的工作操作层。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-12</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 生产力</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent 不再只是你的写作或编程助手，而是站在企业协同系统之上，替你读取、汇总、判断、写回、追踪和提醒的工作操作层。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 飞书CLI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Lark CLI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Claude Code </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent工作流 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 信息过载 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 任务管理 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 会议知识库 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1飞书-cli-的本质是企业协同数据平面不只是命令行工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：飞书 CLI 的本质是企业协同数据平面，不只是“命令行工具”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2真正应该优先做的不是自动化单点流程而是建立统一事项账本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：真正应该优先做的不是自动化单点流程，而是建立统一事项账本</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3会议系列知识库的价值不是纪要整理而是跨场次记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：会议系列知识库的价值，不是纪要整理，而是跨场次记忆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4个人工作复盘是横切面查询它正好是-agent-的优势区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：个人工作复盘是“横切面查询”，它正好是 Agent 的优势区</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5对接流程自动化最适合数据查询--标准话术--反馈分流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：对接流程自动化最适合“数据查询 + 标准话术 + 反馈分流”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6画板能力的关键是可协同编辑不是图好看" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：画板能力的关键是“可协同编辑”，不是图好看</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7审批报销类流程必须坚持agent-准备人确认" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：审批/报销类流程必须坚持“Agent 准备，人确认”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#你的痛点落地个人工作控制塔" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>你的痛点落地：个人工作控制塔</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#目标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>目标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最小架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#每日节奏" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>每日节奏</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#tapd-需求过细的解法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>TAPD 需求过细的解法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工作群过多的解法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工作群过多的解法</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实操-prompt-模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实操 Prompt 模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-每日工作控制塔" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 每日工作控制塔</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-群消息降噪" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 群消息降噪</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-tapd-需求聚类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. TAPD 需求聚类</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-周会系列会议知识库" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 周会/系列会议知识库</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1协同数据平面--agent-控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：协同数据平面 + Agent 控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2读自动化写审批化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：读自动化，写审批化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3从消息流变成事项账本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：从“消息流”变成“事项账本”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4系列会议是组织记忆的主干" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：系列会议是组织记忆的主干</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么这篇文章不是飞书功能大全" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么这篇文章不是“飞书功能大全”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么群消息过载不能只靠摘要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么群消息过载不能只靠摘要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-tapd-需求多的时候人会瞻前顾后" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 TAPD 需求多的时候，人会瞻前顾后？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么会议知识库比个人记忆可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么会议知识库比个人记忆可靠？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么-agent-写回必须谨慎" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么 Agent 写回必须谨慎？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6codex-和飞书结合对你当前工作流最现实的入口是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：Codex 和飞书结合，对你当前工作流最现实的入口是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>Agent 通过飞书 CLI 直接读写企业协同数据，把会议、群聊、任务、文档、审批、OKR 变成可操作的数据层</td></tr><tr><td>文章场景</td><td>会议系列知识库、个人工作复盘、对账机器人、可协作画板、自动报销与审批</td></tr><tr><td>用户关注点</td><td>Codex / Agent 与飞书深度结合；解决工作群过多、TAPD 需求碎片、个人 + 工作待办过载和漏事项</td></tr><tr><td>关键判断</td><td>飞书不是一个聊天工具，而是企业协同数据平面；CLI 让 Agent 从“帮你写”升级为“帮你跨系统收集、判断、写回、追踪”</td></tr><tr><td>官方能力核对</td><td>larksuite/cli README 写明：覆盖 17 大业务域、200+ 命令、24 个 Agent Skills；支持消息、文档、多维表格、日历、邮箱、任务、会议、妙记、审批、OKR、画板等</td></tr><tr><td>最适合先落地的方向</td><td>个人工作中枢：每日信息收敛、TAPD/飞书任务统一看板、会议知识库、周报/复盘自动生成</td></tr></tbody></table>
+<p>这篇文章真正有价值的地方，不是“Claude Code 可以操作飞书”这个单点能力，而是它展示了一种新的办公工作模式：</p>
+<blockquote>
+<p>Agent 不再只是你的写作或编程助手，而是站在企业协同系统之上，替你读取、汇总、判断、写回、追踪和提醒的工作操作层。</p>
+</blockquote>
+<p>对于你当前的痛点——群太多、TAPD 需求太细、个人和工作代办混在一起、瞻前顾后导致漏事项——这篇文章最值得转化的不是“自动报销”或“生成画板”，而是设计一个 <strong>个人工作控制塔</strong>。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>当飞书的协同对象被 CLI 化后，企业办公不再只是人在图形界面里点来点去，而是变成一组可被 Agent 读写的工作状态机；真正的提效来自让 Agent 在消息、会议、任务、文档、审批、OKR、需求系统之间建立“收集 -> 归一 -> 决策 -> 分发 -> 回写 -> 复盘”的闭环。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agentic Work OS</span></span>
+<span class="line"><span>= Collaboration Data Plane</span></span>
+<span class="line"><span>+ Agent Execution Layer</span></span>
+<span class="line"><span>+ Unified Task Ledger</span></span>
+<span class="line"><span>+ Human Approval Gates</span></span>
+<span class="line"><span>+ Knowledge Memory</span></span>
+<span class="line"><span>+ Review Cadence</span></span></code></pre>
+<p>飞书 CLI 解决的是“Agent 能不能碰到企业数据”的问题；真正的工作模式升级，是把这些分散数据变成一个统一的个人/团队状态系统。</p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>关键问题</th><th>文章案例</th><th>对你最有价值的转化</th></tr></thead><tbody><tr><td>数据入口</td><td>Agent 能读哪些数据？</td><td>群聊、私信、妙记、日程、任务、邮件、文档、OKR、多维表格</td><td>把工作群、TAPD、个人待办统一抽成“事项”</td></tr><tr><td>工作对象</td><td>什么应该被沉淀？</td><td>会议系列知识库、培训会知识库、选题会经验</td><td>把例会、需求会、评审会变成可追踪知识库</td></tr><tr><td>状态归一</td><td>信息如何变成待办？</td><td>季度报告、项目排期漏项、文件传输助手沉淀</td><td>建一个统一任务账本：来源、负责人、截止时间、下一步、风险</td></tr><tr><td>写回动作</td><td>Agent 能做什么副作用？</td><td>发群消息、私信、创建文档、填写审批、生成画板</td><td>低风险自动写回，高风险先 dry-run / 需确认</td></tr><tr><td>协同闭环</td><td>结果如何进入团队流程？</td><td>对账机器人自动分流、画板协作、报销审批</td><td>群消息摘要 -> 任务分配 -> 提醒 -> 状态回写</td></tr><tr><td>安全边界</td><td>哪些动作不能全自动？</td><td>报销发起前确认、审批前确认</td><td>发消息、审批、变更需求状态、对外通知必须有人确认</td></tr><tr><td>复盘机制</td><td>如何避免每天只救火？</td><td>7/30/90 天工作复盘</td><td>每日收敛、每周复盘、每月知识库更新</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1飞书-cli-的本质是企业协同数据平面不只是命令行工具">推论 1：飞书 CLI 的本质是企业协同数据平面，不只是“命令行工具”</h3>
+<p>官方 <code>larksuite/cli</code> README 写得很明确：它覆盖消息、文档、多维表格、电子表格、幻灯片、日历、邮箱、任务、会议、Markdown、审批、OKR 等核心业务域，并且提供 Agent Skills，让 Claude Code、Cursor、Codex、OpenCode 等 AI 工具通过自然语言操作飞书。</p>
+<p>这意味着飞书里的很多对象都可以被 Agent 统一访问：</p>
+<ul>
+<li>群聊和私信：信息入口</li>
+<li>妙记和会议纪要：决策与上下文</li>
+<li>日历：时间承诺</li>
+<li>任务：显性待办</li>
+<li>邮件：外部输入</li>
+<li>文档和知识库：组织记忆</li>
+<li>多维表格：结构化数据层</li>
+<li>审批：正式流程</li>
+<li>OKR：目标约束</li>
+<li>画板：协同表达</li>
+</ul>
+<p>所以文章里的核心变化不是“AI 会打开飞书”，而是企业协同数据被接入了 Agent 的执行环境。</p>
+<h3 id="推论-2真正应该优先做的不是自动化单点流程而是建立统一事项账本">推论 2：真正应该优先做的不是自动化单点流程，而是建立统一事项账本</h3>
+<p>文章展示了很多单点场景：会议知识库、工作复盘、对账、画板、报销。它们都很有价值，但对你的痛点来说，第一优先级不是“先做报销机器人”，而是建立一个统一的事项账本。</p>
+<p>因为你现在的问题不是缺某个自动化按钮，而是：</p>
+<ul>
+<li>信息分散在太多工作群</li>
+<li>TAPD 需求太细，难以判断优先级</li>
+<li>私聊里也会出现任务</li>
+<li>会议里口头说了但没人转任务</li>
+<li>个人待办和工作待办混在一起</li>
+<li>忙的时候靠脑子记，容易漏</li>
+</ul>
+<p>这类问题的根本解法是把所有输入先归一成一个结构：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>WorkItem</span></span>
+<span class="line"><span>- source: 飞书群 / 私信 / 妙记 / TAPD / 邮件 / 日程 / 手动输入</span></span>
+<span class="line"><span>- title: 事项标题</span></span>
+<span class="line"><span>- type: 需求 / bug / 会议动作 / 决策 / 跟进 / 个人待办</span></span>
+<span class="line"><span>- owner: 负责人</span></span>
+<span class="line"><span>- due_at: 截止时间</span></span>
+<span class="line"><span>- next_action: 下一步</span></span>
+<span class="line"><span>- status: inbox / planned / doing / waiting / done / dropped</span></span>
+<span class="line"><span>- priority: P0/P1/P2/P3</span></span>
+<span class="line"><span>- confidence: Agent 判断置信度</span></span>
+<span class="line"><span>- evidence: 原消息/会议/需求链接</span></span>
+<span class="line"><span>- risk: 是否外部承诺/是否阻塞他人/是否有截止日期</span></span></code></pre>
+<p>有了这个账本，Agent 才能帮你做真正有用的事：去重、排序、提醒、升级、复盘。</p>
+<h3 id="推论-3会议系列知识库的价值不是纪要整理而是跨场次记忆">推论 3：会议系列知识库的价值，不是纪要整理，而是跨场次记忆</h3>
+<p>文章第一个案例是“给每个会议系列养一个跨场次知识库”。这非常关键。</p>
+<p>单场会议纪要通常只能回答：</p>
+<ul>
+<li>今天说了什么？</li>
+<li>谁负责什么？</li>
+<li>有哪些结论？</li>
+</ul>
+<p>跨场次知识库能回答：</p>
+<ul>
+<li>哪些议题反复出现但没有推进？</li>
+<li>哪些承诺被遗忘？</li>
+<li>哪些决策后来被推翻？</li>
+<li>新人要理解这个会议机制，应该读哪些真实案例？</li>
+<li>这个团队对“好选题 / 好需求 / 好方案”的判断标准是什么？</li>
+</ul>
+<p>也就是说，会议知识库不是归档，而是组织判断力的训练集。对你而言，最值得先做的是：</p>
+<ul>
+<li>需求评审会知识库</li>
+<li>项目周会知识库</li>
+<li>复盘会知识库</li>
+<li>你个人参与的高频工作群周报知识库</li>
+</ul>
+<p>让 Agent 每周补充“新增决策、遗留事项、风险、下周跟进”，比一次性生成漂亮文档更重要。</p>
+<h3 id="推论-4个人工作复盘是横切面查询它正好是-agent-的优势区">推论 4：个人工作复盘是“横切面查询”，它正好是 Agent 的优势区</h3>
+<p>人在飞书里工作时，数据天然分散：</p>
+<ul>
+<li>群聊里有讨论</li>
+<li>私信里有承诺</li>
+<li>妙记里有会议行动项</li>
+<li>日历里有时间投入</li>
+<li>任务里有显式待办</li>
+<li>邮件里有外部事项</li>
+<li>文档里有产出</li>
+<li>OKR 里有目标</li>
+</ul>
+<p>人类很难做横切面分析，因为要在多个 UI 里切换。Agent 擅长的正是跨源读取和汇总。</p>
+<p>文章里的 7/30/90 天工作复盘，本质是一个横切面查询：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>过去 N 天，我到底把时间和注意力花在哪？</span></span>
+<span class="line"><span>哪些事情有产出？</span></span>
+<span class="line"><span>哪些事情卡住？</span></span>
+<span class="line"><span>哪些承诺没有进入任务系统？</span></span>
+<span class="line"><span>哪些人和项目占用了最多协作成本？</span></span>
+<span class="line"><span>哪些动作应该沉淀成 SOP？</span></span></code></pre>
+<p>这对解决“忙不过来”和“瞻前顾后”很关键。因为焦虑往往来自状态不清，而不是工作真的无限多。Agent 先帮你把状态摊平，人再做取舍。</p>
+<h3 id="推论-5对接流程自动化最适合数据查询--标准话术--反馈分流">推论 5：对接流程自动化最适合“数据查询 + 标准话术 + 反馈分流”</h3>
+<p>对账机器人案例最有工程价值。它不是让 Agent 自由聊天，而是一个明确状态机：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>触发：群里 @机器人对账</span></span>
+<span class="line"><span>-> 查询：从多维表格拉取博主项目和金额</span></span>
+<span class="line"><span>-> 生成：在群里发送对账明细</span></span>
+<span class="line"><span>-> 等待：博主反馈</span></span>
+<span class="line"><span>-> 分类：金额不对 / 漏单 / 没问题</span></span>
+<span class="line"><span>-> 分流：通知商务 / 财务 / 负责人</span></span>
+<span class="line"><span>-> 回写：对账完成或异常待处理</span></span></code></pre>
+<p>这类流程适合自动化，因为它具备：</p>
+<ul>
+<li>数据源明确</li>
+<li>角色明确</li>
+<li>反馈类型有限</li>
+<li>分流规则清楚</li>
+<li>可回写状态</li>
+<li>出错可人工接管</li>
+</ul>
+<p>你可以把这个模式套到 TAPD/工作群：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>触发：每天早上扫描新增 TAPD + 飞书 @你消息</span></span>
+<span class="line"><span>-> 查询：需求标题、状态、负责人、截止时间、关联群讨论</span></span>
+<span class="line"><span>-> 分类：必须今天处理 / 等别人 / 仅关注 / 可拒绝</span></span>
+<span class="line"><span>-> 分流：生成今日 Top 5、待确认事项、风险提醒</span></span>
+<span class="line"><span>-> 回写：创建飞书任务或多维表格记录</span></span></code></pre>
+<h3 id="推论-6画板能力的关键是可协同编辑不是图好看">推论 6：画板能力的关键是“可协同编辑”，不是图好看</h3>
+<p>文章提到用 Agent 生成飞书画板。这个点容易被低估。</p>
+<p>过去 AI 生成架构图，经常是：</p>
+<ul>
+<li>HTML 页面</li>
+<li>PNG 图片</li>
+<li>Mermaid 文本</li>
+<li>PPT 截图</li>
+</ul>
+<p>这些都能看，但协同成本高。飞书画板的价值在于它是原生协同对象：同事可以直接改节点、改连线、加批注。它不是“输出物”，而是“讨论空间”。</p>
+<p>这对你的工作模式很有用：</p>
+<ul>
+<li>TAPD 需求太细时，让 Agent 把多个需求聚合成能力地图</li>
+<li>项目推进不清时，生成依赖图和阻塞关系图</li>
+<li>周会前，把本周所有事项画成状态流</li>
+<li>复盘时，把“信息来源 -> 决策 -> 行动 -> 结果”画出来</li>
+</ul>
+<p>画板不只是画图，而是把分散文本变成团队能一起编辑的认知界面。</p>
+<h3 id="推论-7审批报销类流程必须坚持agent-准备人确认">推论 7：审批/报销类流程必须坚持“Agent 准备，人确认”</h3>
+<p>报销和审批案例很强，但它也提醒我们：有外部副作用的动作不能一上来全自动。</p>
+<p>官方 README 也明确提示：AI Agent 授权后可能以用户身份执行操作，存在数据泄露、越权操作、提示词注入等风险；对产生副作用的命令建议使用 dry-run 预览。</p>
+<p>所以正确模式应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent 收集材料</span></span>
+<span class="line"><span>-> Agent 匹配 SOP</span></span>
+<span class="line"><span>-> Agent 填写草稿</span></span>
+<span class="line"><span>-> Agent 汇总风险和缺失项</span></span>
+<span class="line"><span>-> 人确认</span></span>
+<span class="line"><span>-> Agent 提交</span></span>
+<span class="line"><span>-> Agent 跟踪审批状态</span></span></code></pre>
+<p>对于你的工作中枢，同样要分层：</p>
+<ul>
+<li>读信息、汇总、生成草稿：可以自动</li>
+<li>创建个人任务：可以半自动</li>
+<li>发群消息、私信别人、改需求状态、审批通过：必须确认</li>
+</ul>
+<h2 id="你的痛点落地个人工作控制塔">你的痛点落地：个人工作控制塔</h2>
+<h3 id="目标">目标</h3>
+<p>把飞书、TAPD、个人待办和会议动作统一到一个“每日工作控制塔”里，让你每天只回答三个问题：</p>
+<ol>
+<li>今天最该推进的 3-5 件事是什么？</li>
+<li>哪些事情会漏、会逾期、会阻塞别人？</li>
+<li>哪些信息只是噪声，可以不处理？</li>
+</ol>
+<h3 id="最小架构">最小架构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["信息入口&#x3C;br/>飞书群/私信/妙记/日程/邮件/TAPD/手动输入"] --> B["Agent 收集与去重"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["统一事项账本&#x3C;br/>Feishu Base / Markdown / Task"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["优先级判断&#x3C;br/>截止时间/阻塞/承诺/目标关联"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["每日控制塔&#x3C;br/>Top 5 / 等待别人 / 风险 / 可忽略"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["人确认"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["写回&#x3C;br/>飞书任务/群提醒/文档/周报/TAPD备注"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H["复盘&#x3C;br/>日结/周报/会议知识库"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> C</span></span></code></pre>
+<h3 id="每日节奏">每日节奏</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>09:30 早晨收敛</span></span>
+<span class="line"><span>- 昨晚到今早新增 @我 / 私信 / 群关键消息</span></span>
+<span class="line"><span>- 今日会议和会前准备</span></span>
+<span class="line"><span>- TAPD 新增/变更/临期需求</span></span>
+<span class="line"><span>- 个人待办中今日到期项</span></span>
+<span class="line"><span>- 输出今日 Top 5 和风险项</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>14:00 中段校准</span></span>
+<span class="line"><span>- 上午新增阻塞</span></span>
+<span class="line"><span>- 有无需要主动同步的人</span></span>
+<span class="line"><span>- 哪些事项可以降级或延期</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>18:30 日结</span></span>
+<span class="line"><span>- 今天完成了什么</span></span>
+<span class="line"><span>- 哪些承诺产生但未入账</span></span>
+<span class="line"><span>- 哪些等待别人</span></span>
+<span class="line"><span>- 明天第一件事是什么</span></span></code></pre>
+<h3 id="tapd-需求过细的解法">TAPD 需求过细的解法</h3>
+<p>不要让 Agent 只给你列 TAPD 清单。你需要的是“需求聚类和风险排序”：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Agent 输出</th><th>价值</th></tr></thead><tbody><tr><td>按项目/模块聚类</td><td>把 30 个碎需求聚成 5 个主题</td></tr><tr><td>标出阻塞链</td><td>知道哪些需求不做会卡别人</td></tr><tr><td>识别临期项</td><td>防止因截止时间漏掉</td></tr><tr><td>提取“需要你判断”的需求</td><td>过滤掉只是关注即可的项</td></tr><tr><td>合并重复需求</td><td>减少信息噪声</td></tr><tr><td>输出今日 Top 5</td><td>限制认知负荷</td></tr></tbody></table>
+<h3 id="工作群过多的解法">工作群过多的解法</h3>
+<p>群不是逐条读，而是按“是否转成事项”处理：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>群消息 -> Agent 摘要 -> 是否包含：</span></span>
+<span class="line"><span>- @你</span></span>
+<span class="line"><span>- 明确 deadline</span></span>
+<span class="line"><span>- 明确 owner</span></span>
+<span class="line"><span>- 明确决策</span></span>
+<span class="line"><span>- 明确风险</span></span>
+<span class="line"><span>- 明确请求你确认</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>如果没有，就进入“背景信息摘要”，不进入待办。</span></span>
+<span class="line"><span>如果有，就转 WorkItem，并保留原消息链接作为 evidence。</span></span></code></pre>
+<h2 id="实操-prompt-模板">实操 Prompt 模板</h2>
+<h3 id="1-每日工作控制塔">1. 每日工作控制塔</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>请用飞书 CLI 和可用的任务/日历/消息/妙记能力，帮我生成今天的工作控制塔。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>范围：</span></span>
+<span class="line"><span>- 今天和明天的日历</span></span>
+<span class="line"><span>- 过去 24 小时 @我、私信、重点工作群消息</span></span>
+<span class="line"><span>- 最近 7 天未完成飞书任务</span></span>
+<span class="line"><span>- 昨天以来的会议纪要待办</span></span>
+<span class="line"><span>- 我手动列出的个人待办：{粘贴}</span></span>
+<span class="line"><span>- TAPD/需求清单：{粘贴或读取路径}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>输出：</span></span>
+<span class="line"><span>1. 今日 Top 5，按重要性排序，并说明理由</span></span>
+<span class="line"><span>2. 可能漏掉或逾期的事项</span></span>
+<span class="line"><span>3. 等待别人推进的事项</span></span>
+<span class="line"><span>4. 需要我今天主动同步的人</span></span>
+<span class="line"><span>5. 可以忽略或延后的事项</span></span>
+<span class="line"><span>6. 建议写入飞书任务的事项草稿</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>注意：</span></span>
+<span class="line"><span>- 不要直接发送消息或创建任务，先给我确认版。</span></span>
+<span class="line"><span>- 每个结论都要附来源链接或证据摘要。</span></span></code></pre>
+<h3 id="2-群消息降噪">2. 群消息降噪</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>请扫描我指定的工作群过去 24 小时消息，按“需要行动 / 需要知道 / 可忽略”三类汇总。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>重点识别：</span></span>
+<span class="line"><span>- @我</span></span>
+<span class="line"><span>- deadline</span></span>
+<span class="line"><span>- owner</span></span>
+<span class="line"><span>- 风险</span></span>
+<span class="line"><span>- 决策</span></span>
+<span class="line"><span>- 需求变更</span></span>
+<span class="line"><span>- 需要我确认的事项</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>输出为表格：</span></span>
+<span class="line"><span>事项 | 类型 | 来源群 | 相关人 | 截止时间 | 建议动作 | 原消息证据</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>不要逐条复述聊天记录，只输出可行动信息和关键背景。</span></span></code></pre>
+<h3 id="3-tapd-需求聚类">3. TAPD 需求聚类</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>请把这些 TAPD 需求按项目/模块/目标聚类，不要按原始列表机械排序。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>输出：</span></span>
+<span class="line"><span>1. 需求主题聚类</span></span>
+<span class="line"><span>2. 每组内的 P0/P1/P2 判断</span></span>
+<span class="line"><span>3. 谁会被阻塞</span></span>
+<span class="line"><span>4. 今天必须处理的 Top 5</span></span>
+<span class="line"><span>5. 需要澄清的问题</span></span>
+<span class="line"><span>6. 可以延后或合并的需求</span></span>
+<span class="line"><span>7. 建议同步给团队的一段话</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>约束：</span></span>
+<span class="line"><span>- 不要替我修改 TAPD 状态。</span></span>
+<span class="line"><span>- 如果需要发消息或创建任务，先生成草稿等我确认。</span></span></code></pre>
+<h3 id="4-周会系列会议知识库">4. 周会/系列会议知识库</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>请读取这个会议系列最近 N 次妙记和相关文档，生成一个跨场次知识库更新。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>输出：</span></span>
+<span class="line"><span>1. 本系列会议的固定流程</span></span>
+<span class="line"><span>2. 过去 N 次核心议题</span></span>
+<span class="line"><span>3. 已决策事项</span></span>
+<span class="line"><span>4. 未闭环事项</span></span>
+<span class="line"><span>5. 反复出现的问题</span></span>
+<span class="line"><span>6. 新人入门需要知道的判断标准</span></span>
+<span class="line"><span>7. 下次会议前应提前准备的问题</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>请生成 Markdown 文档草稿，不要直接覆盖旧文档，等我确认后再写入飞书知识库。</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1协同数据平面--agent-控制面">模式 1：协同数据平面 + Agent 控制面</h3>
+<p>飞书负责存放组织协同状态，Agent 负责横切读取和执行。这个模式可以泛化到 Slack、Teams、Notion、Linear、Jira，但飞书的优势在于文档、多维表格、任务、审批、妙记、画板在同一套生态里。</p>
+<h3 id="模式-2读自动化写审批化">模式 2：读自动化，写审批化</h3>
+<p>任何办公 Agent 都应该区分：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>动作</th><th>策略</th></tr></thead><tbody><tr><td>读</td><td>搜索消息、读取文档、查询日程、汇总妙记</td><td>可自动，但要限制范围</td></tr><tr><td>草稿</td><td>生成任务、消息、审批、文档草稿</td><td>可自动生成，不直接提交</td></tr><tr><td>写</td><td>发送消息、创建任务、提交审批、修改状态</td><td>必须确认，最好 dry-run</td></tr><tr><td>高风险写</td><td>审批通过、对外承诺、改需求状态、群发通知</td><td>强制人工确认 + 记录审计</td></tr></tbody></table>
+<h3 id="模式-3从消息流变成事项账本">模式 3：从“消息流”变成“事项账本”</h3>
+<p>信息过载的关键不是摘要不够好，而是消息没有被转成状态。摘要只能让你知道发生了什么；事项账本让你知道下一步做什么、什么时候做、谁负责、会不会漏。</p>
+<h3 id="模式-4系列会议是组织记忆的主干">模式 4：系列会议是组织记忆的主干</h3>
+<p>公司真正的知识不是静态 SOP，而是重复会议里逐渐形成的判断标准。Agent 最适合把这些会议串起来，提取跨场次规律、遗留事项和决策变化。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>在本文中的作用</th></tr></thead><tbody><tr><td>协同数据平面</td><td>飞书中沉淀的消息、文档、表格、会议、任务、审批、OKR 等对象</td><td>Agent 能工作的基础数据层</td></tr><tr><td>Agent 控制面</td><td>Codex/Claude Code 等通过 CLI 调用、分析、写回的执行层</td><td>把自然语言意图变成跨系统操作</td></tr><tr><td>统一事项账本</td><td>把不同来源的信息归一成 WorkItem</td><td>解决信息过载和漏事项</td></tr><tr><td>跨场次知识库</td><td>围绕同一会议系列长期维护的知识资产</td><td>防止会议决策和经验流失</td></tr><tr><td>横切面复盘</td><td>跨消息、日程、任务、文档、OKR 做个人/项目分析</td><td>让工作状态可见</td></tr><tr><td>写回闭环</td><td>Agent 不只总结，还能创建文档、任务、消息、画板、审批草稿</td><td>从分析走向执行</td></tr><tr><td>人工确认门</td><td>对外可见或有风险动作必须由人确认</td><td>控制安全与责任边界</td></tr><tr><td>dry-run</td><td>对副作用命令先预览请求和结果</td><td>降低误发、误审、误改状态风险</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么这篇文章不是飞书功能大全">问题 1：为什么这篇文章不是“飞书功能大全”？</h3>
+<p>因为功能数量不是关键。真正的变化是工作对象被 CLI 化之后，Agent 能跨对象操作。</p>
+<p>如果只能操作文档，它只是文档助手；如果能同时读消息、会议、日程、任务、文档、审批、OKR，它就开始像工作操作系统。你的问题也不是某个功能缺失，而是工作状态散落在多个对象里。</p>
+<h3 id="问题-2为什么群消息过载不能只靠摘要">问题 2：为什么群消息过载不能只靠摘要？</h3>
+<p>摘要解决的是“看不完”，但不解决“做什么”。你真正需要的是从消息流里抽取：</p>
+<ul>
+<li>哪些是行动项</li>
+<li>哪些是等待项</li>
+<li>哪些是风险</li>
+<li>哪些是决策</li>
+<li>哪些只是背景信息</li>
+</ul>
+<p>所以群摘要应该服务于事项账本，而不是再生成一篇长文让你继续读。</p>
+<h3 id="问题-3为什么-tapd-需求多的时候人会瞻前顾后">问题 3：为什么 TAPD 需求多的时候，人会瞻前顾后？</h3>
+<p>因为碎需求会制造“局部紧急感”，但人缺少全局排序面。每个需求看起来都要处理，实际上它们之间有依赖、重复、阻塞、目标相关性和截止差异。</p>
+<p>Agent 的价值是把需求列表重新投影到更少的维度：</p>
+<ul>
+<li>今天必须处理</li>
+<li>本周要推进</li>
+<li>等别人</li>
+<li>需要澄清</li>
+<li>可合并</li>
+<li>可忽略</li>
+</ul>
+<p>这比单纯提醒更有用。</p>
+<h3 id="问题-4为什么会议知识库比个人记忆可靠">问题 4：为什么会议知识库比个人记忆可靠？</h3>
+<p>人对会议的记忆是情境化的，过几周后只记得大概。妙记和文档是原始材料，但没人持续整理也等于沉没数据。跨场次知识库把“每次会议”变成“长期模式”：</p>
+<ul>
+<li>重复出现的风险</li>
+<li>常见决策标准</li>
+<li>遗留事项</li>
+<li>角色分工</li>
+<li>新人 onboarding 材料</li>
+</ul>
+<p>这会直接减少你后续重复解释和追问的成本。</p>
+<h3 id="问题-5为什么-agent-写回必须谨慎">问题 5：为什么 Agent 写回必须谨慎？</h3>
+<p>因为飞书不是本地文件，很多动作会影响别人：</p>
+<ul>
+<li>发消息会打扰人</li>
+<li>创建任务会改变别人的工作负担</li>
+<li>审批通过会产生正式结果</li>
+<li>修改文档会影响团队知识源</li>
+<li>改需求状态会影响项目判断</li>
+</ul>
+<p>所以飞书 Agent 的正确姿态不是“全自动”，而是“自动准备 + 人确认 + 可追踪写回”。</p>
+<h3 id="问题-6codex-和飞书结合对你当前工作流最现实的入口是什么">问题 6：Codex 和飞书结合，对你当前工作流最现实的入口是什么？</h3>
+<p>最现实的入口不是一次性做全公司机器人，而是先做你自己的三个固定命令：</p>
+<ol>
+<li><code>每日工作控制塔</code></li>
+<li><code>群消息降噪</code></li>
+<li><code>TAPD + 飞书任务统一复盘</code></li>
+</ol>
+<p>这三个命令能立刻减少漏事项和认知负担。等它们稳定后，再扩展到会议知识库、自动周报、审批草稿、团队机器人。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>飞书 CLI 最重要的价值不是“命令行操作飞书”，而是让企业协同数据进入 Agent 的上下文和行动空间。</strong></li>
+<li><strong>信息过载不是因为消息太多，而是消息没有被归一成状态。</strong></li>
+<li><strong>会议纪要本身价值有限，跨场次知识库才是组织复利。</strong></li>
+<li><strong>自动化办公的第一步不是自动发送消息，而是自动生成“可确认草稿”。</strong></li>
+<li><strong>多维表格不是低代码表格，而是 Agent 的结构化工作账本。</strong></li>
+<li><strong>画板不是视觉输出，而是把 Agent 结果变成团队可协同编辑的认知界面。</strong></li>
+<li><strong>越是强大的办公 Agent，越需要更强的权限分层和人工确认。</strong></li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 建一个“统一事项账本”表，字段至少包含：来源、标题、负责人、截止时间、下一步、状态、优先级、证据链接。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 固定一个每日工作控制塔 Prompt，每天早上让 Agent 汇总日程、任务、群消息、TAPD、个人待办。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 选择 3-5 个最重要工作群，先做“需要行动 / 需要知道 / 可忽略”分类摘要。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把 TAPD 需求每周聚类一次，输出主题、阻塞链、Top 5、待澄清和可合并项。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 为一个固定会议系列建立跨场次知识库，每周只追加“新增决策、遗留事项、下次准备”。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 规定 Agent 写回策略：发消息、创建任务、改状态、审批动作都必须先给草稿。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对所有飞书 CLI 副作用命令优先使用 dry-run 或人工确认。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 每周五生成个人工作复盘：时间投入、主要产出、协作对象、阻塞、下周风险。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把“文件传输助手/收藏/私信里的临时资料”每月沉淀成结构化文档。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 逐步把高频流程产品化成 Skill：每日控制塔、会议知识库更新、TAPD 需求雷达、周报生成。</li>
+</ol>
+<p>Top 3 立即可行动作：</p>
+<ol>
+<li><strong>先建统一事项账本</strong>，否则所有摘要都会重新变成信息噪声。</li>
+<li><strong>每天早上跑一次工作控制塔</strong>，把“今天该做什么”压缩到 Top 5。</li>
+<li><strong>对 TAPD 做聚类和风险排序</strong>，不要再按需求列表逐条被动响应。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/feishu-lark-mcp-integration">飞书 MCP 接入与使用指南</a></td><td>前置</td><td>旧笔记讲 MCP 接入；本文升级到 CLI + Skill + 个人工作操作系统。</td></tr><tr><td><a href="/blog/im-second-spring-agent-openness-spectrum">IM 的「第二春」：AI Agent 时代的开放性天平</a></td><td>深化</td><td>那篇解释飞书为什么适合 Agent；本文落到真实工作流和个人信息过载治理。</td></tr><tr><td><a href="/blog/openclaw-6-practical-tips">OpenClaw 深度使用 6 大实战技巧</a></td><td>应用</td><td>OpenClaw 强调 IM 作为 Agent 入口；本文强调飞书作为协同数据平面。</td></tr><tr><td><a href="/blog/mirage-unified-vfs-agent-data-plane">Mirage：把 Agent 工具集收敛成统一虚拟文件系统</a></td><td>类比</td><td>Mirage 把外部数据源变成 VFS；飞书 CLI 把企业协同对象变成 Agent 可操作命令。</td></tr><tr><td><a href="/blog/ai-browser-content-ops-pipeline">AI 浏览器内容运营流水线</a></td><td>类比</td><td>那篇关注内容运营流水线；本文关注办公协同流水线。共同点是采集、生成、写回、复盘闭环。</td></tr><tr><td>（内部案例已省略）</td><td>互补</td><td>VibeFlow 处理 TAPD 到 MR 的研发治理；本文处理飞书/TAPD/个人待办的工作治理。</td></tr><tr><td><a href="/blog/gsd-get-shit-done-context-rot-workflow">GSD / Get Shit Done：把 context rot 外包给阶段化 AI 开发流水线</a></td><td>方法论</td><td>GSD 用阶段化文件防 context rot；本文用事项账本防工作状态 rot。</td></tr><tr><td><a href="/blog/karpathy-local-ai-knowledge-base-filesystem-schema-workflow">Karpathy 风格 AI 知识库</a></td><td>对比</td><td>那篇偏本地知识库；本文偏云端协同知识库，适合团队协作。</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<ol>
+<li>“需要跟同事协同的，都一律上云。”</li>
+<li>“大家用图形化界面的时间占比，反而变得越来越少了。”</li>
+<li>“Agent 直接接入飞书拿数据，然后整理内容，真的就是究极舒适区。”</li>
+<li>“这些长期堆下来的真实选题会数据，恰好就是新伙伴最好的入门材料。”</li>
+<li>“飞书上有大量真实的 context，所以它生成的文档是真的能拿出去用。”</li>
+<li>“开放机器人的成本，也变得无限低了。”</li>
+<li>“协同，协同，还是协同。”</li>
+<li>“整个报销从发票整理到审批完成，都是直接跟 Claude Code 对话，完全不需要打开飞书。”</li>
+<li>“Agent 几乎已经趋于两种协同形式：一种是本地自己玩，另一种是在公司里跟同事强协同。”</li>
+<li>“用 Agent 来操控飞书，形成多方位的提效和协同，可能就是现在很多组织进化的一个很有用的要素。”</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/larksuite/cli/blob/main/README.zh.md">larksuite/cli README.zh.md</a> - 飞书官方 CLI 工具说明，含安装、能力域、Skills、安全提示。</li>
+<li><a href="https://feishu-cli.com/zh/">Feishu CLI 官方站</a> - 面向 AI Agent 与开发者的飞书 CLI 介绍。</li>
+<li><a href="https://open.feishu.cn/changelog?abilityType=Tool">飞书开放平台更新日志 Tool 能力页</a> - 查看 CLI / Tool 能力更新。</li>
+<li><a href="https://open.feishu.cn/document/no_class/mcp-archive/feishu-cli-installation-guide.md">飞书 CLI 安装指南</a> - 官方安装入口。</li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>提炼为“协同数据平面 + Agent 控制面 + 统一事项账本”。</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>工作控制塔、统一事项账本、跨场次知识库、协同数据平面。</td></tr><tr><td>关键数据/事实</td><td>已覆盖</td><td>核对官方 README 的 17 域、200+ 命令、24 Skills，并保留安全提示。</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>摘录 10 条文章中的高密度表达。</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>增加个人工作控制塔架构图和每日节奏。</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>这篇文章的核心不是飞书 CLI 又多了多少命令，而是：当企业协同数据都能被 Agent 读写后，工作不再必须靠人在群聊、文档、任务、会议、审批之间来回切换。真正值得构建的是一个个人工作操作系统：把群消息、TAPD、会议、任务、邮件、个人待办统一成事项账本，再由 Agent 做每日收敛、优先级判断、风险提醒、草稿写回和周期复盘。对外可见和高风险动作保留人工确认，低风险读取和整理交给 Agent 自动完成。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-12 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/autoresearch-autonomous-agent-development-loop" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</div> </a> <a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1飞书-cli-的本质是企业协同数据平面不只是命令行工具" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：飞书 CLI 的本质是企业协同数据平面，不只是“命令行工具”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2真正应该优先做的不是自动化单点流程而是建立统一事项账本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：真正应该优先做的不是自动化单点流程，而是建立统一事项账本</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3会议系列知识库的价值不是纪要整理而是跨场次记忆" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：会议系列知识库的价值，不是纪要整理，而是跨场次记忆</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4个人工作复盘是横切面查询它正好是-agent-的优势区" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：个人工作复盘是“横切面查询”，它正好是 Agent 的优势区</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5对接流程自动化最适合数据查询--标准话术--反馈分流" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：对接流程自动化最适合“数据查询 + 标准话术 + 反馈分流”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6画板能力的关键是可协同编辑不是图好看" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：画板能力的关键是“可协同编辑”，不是图好看</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7审批报销类流程必须坚持agent-准备人确认" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：审批/报销类流程必须坚持“Agent 准备，人确认”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#你的痛点落地个人工作控制塔" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>你的痛点落地：个人工作控制塔</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#目标" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>目标</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最小架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#每日节奏" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>每日节奏</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#tapd-需求过细的解法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>TAPD 需求过细的解法</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工作群过多的解法" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工作群过多的解法</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实操-prompt-模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实操 Prompt 模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-每日工作控制塔" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 每日工作控制塔</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-群消息降噪" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 群消息降噪</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-tapd-需求聚类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. TAPD 需求聚类</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-周会系列会议知识库" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 周会/系列会议知识库</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1协同数据平面--agent-控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：协同数据平面 + Agent 控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2读自动化写审批化" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：读自动化，写审批化</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3从消息流变成事项账本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：从“消息流”变成“事项账本”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4系列会议是组织记忆的主干" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：系列会议是组织记忆的主干</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么这篇文章不是飞书功能大全" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么这篇文章不是“飞书功能大全”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么群消息过载不能只靠摘要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么群消息过载不能只靠摘要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-tapd-需求多的时候人会瞻前顾后" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 TAPD 需求多的时候，人会瞻前顾后？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么会议知识库比个人记忆可靠" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么会议知识库比个人记忆可靠？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么-agent-写回必须谨慎" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么 Agent 写回必须谨慎？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6codex-和飞书结合对你当前工作流最现实的入口是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：Codex 和飞书结合，对你当前工作流最现实的入口是什么？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

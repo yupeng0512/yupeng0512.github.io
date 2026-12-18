@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="Matt Pocock Skills 的根节点，不是“给 Agent 增加更多能力”，而是“把人类工程纪律外部化为可组合、可复用、可执行的 Agent 工作协议”。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/matt-pocock-skills-engineering-workflows/"><!-- Open Graph --><meta property="og:title" content="Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流 - Peng Yu（于鹏）"><meta property="og:description" content="Matt Pocock Skills 的根节点，不是“给 Agent 增加更多能力”，而是“把人类工程纪律外部化为可组合、可复用、可执行的 Agent 工作协议”。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/matt-pocock-skills-engineering-workflows/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流 - Peng Yu（于鹏）"><meta name="twitter:description" content="Matt Pocock Skills 的根节点，不是“给 Agent 增加更多能力”，而是“把人类工程纪律外部化为可组合、可复用、可执行的 Agent 工作协议”。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-19</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent &amp; Skill</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> Matt Pocock Skills 的根节点，不是“给 Agent 增加更多能力”，而是“把人类工程纪律外部化为可组合、可复用、可执行的 Agent 工作协议”。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Matt Pocock </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Skills </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI Coding </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Engineering Workflow </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> TDD </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Diagnosis </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Domain Modeling </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ADR </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1这套项目反对的不是-vibe-coding而是无反馈的-vibe-coding" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：这套项目反对的不是 vibe coding，而是无反馈的 vibe coding</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2contextmd-是领域语言压缩器不是需求文档" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：CONTEXT.md 是领域语言压缩器，不是需求文档</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3adr-的高门槛设计避免了文档债" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：ADR 的高门槛设计避免了“文档债”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4tdd-在-agent-时代不是复古而是必要的控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：TDD 在 Agent 时代不是复古，而是必要的控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5diagnose-的灵魂是先构造反馈-loop而不是先猜原因" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：diagnose 的灵魂是先构造反馈 loop，而不是先猜原因</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6improve-codebase-architecture-是给-agent-加架构嗅觉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：improve-codebase-architecture 是给 Agent 加“架构嗅觉”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1skill-不是知识包而是流程约束器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Skill 不是知识包，而是流程约束器</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2文档不是事后总结而是-agent-runtime-的共享状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：文档不是事后总结，而是 Agent runtime 的共享状态</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3agent-工作流需要-hitl--afk-分类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Agent 工作流需要 HITL / AFK 分类</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#progressive-disclosure" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Progressive Disclosure</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#contextmd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>CONTEXT.md</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#adr" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>ADR</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#tracer-bullet" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Tracer Bullet</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#deep-module" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Deep Module</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#deletion-test" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Deletion Test</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#工作范式从一句话需求到可治理交付" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工作范式：从“一句话需求”到“可治理交付”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与-codex-工作流的结合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与 Codex 工作流的结合</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推荐默认路由" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐默认路由</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最值得迁移到本地-agentsmd-的三条规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最值得迁移到本地 AGENTS.md 的三条规则</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与其它项目的关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与其它项目的关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么先让-agent-问问题比先让-agent-写代码更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“先让 Agent 问问题”比“先让 Agent 写代码”更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-contextmd-不能写实现细节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 CONTEXT.md 不能写实现细节？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-tdd-要反对水平切片" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 tdd 要反对水平切片？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-diagnose-要先构造-loop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 diagnose 要先构造 loop？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么架构改善要使用统一词汇" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么架构改善要使用统一词汇？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么这些-skills-是可组合零件而不是完整方法论框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么这些 skills 是“可组合零件”而不是“完整方法论框架”？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>项目</td><td><code>mattpocock/skills</code></td></tr><tr><td>作者定位</td><td>TypeScript 教育者 Matt Pocock 把自己日常 <code>.claude</code> 工作流开源</td></tr><tr><td>当前公开数据</td><td>GitHub 页面显示约 92.6K stars、8.1K forks；skills.sh 显示 34 skills、约 1.5M installs</td></tr><tr><td>核心对象</td><td>一组以 <code>SKILL.md</code> 为载体的工程化 Agent 工作流</td></tr><tr><td>最小安装</td><td><code>npx skills@latest add mattpocock/skills</code>，然后运行 <code>/setup-matt-pocock-skills</code></td></tr><tr><td>本质</td><td>不是 prompt 模板库，而是把需求对齐、领域建模、TDD、诊断、架构治理、任务拆分变成可触发的 Agent 操作协议</td></tr><tr><td>最值得学</td><td>它没有让 Agent 更“自由”，而是给 Agent 加工程纪律、反馈回路和人类确认点</td></tr><tr><td>对 Codex 的启发</td><td>适合把 <code>grill-with-docs -> to-prd -> to-issues -> tdd -> diagnose -> improve-architecture -> handoff</code> 作为默认研发闭环的一组 Skill</td></tr></tbody></table>
+<p>这篇文章表面在介绍一组热门 skills，真正值得精读的是它背后的工作范式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>AI Coding 不是“用户一句话 -> Agent 写代码”</span></span>
+<span class="line"><span>而是“人类目标 -> 领域语言 -> 可执行任务 -> 反馈回路 -> 质量门禁 -> 架构复盘”</span></span></code></pre>
+<p>它的价值不在于每个 <code>SKILL.md</code> 有多复杂。恰恰相反，这套项目很轻。它的价值在于把几十年软件工程里最有效的动作压缩成 Agent 可以按需加载、按步骤执行、可被团队改造的工作流。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>Matt Pocock Skills 的根节点，不是“给 Agent 增加更多能力”，而是“把人类工程纪律外部化为可组合、可复用、可执行的 Agent 工作协议”。</p>
+</blockquote>
+<p>换成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高质量 AI Coding</span></span>
+<span class="line"><span>= Agent 生成能力</span></span>
+<span class="line"><span>+ 需求澄清协议</span></span>
+<span class="line"><span>+ 领域语言压缩</span></span>
+<span class="line"><span>+ 垂直切片任务</span></span>
+<span class="line"><span>+ 快速反馈回路</span></span>
+<span class="line"><span>+ 架构深度检查</span></span>
+<span class="line"><span>+ 交接与治理文档</span></span></code></pre>
+<p>这套 skills 的关键不是让 Agent 一次写更多代码，而是让 Agent 被迫进入正确的工程运动：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Ask before building</span></span>
+<span class="line"><span>Use project language</span></span>
+<span class="line"><span>Slice vertically</span></span>
+<span class="line"><span>Test through public behavior</span></span>
+<span class="line"><span>Diagnose with a loop</span></span>
+<span class="line"><span>Record hard decisions</span></span>
+<span class="line"><span>Review architecture periodically</span></span></code></pre>
+<p>更短一点：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Matt Pocock Skills = 把 AI Coding 从“生成器”改造成“受工程流程约束的协作者”</span></span></code></pre>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这个项目，可以用 6 个维度定位。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>它解决什么失败</th><th>对应 Skill</th><th>核心机制</th></tr></thead><tbody><tr><td>对齐</td><td>Agent 没理解真正需求</td><td><code>grill-me</code> / <code>grill-with-docs</code></td><td>逐分支追问，一次一个问题，能查代码就查代码</td></tr><tr><td>语言</td><td>Agent 不懂项目黑话，沟通冗长</td><td><code>grill-with-docs</code> / domain docs</td><td>维护 <code>CONTEXT.md</code> 作为纯术语表</td></tr><tr><td>任务</td><td>大需求拆成水平层，无法独立交付</td><td><code>to-prd</code> / <code>to-issues</code> / <code>triage</code></td><td>PRD 合成、垂直切片、状态机标签</td></tr><tr><td>实现</td><td>代码跑不通、测试脆弱</td><td><code>tdd</code></td><td>public interface、RED-GREEN、tracer bullet</td></tr><tr><td>修复</td><td>Debug 靠猜，越改越乱</td><td><code>diagnose</code></td><td>反馈 loop、复现、最小化、假设、插桩、回归</td></tr><tr><td>架构</td><td>Agent 加速代码熵增</td><td><code>improve-codebase-architecture</code> / <code>zoom-out</code></td><td>深模块、删除测试、locality、leverage</td></tr></tbody></table>
+<p>因此它不是一个线性框架，而是一组可组合的控制点：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["Intent&#x3C;br/>一句模糊需求"] --> B["grill-with-docs&#x3C;br/>对齐目标与术语"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["CONTEXT.md / ADR&#x3C;br/>外部化领域语言与决策"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["to-prd&#x3C;br/>合成产品规格"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["to-issues&#x3C;br/>拆成垂直切片"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["tdd&#x3C;br/>行为测试驱动实现"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    F --> G["diagnose&#x3C;br/>故障反馈 loop"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    G --> H["improve-codebase-architecture&#x3C;br/>架构深度复盘"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    H --> I["handoff&#x3C;br/>跨会话交接"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    I --> B</span></span></code></pre>
+<h2 id="快速上手实践">快速上手实践</h2>
+<p>项目推荐的启动路径很短：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">npx</span><span style="color:#9ECBFF"> skills@latest</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> mattpocock/skills</span></span></code></pre>
+<p>安装时选择需要的 skills 和目标 Agent，至少选 <code>/setup-matt-pocock-skills</code>。进入目标仓库后运行：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/setup-matt-pocock-skills</span></span></code></pre>
+<p>这个 setup skill 会让 Agent 探索仓库，并配置三类共享约定：</p>
+<ol>
+<li><strong>Issue tracker</strong>：GitHub、GitLab、本地 Markdown 或其它系统。</li>
+<li><strong>Triage labels</strong>：<code>needs-triage</code>、<code>needs-info</code>、<code>ready-for-agent</code>、<code>ready-for-human</code>、<code>wontfix</code> 等状态角色如何映射到真实标签。</li>
+<li><strong>Domain docs</strong>：单上下文仓库用根目录 <code>CONTEXT.md</code> 和 <code>docs/adr/</code>；多上下文仓库用 <code>CONTEXT-MAP.md</code> 指向各子域。</li>
+</ol>
+<p>项目不是要求你全量采用。最小高价值路径是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>/setup-matt-pocock-skills</span></span>
+<span class="line"><span>-> /grill-with-docs</span></span>
+<span class="line"><span>-> /tdd</span></span>
+<span class="line"><span>-> /diagnose</span></span></code></pre>
+<p>这条路径已经覆盖 AI Coding 最常见的三个失败点：没对齐、没反馈、不会诊断。</p>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1这套项目反对的不是-vibe-coding而是无反馈的-vibe-coding">推论 1：这套项目反对的不是 vibe coding，而是无反馈的 vibe coding</h3>
+<p>很多人把 AI Coding 理解成“先让 Agent 写一大坨，再人类收拾”。Matt Pocock 的项目把顺序反过来：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先对齐语言和边界</span></span>
+<span class="line"><span>再拆成可验证切片</span></span>
+<span class="line"><span>再一次只做一个行为</span></span>
+<span class="line"><span>再用测试和诊断收敛</span></span></code></pre>
+<p>这不是降低速度，而是保护速度。因为 AI 的生成速度越快，错误路径的扩散速度也越快。</p>
+<p>所以这套 skills 的工作范式是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>快，不等于少约束。</span></span>
+<span class="line"><span>快，来自约束足够清楚，反馈足够短。</span></span></code></pre>
+<h3 id="推论-2contextmd-是领域语言压缩器不是需求文档">推论 2：<code>CONTEXT.md</code> 是领域语言压缩器，不是需求文档</h3>
+<p><code>grill-with-docs</code> 的核心设计是维护 <code>CONTEXT.md</code>，但它明确规定 <code>CONTEXT.md</code> 只存术语，不存实现细节。</p>
+<p>这点非常关键。</p>
+<p><code>CONTEXT.md</code> 的作用不是替代 PRD，也不是变成项目百科，而是做领域语言压缩：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>“lesson inside a section of a course is made real and given a spot in the file system”</span></span>
+<span class="line"><span>压缩为</span></span>
+<span class="line"><span>“materialization cascade”</span></span></code></pre>
+<p>对人类来说，这叫统一语言；对 Agent 来说，这是 token-efficient context engineering。以后每次讨论同一个项目，Agent 不需要重新推断黑话，也不需要用二十个词解释一个内部概念。</p>
+<p>因此 <code>CONTEXT.md</code> 的真正价值是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>用可提交到 Git 的术语表，降低每一次 Agent 会话的语义启动成本。</span></span></code></pre>
+<h3 id="推论-3adr-的高门槛设计避免了文档债">推论 3：ADR 的高门槛设计避免了“文档债”</h3>
+<p><code>grill-with-docs</code> 不会什么都写 ADR。它只在三个条件同时满足时才建议创建 ADR：</p>
+<ol>
+<li>难以逆转。</li>
+<li>没有上下文会让未来读者困惑。</li>
+<li>确实存在权衡，而不是随手选择。</li>
+</ol>
+<p>这比“遇到决策就写 ADR”更成熟。因为 Agent 很容易过度文档化，把每个小选择都变成噪音。</p>
+<p>这里的设计原则是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>CONTEXT.md 记录语言。</span></span>
+<span class="line"><span>ADR 记录难以反悔的权衡。</span></span>
+<span class="line"><span>Issue / PRD 记录要交付的行为。</span></span></code></pre>
+<p>三者不能混用。</p>
+<h3 id="推论-4tdd-在-agent-时代不是复古而是必要的控制面">推论 4：TDD 在 Agent 时代不是复古，而是必要的控制面</h3>
+<p><code>tdd</code> skill 反复强调：测试应该通过公共接口验证行为，而不是验证实现细节。</p>
+<p>这对 Agent 特别重要。因为 Agent 很擅长为了让测试过关而迎合测试结构。如果测试本身绑定私有方法、内部 mock、数据库细节，Agent 会学会错误的目标。</p>
+<p>好的测试应该像规格：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>user can checkout with valid cart</span></span>
+<span class="line"><span>refund amount cannot exceed paid amount</span></span>
+<span class="line"><span>report export preserves filters</span></span></code></pre>
+<p>坏测试则像实现草图：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>calls validateRefund with x</span></span>
+<span class="line"><span>sets internal flag to true</span></span>
+<span class="line"><span>queries table y directly</span></span></code></pre>
+<p><code>tdd</code> 还反对“水平切片”：一次写完全部测试，再一次写完全部实现。它要求垂直切片：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>RED -> GREEN</span></span>
+<span class="line"><span>RED -> GREEN</span></span>
+<span class="line"><span>RED -> GREEN</span></span>
+<span class="line"><span>最后再 refactor</span></span></code></pre>
+<p>这本质上是让 Agent 不要跑出视野范围。</p>
+<h3 id="推论-5diagnose-的灵魂是先构造反馈-loop而不是先猜原因">推论 5：<code>diagnose</code> 的灵魂是先构造反馈 loop，而不是先猜原因</h3>
+<p><code>diagnose</code> 里最重要的一句话是：如果你有一个快速、确定、Agent 可运行的 pass/fail 信号，bug 就已经修好 90%。</p>
+<p>它给了很多构造 loop 的方式：</p>
+<ul>
+<li>failing test</li>
+<li>curl / HTTP script</li>
+<li>CLI fixture</li>
+<li>Playwright headless browser</li>
+<li>captured trace replay</li>
+<li>throwaway harness</li>
+<li>fuzz / property loop</li>
+<li>git bisect harness</li>
+<li>differential loop</li>
+<li>human-in-the-loop bash script</li>
+</ul>
+<p>这个设计对我们做 Codex 很有启发：真正的调试不是让模型多想，而是先把问题变成可重复的信号。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>没有反馈 loop 的诊断，只是高智商猜谜。</span></span></code></pre>
+<h3 id="推论-6improve-codebase-architecture-是给-agent-加架构嗅觉">推论 6：<code>improve-codebase-architecture</code> 是给 Agent 加“架构嗅觉”</h3>
+<p>Agent 加速开发后，最容易发生的是代码量增长快于理解能力。<code>improve-codebase-architecture</code> 使用 Ousterhout 的深模块理论来处理这个问题。</p>
+<p>它的几个关键词非常有用：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>术语</th><th>含义</th></tr></thead><tbody><tr><td>Module</td><td>有 interface 和 implementation 的任何单元</td></tr><tr><td>Interface</td><td>调用方必须知道的一切，不只是函数签名</td></tr><tr><td>Depth</td><td>简单接口背后承载大量行为的程度</td></tr><tr><td>Locality</td><td>变化、知识和 bug 是否集中在一处</td></tr><tr><td>Leverage</td><td>调用者从模块里获得的复杂度减免</td></tr><tr><td>Deletion test</td><td>删除模块后，复杂度是消失了，还是散落到多个调用者？</td></tr></tbody></table>
+<p>删除测试最有操作性：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>删除模块后复杂度消失 -> 这个模块可能只是透传。</span></span>
+<span class="line"><span>删除模块后复杂度散落到 N 个调用者 -> 这个模块正在提供深度。</span></span></code></pre>
+<p>这能防止 Agent 把“抽象”误解成“多建一层文件夹”。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1skill-不是知识包而是流程约束器">模式 1：Skill 不是知识包，而是流程约束器</h3>
+<p>很多人写 Skill 时只会塞经验、术语、示例。但 Matt Pocock 的 skills 更像流程约束器：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>触发条件</span></span>
+<span class="line"><span>-> 探索顺序</span></span>
+<span class="line"><span>-> 人类确认点</span></span>
+<span class="line"><span>-> 文件副作用</span></span>
+<span class="line"><span>-> 验证动作</span></span>
+<span class="line"><span>-> 交接输出</span></span></code></pre>
+<p>这说明高价值 Skill 往往不只是“告诉模型怎么想”，而是“限制模型按什么顺序行动”。</p>
+<h3 id="模式-2文档不是事后总结而是-agent-runtime-的共享状态">模式 2：文档不是事后总结，而是 Agent runtime 的共享状态</h3>
+<p><code>CONTEXT.md</code>、<code>docs/adr/</code>、<code>docs/agents/*.md</code> 的角色不是给人看的漂亮文档，而是 Agent 工作流的状态文件。</p>
+<p>它们让跨会话、跨 Agent、跨团队的协作不再依赖聊天历史。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>对话会消失。</span></span>
+<span class="line"><span>Git-tracked artifacts 会留下。</span></span></code></pre>
+<p>这和之前学过的 TencentDB Agent Memory、Planning with Files、GSD 是同一条线：长任务必须把关键状态外部化。</p>
+<h3 id="模式-3agent-工作流需要-hitl--afk-分类">模式 3：Agent 工作流需要 HITL / AFK 分类</h3>
+<p><code>to-issues</code> 会把切片分成 HITL 和 AFK：</p>
+<ul>
+<li><strong>HITL</strong>：需要人类决策、设计评审、权限或主观判断。</li>
+<li><strong>AFK</strong>：描述清楚后可以让 Agent 独立实现、验证、提交。</li>
+</ul>
+<p>这比“这个任务能不能交给 Agent”更细。正确问题应该是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务中的哪些部分可以 AFK？</span></span>
+<span class="line"><span>哪些点必须 HITL？</span></span>
+<span class="line"><span>HITL 点需要什么上下文才能快速判断？</span></span></code></pre>
+<p>这也连接到 Attention Harness：人类注意力应该只用在真正需要判断和授权的位置。</p>
+<h2 id="关键概念">关键概念</h2>
+<h3 id="skill">Skill</h3>
+<p>一个可按需触发的本地能力包。Matt Pocock 的版本通常是 <code>SKILL.md + 可选引用文件/脚本</code>，通过 description 让 Agent 判断何时加载。</p>
+<h3 id="progressive-disclosure">Progressive Disclosure</h3>
+<p>Agent 初始只看到 skill 的 name/description，只有触发时才读取完整 <code>SKILL.md</code>。这让 skill 库可以很大，但上下文不会一开始爆炸。</p>
+<h3 id="contextmd">CONTEXT.md</h3>
+<p>项目领域语言表。只记录术语、含义和关系，不记录实现细节、不写需求、不写临时想法。</p>
+<h3 id="adr">ADR</h3>
+<p>架构决策记录。只记录难以逆转、缺上下文会奇怪、确有权衡的决策。</p>
+<h3 id="tracer-bullet">Tracer Bullet</h3>
+<p>一个能端到端穿过系统的最小可验证切片。它证明路径存在，再逐步扩展。</p>
+<h3 id="deep-module">Deep Module</h3>
+<p>小接口、大能力的模块。它把复杂度藏在实现内部，让调用者获得 leverage 和 locality。</p>
+<h3 id="deletion-test">Deletion Test</h3>
+<p>判断模块是否有价值的思维实验：删除它后复杂度是否只是消失，还是重新散落到多个调用者？</p>
+<h2 id="工作范式从一句话需求到可治理交付">工作范式：从“一句话需求”到“可治理交付”</h2>
+<p>这套 skills 隐含了一条完整研发流水线。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>0. setup</span></span>
+<span class="line"><span>   配置 issue tracker、triage labels、domain docs</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>1. align</span></span>
+<span class="line"><span>   grill-with-docs 盘问需求，更新 CONTEXT.md，必要时写 ADR</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>2. specify</span></span>
+<span class="line"><span>   to-prd 把已有讨论合成 PRD</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>3. slice</span></span>
+<span class="line"><span>   to-issues 拆成垂直切片，标记 HITL / AFK</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>4. implement</span></span>
+<span class="line"><span>   tdd 一次一个行为，public interface，red-green-refactor</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>5. debug</span></span>
+<span class="line"><span>   diagnose 先构造反馈 loop，再复现、假设、插桩、修复、回归</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>6. govern</span></span>
+<span class="line"><span>   improve-codebase-architecture 定期找 shallow module 和低 locality</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>7. handoff</span></span>
+<span class="line"><span>   handoff 压缩当前上下文，交给新会话或另一个 Agent</span></span></code></pre>
+<p>可以把它理解成一个“人类监督的 Agent 工程状态机”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">stateDiagram-v2</span></span>
+<span class="line"><span style="color:#E1E4E8">    [*] --> UnclearIntent</span></span>
+<span class="line"><span style="color:#E1E4E8">    UnclearIntent --> SharedLanguage: grill-with-docs</span></span>
+<span class="line"><span style="color:#E1E4E8">    SharedLanguage --> SpecifiedWork: to-prd</span></span>
+<span class="line"><span style="color:#E1E4E8">    SpecifiedWork --> SlicedIssues: to-issues</span></span>
+<span class="line"><span style="color:#E1E4E8">    SlicedIssues --> Implementing: tdd</span></span>
+<span class="line"><span style="color:#E1E4E8">    Implementing --> Failing: test/debug failure</span></span>
+<span class="line"><span style="color:#E1E4E8">    Failing --> Diagnosing: diagnose</span></span>
+<span class="line"><span style="color:#E1E4E8">    Diagnosing --> Implementing: regression fixed</span></span>
+<span class="line"><span style="color:#E1E4E8">    Implementing --> Green: tests pass</span></span>
+<span class="line"><span style="color:#E1E4E8">    Green --> ArchitectureReview: improve-codebase-architecture</span></span>
+<span class="line"><span style="color:#E1E4E8">    ArchitectureReview --> HandoffReady: handoff</span></span>
+<span class="line"><span style="color:#E1E4E8">    HandoffReady --> [*]</span></span></code></pre>
+<h2 id="与-codex-工作流的结合">与 Codex 工作流的结合</h2>
+<p>这套项目对你现在使用 Codex 的最直接启发，不是“安装全部 skills”，而是把它当成 Codex 研发默认路由。</p>
+<h3 id="推荐默认路由">推荐默认路由</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>你遇到的场景</th><th>优先工作流</th></tr></thead><tbody><tr><td>需求还模糊</td><td><code>grill-with-docs</code> 思维，先问清领域词、边界、例外</td></tr><tr><td>想把想法落成任务</td><td><code>to-prd -> to-issues</code>，先拆垂直切片</td></tr><tr><td>要实现功能</td><td><code>tdd</code>，一个行为一个 RED-GREEN</td></tr><tr><td>bug 复杂或偶现</td><td><code>diagnose</code>，先构造可重复 loop</td></tr><tr><td>代码开始变散</td><td><code>improve-codebase-architecture</code>，找 deepening opportunity</td></tr><tr><td>会话太长</td><td><code>handoff</code>，只交接未沉淀到文件的内容</td></tr></tbody></table>
+<h3 id="最值得迁移到本地-agentsmd-的三条规则">最值得迁移到本地 AGENTS.md 的三条规则</h3>
+<ol>
+<li>
+<p><strong>能从代码回答的问题，不要问用户。</strong></p>
+<p>这来自 <code>grill-with-docs</code>。Agent 应该先探索 repo truth，再问无法从仓库得出的决策问题。</p>
+</li>
+<li>
+<p><strong>Bug 先建反馈 loop，再下判断。</strong></p>
+<p>这来自 <code>diagnose</code>。没有 pass/fail 信号时，不要靠模型直觉改代码。</p>
+</li>
+<li>
+<p><strong>测试通过公共接口验证行为。</strong></p>
+<p>这来自 <code>tdd</code>。Agent 最容易写出耦合实现的测试，必须把测试面固定在 public behavior 上。</p>
+</li>
+</ol>
+<h2 id="与其它项目的关系">与其它项目的关系</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目/方法</th><th>关注点</th><th>与 Matt Pocock Skills 的关系</th></tr></thead><tbody><tr><td>Hatch Pet</td><td>把生成资产放进可验证生产流水线</td><td>Hatch Pet 是单个复杂 Skill 的工程协议；Matt skills 是通用研发流程协议</td></tr><tr><td>SkillFactory</td><td>用评测驱动批量生产和优化 Skill</td><td>SkillFactory 可以把 Matt skills 当作人工高质量样本和评测基线</td></tr><tr><td>AutoResearch for Development</td><td>Issue -> 实现 -> 审核 -> 评分 -> 合并的自主闭环</td><td>Matt skills 更偏人类在环的前置澄清和工程纪律</td></tr><tr><td>TencentDB Agent Memory</td><td>外部化任务状态与短期记忆</td><td>Matt skills 的 CONTEXT.md / ADR / handoff 是轻量文件记忆</td></tr><tr><td>Attention Harness</td><td>管理多 Agent 的人类打断点</td><td>HITL / AFK 切片可以成为 Attention Harness 的任务路由依据</td></tr><tr><td>Agent Skills 开放格式</td><td>解释 Skill 的结构和渐进披露</td><td>Matt skills 是“高质量 Skill 应该承载什么工作流”的案例</td></tr></tbody></table>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>
+<p><strong>最火的不是写代码 Skill，而是盘问 Skill。</strong></p>
+<p>skills.sh 当前显示 <code>grill-me</code> 是安装量最高的 skill。这说明开发者最缺的不是“生成代码”，而是“在生成代码之前把问题问清楚”。</p>
+</li>
+<li>
+<p><strong>Skill 越强，不一定越大。</strong></p>
+<p>很多核心 skill 只有几十到一百多行 Markdown。强度来自工作流边界和高质量术语，不来自 prompt 体积。</p>
+</li>
+<li>
+<p><strong>AI Coding 越快，TDD 越重要。</strong></p>
+<p>人写慢代码时可以靠脑内模拟。Agent 写快代码时，唯一可靠刹车是可运行反馈。</p>
+</li>
+<li>
+<p><strong>文档不是为了阅读，而是为了减少下次对话成本。</strong></p>
+<p><code>CONTEXT.md</code> 的价值不是“完整记录项目”，而是让未来 Agent 少猜、少解释、少跑偏。</p>
+</li>
+<li>
+<p><strong>架构治理不应该等到大重构。</strong></p>
+<p>项目 README 建议每隔几天运行架构改善 skill。因为 Agent 时代的熵增速度更快，架构检查也要更频繁。</p>
+</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>给自己的 Codex 工作流定义最小三件套</strong>：需求前用 <code>grill-with-docs</code> 思维，实现时用 <code>tdd</code>，复杂 bug 用 <code>diagnose</code>。</li>
+<li><strong>为核心项目补一个轻量 <code>CONTEXT.md</code></strong>：只写 20 到 50 个高频领域词，不写实现细节。</li>
+<li><strong>把 ADR 门槛写进团队规则</strong>：只有难以逆转、缺上下文会困惑、真实权衡三者同时满足才写 ADR。</li>
+<li><strong>把需求拆分从水平层改成垂直切片</strong>：每个 issue 都应能独立演示或验证。</li>
+<li><strong>给 issue 增加 HITL / AFK 分类</strong>：让 Agent 可独立推进的任务和需要人判断的任务分开。</li>
+<li><strong>把 bug 修复 SOP 改成先建 feedback loop</strong>：PR 描述里写清楚复现 loop、正确假设、回归测试。</li>
+<li><strong>定期做 deletion test</strong>：检查哪些 helper/service/usecase 只是透传，哪些真的集中复杂度。</li>
+<li><strong>把 handoff 作为长任务标准收口</strong>：只交接没有进入代码、issue、PRD、ADR 的信息。</li>
+<li><strong>不要全量照搬所有 skills</strong>：先从三条高频工作流开始，跑通后再逐步加 triage、architecture、prototype。</li>
+<li><strong>把这些 skills 当作可改造素材</strong>：fork 后替换成自己的 issue 系统、标签体系、测试命令、文档结构。</li>
+</ol>
+<h2 id="苏格拉底式问题">苏格拉底式问题</h2>
+<h3 id="问题-1为什么先让-agent-问问题比先让-agent-写代码更重要">问题 1：为什么“先让 Agent 问问题”比“先让 Agent 写代码”更重要？</h3>
+<p>因为 Agent 的最大失败不是不会写代码，而是把模糊需求确定化得太早。人类没说清楚的地方，Agent 会自动补全；一旦补全方向错了，后面的代码、测试、文档都会围绕错误假设增长。</p>
+<p><code>grill-with-docs</code> 的本质是把隐性假设前置暴露。</p>
+<h3 id="问题-2为什么-contextmd-不能写实现细节">问题 2：为什么 <code>CONTEXT.md</code> 不能写实现细节？</h3>
+<p>因为它要做的是语言层稳定资产。实现会变，术语和业务概念相对稳定。如果把实现细节塞进去，Agent 会把过时实现当成领域真相。</p>
+<p>好的 <code>CONTEXT.md</code> 应该像词典，不像设计文档。</p>
+<h3 id="问题-3为什么-tdd-要反对水平切片">问题 3：为什么 <code>tdd</code> 要反对水平切片？</h3>
+<p>水平切片会让测试脱离真实实现反馈。Agent 会先想象一整套接口，再写一整套测试，然后为了让这些测试通过写实现。这样容易测试接口形状，而不是测试用户可见行为。</p>
+<p>垂直切片让每个测试都回应上一轮实现中学到的事实。</p>
+<h3 id="问题-4为什么-diagnose-要先构造-loop">问题 4：为什么 <code>diagnose</code> 要先构造 loop？</h3>
+<p>因为 bug 修复不是解释题，而是实验题。没有 loop，就没有可证伪假设。Agent 可能给出很合理的解释，但你无法知道解释是否对应真实故障。</p>
+<h3 id="问题-5为什么架构改善要使用统一词汇">问题 5：为什么架构改善要使用统一词汇？</h3>
+<p>如果团队对 module、interface、depth、seam、adapter、locality、leverage 的含义不一致，架构讨论会退化成“我觉得这里抽一层比较好”。统一词汇让 Agent 和人类能围绕同一套判断标准讨论。</p>
+<h3 id="问题-6为什么这些-skills-是可组合零件而不是完整方法论框架">问题 6：为什么这些 skills 是“可组合零件”而不是“完整方法论框架”？</h3>
+<p>因为 Matt Pocock 明确反对让流程框架夺走用户控制权。每个 skill 只负责一个清晰动作，用户可以按场景组合，而不是被一个巨型 agentic framework 接管全流程。</p>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>已有笔记</th><th>关系</th><th>说明</th></tr></thead><tbody><tr><td><a href="/blog/skillfactory-eval-driven-skill-production">SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</a></td><td>互补</td><td>SkillFactory 讲如何批量生产和评测 Skill；Matt skills 是人工高质量工作流样本</td></tr><tr><td><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></td><td>对比</td><td>Hatch Pet 是资产生产流水线；Matt skills 是软件工程工作流</td></tr><tr><td><a href="/blog/agent-skills-open-format-specification">Agent Skills：AI Agent 的开放能力扩展格式</a></td><td>基础</td><td>解释 SKILL.md、frontmatter、progressive disclosure 的格式底座</td></tr><tr><td><a href="/blog/anthropic-building-agents-with-skills">Building Agents with Skills - Anthropic 官方 Agent Skills 技术博客</a></td><td>基础</td><td>官方视角解释 skills 如何扩展 Agent；本文是社区工程实践</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>对比</td><td>AutoResearch 更自主，Matt skills 更强调人类在环和工程纪律</td></tr><tr><td><a href="/blog/tencentdb-agent-memory-context-offload-mermaid-canvas">TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆</a></td><td>深化</td><td><code>CONTEXT.md</code>、ADR、handoff 都是轻量外部记忆</td></tr><tr><td><a href="/blog/attention-harness-multi-agent-foreground-control-plane">Attention Harness：多 Agent 时代的人类注意力控制面</a></td><td>应用</td><td>HITL/AFK、triage 状态和 ready-for-agent 可作为注意力路由依据</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>“Skills for Real Engineers.”</p>
+</blockquote>
+<blockquote>
+<p>“My agent skills that I use every day to do real engineering - not vibe coding.”</p>
+</blockquote>
+<blockquote>
+<p>“These skills are designed to be small, easy to adapt, and composable.”</p>
+</blockquote>
+<blockquote>
+<p>“Hack around with them. Make them your own.”</p>
+</blockquote>
+<blockquote>
+<p>“No-one knows exactly what they want.”</p>
+</blockquote>
+<blockquote>
+<p>“With a ubiquitous language, conversations among developers and expressions of the code are all derived from the same domain model.”</p>
+</blockquote>
+<blockquote>
+<p>“Always take small, deliberate steps. The rate of feedback is your speed limit.”</p>
+</blockquote>
+<blockquote>
+<p>“The best modules are deep.”</p>
+</blockquote>
+<blockquote>
+<p>“Tests should verify behavior through public interfaces, not implementation details.”</p>
+</blockquote>
+<blockquote>
+<p>“Build the right feedback loop, and the bug is 90% fixed.”</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/mattpocock/skills">mattpocock/skills GitHub</a></li>
+<li><a href="https://www.skills.sh/mattpocock/skills">mattpocock/skills on skills.sh</a></li>
+<li><a href="https://www.skills.sh/mattpocock/skills/grill-with-docs">grill-with-docs on skills.sh</a></li>
+<li><a href="https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/grill-with-docs/SKILL.md">Raw SKILL.md: grill-with-docs</a></li>
+<li><a href="https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/tdd/SKILL.md">Raw SKILL.md: tdd</a></li>
+<li><a href="https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/diagnose/SKILL.md">Raw SKILL.md: diagnose</a></li>
+<li><a href="https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/setup-matt-pocock-skills/SKILL.md">Raw SKILL.md: setup-matt-pocock-skills</a></li>
+<li><a href="https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/to-issues/SKILL.md">Raw SKILL.md: to-issues</a></li>
+<li><a href="https://web.stanford.edu/~ouster/cgi-bin/book.php">A Philosophy of Software Design</a></li>
+<li><a href="https://www.domainlanguage.com/ddd/">Domain-Driven Design</a></li>
+<li><a href="https://www.informit.com/store/extreme-programming-explained-embrace-change-9780321278654">Extreme Programming Explained</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>Skill = 工程纪律外部化为 Agent 工作协议</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>CONTEXT.md 是领域语言压缩器；TDD 是 Agent 控制面；diagnose 是实验 loop</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>当前 GitHub 与 skills.sh 数据、34 skills、1.5M installs、Top skills 安装量</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>README 与 SKILL.md 中核心表达已摘录</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>Mermaid 展示从 intent 到 handoff 的工作流</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>Matt Pocock Skills 的价值不是“更多 prompt”，而是把 AI Coding 重新拉回工程基本功：先用 <code>grill-with-docs</code> 对齐术语和边界，用 <code>CONTEXT.md</code> 压缩项目语言，用 ADR 记录难以反悔的权衡；再用 <code>to-prd</code> 和 <code>to-issues</code> 把需求拆成垂直切片；实现时用 <code>tdd</code> 通过公共接口验证行为；出 bug 时用 <code>diagnose</code> 先构造可重复反馈 loop；代码开始变散时用 <code>improve-codebase-architecture</code> 做 deep module 和 deletion test。它最值得学的不是某个单独 skill，而是一种工作范式：让 Agent 少一点即兴生成，多一点对齐、反馈、验证和治理。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-19 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/llm-observability-3-quality-eval-trace" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>LLM Observability 3.0：从看见调用到验证智能系统质量</div> </a> <a href="/blog/context-layer-trust-layer-ai-entertainment-circle" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AI 娱乐圈五月复盘：模型商品化后，上下文层和信任层成为护城河</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1这套项目反对的不是-vibe-coding而是无反馈的-vibe-coding" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：这套项目反对的不是 vibe coding，而是无反馈的 vibe coding</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2contextmd-是领域语言压缩器不是需求文档" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：CONTEXT.md 是领域语言压缩器，不是需求文档</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3adr-的高门槛设计避免了文档债" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：ADR 的高门槛设计避免了“文档债”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4tdd-在-agent-时代不是复古而是必要的控制面" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：TDD 在 Agent 时代不是复古，而是必要的控制面</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5diagnose-的灵魂是先构造反馈-loop而不是先猜原因" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：diagnose 的灵魂是先构造反馈 loop，而不是先猜原因</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6improve-codebase-architecture-是给-agent-加架构嗅觉" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：improve-codebase-architecture 是给 Agent 加“架构嗅觉”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1skill-不是知识包而是流程约束器" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：Skill 不是知识包，而是流程约束器</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2文档不是事后总结而是-agent-runtime-的共享状态" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：文档不是事后总结，而是 Agent runtime 的共享状态</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3agent-工作流需要-hitl--afk-分类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：Agent 工作流需要 HITL / AFK 分类</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#progressive-disclosure" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Progressive Disclosure</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#contextmd" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>CONTEXT.md</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#adr" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>ADR</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#tracer-bullet" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Tracer Bullet</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#deep-module" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Deep Module</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#deletion-test" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Deletion Test</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#工作范式从一句话需求到可治理交付" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工作范式：从“一句话需求”到“可治理交付”</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与-codex-工作流的结合" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与 Codex 工作流的结合</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推荐默认路由" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐默认路由</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#最值得迁移到本地-agentsmd-的三条规则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最值得迁移到本地 AGENTS.md 的三条规则</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#与其它项目的关系" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>与其它项目的关系</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#苏格拉底式问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>苏格拉底式问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么先让-agent-问问题比先让-agent-写代码更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“先让 Agent 问问题”比“先让 Agent 写代码”更重要？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-contextmd-不能写实现细节" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 CONTEXT.md 不能写实现细节？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么-tdd-要反对水平切片" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么 tdd 要反对水平切片？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么-diagnose-要先构造-loop" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么 diagnose 要先构造 loop？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5为什么架构改善要使用统一词汇" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：为什么架构改善要使用统一词汇？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6为什么这些-skills-是可组合零件而不是完整方法论框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：为什么这些 skills 是“可组合零件”而不是“完整方法论框架”？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="文章类型：技术博客（工具对比与实践指南）"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/ai-browser-automation-evolution/"><!-- Open Graph --><meta property="og:title" content="AI 自动化测试演进：从 Playwright MCP 到 Dev Browser - Peng Yu（于鹏）"><meta property="og:description" content="文章类型：技术博客（工具对比与实践指南）"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/ai-browser-automation-evolution/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AI 自动化测试演进：从 Playwright MCP 到 Dev Browser - Peng Yu（于鹏）"><meta name="twitter:description" content="文章类型：技术博客（工具对比与实践指南）"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>AI 自动化测试演进：从 Playwright MCP 到 Dev Browser - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-05</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>浏览器自动化</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> AI 自动化测试演进：从 Playwright MCP 到 Dev Browser </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 文章类型：技术博客（工具对比与实践指南） </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI 工具与效率 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 浏览器自动化 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心痛点为什么-ai-自动化测试又慢又贵又笨" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心痛点：为什么 AI 自动化测试”又慢又贵又笨”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题一mcp-工具的设计缺陷" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题一：MCP 工具的设计缺陷</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题二token-占用问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题二：Token 占用问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#恶性循环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>恶性循环</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#技术演进图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术演进图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#第一代playwright-mcp-的工作原理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>第一代：Playwright MCP 的工作原理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#执行时序图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>执行时序图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心问题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#第二代playwright-skill-的改进" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>第二代：Playwright Skill 的改进</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill-vs-mcp-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill vs MCP 对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工作原理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工作原理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#优缺点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>优缺点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#第三代dev-browser-的架构创新" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>第三代：Dev Browser 的架构创新</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三大技术创新" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三大技术创新</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#性能基准对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>性能基准对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实战安装与使用-dev-browser" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实战：安装与使用 Dev Browser</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#安装步骤" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>安装步骤</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#两种运行模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>两种运行模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#权限配置跳过确认提示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>权限配置（跳过确认提示）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#方案对比总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案对比总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推荐方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐方案</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案一skill--dev-browser强烈推荐" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案一：Skill + Dev Browser（强烈推荐）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案二纯-dev-browser" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案二：纯 Dev Browser</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>精读日期：2026-01-05
+文章类型：技术博客（工具对比与实践指南）
+核心主题：AI 控制浏览器进行自动化测试的三代技术演进</p>
+</blockquote>
+<h2 id="一句话总结">一句话总结</h2>
+<p>AI 自动化测试经历了 MCP → Skill → Plugin 三代演进，核心问题从”能不能用”进化到”好不好用”，Dev Browser 是目前最优解。</p>
+<hr>
+<h2 id="核心痛点为什么-ai-自动化测试又慢又贵又笨">核心痛点：为什么 AI 自动化测试”又慢又贵又笨”？</h2>
+<h3 id="问题一mcp-工具的设计缺陷">问题一：MCP 工具的设计缺陷</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>缺陷</th><th>表现</th><th>根本原因</th></tr></thead><tbody><tr><td><strong>工具返回信息不足</strong></td><td>失败后需截图 + LLM 重新分析</td><td>错误信息不够结构化</td></tr><tr><td><strong>无自动错误恢复</strong></td><td>每次失败都要回到 LLM 重新规划</td><td>MCP 工具不具备自我修正能力</td></tr><tr><td><strong>状态管理缺失</strong></td><td>循环流程混乱，难以追踪历史</td><td>无状态设计，每次调用孤立</td></tr><tr><td><strong>协作成本高</strong></td><td>多次循环：截图→分析→规划→执行</td><td>工具不懂业务，模型不懂技术</td></tr></tbody></table>
+<h3 id="问题二token-占用问题">问题二：Token 占用问题</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Playwright MCP 的 32 个工具函数：</span></span>
+<span class="line"><span>├── 简单工具：13 个 × 250 字符 = 3,250</span></span>
+<span class="line"><span>├── 中等工具：12 个 × 450 字符 = 5,400</span></span>
+<span class="line"><span>└── 复杂工具：7 个 × 700 字符 = 4,900</span></span>
+<span class="line"><span>                                ─────────</span></span>
+<span class="line"><span>                          总计：13,600 Token</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Claude/GLM 上下文：200k Token</span></span>
+<span class="line"><span>还没干活，就占用了 8% 的"脑容量"！</span></span></code></pre>
+<h3 id="恶性循环">恶性循环</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>执行失败 → 截图分析 → 重新规划 → 再次执行 → 又失败...</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>上下文越来越满 → AI "智商"越来越低 → 失败概率越来越高</span></span></code></pre>
+<hr>
+<h2 id="技术演进图">技术演进图</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    AI 自动化测试技术演进                          │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                                 │</span></span>
+<span class="line"><span>│  第一代：Playwright MCP                                         │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │  观察 → 思考 → 行动 → 失败 → 截图 → 分析 → 重试...       │   │</span></span>
+<span class="line"><span>│  │  问题：32个工具占用13,600 Token，每次调用独立无状态       │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                            ↓                                    │</span></span>
+<span class="line"><span>│  第二代：Playwright Skill                                       │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │  生成完整脚本 → 端到端执行 → 代码固化可复用              │   │</span></span>
+<span class="line"><span>│  │  改进：只有453行说明，按需加载，节省上下文               │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                            ↓                                    │</span></span>
+<span class="line"><span>│  第三代：Dev Browser Plugin                                     │</span></span>
+<span class="line"><span>│  ┌─────────────────────────────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │  有状态服务 + A11y Tree + CDP 协议 + 持久化连接          │   │</span></span>
+<span class="line"><span>│  │  优势：3分53秒 vs 8分07秒，成本$0.88 vs $1.45           │   │</span></span>
+<span class="line"><span>│  └─────────────────────────────────────────────────────────┘   │</span></span>
+<span class="line"><span>│                                                                 │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h2 id="第一代playwright-mcp-的工作原理">第一代：Playwright MCP 的工作原理</h2>
+<h3 id="执行时序图">执行时序图</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────┐      ┌─────────┐      ┌─────────────┐      ┌─────────┐</span></span>
+<span class="line"><span>│  用户   │      │   LLM   │      │ Playwright  │      │ 浏览器  │</span></span>
+<span class="line"><span>└────┬────┘      └────┬────┘      │    MCP      │      └────┬────┘</span></span>
+<span class="line"><span>     │                │           └──────┬──────┘           │</span></span>
+<span class="line"><span>     │  1.测试需求    │                  │                  │</span></span>
+<span class="line"><span>     │───────────────▶│                  │                  │</span></span>
+<span class="line"><span>     │                │  2.调用工具      │                  │</span></span>
+<span class="line"><span>     │                │─────────────────▶│                  │</span></span>
+<span class="line"><span>     │                │                  │  3.执行操作      │</span></span>
+<span class="line"><span>     │                │                  │─────────────────▶│</span></span>
+<span class="line"><span>     │                │                  │  4.返回结果      │</span></span>
+<span class="line"><span>     │                │                  │◀─────────────────│</span></span>
+<span class="line"><span>     │                │  5.结果/错误     │                  │</span></span>
+<span class="line"><span>     │                │◀─────────────────│                  │</span></span>
+<span class="line"><span>     │                │                  │                  │</span></span>
+<span class="line"><span>     │                │ [如果失败]       │                  │</span></span>
+<span class="line"><span>     │                │  6.截图分析      │                  │</span></span>
+<span class="line"><span>     │                │─────────────────▶│                  │</span></span>
+<span class="line"><span>     │                │  7.重新规划...   │                  │</span></span></code></pre>
+<h3 id="核心问题">核心问题</h3>
+<ul>
+<li>每一步都是独立的，没有”记忆”</li>
+<li>类比：每次都问路人”下一步怎么走”，而非有一张完整地图</li>
+</ul>
+<hr>
+<h2 id="第二代playwright-skill-的改进">第二代：Playwright Skill 的改进</h2>
+<h3 id="skill-vs-mcp-对比">Skill vs MCP 对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>Playwright MCP</th><th>Playwright Skill</th></tr></thead><tbody><tr><td><strong>Token 占用</strong></td><td>13,600（32个工具定义）</td><td>453 行说明（按需加载）</td></tr><tr><td><strong>执行方式</strong></td><td>每步调用工具</td><td>生成完整脚本，一次执行</td></tr><tr><td><strong>可复用性</strong></td><td>每次重新生成</td><td>代码固化，可反复执行</td></tr><tr><td><strong>稳定性</strong></td><td>容易陷入循环</td><td>脚本固定，减少幻觉</td></tr></tbody></table>
+<h3 id="工作原理">工作原理</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. 用户描述测试需求</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>2. Claude 生成完整 Playwright 脚本</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>3. run.js 执行器运行脚本</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>4. 浏览器执行自动化（可见模式）</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>5. 返回结果 + 截图</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>6. 【关键】代码固化，下次直接执行，无需重新生成</span></span></code></pre>
+<h3 id="优缺点">优缺点</h3>
+<p><strong>优势</strong>：</p>
+<ul>
+<li>代码固化后，避免 AI 幻觉</li>
+<li>直接执行代码，比调用 MCP 工具准确得多</li>
+<li>可维护、可版本控制</li>
+</ul>
+<p><strong>缺点</strong>：</p>
+<ul>
+<li>第一次生成可能不成功，需要多轮对话调教</li>
+<li>网页加载慢时容易出错</li>
+<li>复杂任务需要用户介入</li>
+</ul>
+<hr>
+<h2 id="第三代dev-browser-的架构创新">第三代：Dev Browser 的架构创新</h2>
+<h3 id="三大技术创新">三大技术创新</h3>
+<h4 id="1-a11y-tree可访问性树元素定位">1. A11y Tree（可访问性树）元素定位</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统 Playwright：</span></span>
+<span class="line"><span>├── CSS 选择器：#login-btn</span></span>
+<span class="line"><span>├── XPath：//button[@class='login']</span></span>
+<span class="line"><span>└── 问题：页面结构变化就失效</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Dev Browser：</span></span>
+<span class="line"><span>├── A11y Tree：基于 UID 映射可访问性树</span></span>
+<span class="line"><span>├── 更稳定：符合用户视角</span></span>
+<span class="line"><span>└── 类比：用"语义"而非"位置"定位</span></span></code></pre>
+<h4 id="2-chrome-devtools-protocol-cdp">2. Chrome DevTools Protocol (CDP)</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>传统方案：</span></span>
+<span class="line"><span>└── 启动独立浏览器实例 → 资源消耗大</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Dev Browser：</span></span>
+<span class="line"><span>├── 直接与浏览器 DevTools 通信</span></span>
+<span class="line"><span>├── 可附加到已有浏览器</span></span>
+<span class="line"><span>├── 获取：网络请求/响应、控制台日志、性能指标</span></span>
+<span class="line"><span>└── 类比：直接接入大脑，而非通过手脚操作</span></span></code></pre>
+<h4 id="3-有状态服务--持久化连接">3. 有状态服务 + 持久化连接</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Playwright MCP：</span></span>
+<span class="line"><span>└── 每次调用独立 → 无状态 → 需要重新建立上下文</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Playwright Skill：</span></span>
+<span class="line"><span>└── 脚本执行 → 一次性 → 每次从零开始</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Dev Browser：</span></span>
+<span class="line"><span>├── 有状态服务器 + 持久化页面</span></span>
+<span class="line"><span>├── 一次导航，多次交互</span></span>
+<span class="line"><span>├── 实时交互模式（可反复操作）</span></span>
+<span class="line"><span>└── 类比：保持"会话"而非每次"重新登录"</span></span></code></pre>
+<h3 id="性能基准对比">性能基准对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方案</th><th>时间</th><th>成本</th><th>调用轮次</th><th>成功率</th></tr></thead><tbody><tr><td><strong>Dev Browser</strong></td><td><strong>3m 53s</strong></td><td><strong>$0.88</strong></td><td><strong>29</strong></td><td><strong>100%</strong></td></tr><tr><td>Playwright MCP</td><td>4m 31s</td><td>$1.45</td><td>51</td><td>100%</td></tr><tr><td>Playwright Skill</td><td>8m 07s</td><td>$1.45</td><td>38</td><td>67%</td></tr><tr><td>Chrome Extension</td><td>12m 54s</td><td>$2.81</td><td>80</td><td>100%</td></tr></tbody></table>
+<hr>
+<h2 id="实战安装与使用-dev-browser">实战：安装与使用 Dev Browser</h2>
+<h3 id="安装步骤">安装步骤</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># 在 Claude Code 命令行执行</span></span>
+<span class="line"><span style="color:#B392F0">/plugin</span><span style="color:#9ECBFF"> marketplace</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> sawyerhood/dev-browser</span></span>
+<span class="line"><span style="color:#B392F0">/plugin</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> dev-browser@sawyerhood/dev-browser</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 如果 SSH 不通，使用 HTTPS</span></span>
+<span class="line"><span style="color:#B392F0">/plugin</span><span style="color:#9ECBFF"> marketplace</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> https://github.com/SawyerHood/dev-browser.git</span></span>
+<span class="line"><span style="color:#B392F0">/plugin</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> dev-browser@sawyerhood/dev-browser</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 安装后重启 Claude Code</span></span></code></pre>
+<h3 id="两种运行模式">两种运行模式</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模式</th><th>说明</th><th>适用场景</th></tr></thead><tbody><tr><td><strong>Standalone</strong></td><td>启动独立 Chromium</td><td>稳定，推荐默认使用</td></tr><tr><td><strong>Extension</strong></td><td>控制现有 Chrome</td><td>需要登录态时使用</td></tr></tbody></table>
+<h3 id="权限配置跳过确认提示">权限配置（跳过确认提示）</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#6A737D">// ~/.claude/settings.json</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "permissions"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "allow"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"Skill(dev-browser:dev-browser)"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Bash(npx tsx:*)"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<hr>
+<h2 id="方案对比总结">方案对比总结</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方案</th><th>工作原理</th><th>优点</th><th>缺点</th></tr></thead><tbody><tr><td><strong>Playwright MCP</strong></td><td>观察-思考-行动循环</td><td>简单灵活</td><td>慢、贵、不稳定</td></tr><tr><td><strong>Playwright Skill</strong></td><td>生成完整脚本执行</td><td>可复用、可维护</td><td>第一次生成可能失败</td></tr><tr><td><strong>Dev Browser</strong></td><td>有状态服务 + 智能体脚本</td><td>快、便宜、稳定</td><td>需要 Claude Code 环境</td></tr></tbody></table>
+<hr>
+<h2 id="推荐方案">推荐方案</h2>
+<h3 id="方案一skill--dev-browser强烈推荐">方案一：Skill + Dev Browser（强烈推荐）</h3>
+<p>适合：</p>
+<ul>
+<li>想要系统学习自动化测试的测试人员</li>
+<li>需要长期维护测试用例的团队</li>
+<li>追求稳定性和可扩展性的项目</li>
+</ul>
+<p>优势：</p>
+<ul>
+<li>Playwright Skill 生成可靠、可维护的测试代码</li>
+<li>Dev Browser 提供优雅的错误处理和调试能力</li>
+<li>代码固化后可反复执行，避免 AI 幻觉</li>
+</ul>
+<h3 id="方案二纯-dev-browser">方案二：纯 Dev Browser</h3>
+<p>适合：</p>
+<ul>
+<li>快速验证某个功能</li>
+<li>用例质量足够精准的场景</li>
+</ul>
+<p>关键点：</p>
+<ul>
+<li>用例质量决定一切</li>
+<li>需要持续优化用例</li>
+</ul>
+<hr>
+<h2 id="核心要点">核心要点</h2>
+<ol>
+<li><strong>AI 自动化测试的痛点是”又慢又贵又笨”</strong>：MCP 工具设计缺陷 + Token 占用过高</li>
+<li><strong>三代技术演进</strong>：MCP（无状态调用）→ Skill（脚本固化）→ Plugin（有状态服务）</li>
+<li><strong>Dev Browser 的核心创新</strong>：A11y Tree 定位 + CDP 协议 + 持久化连接</li>
+<li><strong>性能对比</strong>：Dev Browser 比 Playwright Skill 快 2 倍，成本降低 40%</li>
+<li><strong>最佳实践</strong>：Skill + Dev Browser 组合，兼顾稳定性和灵活性</li>
+</ol>
+<hr>
+<h2 id="-金句摘录">📝 金句摘录</h2>
+<blockquote>
+<p>“AI 操控浏览器最大的痛点是什么？又慢！又贵！又笨！”</p>
+</blockquote>
+<blockquote>
+<p>“我们缺的不是更强的 AI，而是更好的架构设计。”</p>
+</blockquote>
+<blockquote>
+<p>“32 个工具函数占用 13,600 Token——还没干活，就占用了 8% 的’脑容量’！”</p>
+</blockquote>
+<blockquote>
+<p>“有状态服务 + 持久化连接：保持’会话’而非每次’重新登录’。“</p>
+</blockquote>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>{留空，供后续补充}</p>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/SawyerHood/dev-browser">Dev Browser GitHub</a> - 第三代方案源码</li>
+<li><a href="https://github.com/lackeyjb/playwright-skill">Playwright Skill GitHub</a> - 第二代方案源码</li>
+<li><a href="https://zread.ai/SawyerHood/dev-browser/3-choosing-your-mode-standalone-vs-extension">Dev Browser 文档</a> - 使用指南</li>
+<li><a href="https://github.com/anthropics/anthropic-quickstarts/tree/main/mcp-playwright">Playwright MCP</a> - 第一代方案</li>
+<li><a href="https://chromedevtools.github.io/devtools-protocol/">Chrome DevTools Protocol</a> - CDP 协议文档</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-05 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/mcp-architecture" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>MCP 架构文档精读</div> </a> <a href="/blog/oh-my-opencode-multi-model-agent" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>oh-my-opencode - 多模型协作的 AI 编程 Agent 插件</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一句话总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一句话总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心痛点为什么-ai-自动化测试又慢又贵又笨" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心痛点：为什么 AI 自动化测试”又慢又贵又笨”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题一mcp-工具的设计缺陷" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题一：MCP 工具的设计缺陷</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题二token-占用问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题二：Token 占用问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#恶性循环" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>恶性循环</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#技术演进图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>技术演进图</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#第一代playwright-mcp-的工作原理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>第一代：Playwright MCP 的工作原理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#执行时序图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>执行时序图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#核心问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心问题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#第二代playwright-skill-的改进" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>第二代：Playwright Skill 的改进</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#skill-vs-mcp-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Skill vs MCP 对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#工作原理" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工作原理</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#优缺点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>优缺点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#第三代dev-browser-的架构创新" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>第三代：Dev Browser 的架构创新</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#三大技术创新" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>三大技术创新</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#性能基准对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>性能基准对比</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#实战安装与使用-dev-browser" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>实战：安装与使用 Dev Browser</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#安装步骤" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>安装步骤</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#两种运行模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>两种运行模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#权限配置跳过确认提示" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>权限配置（跳过确认提示）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#方案对比总结" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案对比总结</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推荐方案" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推荐方案</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案一skill--dev-browser强烈推荐" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案一：Skill + Dev Browser（强烈推荐）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#方案二纯-dev-browser" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>方案二：纯 Dev Browser</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#核心要点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>核心要点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

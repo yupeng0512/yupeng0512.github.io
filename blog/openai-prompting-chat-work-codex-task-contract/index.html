@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="> **Prompt 不是咒语，不是模板，也不是一次性指令；Prompt 是把人的目标、上下文、产出、边界和验证方式压缩成模型可执行任务契约。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/openai-prompting-chat-work-codex-task-contract/"><!-- Open Graph --><meta property="og:title" content="OpenAI Prompting 官方指南：把提示词从灵感写法升级为任务契约 - Peng Yu（于鹏）"><meta property="og:description" content="> **Prompt 不是咒语，不是模板，也不是一次性指令；Prompt 是把人的目标、上下文、产出、边界和验证方式压缩成模型可执行任务契约。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/openai-prompting-chat-work-codex-task-contract/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="OpenAI Prompting 官方指南：把提示词从灵感写法升级为任务契约 - Peng Yu（于鹏）"><meta name="twitter:description" content="> **Prompt 不是咒语，不是模板，也不是一次性指令；Prompt 是把人的目标、上下文、产出、边界和验证方式压缩成模型可执行任务契约。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>OpenAI Prompting 官方指南：把提示词从灵感写法升级为任务契约 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-07-12</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Prompt</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> OpenAI Prompting 官方指南：把提示词从灵感写法升级为任务契约 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> &gt; **Prompt 不是咒语，不是模板，也不是一次性指令；Prompt 是把人的目标、上下文、产出、边界和验证方式压缩成模型可执行任务契约。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenAI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> ChatGPT </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Prompt工程 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Work </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Task Contract </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Boundary </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Verification </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方上下文补充" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方上下文补充</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#内容结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>内容结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-日常-chat-最小模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 日常 Chat 最小模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-work-任务模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Work 任务模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-codex-任务模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Codex 任务模板</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1为什么从结果说起比列步骤更好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：为什么“从结果说起”比“列步骤”更好？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2为什么边界越少越有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：为什么边界越少越有效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3为什么-work-不是大号-chat" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：为什么 Work 不是“大号 Chat”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4为什么-codex-的-prompt-一定要写验证" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：为什么 Codex 的 prompt 一定要写验证？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5steer-和-queue-的真实意义是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Steer 和 Queue 的真实意义是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6为什么第一条-prompt-不需要完美是高级原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：为什么“第一条 prompt 不需要完美”是高级原则？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7这篇指南为什么比一堆-prompt-框架更根本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：这篇指南为什么比一堆 Prompt 框架更根本？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>原文：<a href="https://learn.chatgpt.com/docs/prompting">Prompting | ChatGPT Learn</a>
+学习日期：2026-07-12
+分类：AI 工具与效率 / Prompt 工程</p>
+</blockquote>
+<h2 id="一图读懂">一图读懂</h2>
+<p><img src="/notes-assets/ai-tools/prompt-engineering/2026-07-12-openai-prompting-chat-work-codex-task-contract.assets/mindmap.png" alt="OpenAI Prompting 官方指南核心脑图：Prompt 是任务契约"></p>
+<p>这张图的读法：中心节点是“Prompt 是任务契约”，外围六个分支对应一份可执行任务说明的最小结构。底部公式提醒你：Prompt 写得好不好，关键不在话术，而在目标、上下文、产出、边界和验证是否一起成立。</p>
+<h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>文章类型</td><td>OpenAI 官方 Prompting 使用指南，中英对照材料来自用户附件</td></tr><tr><td>作者背景</td><td>Eric Provencher，OpenAI Codex 开发者体验 DX；此前是 Repo Prompt 作者</td></tr><tr><td>核心对象</td><td>Chat、ChatGPT Work、Codex 三类使用场景下的 Prompt 写法</td></tr><tr><td>表层主题</td><td>目标、上下文、输出、边界、追问、工具、插件、语音输入、Codex 工作流</td></tr><tr><td>深层主题</td><td>如何把模糊愿望转成模型可执行、可审查、可验证的任务契约</td></tr><tr><td>最有价值的变化</td><td>从“写好第一条 prompt”转向“用 follow-up、steer、queue、review、verification 持续塑形结果”</td></tr><tr><td>对 Codex 的启发</td><td>Codex prompt 必须包含行为目标、相关代码或复现步骤、不可破坏的约束，以及变更后的验证方式</td></tr><tr><td>我的判断</td><td>这篇不是高级 prompt 技巧，而是 ChatGPT 产品线的任务分流协议：小任务用 Chat，大交付用 Work，代码和开发工具任务用 Codex</td></tr></tbody></table>
+<p>一句话概括：</p>
+<blockquote>
+<p><strong>Prompt 不是咒语，不是模板，也不是一次性指令；Prompt 是把人的目标、上下文、产出、边界和验证方式压缩成模型可执行任务契约。</strong></p>
+</blockquote>
+<p>这篇官方指南的厉害之处在于它很朴素。它没有堆“你是世界顶级专家”这类话术，而是反复强调几个很工程化的动作：</p>
+<ul>
+<li>先说你要的结果，不要先写一长串过程。</li>
+<li>只提供会改变结果的上下文。</li>
+<li>只设置真正会防止麻烦的边界。</li>
+<li>告诉模型你准备如何使用产出。</li>
+<li>第一条 prompt 不需要完美，用追问继续校准。</li>
+<li>对重要工作要求最终检查，并且人自己再 review。</li>
+<li>对 Codex 任务，必须给出相关代码、复现步骤、约束和验证方式。</li>
+</ul>
+<h2 id="官方上下文补充">官方上下文补充</h2>
+<p>OpenAI 官方页面把这篇文档定位为给 Chat、ChatGPT Work 和 Codex 写有用 prompt 的基础指南。官方页面明确说，prompt 可以是问题、指令或目标，不需要固定语法；任务更大或更重要时，才需要补充 Goal、Context、Output、Boundaries 这四块。</p>
+<p>官方页面还把三种使用表面区分得很清楚：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>使用表面</th><th>适合什么</th><th>Prompt 关键点</th></tr></thead><tbody><tr><td>Chat</td><td>快问快答、想法、草稿、日常决策</td><td>从想要的结果开始，细节只在会改变答案时补充</td></tr><tr><td>Work</td><td>多来源、多工具、多步骤、会产生较大交付物的任务</td><td>给源材料、受众、审阅方式，让 ChatGPT 计划、收集信息、生成文件并自查</td></tr><tr><td>Codex</td><td>代码、代码库、开发者工具任务</td><td>写清行为目标、相关代码或复现步骤、约束，以及如何验证变更</td></tr></tbody></table>
+<p>这说明 OpenAI 的产品设计已经在把 prompt 从“对模型说话”升级为“给不同任务运行环境提交工作说明”。同一句“帮我做一下”在 Chat、Work、Codex 里的风险和责任完全不同，所以 prompt 也必须承载不同的上下文、边界和验收标准。</p>
+<h2 id="内容结构">内容结构</h2>
+<p>原文可以分成四层：</p>
+<ol>
+<li><strong>基础语法层</strong>：Prompt 可以很短，不需要固定格式；大任务才补 Goal、Context、Output、Boundaries。</li>
+<li><strong>任务表达层</strong>：从结果说起，补充能改变结果的上下文，用边界防止真实麻烦，让结果直接可用。</li>
+<li><strong>迭代控制层</strong>：第一条 prompt 不必完美，通过 follow-up 修改方向；Codex 工作中可用 steer 和 queue 区分当前轮转向与下一轮排队。</li>
+<li><strong>表面分流层</strong>：Chat 处理轻量对话，Work 处理多来源多步骤交付，Codex 处理代码库和开发工具工作流。</li>
+</ol>
+<p>这四层连起来就是一个任务协议：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>结果先行</span></span>
+<span class="line"><span>-> 相关上下文</span></span>
+<span class="line"><span>-> 关键边界</span></span>
+<span class="line"><span>-> 可用输出</span></span>
+<span class="line"><span>-> 追问迭代</span></span>
+<span class="line"><span>-> 选择合适工作表面</span></span>
+<span class="line"><span>-> 最终检查与人工 review</span></span></code></pre>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Prompt 的根节点不是“怎么把话写漂亮”，而是“如何把人类意图变成模型可以执行、可以约束、可以审查、可以验证的任务契约”。</strong></p>
+</blockquote>
+<p>换成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>好 Prompt = Goal + Relevant Context + Desired Output + Critical Boundaries + Verification</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>任务表面选择 = 任务复杂度 x 来源/工具需求 x 副作用风险 x 可审查性</span></span></code></pre>
+<p>为什么这是根节点：</p>
+<ul>
+<li>Goal 让模型知道“要做什么”。</li>
+<li>Context 让模型知道“凭什么做”。</li>
+<li>Output 让模型知道“做到什么形态才算完成”。</li>
+<li>Boundaries 让模型知道“哪些事不能碰，哪些事要先问”。</li>
+<li>Verification 让人和模型知道“怎么判断这次任务有没有真的完成”。</li>
+</ul>
+<p>文章里所有建议都能从这个根节点推出。它不是在追求一个万能 prompt 模板，而是在教用户把任务拆成模型最需要的几类信息，并根据 Chat、Work、Codex 的行动能力和风险差异调整契约强度。</p>
+<h2 id="表示空间">表示空间</h2>
+<p>理解这篇指南，可以用 5 个维度定位任何 prompt。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>含义</th><th>本文位置</th></tr></thead><tbody><tr><td>目标</td><td>你要模型知道、生成、修改还是执行什么</td><td>Goal；从结果说起</td></tr><tr><td>上下文</td><td>哪些材料、来源、截图、项目文件会改变结果</td><td>Context；附件、连接数据源、项目、网页搜索</td></tr><tr><td>产出</td><td>格式、长度、详细程度、受众和用途</td><td>Output；一页纸摘要、邮件、表格、文件交付</td></tr><tr><td>边界</td><td>哪些内容不能动，哪些动作需先批准</td><td>Boundaries；预算日期不变、只用指定来源、草稿不发送</td></tr><tr><td>验证</td><td>产出前后如何检查，谁来 review</td><td>final check、Work 自查、Codex 复现和测试</td></tr></tbody></table>
+<p>再加一个隐藏维度：<strong>任务表面</strong>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>表面</th><th>低风险表达</th><th>高风险表达</th></tr></thead><tbody><tr><td>Chat</td><td>“解释给新手听”</td><td>“比较两个方案并给我取舍”</td></tr><tr><td>Work</td><td>“做一份可复用文件”</td><td>“调多个来源并生成领导会材料”</td></tr><tr><td>Codex</td><td>“解释这段代码”</td><td>“按复现修 bug、加回归测试、跑检查”</td></tr></tbody></table>
+<p>这就是这篇指南最实用的表示空间：不是背模板，而是每次问自己：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这件事需要什么上下文？</span></span>
+<span class="line"><span>结果要给谁用？</span></span>
+<span class="line"><span>错了会造成什么麻烦？</span></span>
+<span class="line"><span>模型应该在哪里停下来让我审？</span></span>
+<span class="line"><span>怎么证明它做对了？</span></span>
+<span class="line"><span>应该放在 Chat、Work 还是 Codex？</span></span></code></pre>
+<h2 id="快速上手实践">快速上手实践</h2>
+<h3 id="1-日常-chat-最小模板">1. 日常 Chat 最小模板</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>帮我完成：[目标]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>受众/用途：[谁会看，准备怎么用]</span></span>
+<span class="line"><span>要求：[格式、长度、语气、重点]</span></span>
+<span class="line"><span>如果信息不足：[标出来，不要猜]</span></span></code></pre>
+<p>例子：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>帮我把下面这段会议记录整理成项目组进展通报。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>用途：发到项目群，大家需要快速知道决策和下一步。</span></span>
+<span class="line"><span>要求：决策和 next steps 放最前面；每个行动项写 owner 和 due date。</span></span>
+<span class="line"><span>如果记录里没有 owner 或 due date，标记为“待确认”，不要补。</span></span></code></pre>
+<h3 id="2-work-任务模板">2. Work 任务模板</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我要一份可复用交付物：[交付物]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>来源：</span></span>
+<span class="line"><span>- [文件/Drive/Slack/网页/表格]</span></span>
+<span class="line"><span>- 每个来源分别取什么</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>受众：[谁会读]</span></span>
+<span class="line"><span>输出：[格式、长度、文件类型]</span></span>
+<span class="line"><span>必须做：[P0 工作]</span></span>
+<span class="line"><span>可选优化：[P1/P2 工作]</span></span>
+<span class="line"><span>边界：[不要发送/不要发布/不要改某些数字]</span></span>
+<span class="line"><span>收尾检查：[一致性、引用、行动项、缺失信息]</span></span></code></pre>
+<h3 id="3-codex-任务模板">3. Codex 任务模板</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标：[要实现/修复/解释的行为]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>相关代码或入口：</span></span>
+<span class="line"><span>- @[path]</span></span>
+<span class="line"><span>- @[path]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>复现/现状：</span></span>
+<span class="line"><span>1. [如何触发]</span></span>
+<span class="line"><span>2. [观察到什么]</span></span>
+<span class="line"><span>3. [期望是什么]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>约束：</span></span>
+<span class="line"><span>- 不改 public API</span></span>
+<span class="line"><span>- 不影响已有行为</span></span>
+<span class="line"><span>- 保持改动最小</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>验证：</span></span>
+<span class="line"><span>- 先复现或解释当前行为</span></span>
+<span class="line"><span>- 修复后跑 [最小相关测试]</span></span>
+<span class="line"><span>- 报告命令和结果</span></span></code></pre>
+<p>这个模板比“帮我修一下 bug”强很多，因为它把 Codex 从自由生成拉回到一个可验证闭环里。</p>
+<h2 id="推论展开">推论展开</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>根节点：Prompt = 可执行任务契约</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 1：结果先行比步骤先行更稳</span></span>
+<span class="line"><span>│   └─ 因为模型需要先确定目标函数，再选择搜索、比较、写作或执行路径</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 2：上下文不是越多越好，而是越能改变结果越好</span></span>
+<span class="line"><span>│   └─ 因为无关材料会稀释注意力、增加误读和审查成本</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 3：边界应该少而硬</span></span>
+<span class="line"><span>│   └─ 因为边界的作用不是微操模型，而是防止真实损失和错误副作用</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ 推论 4：第一条 prompt 不需要完美，迭代本身是协议的一部分</span></span>
+<span class="line"><span>│   └─ 因为 follow-up、steer、queue 让任务从一次性请求变成可校准过程</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>└─ 推论 5：Codex prompt 的核心不是“会不会写代码”，而是“能不能验证变更”</span></span>
+<span class="line"><span>    └─ 因为代码任务的信任来自复现、测试、检查和可审查 diff，而不是漂亮回答</span></span></code></pre>
+<h2 id="泛化模式">泛化模式</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原场景</th><th>迁移场景</th><th>如何应用</th></tr></thead><tbody><tr><td>ChatGPT Prompt</td><td>人类委派工作</td><td>给目标、背景、交付形态、边界、验收标准，而不是只说“帮我弄一下”</td></tr><tr><td>Work 任务</td><td>团队项目管理</td><td>把多来源材料、受众、审批点和最终检查写成任务 brief</td></tr><tr><td>Codex 任务</td><td>工程需求单</td><td>每个需求都要有复现、约束、验证命令和回滚/审查方式</td></tr><tr><td>Boundaries</td><td>权限治理</td><td>少设软规则，多设真正防事故的硬规则，如“不要发送”“不改预算”</td></tr><tr><td>Follow-up</td><td>教学/辅导</td><td>第一版不是终稿，关键是审阅后提出具体修改，而不是重新开一轮</td></tr></tbody></table>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>定义</th><th>与根节点的关系</th></tr></thead><tbody><tr><td>Goal</td><td>模型应完成的目标</td><td>决定任务方向</td></tr><tr><td>Context</td><td>影响结果的信息、来源、文件、截图、项目状态</td><td>决定答案是否贴合真实场景</td></tr><tr><td>Output</td><td>结果的格式、长度、详细程度、受众</td><td>决定产物能否直接使用</td></tr><tr><td>Boundaries</td><td>必须保持不变、不能执行或需先确认的限制</td><td>降低副作用风险</td></tr><tr><td>Final check</td><td>交付前的自查要求</td><td>把质量从体感变成检查项</td></tr><tr><td>Follow-up</td><td>对第一版结果的定向修改</td><td>承认 prompt 是迭代过程</td></tr><tr><td>Steer</td><td>Codex 正在工作时，把新消息加入当前 run</td><td>用于当前任务转向、补细节、给新信息</td></tr><tr><td>Queue</td><td>Codex 正在工作时，把消息排到下一轮</td><td>用于不应打断当前工作的后续请求</td></tr><tr><td>Work</td><td>ChatGPT 的多来源、多工具、多步骤交付表面</td><td>适合较大、可复用、需要审查的任务</td></tr><tr><td>Codex</td><td>面向代码、代码库和开发工具的任务表面</td><td>要求复现、约束、验证和仓库上下文</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="推论-1为什么从结果说起比列步骤更好">推论 1：为什么“从结果说起”比“列步骤”更好？</h3>
+<p>如果你先列步骤，模型可能会忠实执行一个并不适合目标的过程。如果你先说结果，模型可以选择搜索、比较、整理、生成、检查等方法。除非过程本身有合规、实验或教学价值，否则过早规定步骤是在压缩模型的规划空间。</p>
+<p>对人类也一样。你给一个同事说“先打开表格，再按 A 列排序，再复制 B 列”，他只能按动作做。你说“我需要一份给总监的一页风险摘要，决策和 next steps 在最前面”，他才知道哪些信息重要。</p>
+<h3 id="推论-2为什么边界越少越有效">推论 2：为什么边界越少越有效？</h3>
+<p>边界不是愿望清单。边界的价值在于防止“改错就不能用”或“影响别人前需要批准”的真实风险。比如“预算数字不要改”“只用给定来源”“准备草稿不要发送”。这些边界硬、少、清楚，模型容易遵守，人也容易验收。</p>
+<p>相反，十几条风格限制会让 prompt 变成噪声。真正重要的限制应当进入任务契约，普通偏好应当放在个性化设置或长期项目规则里。</p>
+<h3 id="推论-3为什么-work-不是大号-chat">推论 3：为什么 Work 不是“大号 Chat”？</h3>
+<p>Work 的核心不是更长的回答，而是更强的交付责任。它处理的是多来源、多工具、多步骤、可复用文件、可审查产物。因此 prompt 必须说明源材料、受众、审阅方式、哪些是必须完成、哪些只是可选优化。</p>
+<p>把 Work 当大号 Chat，会让它做很多你审不过来的活。官方建议“从一个你审得过来的结果开始”，这其实是产品层面的质量控制原则。</p>
+<h3 id="推论-4为什么-codex-的-prompt-一定要写验证">推论 4：为什么 Codex 的 prompt 一定要写验证？</h3>
+<p>代码不是文字。文字草稿错了可以改，代码改错可能破坏接口、测试、发布或数据。Codex 的任务合同里必须有：</p>
+<ul>
+<li>目标行为。</li>
+<li>相关代码或复现步骤。</li>
+<li>约束，如 API 不变、改动最小。</li>
+<li>验证命令或 UI 验收方式。</li>
+</ul>
+<p>这也是 Codex 与 Chat 的根本差异。Chat 主要生成答案，Codex 会在真实仓库里产生状态变化。状态变化必须被验证。</p>
+<h3 id="推论-5steer-和-queue-的真实意义是什么">推论 5：Steer 和 Queue 的真实意义是什么？</h3>
+<p>Steer 和 Queue 不是小功能，而是“人类注意力如何接入 Agent 执行过程”的协议。</p>
+<ul>
+<li>Steer 表示：这条信息会改变当前任务，应立即进入当前 run。</li>
+<li>Queue 表示：这条信息是下一步，不应该打断当前 run。</li>
+</ul>
+<p>这让长任务从“你等模型结束再说”变成“你可以在不中断工作的前提下管理任务流”。对多步骤 Codex 工作尤其重要，因为错误的打断会让当前上下文和执行状态变复杂。</p>
+<h3 id="推论-6为什么第一条-prompt-不需要完美是高级原则">推论 6：为什么“第一条 prompt 不需要完美”是高级原则？</h3>
+<p>很多人把 prompt 当作一次性考试，于是试图在第一条里塞满所有可能要求。官方指南反而说第一条不需要完美，因为模型交互本来就是观察、修正、再观察的循环。</p>
+<p>这背后是一个更重要的工程思想：<strong>不要试图一次写出完美规格；要设计一个能快速反馈、低成本修正的循环。</strong></p>
+<h3 id="推论-7这篇指南为什么比一堆-prompt-框架更根本">推论 7：这篇指南为什么比一堆 Prompt 框架更根本？</h3>
+<p>Prompt 框架常常告诉你填 Role、Task、Format、Example。但这篇指南更接近第一性原理：任务到底需要哪些信息才能成功？错了会造成什么后果？结果如何验收？应该放在哪个产品表面执行？</p>
+<p>框架是表格，任务契约是判断力。前者帮你起步，后者帮你避免在真实工作中出事故。</p>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>短 prompt 不是低级。</strong> 对小任务，一句短 prompt 往往足够；过度结构化反而浪费注意力。</li>
+<li><strong>写过程通常不如写结果。</strong> 除非过程本身重要，否则先规定步骤会限制模型寻找更好路径。</li>
+<li><strong>边界不是越多越安全。</strong> 最安全的是少数真正关键、可检查、会防止实际损失的边界。</li>
+<li><strong>Prompt 工程的重点不是第一条 prompt。</strong> 真正的重点是审第一版、提出具体修改、复用稳定工作流。</li>
+<li><strong>Codex prompt 的灵魂是验证，不是描述。</strong> 没有复现和验证，模型写再多代码也只是不可审查的变更。</li>
+<li><strong>Work 多花 credits 可能更划算。</strong> 如果它省时间、提高质量或帮助重要决策，成本要按完整任务看，不按单次调用看。</li>
+<li><strong>项目、插件、连接数据源不是装饰。</strong> 它们改变模型可访问的真实上下文，也改变 prompt 里需要显式写的内容。</li>
+<li><strong>Queue 是一种认知卫生。</strong> 不是所有想到的新要求都应该打断当前 run；排队能减少长任务上下文污染。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 写任何重要 prompt 前，先用一句话写清“我要拿这个结果做什么”。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对超过 10 分钟的任务，补齐 Goal、Context、Output、Boundaries 四项，但不要机械填空。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把“只用哪些来源”“缺失就标出，不要猜”设为所有研究类任务的默认边界。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对会影响他人的任务，明确写“准备草稿，不要发送/发布/提交”。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对所有会议总结类任务，要求 final check：每个 action item 必须有 owner 和 due date，否则标记待确认。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对 Work 任务，把必须完成和可选润色分开，防止模型把时间花在错误优先级上。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对 Codex bug 任务，永远给复现步骤、相关路径、约束和最小验证命令。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 对 Codex UI 任务，除了截图还要写框架、路由、组件风格、交互状态和本地查看 URL。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 在 Codex 运行中区分 steer 和 queue：当前方向错了用 steer，下一步想法用 queue。</li>
+<li class="task-list-item"><input type="checkbox" disabled> 把跑通的高质量 prompt 固化成项目 prompt、Skill 或 AGENTS.md 规则，而不是每次重新写。</li>
+</ul>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/prompt-long-tail-bayesian-prefix-cache">Prompt 的本质：长尾条件、贝叶斯视角与 Prefix Cache 的上下文工程</a></td><td>深化</td><td>那篇解释 prompt 为什么在模型分布上有效；本文解释如何在产品和工作流里写好任务契约</td></tr><tr><td><a href="/blog/57-prompt-frameworks-taxonomy">57 种 Prompt 框架分类学</a></td><td>对比</td><td>框架是模板层，OpenAI 这篇是任务契约层；前者提供格式，后者提供判断</td></tr><tr><td><a href="/blog/prompt-repetition-improves-non-reasoning-llms">Prompt Repetition：重复一遍就能让 LLM 更准确</a></td><td>互补</td><td>Prompt Repetition 是模型结构技巧；本文是任务表达和验证技巧</td></tr><tr><td><a href="/blog/codex-frontend-design-engineering">Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环</a></td><td>应用</td><td>本文的 Codex 图片原型提示，能直接接到前端设计的 Playwright 验证闭环</td></tr><tr><td><a href="/blog/matt-pocock-skills-engineering-workflows">Matt Pocock Skills：把 AI Coding 从 Prompt 请求改造成工程工作流</a></td><td>升级</td><td>本文讲 prompt 任务契约，Matt Pocock Skills 把这种契约固化成可触发工程流程</td></tr><tr><td><a href="/blog/fable5-claude-code-agent-native-workflows">Fable 5 与 Claude Code 新工作流：从提示词过时到 Agent Native 软件生产</a></td><td>延伸</td><td>那篇讨论强模型下 prompt 过时，本文补上“过时的不是 prompt，而是微操式 prompt”</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>Prompting is how you tell ChatGPT what you want to know, make, or change.</p>
+</blockquote>
+<blockquote>
+<p>You don’t need technical syntax or a rigid formula.</p>
+</blockquote>
+<blockquote>
+<p>Start with the result, not a detailed list of steps.</p>
+</blockquote>
+<blockquote>
+<p>Share the information that could change the result.</p>
+</blockquote>
+<blockquote>
+<p>Boundaries are the few instructions ChatGPT needs to avoid creating extra work or taking an action you didn’t intend.</p>
+</blockquote>
+<blockquote>
+<p>Focus on the one or two boundaries that matter most.</p>
+</blockquote>
+<blockquote>
+<p>Your first prompt doesn’t need to be perfect.</p>
+</blockquote>
+<blockquote>
+<p>Use Work for tasks that draw on different sources or tools, involve a sequence of steps, make changes, or produce a larger deliverable.</p>
+</blockquote>
+<blockquote>
+<p>A useful Codex prompt names the behavior you want, points to the relevant code or reproduction steps, preserves important constraints, and says how to verify the change.</p>
+</blockquote>
+<blockquote>
+<p>Verification: Codex should re-run the repro steps after the fix.</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>OpenAI ChatGPT Learn: <a href="https://learn.chatgpt.com/docs/prompting">Prompting</a></li>
+<li>OpenAI ChatGPT Learn: <a href="https://learn.chatgpt.com/docs/personalize-chatgpt">Personalize ChatGPT</a></li>
+<li>OpenAI ChatGPT Learn: <a href="https://learn.chatgpt.com/docs/projects-chats-and-tasks">Projects, chats, and tasks</a></li>
+<li>OpenAI ChatGPT Learn: <a href="https://learn.chatgpt.com/docs/long-running-work">Long-running work</a></li>
+<li>OpenAI ChatGPT Learn: <a href="https://learn.chatgpt.com/docs/plugins">Plugins</a></li>
+<li>OpenAI ChatGPT Learn: <a href="https://learn.chatgpt.com/docs/web-search">Web search</a></li>
+<li>OpenAI Codex Docs: <a href="https://developers.openai.com/codex/docs/agents-md">AGENTS.md</a></li>
+<li>OpenAI Platform Docs: <a href="https://platform.openai.com/docs/guides/prompt-engineering">Prompt engineering</a></li>
+<li>OpenAI Platform Docs: <a href="https://platform.openai.com/docs/guides/prompt-caching">Prompt caching</a></li>
+</ul>
+<h2 id="个人思考">个人思考</h2>
+<p>这篇指南看起来基础，但对真实工作非常关键。它把 prompt 从“会不会写漂亮话”拉回到“会不会定义任务合同”。</p>
+<p>我最应该吸收的是两点：</p>
+<p>第一，<strong>边界不是控制欲，而是事故预防</strong>。只要任务会影响他人、修改共享事实、发送信息、改代码或花钱，就必须写边界。</p>
+<p>第二，<strong>验证不是尾声，而是 prompt 的一部分</strong>。尤其是 Codex 任务，如果 prompt 里没有验证方式，就等于没有定义完成标准。真正成熟的 AI 使用，不是让模型多输出，而是让模型进入一个人能审、系统能测、失败能定位的闭环。</p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 07-12 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/ponyai-physical-ai-virtual-driving-school-ai-driven-ai" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>楼天城物理世界 AI：从 Coding 到虚拟驾校与 AI 驱动 AI</div> </a> <a href="/blog/outcome-engineering-ai-value-production" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>成果工程：把 AI 潜在生产力转化为可验证业务成果</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#一图读懂" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>一图读懂</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#官方上下文补充" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>官方上下文补充</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#内容结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>内容结构</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-日常-chat-最小模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 日常 Chat 最小模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-work-任务模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Work 任务模板</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-codex-任务模板" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. Codex 任务模板</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1为什么从结果说起比列步骤更好" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：为什么“从结果说起”比“列步骤”更好？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2为什么边界越少越有效" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：为什么边界越少越有效？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3为什么-work-不是大号-chat" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：为什么 Work 不是“大号 Chat”？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4为什么-codex-的-prompt-一定要写验证" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：为什么 Codex 的 prompt 一定要写验证？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5steer-和-queue-的真实意义是什么" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Steer 和 Queue 的真实意义是什么？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6为什么第一条-prompt-不需要完美是高级原则" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：为什么“第一条 prompt 不需要完美”是高级原则？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-7这篇指南为什么比一堆-prompt-框架更根本" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 7：这篇指南为什么比一堆 Prompt 框架更根本？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

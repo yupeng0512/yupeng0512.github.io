@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="**Codex 做前端设计的关键，不是把截图交给模型，而是把视觉参考变成可执行、可验证、可回归的前端工程任务。**"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/codex-frontend-design-engineering/"><!-- Open Graph --><meta property="og:title" content="Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环 - Peng Yu（于鹏）"><meta property="og:description" content="**Codex 做前端设计的关键，不是把截图交给模型，而是把视觉参考变成可执行、可验证、可回归的前端工程任务。**"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/codex-frontend-design-engineering/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环 - Peng Yu（于鹏）"><meta name="twitter:description" content="**Codex 做前端设计的关键，不是把截图交给模型，而是把视觉参考变成可执行、可验证、可回归的前端工程任务。**"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-31</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI IDE</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> Codex 前端设计工程化：从截图生成到可验证 UI 交付闭环 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> **Codex 做前端设计的关键，不是把截图交给模型，而是把视觉参考变成可执行、可验证、可回归的前端工程任务。** </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Frontend Design </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Playwright </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Figma MCP </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Visual Regression </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Design System </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI Coding </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Harness Engineering </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-给-codex-的最小输入包" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 给 Codex 的最小输入包</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-可直接复用的提示词" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 可直接复用的提示词</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-绿地项目和存量项目的区别" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 绿地项目和存量项目的区别</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-验证矩阵" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 验证矩阵</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1截图不是需求截图是待翻译的视觉证据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：截图不是需求，截图是待翻译的视觉证据</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2复用设计系统比像素级照抄更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：复用设计系统比像素级照抄更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3playwright-的价值不是截图工具而是让-codex-进入真实反馈回路" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Playwright 的价值不是截图工具，而是让 Codex 进入真实反馈回路</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4视觉相似度和功能正确性是部分解耦的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：视觉相似度和功能正确性是部分解耦的</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5ai-生成-ui-的通用感来自输入过少" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：AI 生成 UI 的“通用感”来自输入过少</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6前端-ai-工作流需要视觉-ci但不能迷信视觉快照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：前端 AI 工作流需要“视觉 CI”，但不能迷信视觉快照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#工程化最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工程化最佳实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#输入协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>输入协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#仓库契约" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>仓库契约</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#小步实现" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>小步实现</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#验收证据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>验收证据</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我可能过度推断的地方" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我可能过度推断的地方</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我补足的关键缺口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我补足的关键缺口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#当前结论可信度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>当前结论可信度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>用 Codex 把截图、Figma、草图或视觉说明转成响应式前端代码，并用浏览器验证闭环持续校准</td></tr><tr><td>原文主张</td><td>最好让 Codex 复用项目设计系统、路由、状态和数据请求规范，再用 Playwright 对照截图迭代</td></tr><tr><td>官方依据</td><td>OpenAI Codex frontend designs 用例明确要求匹配 repo design system，并用 Playwright 在不同屏幕尺寸下比对</td></tr><tr><td>工程化升级</td><td>不把它当成“截图生成代码”，而是当成“视觉规格输入 + 仓库契约 + 浏览器验收 + 回归证据”的交付流程</td></tr><tr><td>最重要约束</td><td>视觉目标要接近，但实现必须落在项目已有组件、token、布局原语、数据流和测试体系里</td></tr><tr><td>最大风险</td><td>只追求像截图，容易生成硬编码 CSS、平行组件体系、假交互、无障碍缺口和不可维护的视觉债</td></tr><tr><td>验收方式</td><td>Playwright 真实浏览器截图、状态交互、桌面/移动断点、a11y 扫描、必要时加视觉快照或人工设计复核</td></tr><tr><td>我的判断</td><td>Codex 适合做前端第一版和修正循环，但“好看且可维护”的关键仍是输入材料、设计系统和验收门禁</td></tr></tbody></table>
+<p>一句话概括：<strong>Codex 做前端设计的关键，不是把截图交给模型，而是把视觉参考变成可执行、可验证、可回归的前端工程任务。</strong></p>
+<p>原文最有价值的地方，是把验收标准从“代码能跑”推进到“真实浏览器里看起来和目标一致”。但这还不是完整答案。前端设计交付还要同时满足四件事：</p>
+<ol>
+<li>像：布局、间距、层级、断点、状态接近参考。</li>
+<li>稳：复用既有组件和 token，不制造平行体系。</li>
+<li>可测：Playwright、视觉快照、a11y、关键交互都能留下证据。</li>
+<li>可维护：代码进入仓库之后，后续开发者能理解、复用、删除和扩展。</li>
+</ol>
+<h2 id="快速上手实践">快速上手实践</h2>
+<h3 id="1-给-codex-的最小输入包">1. 给 Codex 的最小输入包</h3>
+<p>一张截图可以开始，但高质量结果通常来自“视觉材料包”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>design-reference/</span></span>
+<span class="line"><span>├── desktop.png</span></span>
+<span class="line"><span>├── mobile.png</span></span>
+<span class="line"><span>├── states/</span></span>
+<span class="line"><span>│   ├── hover.png</span></span>
+<span class="line"><span>│   ├── selected.png</span></span>
+<span class="line"><span>│   ├── loading.png</span></span>
+<span class="line"><span>│   ├── empty.png</span></span>
+<span class="line"><span>│   └── error.png</span></span>
+<span class="line"><span>├── notes.md</span></span>
+<span class="line"><span>└── acceptance.md</span></span></code></pre>
+<p><code>notes.md</code> 应该说明：</p>
+<ul>
+<li>页面属于哪个现有路由或新路由。</li>
+<li>哪些组件必须复用，例如 Button、Input、Card、Table、Tabs、Modal。</li>
+<li>token 入口在哪里，例如 Tailwind config、CSS variables、theme.ts、design-tokens.json。</li>
+<li>数据来源和 mock 方式，例如 fixture、MSW、React Query、server action。</li>
+<li>交互状态和优先级，例如 hover、focus、disabled、loading、empty、error。</li>
+<li>哪些像素必须接近，哪些细节可以按项目规范调整。</li>
+</ul>
+<h3 id="2-可直接复用的提示词">2. 可直接复用的提示词</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>在当前项目中，根据我提供的截图、Figma 链接和说明实现这套 UI。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>先阅读项目已有的组件、设计 token、路由、状态管理、数据请求和测试约定。</span></span>
+<span class="line"><span>实现时必须复用项目已有设计系统，不要另起炉灶搭一套平行 CSS 或组件体系。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>要求：</span></span>
+<span class="line"><span>- 把视觉参考翻译成项目实际使用的组件、工具类、颜色、字体、间距和布局原语。</span></span>
+<span class="line"><span>- 桌面端和移动端都要响应式适配。</span></span>
+<span class="line"><span>- 覆盖正常、加载、空状态、错误、禁用、hover、focus 和选中状态中与本页面相关的部分。</span></span>
+<span class="line"><span>- 对截图里模糊或无法判断的细节，采用最简单且最符合项目规范的实现，并在最终说明中列出假设。</span></span>
+<span class="line"><span>- 保持代码可维护，不要硬编码大量一次性像素值。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>验收：</span></span>
+<span class="line"><span>- 启动本地应用。</span></span>
+<span class="line"><span>- 用 Playwright 打开真实浏览器，在桌面和移动视口截图。</span></span>
+<span class="line"><span>- 对照参考图检查布局、间距、层级、颜色、状态和交互。</span></span>
+<span class="line"><span>- 发现不一致就继续小步修改。</span></span>
+<span class="line"><span>- 最终汇报修改文件、验证命令、截图位置、未覆盖风险。</span></span></code></pre>
+<p>如果是 Figma 输入，应该再加一句：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>先使用 Figma MCP 的 get_design_context 和 get_screenshot 获取精确节点信息。</span></span>
+<span class="line"><span>如果上下文过大，先用 metadata 定位需要的节点，再只拉取目标 frame 或 variant。</span></span>
+<span class="line"><span>Figma 输出只作为结构参考，最终代码必须翻译成仓库自己的组件和样式规范。</span></span></code></pre>
+<h3 id="3-绿地项目和存量项目的区别">3. 绿地项目和存量项目的区别</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>场景</th><th>Codex 先做什么</th><th>人需要补什么</th></tr></thead><tbody><tr><td>存量项目</td><td>读取组件、token、路由、数据和测试约定</td><td>指明 canonical 组件和不能动的边界</td></tr><tr><td>绿地项目</td><td>先建立设计 contract 和基础组件层</td><td>明确品牌方向、断点、token、a11y 和测试基线</td></tr><tr><td>Figma 项目</td><td>通过 MCP 拉取结构、变量、截图和资产</td><td>指定精确 frame / variant，避免拿错父级节点</td></tr><tr><td>只有截图</td><td>从像素反推布局和组件</td><td>补充状态、交互、移动端和数据边界</td></tr></tbody></table>
+<p>绿地项目最容易“看起来能用但后续不可维护”。因此先让 Codex 建立一个最小设计系统：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>tokens -> primitives -> composed components -> page layout -> states -> tests</span></span></code></pre>
+<p>不要一开始就让它直接堆一个完整页面。</p>
+<h3 id="4-验证矩阵">4. 验证矩阵</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>验证层</th><th>目标</th><th>工具</th></tr></thead><tbody><tr><td>构建</td><td>代码能编译，类型正确</td><td><code>npm run build</code>、<code>npm run typecheck</code></td></tr><tr><td>静态质量</td><td>风格和规则一致</td><td><code>npm run lint</code>、formatter</td></tr><tr><td>交互</td><td>用户路径可跑通</td><td>Playwright E2E</td></tr><tr><td>视觉</td><td>桌面/移动与参考接近</td><td>Playwright screenshots / visual snapshots</td></tr><tr><td>无障碍</td><td>常见 WCAG A/AA 问题不过门</td><td><code>@axe-core/playwright</code></td></tr><tr><td>性能</td><td>没有明显 LCP、CLS、INP 回退</td><td>Lighthouse、Web Vitals、DevTools</td></tr><tr><td>评审</td><td>假设和差异可解释</td><td>截图证据、diff、最终说明</td></tr></tbody></table>
+<p>Playwright 官方支持 <code>expect(page).toHaveScreenshot()</code> 做视觉快照，但它也提醒不同 OS、浏览器版本、字体、硬件和 headless 设置会造成截图差异。因此视觉快照最好在稳定环境生成和更新，不要把随手截图当成长期 golden file。</p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p><strong>Codex 前端设计工程化的根节点，不是“模型会不会照着截图写代码”，而是“能否把模糊视觉目标转化为仓库内可维护、可验证、可回归的 UI 变更”。</strong></p>
+</blockquote>
+<p>可以压缩成公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>高质量 AI 前端交付</span></span>
+<span class="line"><span>= 视觉规格输入</span></span>
+<span class="line"><span>+ 仓库设计契约</span></span>
+<span class="line"><span>+ 小步实现</span></span>
+<span class="line"><span>+ 真实浏览器校验</span></span>
+<span class="line"><span>+ 状态 / a11y / 性能回归门禁</span></span>
+<span class="line"><span>+ 人类设计判断</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>AI 生成 UI 的主要风险</span></span>
+<span class="line"><span>= 像素相似</span></span>
+<span class="line"><span>- 组件复用</span></span>
+<span class="line"><span>- 状态覆盖</span></span>
+<span class="line"><span>- 无障碍语义</span></span>
+<span class="line"><span>- 后续维护性</span></span></code></pre>
+<p>原文强调“Playwright 看起来像不像”，这是非常关键的一步。但工程上还要再往前推一层：<strong>像不像只是验收维度之一，能不能进入仓库长期演进才是生产级门槛。</strong></p>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>低工程化做法</th><th>工程化做法</th></tr></thead><tbody><tr><td>输入</td><td>一张截图 + “照着做”</td><td>截图 / Figma / 状态 / 数据 / 断点 / 验收标准</td></tr><tr><td>设计系统</td><td>让模型自由发挥</td><td>明确组件、token、字体、间距、图标和布局原语</td></tr><tr><td>实现方式</td><td>写一次性 CSS 和 div</td><td>翻译成项目已有组件和组合模式</td></tr><tr><td>响应式</td><td>只看当前桌面宽度</td><td>明确 mobile、tablet、desktop 和极端文本长度</td></tr><tr><td>状态</td><td>只实现 happy path</td><td>覆盖 loading、empty、error、disabled、focus、hover</td></tr><tr><td>验收</td><td>人眼扫一眼</td><td>浏览器截图、E2E、视觉快照、a11y、性能证据</td></tr><tr><td>变更粒度</td><td>一次生成整站</td><td>一页或一个 flow 小步迭代</td></tr><tr><td>复盘</td><td>“哪里不像继续改”</td><td>记录假设、差异、命令、截图和剩余风险</td></tr></tbody></table>
+<p>这个表示空间说明，AI 前端设计不是单点能力，而是一条交付流水线。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["视觉材料&#x3C;br/>截图 / Figma / 草图"] --> B["仓库契约&#x3C;br/>组件 / token / 路由 / 数据"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["小步实现&#x3C;br/>page / component / state"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    C --> D["浏览器校验&#x3C;br/>desktop / mobile / interaction"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D --> E["回归门禁&#x3C;br/>visual / a11y / perf / e2e"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    E --> F["交付证据&#x3C;br/>diff / screenshots / assumptions"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    D -->|不一致| C</span></span></code></pre>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1截图不是需求截图是待翻译的视觉证据">推论 1：截图不是需求，截图是待翻译的视觉证据</h3>
+<p>截图能告诉 Codex “大概长什么样”，但不能完整告诉它：</p>
+<ul>
+<li>文案是否真实。</li>
+<li>哪些元素可交互。</li>
+<li>hover、focus、选中、禁用状态是什么。</li>
+<li>数据为空或过长时怎么处理。</li>
+<li>组件应该复用哪一套。</li>
+<li>哪些像素是品牌要求，哪些只是设计稿偶然值。</li>
+</ul>
+<p>所以截图输入必须和“工程契约”一起出现。没有工程契约，Codex 会倾向于补全一个看似合理、但不一定符合项目的平行实现。</p>
+<h3 id="推论-2复用设计系统比像素级照抄更重要">推论 2：复用设计系统比像素级照抄更重要</h3>
+<p>官方提示词反复强调 reuse existing design system components and tokens。这背后的原因很现实：前端代码的长期成本主要不在第一版，而在后续几十次需求变化。</p>
+<p>如果为了接近截图写出大量硬编码样式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="css"><code><span class="line"><span style="color:#85E89D">margin-left</span><span style="color:#E1E4E8">: 37px;</span></span>
+<span class="line"><span style="color:#E1E4E8">color: </span><span style="color:#FDAEB7;font-style:italic">#1f49ff</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#85E89D">border-radius</span><span style="color:#E1E4E8">: 17px;</span></span></code></pre>
+<p>页面也许今天很像，但明天设计系统升级、深色模式切换、国际化扩展、组件状态统一时，都会变成债务。</p>
+<p>更稳的方式是让 Codex 先做映射：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>截图颜色 -> token semantic color</span></span>
+<span class="line"><span>截图按钮 -> repo Button variant</span></span>
+<span class="line"><span>截图间距 -> spacing scale</span></span>
+<span class="line"><span>截图网格 -> layout primitive</span></span>
+<span class="line"><span>截图 icon -> existing icon library</span></span>
+<span class="line"><span>截图表单 -> existing form abstraction</span></span></code></pre>
+<h3 id="推论-3playwright-的价值不是截图工具而是让-codex-进入真实反馈回路">推论 3：Playwright 的价值不是截图工具，而是让 Codex 进入真实反馈回路</h3>
+<p>前端开发的很多错误只有浏览器知道：</p>
+<ul>
+<li>CSS 层叠顺序。</li>
+<li>字体渲染。</li>
+<li>文本换行。</li>
+<li>滚动条和 sticky 行为。</li>
+<li>focus ring 是否被遮住。</li>
+<li>移动端 viewport 下按钮是否挤爆。</li>
+<li>动画和加载状态是否闪烁。</li>
+</ul>
+<p>Playwright 把这些错误从“脑补检查”变成“可观测事实”。这也是 Codex 前端场景的关键：让模型不是一次性生成，而是看到真实 UI，再小步修正。</p>
+<h3 id="推论-4视觉相似度和功能正确性是部分解耦的">推论 4：视觉相似度和功能正确性是部分解耦的</h3>
+<p>VISTA 这类视觉规格到 Web App 的研究也指出，结构匹配、行为完整性和视觉保真度需要共同评估。一个页面可以截图很像，但按钮不可用；也可以功能完整，但视觉层级完全跑偏。</p>
+<p>因此验收不能只看一张最终截图，至少要覆盖：</p>
+<ul>
+<li>DOM 结构和可访问名称是否合理。</li>
+<li>关键交互能否完成。</li>
+<li>状态变化是否符合设计。</li>
+<li>截图是否接近参考。</li>
+<li>组件是否进入项目已有体系。</li>
+</ul>
+<h3 id="推论-5ai-生成-ui-的通用感来自输入过少">推论 5：AI 生成 UI 的“通用感”来自输入过少</h3>
+<p>原文提醒，Codex 默认会生成高频通用样式。这不是审美问题，而是统计问题：当输入没有足够约束时，模型会回到最常见的 SaaS card、蓝紫渐变、大圆角、营销式 hero、均匀阴影。</p>
+<p>避免通用感的办法不是要求“更有设计感”，而是提供更具体的设计方向：</p>
+<ul>
+<li>密度：信息密集还是留白优先。</li>
+<li>气质：工具型、金融型、开发者工具、内容媒体、消费产品。</li>
+<li>组件语言：表格、列表、卡片、canvas、timeline、split pane。</li>
+<li>品牌限制：颜色、字体、圆角、阴影、插画、图标。</li>
+<li>禁止项：不要大 hero、不要渐变背景、不要装饰性 card 套 card。</li>
+</ul>
+<h3 id="推论-6前端-ai-工作流需要视觉-ci但不能迷信视觉快照">推论 6：前端 AI 工作流需要“视觉 CI”，但不能迷信视觉快照</h3>
+<p>视觉快照适合防回归，不适合替代设计判断。它最擅长回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这次改动有没有意外改变既有 UI？</span></span></code></pre>
+<p>它不擅长回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这个新设计是不是更好？</span></span>
+<span class="line"><span>这个层级是不是更符合用户任务？</span></span>
+<span class="line"><span>这个品牌感是不是成立？</span></span></code></pre>
+<p>所以视觉 CI 应该是门禁，不是设计总监。人类仍然要判断层级、节奏、可读性、业务语义和品牌一致性。</p>
+<h2 id="工程化最佳实践">工程化最佳实践</h2>
+<h3 id="输入协议">输入协议</h3>
+<p>把“做一个像截图的页面”改成“按材料包实现一个可验收页面”：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>目标页面：/dashboard/projects</span></span>
+<span class="line"><span>参考材料：desktop.png、mobile.png、loading.png、empty.png</span></span>
+<span class="line"><span>复用组件：src/components/ui/*，src/components/layout/*</span></span>
+<span class="line"><span>设计变量：tailwind.config.ts，src/styles/tokens.css</span></span>
+<span class="line"><span>数据模式：使用 existing query hook，mock 放到 fixtures</span></span>
+<span class="line"><span>断点要求：375、768、1280、1440</span></span>
+<span class="line"><span>交互要求：filter、sort、row action、empty CTA</span></span>
+<span class="line"><span>验收证据：Playwright 截图 + a11y scan + lint/typecheck</span></span></code></pre>
+<h3 id="仓库契约">仓库契约</h3>
+<p>开始写代码前，Codex 应该先回答四个问题：</p>
+<ol>
+<li>这个项目的 canonical Button、Input、Card、Table、Modal 在哪里。</li>
+<li>颜色、字体、间距、圆角、阴影的 token 在哪里。</li>
+<li>新页面应该挂在哪个 route、layout、data boundary 下。</li>
+<li>测试和浏览器验证的本地命令是什么。</li>
+</ol>
+<p>这四个问题回答不出来，就不要直接实现 UI。</p>
+<h3 id="小步实现">小步实现</h3>
+<p>推荐顺序：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1. page shell</span></span>
+<span class="line"><span>2. responsive layout</span></span>
+<span class="line"><span>3. reusable subcomponents</span></span>
+<span class="line"><span>4. real / mock data binding</span></span>
+<span class="line"><span>5. primary interaction</span></span>
+<span class="line"><span>6. secondary states</span></span>
+<span class="line"><span>7. visual tightening</span></span>
+<span class="line"><span>8. tests and evidence</span></span></code></pre>
+<p>这样 Codex 每次能在真实浏览器里看到一个可运行版本，而不是最后才发现布局整体错了。</p>
+<h3 id="验收证据">验收证据</h3>
+<p>最终交付至少应该包含：</p>
+<ul>
+<li>修改文件列表。</li>
+<li>启动和验证命令。</li>
+<li>桌面、移动截图位置。</li>
+<li>已覆盖的状态。</li>
+<li>与参考图的已知差异。</li>
+<li>模糊细节的实现假设。</li>
+<li>未做的风险，例如未接真实接口、未覆盖暗色模式、未做视觉快照 baseline。</li>
+</ul>
+<p>这类证据能把“AI 说完成了”变成“变更可以被复核”。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th></tr></thead><tbody><tr><td>Visual spec</td><td>截图、Figma、草图、参考图和说明形成的视觉规格</td></tr><tr><td>Repo design contract</td><td>仓库已有组件、token、布局、路由、状态和数据请求规范</td></tr><tr><td>Visual regression</td><td>用截图或快照检测 UI 是否发生非预期变化</td></tr><tr><td>Interaction fidelity</td><td>页面状态、反馈、可点击区域、键盘操作和错误流是否符合预期</td></tr><tr><td>Design token mapping</td><td>把设计稿里的颜色、字号、间距映射到项目语义变量</td></tr><tr><td>Golden screenshot</td><td>被接受为基线的参考截图，后续对比用</td></tr><tr><td>Accessibility scan</td><td>用 axe 等工具发现自动可检测的无障碍问题</td></tr><tr><td>Core Web Vitals</td><td>LCP、CLS、INP 等衡量真实用户体验的关键性能指标</td></tr></tbody></table>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li><strong>越想像截图，越不能直接照抄截图。</strong> 生产代码必须先经过项目设计系统翻译。</li>
+<li><strong>Playwright 截图不是终点，而是让 Codex 看见自己做错了。</strong> 价值在迭代反馈，不在截一次图。</li>
+<li><strong>状态图比高清主图更重要。</strong> 主图只覆盖 happy path，真实产品的大量质量问题出现在空、错、慢、长文本和 disabled。</li>
+<li><strong>设计系统越明确，AI 越容易做出有辨识度的东西。</strong> 没有约束时，模型会回到平均审美。</li>
+<li><strong>视觉测试能防回归，但不能证明设计好。</strong> 它只能证明“和已接受基线差不多”。</li>
+<li><strong>绿地项目更需要工程约束。</strong> 存量项目有天然轨道，绿地项目如果不先定义 token 和组件，很容易生成一次性页面。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li>给每个 AI 前端任务准备桌面、移动和关键状态图。</li>
+<li>在 prompt 里明确 canonical 组件和 token 位置。</li>
+<li>要求 Codex 先读项目约定，再写代码。</li>
+<li>禁止为了像截图而新建平行组件体系。</li>
+<li>对截图模糊处要求 Codex 列出假设。</li>
+<li>每次实现后用 Playwright 打开真实浏览器。</li>
+<li>至少检查 375、768、1280 三类视口。</li>
+<li>对关键页面引入视觉快照或人工接受基线。</li>
+<li>用 axe / Playwright 覆盖自动可检测的 a11y 问题。</li>
+<li>最终报告必须包含截图、命令、差异和剩余风险。</li>
+</ol>
+<h2 id="知识网络关联">知识网络关联</h2>
+<ul>
+<li><a href="/blog/awesome-design-md-design-system-for-coding-agents">awesome-design-md：把设计系统降成 AI 可读的单文件协议</a>：这篇解决的是“如何把设计系统变成 AI 能读的上下文”，本篇解决“读完之后如何交付和验收”。</li>
+<li><a href="/blog/claude-code-self-healing-hooks-codex-harness">Claude Code 自修复配置：把 CLAUDE.md、Hooks 和记忆迁移成 Codex Harness</a>：同样强调 harness 和验证闭环，前端设计只是把反馈信号换成浏览器和视觉证据。</li>
+<li><a href="/blog/agent-harness-engineering-survey-etclovg">Agent Harness Engineering Survey：ETCLOVG 七层把 Agent 从框架带到平台</a>：本篇是 harness engineering 在 UI 生成上的一个垂直实例。</li>
+<li><a href="/blog/gsd-get-shit-done-context-rot-workflow">GSD / Get Shit Done：把 context rot 外包给阶段化 AI 开发流水线</a>：复杂前端改版可以借 GSD 的阶段化计划，把视觉输入、实现、验证和交付证据分层沉淀。</li>
+</ul>
+<h2 id="金句摘录">金句摘录</h2>
+<blockquote>
+<p>Codex 做前端的目标不是“把截图翻译成 div”，而是“把视觉意图翻译成项目内可演进的 UI 系统”。</p>
+</blockquote>
+<blockquote>
+<p>验收标准从“代码能跑”升级为“真实浏览器里看起来对、交互对、状态对、证据能复核”。</p>
+</blockquote>
+<blockquote>
+<p>如果输入只是一张截图，AI 就会用平均审美填满所有空白；如果输入是一套设计契约，AI 才会沿着产品自己的语言前进。</p>
+</blockquote>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li>OpenAI Codex: <a href="https://developers.openai.com/codex/use-cases/frontend-designs">Build responsive front-end designs</a></li>
+<li>OpenAI Codex: <a href="https://developers.openai.com/codex/use-cases/figma-designs-to-code">Turn Figma designs into code</a></li>
+<li>OpenAI Developers Blog: <a href="https://developers.openai.com/blog/building-frontend-uis-with-codex-and-figma">Building frontend UIs with Codex and Figma</a></li>
+<li>OpenAI Codex: <a href="https://developers.openai.com/codex/learn/best-practices">Best practices</a></li>
+<li>Playwright: <a href="https://playwright.dev/docs/test-snapshots">Visual comparisons</a></li>
+<li>Playwright: <a href="https://playwright.dev/docs/accessibility-testing">Accessibility testing</a></li>
+<li>web.dev: <a href="https://web.dev/articles/vitals">Web Vitals</a></li>
+<li>arXiv: <a href="https://arxiv.org/abs/2605.26144">VISTA: An End-to-End Benchmark for Visual Spec-to-Web-App Coding Agents</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+<h3 id="我可能过度推断的地方">我可能过度推断的地方</h3>
+<ul>
+<li>原文主要是 Codex 前端用例分享，我把它扩展成了完整工程化流程；这更像实践框架，而不是官方唯一推荐流程。</li>
+<li>VISTA 是 2026-05-22 提交的 benchmark 论文，适合作为研究参考，但不能直接证明 Codex 当前产品表现。</li>
+<li>Playwright 视觉快照适合稳定基线，实际项目是否引入要看团队是否能维护截图环境。</li>
+</ul>
+<h3 id="我补足的关键缺口">我补足的关键缺口</h3>
+<ul>
+<li>把“截图越多越好”具体化为输入材料包。</li>
+<li>把“用 Playwright 检查”拆成视觉、交互、状态、a11y、性能和证据。</li>
+<li>把“已有项目和从零开始不同”拆成 repo contract 和 greenfield design contract。</li>
+<li>把“AI 生成 UI 容易普通”解释为约束不足导致的平均样式回归。</li>
+</ul>
+<h3 id="当前结论可信度">当前结论可信度</h3>
+<p>高。官方 OpenAI Codex use case 和 Figma use case 都明确强调复用设计系统、用 Playwright 真实浏览器验证、具体说明状态和断点。Playwright 与 web.dev 的资料补足了视觉快照、a11y 和性能门禁的工程细节。需要注意的是，具体命令、目录和组件名称必须以每个项目自身为准。</p>
+<h2 id="我的判断">我的判断</h2>
+<p>Codex 前端设计能力最适合放在三个场景：</p>
+<ol>
+<li><strong>已有设计系统的页面实现。</strong> 它能把截图或 Figma 翻译成现有组件组合，并用浏览器快速校准。</li>
+<li><strong>产品原型快速成形。</strong> 先把视觉方向跑出来，再沉淀 token 和组件。</li>
+<li><strong>视觉回归修复。</strong> 给它参考图和当前截图，让它小步修正布局、间距、状态和响应式问题。</li>
+</ol>
+<p>它不适合完全替代设计判断。真正的高质量前端仍然需要人决定信息架构、业务优先级、品牌表达和边界取舍。Codex 能把“实现和检查”速度大幅提高，但前提是你把设计目标、项目规范和验收标准讲清楚。</p>
+<p>所以这篇文章的工程化版本可以总结为：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>不要把 Codex 当截图转代码工具。</span></span>
+<span class="line"><span>把它当一个能读视觉规格、读仓库契约、运行浏览器、修正差异的前端交付代理。</span></span></code></pre></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-31 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/skillopt-self-evolving-agent-skills" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>SkillOpt：把 Agent Skill 从手写提示词训练成可验证资产</div> </a> <a href="/blog/hermes-agent-vs-openclaw-agent-harness" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Hermes Agent vs OpenClaw：自我成长型 Agent 与本地网关型个人助手的分野</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速上手实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速上手实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-给-codex-的最小输入包" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. 给 Codex 的最小输入包</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-可直接复用的提示词" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. 可直接复用的提示词</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-绿地项目和存量项目的区别" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. 绿地项目和存量项目的区别</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-验证矩阵" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. 验证矩阵</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1截图不是需求截图是待翻译的视觉证据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：截图不是需求，截图是待翻译的视觉证据</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2复用设计系统比像素级照抄更重要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：复用设计系统比像素级照抄更重要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3playwright-的价值不是截图工具而是让-codex-进入真实反馈回路" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：Playwright 的价值不是截图工具，而是让 Codex 进入真实反馈回路</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4视觉相似度和功能正确性是部分解耦的" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：视觉相似度和功能正确性是部分解耦的</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5ai-生成-ui-的通用感来自输入过少" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：AI 生成 UI 的“通用感”来自输入过少</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6前端-ai-工作流需要视觉-ci但不能迷信视觉快照" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：前端 AI 工作流需要“视觉 CI”，但不能迷信视觉快照</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#工程化最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>工程化最佳实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#输入协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>输入协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#仓库契约" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>仓库契约</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#小步实现" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>小步实现</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#验收证据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>验收证据</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我可能过度推断的地方" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我可能过度推断的地方</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#我补足的关键缺口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我补足的关键缺口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#当前结论可信度" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>当前结论可信度</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#我的判断" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>我的判断</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

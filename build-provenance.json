@@ -2,21 +2,32 @@
   "schema_version": 1,
   "portfolio_source": {
     "repository": "https://github.com/yupeng0512/personal-card",
-    "source_commit": "10c0ea912ec964cc50af26706571ed2ece88edd8",
+    "source_commit": "84d55f2cba55952f86128054b3cba921e44a55ac",
     "verified_runtime": {
-      "node": "20.19.4",
-      "npm": "10.8.2"
+      "node": "22.24.0",
+      "npm": "10.9.9"
     },
     "install_command": "npm ci --no-audit --no-fund",
     "build_command": "./node_modules/.bin/astro build",
-    "frozen_input": "src/data/workspace-data.json",
-    "expected_output_files": 124,
+    "frozen_input": {
+      "directory": "src/data",
+      "file": "workspace-data.json"
+    },
+    "expected_output_files": 365,
+    "astro_pages": 297,
+    "public_notes": 240,
+    "public_projects": 6,
+    "public_skills": 45,
+    "omitted_output_files": [
+      "notes-assets/ai-tools/case-study/2026-07-03-rock-kingdom-world-ai-efficiency-knowledge-tools-eval.assets/mindmap.png",
+      "notes-assets/ai-tools/case-study/2026-07-15-agent-skill-eval-tperf-practice.assets/mindmap.png"
+    ],
     "comparison": {
-      "exact_bytes": "all non-HTML files",
-      "html_normalization": "only the non-semantic astro-island uid attribute",
+      "exact_bytes": "all non-HTML files except omitted unpublished note assets",
+      "html_normalization": "astro-island uid, plus unresolved note markdown links and local skill-directory links",
       "deployed_extra_files_allowed": true
     },
-    "default_build_warning": "At the pinned historical commit, npm run build rescans the surrounding workspace and is not a cold-recovery command. Use the already-installed local Astro binary directly."
+    "default_build_warning": "Use npm ci and ./node_modules/.bin/astro build. Do not run npm run extract or npm run build:workspace; those commands rescan a local workspace and are not part of this published snapshot."
   },
   "source_to_deployment_commits": [
     {

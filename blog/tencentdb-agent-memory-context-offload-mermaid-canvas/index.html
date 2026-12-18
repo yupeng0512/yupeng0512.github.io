@@ -1,0 +1,756 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="记忆不是把一切都塞进模型脑子里，而是让信息在离开上下文后仍然可见、可定位、可恢复、可继续执行。"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/tencentdb-agent-memory-context-offload-mermaid-canvas/"><!-- Open Graph --><meta property="og:title" content="TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆 - Peng Yu（于鹏）"><meta property="og:description" content="记忆不是把一切都塞进模型脑子里，而是让信息在离开上下文后仍然可见、可定位、可恢复、可继续执行。"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/tencentdb-agent-memory-context-offload-mermaid-canvas/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆 - Peng Yu（于鹏）"><meta name="twitter:description" content="记忆不是把一切都塞进模型脑子里，而是让信息在离开上下文后仍然可见、可定位、可恢复、可继续执行。"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆 - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-05-14</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>Agent 架构</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> TencentDB Agent Memory：用上下文卸载和 Mermaid 画布压缩 Agent 短期记忆 </h1> <p class="mt-5 text-lg leading-relaxed text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> 记忆不是把一切都塞进模型脑子里，而是让信息在离开上下文后仍然可见、可定位、可恢复、可继续执行。 </p> <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent Memory </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Context Engineering </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 上下文卸载 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Mermaid </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 短期记忆 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 长期记忆 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> OpenClaw </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Codex </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1上下文窗口不是记忆系统而是当前工作台" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：上下文窗口不是记忆系统，而是当前工作台</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2有效压缩不靠黑话标签而靠可推理结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：有效压缩不靠黑话标签，而靠可推理结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3上下文卸载和-mermaid-画布解决的是两个不同问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：上下文卸载和 Mermaid 画布解决的是两个不同问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4真正的记忆压缩必须有稳定地址" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：真正的记忆压缩必须有稳定地址</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5mermaid-的价值是给-agent-一个层次化注意力机制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Mermaid 的价值是给 Agent 一个层次化注意力机制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6短期记忆和长期记忆不能混成一个池子" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：短期记忆和长期记忆不能混成一个池子</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#对-codex-的落地启发做一个轻量任务记忆协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对 Codex 的落地启发：做一个轻量任务记忆协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-refs保存完整证据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. refs：保存完整证据</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-offloadjsonl保存工具调用级摘要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. offload.jsonl：保存工具调用级摘要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-taskmmd保存任务状态图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. task.mmd：保存任务状态图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-task-metadatajson保存恢复入口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. task-metadata.json：保存恢复入口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-codex-长任务中的触发点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Codex 长任务中的触发点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1长任务不是上下文问题而是任务状态管理问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：长任务不是上下文问题，而是任务状态管理问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2好的压缩是活动层有损证据层无损" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：好的压缩是“活动层有损，证据层无损”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3图结构比线性摘要更适合跨任务恢复" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：图结构比线性摘要更适合跨任务恢复</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4记忆系统必须同时服务人和-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：记忆系统必须同时服务人和 Agent</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么长上下文没有直接解决-agent-记忆问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“长上下文”没有直接解决 Agent 记忆问题？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-mermaid-flowchart-比-statediagram-更适合-agent-执行历史" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 Mermaid Flowchart 比 StateDiagram 更适合 Agent 执行历史？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么只做工具摘要还不够" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么只做工具摘要还不够？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么压缩摘要必须带证据路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么压缩摘要必须带证据路径？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5短期记忆如何和长期记忆连接" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：短期记忆如何和长期记忆连接？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6这套方案可能有什么失败模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：这套方案可能有什么失败模式？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><h2 id="快速概览">快速概览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>内容</th></tr></thead><tbody><tr><td>核心主题</td><td>长任务 Agent 如何把工具调用、搜索结果、日志、文件读取等过程信息压缩成可恢复的短期记忆</td></tr><tr><td>技术组合</td><td>上下文卸载 + Mermaid 任务画布 + JSONL 工具摘要 + refs 原始证据 + metadata 任务入口</td></tr><tr><td>文章主张</td><td>不把所有历史塞进上下文，而是让完整信息留在外部，关键状态以高密度结构留在当前上下文</td></tr><tr><td>官方核对</td><td>GitHub README 描述了 <code>refs/*.md</code>、Mermaid Canvas、<code>node_id</code>、轻量注入、按节点召回；腾讯云开源稿称项目采用 MIT 协议并支持 OpenClaw / Hermes</td></tr><tr><td>实验信号</td><td>超长 Session 中，WideSearch Token 节省约 61%，SWE-bench 节省约 33%，AA-LCR 节省约 31%，且多数完成率提升</td></tr><tr><td>对 Codex 的启发</td><td>长任务不要只靠聊天上下文，要把“原始证据、工具摘要、任务状态、恢复入口”外部化成文件协议</td></tr></tbody></table>
+<p>这篇文章的核心价值不是“Mermaid 可以画图”，而是提出了一种更工程化的 Agent 记忆观：</p>
+<blockquote>
+<p>记忆不是把一切都塞进模型脑子里，而是让信息在离开上下文后仍然可见、可定位、可恢复、可继续执行。</p>
+</blockquote>
+<p>这对 Codex 这类 Coding Agent 很关键。长任务失败往往不是模型不会写代码，而是它背着太多旧日志、旧搜索、旧计划继续推理，注意力被稀释，当前目标被淹没。TencentDB Agent Memory 的方案可以抽象成一套通用协议：<strong>把上下文从“唯一记忆”降级为“当前工作台”，把文件系统升级为“可导航记忆空间”。</strong></p>
+<h2 id="根节点命题">根节点命题</h2>
+<blockquote>
+<p>Agent 短期记忆压缩的本质，不是压缩成一段更短的 summary，而是把任务执行过程分层外部化：原始证据完整保存，工具结果压成可索引摘要，任务状态压成可导航图，当前上下文只保留当前最有用的任务地图和恢复入口。</p>
+</blockquote>
+<p>可以压缩成一个公式：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Agent Short-Term Memory</span></span>
+<span class="line"><span>= Raw Evidence</span></span>
+<span class="line"><span>+ Tool-Call Summaries</span></span>
+<span class="line"><span>+ Task Canvas</span></span>
+<span class="line"><span>+ Task Metadata</span></span>
+<span class="line"><span>+ Recall Policy</span></span></code></pre>
+<p>进一步写成工程结构：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>完整信息在外部</span></span>
+<span class="line"><span>关键状态在画布</span></span>
+<span class="line"><span>当前焦点在上下文</span></span>
+<span class="line"><span>需要细节时再下钻</span></span></code></pre>
+<p>这句话才是文章的根节点。它把“记忆”从一个模糊概念，拆成四个明确问题：</p>
+<ul>
+<li>信息原文放在哪里？</li>
+<li>摘要粒度怎么切？</li>
+<li>任务结构怎么保留？</li>
+<li>未来如何恢复细节？</li>
+</ul>
+<h2 id="表示空间">表示空间</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>维度</th><th>要回答的问题</th><th>文章方案</th><th>对 Codex 的迁移</th></tr></thead><tbody><tr><td>信息粒度</td><td>记忆保存到多细？</td><td>Raw / JSONL / MMD / Metadata 四层</td><td>shell 输出、diff、测试日志、阅读材料分别进入不同层</td></tr><tr><td>存储位置</td><td>什么留在上下文，什么移到外部？</td><td>原文进 <code>refs/*.md</code>，摘要进 JSONL，任务状态进 MMD</td><td>当前对话只保留 active task map 和少量决策</td></tr><tr><td>结构表达</td><td>如何避免摘要列表变成流水账？</td><td>Mermaid Flowchart 表达依赖、分支、合流、状态</td><td>用任务图表达“读了哪些文件、定位到哪里、下一步是什么”</td></tr><tr><td>可寻址性</td><td>压缩后还能找回原文吗？</td><td><code>node_id</code> 绑定 JSONL，<code>result_ref</code> 指向原文</td><td>每个结论都带证据路径，避免 summary 变成黑盒</td></tr><tr><td>注意力策略</td><td>Agent 先看什么，后看什么？</td><td>Overview -> Task Canvas -> JSONL -> refs</td><td>先看任务索引，再看相关节点，必要时读完整证据</td></tr><tr><td>风险控制</td><td>压缩会不会丢关键信息？</td><td>原文不丢，摘要可回溯，画布保结构</td><td>压缩层可以有损，但证据层必须近似无损</td></tr><tr><td>评估方式</td><td>怎么证明它有用？</td><td>超长 Session 对照实验</td><td>不只看 token 省多少，还看任务完成率和重复工具调用下降</td></tr></tbody></table>
+<h2 id="推论展开">推论展开</h2>
+<h3 id="推论-1上下文窗口不是记忆系统而是当前工作台">推论 1：上下文窗口不是记忆系统，而是当前工作台</h3>
+<p>很多 Agent 系统把“长上下文”误当成“强记忆”。这会导致一个错觉：只要窗口足够大，就可以把所有搜索结果、日志、代码片段、对话历史都塞进去。</p>
+<p>但文章强调的恰恰相反：上下文越长，Agent 不一定越聪明。上下文窗口更像一张办公桌，不是仓库。桌面上应该放的是当前要处理的材料，而不是所有历史材料。</p>
+<p>对 Codex 来说，这个区分很重要：</p>
+<ul>
+<li>当前代码片段、当前测试失败、当前用户目标：应该在上下文里。</li>
+<li>旧的完整 shell 输出、已读过的长文、历史搜索结果、无关 diff：不应该长期占据上下文。</li>
+<li>但这些旧材料不能丢，因为后续可能需要追溯。</li>
+</ul>
+<p>所以正确做法不是“删掉历史”，而是“把历史搬到可寻址的位置”。</p>
+<h3 id="推论-2有效压缩不靠黑话标签而靠可推理结构">推论 2：有效压缩不靠黑话标签，而靠可推理结构</h3>
+<p>文章前半部分讨论了语言压缩：一个词、一句比喻、一个通用符号，可以承载大量语义。但它也指出一个风险：如果压缩依赖模型不熟悉的私有编码，比如内部缩写或自定义密文，跨模型、跨会话就会失效。</p>
+<p>这就是为什么 Mermaid 合适。它不是发明一套新编码，而是使用模型普遍见过的公开结构语言：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    A["搜索材料&#x3C;br/>status: done"] --> B["提取结论&#x3C;br/>status: done"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    B --> C["生成报告&#x3C;br/>status: doing"]</span></span></code></pre>
+<p>这段文本同时对人和模型可读。它不是“短标签”，而是“结构化符号”。模型不需要记住某个神秘缩写的含义，只要理解节点、边、状态、摘要即可。</p>
+<p>这对 Agent 记忆系统有一个很强的设计原则：</p>
+<blockquote>
+<p>记忆压缩应该优先使用模型已经熟悉的公开结构，而不是创造只有当前系统懂的私有编码。</p>
+</blockquote>
+<h3 id="推论-3上下文卸载和-mermaid-画布解决的是两个不同问题">推论 3：上下文卸载和 Mermaid 画布解决的是两个不同问题</h3>
+<p>文章最关键的工程判断是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>短期记忆压缩 = 上下文卸载 + Mermaid 无限画布</span></span></code></pre>
+<p>这两个组件不可互相替代。</p>
+<p>上下文卸载像档案柜。它解决“东西太多放不下”的问题：把网页、日志、工具输出、文件内容存到外部，只在上下文里保留摘要和路径。</p>
+<p>Mermaid 画布像地图。它解决“东西之间的关系看不见”的问题：哪些搜索是并行分支，哪个结论依赖哪些证据，当前任务卡在哪个节点，下一步应该往哪里走。</p>
+<p>如果只有卸载，没有画布，Agent 面对的是一堆文件和摘要，仍然需要重新理解结构。</p>
+<p>如果只有画布，没有卸载，Agent 有任务骨架，但细节和证据可能无法恢复。</p>
+<p>所以完整方案必须同时满足：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>细节可恢复</span></span>
+<span class="line"><span>结构不丢失</span></span>
+<span class="line"><span>当前上下文足够轻</span></span></code></pre>
+<h3 id="推论-4真正的记忆压缩必须有稳定地址">推论 4：真正的记忆压缩必须有稳定地址</h3>
+<p>这篇文章里最工程化的细节，是 <code>node_id</code> 和 <code>result_ref</code>。</p>
+<p>一条工具摘要不是孤立文本，而是类似这样：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "node_id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"002-N3"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "summary"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"搜索并确认多所学校复试分数线，但新闻传播专业仍需进一步核对。"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "result_ref"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"refs/2026-04-12T21-00-33.md"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "offloaded"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>这条记录有三个作用：</p>
+<ul>
+<li><code>summary</code> 让 Agent 快速理解结果。</li>
+<li><code>node_id</code> 把工具调用挂到任务图某个节点上。</li>
+<li><code>result_ref</code> 让 Agent 必要时读取完整原文。</li>
+</ul>
+<p>这就是区别于普通 summary 的地方。普通 summary 读完就结束了；结构化记忆摘要是可导航的。它不是“我记得大概发生过什么”，而是“我知道这件事属于哪个任务节点，证据在哪里，下一步怎么恢复”。</p>
+<p>对 Codex 来说，任何长任务记忆都应该满足类似约束：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>每个结论都能指回证据</span></span>
+<span class="line"><span>每个证据都能挂到任务节点</span></span>
+<span class="line"><span>每个任务节点都能回到任务目标</span></span></code></pre>
+<h3 id="推论-5mermaid-的价值是给-agent-一个层次化注意力机制">推论 5：Mermaid 的价值是给 Agent 一个层次化注意力机制</h3>
+<p>文章提出的 Overview -> Focus -> Drill-down，本质上是 Agent 版的层次化注意力。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>任务级 metadata</span></span>
+<span class="line"><span>  -> 打开相关 MMD</span></span>
+<span class="line"><span>    -> 查看节点 summary</span></span>
+<span class="line"><span>      -> 检索 JSONL 工具摘要</span></span>
+<span class="line"><span>        -> 读取 refs 原始证据</span></span></code></pre>
+<p>这比“把所有历史放进上下文让模型自己找重点”要可靠得多。</p>
+<p>人类写报告也是这样：先看目录，再看章节摘要，再看具体段落，最后查原始文献。Agent 也应该这样工作。</p>
+<p>这对长任务非常关键，因为长任务失败常见原因不是缺信息，而是注意力调度失败：</p>
+<ul>
+<li>旧日志太多，当前报错被淹没。</li>
+<li>曾经失败过的路径没有被标记，Agent 重复尝试。</li>
+<li>用户目标变更后，旧目标仍干扰生成。</li>
+<li>中间结论没有归档，下一轮又重新查。</li>
+</ul>
+<p>Mermaid 任务画布的价值是把注意力从线性历史扫描，切换成图结构导航。</p>
+<h3 id="推论-6短期记忆和长期记忆不能混成一个池子">推论 6：短期记忆和长期记忆不能混成一个池子</h3>
+<p>文章最后把产品拆成短期任务记忆和长期个性化记忆，这是一个正确的分层。</p>
+<p>短期记忆回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这个任务做到哪里了？</span></span>
+<span class="line"><span>证据是什么？</span></span>
+<span class="line"><span>下一步是什么？</span></span>
+<span class="line"><span>哪里失败过？</span></span></code></pre>
+<p>长期记忆回答：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这个用户长期偏好什么？</span></span>
+<span class="line"><span>这个团队稳定约定是什么？</span></span>
+<span class="line"><span>哪些经验可以跨任务复用？</span></span>
+<span class="line"><span>哪些输出口径以后还要保持？</span></span></code></pre>
+<p>如果把两者混成一个“记忆池”，就会造成检索污染。比如一次调试中的临时报错，不应该进入用户长期画像；而用户长期偏好“希望输出带风险提示”，也不应该和某次测试日志放在同一层里。</p>
+<p>对 Codex 来说，可以这样分：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>生命周期</th><th>存储对象</th><th>示例</th></tr></thead><tbody><tr><td>短期任务记忆</td><td>当前任务 / 当前 session</td><td>计划、证据、测试、节点状态</td><td>正在修哪个 bug，哪个测试失败</td></tr><tr><td>项目工作记忆</td><td>当前 repo 长期有效</td><td>架构约定、命令、踩坑、决策</td><td>README、AGENTS、runbook</td></tr><tr><td>用户长期记忆</td><td>跨项目</td><td>偏好、风格、常用工作流</td><td>用户喜欢中文总结、要真实验证</td></tr></tbody></table>
+<h2 id="对-codex-的落地启发做一个轻量任务记忆协议">对 Codex 的落地启发：做一个轻量任务记忆协议</h2>
+<p>TencentDB Agent Memory 的完整产品可能不一定要马上接入 Codex，但它的思想可以立刻迁移成一个很轻量的本地协议。</p>
+<p>对于 Codex 长任务，可以设计：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>.agent-memory/</span></span>
+<span class="line"><span>  sessions/</span></span>
+<span class="line"><span>    2026-05-14-agent-memory-note/</span></span>
+<span class="line"><span>      refs/</span></span>
+<span class="line"><span>        001-web-github-readme.md</span></span>
+<span class="line"><span>        002-shell-test-output.md</span></span>
+<span class="line"><span>      offload.jsonl</span></span>
+<span class="line"><span>      task.mmd</span></span>
+<span class="line"><span>      task-metadata.json</span></span></code></pre>
+<h3 id="1-refs保存完整证据">1. refs：保存完整证据</h3>
+<p>适合放：</p>
+<ul>
+<li>长网页正文</li>
+<li>GitHub README 关键片段</li>
+<li>完整测试输出</li>
+<li>大段日志</li>
+<li>复杂 diff</li>
+<li>调研材料原文</li>
+</ul>
+<p>原则是：<strong>原文尽量不丢，但不要常驻上下文。</strong></p>
+<h3 id="2-offloadjsonl保存工具调用级摘要">2. offload.jsonl：保存工具调用级摘要</h3>
+<p>每条记录可以包含：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "timestamp"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2026-05-14T16:20:00+08:00"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "node_id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"N3"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "tool"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"web.open"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "summary"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"核对 GitHub README，确认短期压缩链路包含 refs/*.md、Mermaid Canvas、node_id 和轻量注入。"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "result_ref"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"refs/001-web-github-readme.md"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "confidence"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">0.86</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "risk"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"官方 README 可能随版本变化，需要保留抓取日期。"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>重点不是字段越多越好，而是必须有三件事：</p>
+<ul>
+<li><code>node_id</code></li>
+<li><code>summary</code></li>
+<li><code>result_ref</code></li>
+</ul>
+<h3 id="3-taskmmd保存任务状态图">3. task.mmd：保存任务状态图</h3>
+<p>示例：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart TD</span></span>
+<span class="line"><span style="color:#E1E4E8">    N1["理解文章&#x3C;br/>status: done&#x3C;br/>summary: 提炼为上下文卸载 + Mermaid 画布的短期记忆架构"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    N2["核对官方来源&#x3C;br/>status: done&#x3C;br/>summary: GitHub 已开源，README 含 OpenClaw/Hermes 与 offload 配置"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    N3["迁移到 Codex&#x3C;br/>status: doing&#x3C;br/>summary: 设计 refs/offload/task.mmd/task-metadata 四层协议"]</span></span>
+<span class="line"><span style="color:#E1E4E8">    N4["沉淀笔记&#x3C;br/>status: pending&#x3C;br/>summary: 写入 笔记库 并更新 README"]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    N1 --> N3</span></span>
+<span class="line"><span style="color:#E1E4E8">    N2 --> N3</span></span>
+<span class="line"><span style="color:#E1E4E8">    N3 --> N4</span></span></code></pre>
+<p>这张图不需要记录每个 shell 命令，而是记录任务结构、状态和阶段性结论。</p>
+<h3 id="4-task-metadatajson保存恢复入口">4. task-metadata.json：保存恢复入口</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "taskGoal"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"精读 TencentDB Agent Memory 的短期记忆压缩方案"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "status"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"active"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "updatedTime"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2026-05-14T16:30:00+08:00"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "mmdFilePath"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">".agent-memory/sessions/2026-05-14-agent-memory-note/task.mmd"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "offloadPath"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">".agent-memory/sessions/2026-05-14-agent-memory-note/offload.jsonl"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>以后恢复任务时，不需要读完整历史。先读 metadata，再读 MMD，必要时 grep JSONL，最后读 refs。</p>
+<h3 id="5-codex-长任务中的触发点">5. Codex 长任务中的触发点</h3>
+<p>可以把记忆压缩触发点设计成：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>触发条件</th><th>动作</th></tr></thead><tbody><tr><td>工具输出超过 200 行</td><td>原文进 refs，摘要进 JSONL</td></tr><tr><td>当前任务跨 3 个以上子目标</td><td>生成 / 更新 task.mmd</td></tr><tr><td>发现失败路径</td><td>在 MMD 标记 blocked 或 failed</td></tr><tr><td>用户切换任务</td><td>当前 MMD 折叠成 metadata</td></tr><tr><td>恢复旧任务</td><td>metadata -> MMD -> JSONL -> refs 分级展开</td></tr><tr><td>准备 final</td><td>用 MMD 生成结果摘要，用 refs 校验证据</td></tr></tbody></table>
+<p>这比“让模型自己记住刚才做过什么”可靠得多。</p>
+<h2 id="泛化模式">泛化模式</h2>
+<h3 id="模式-1长任务不是上下文问题而是任务状态管理问题">模式 1：长任务不是上下文问题，而是任务状态管理问题</h3>
+<p>凡是任务有以下特征，都可以套这套记忆模型：</p>
+<ul>
+<li>会持续超过一个上下文段</li>
+<li>会调用很多工具</li>
+<li>会生成大量中间产物</li>
+<li>会中途切换目标</li>
+<li>会需要回头查证据</li>
+<li>会失败、回退、再尝试</li>
+</ul>
+<p>典型场景：</p>
+<ul>
+<li>Coding Agent 修复杂 bug</li>
+<li>深度研究报告</li>
+<li>多网页竞品调研</li>
+<li>数据分析与实验记录</li>
+<li>内容创作多轮改稿</li>
+<li>会议系列知识库维护</li>
+<li>TAPD / 飞书 / GitHub Issue 多源任务收敛</li>
+</ul>
+<p>这些场景的关键不是“总结得短一点”，而是把任务状态变成外部可恢复对象。</p>
+<h3 id="模式-2好的压缩是活动层有损证据层无损">模式 2：好的压缩是“活动层有损，证据层无损”</h3>
+<p>文章的一个隐含原则是：压缩可以有损，但不能不可逆。</p>
+<p>更准确地说：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>允许有损吗？</th><th>原因</th></tr></thead><tbody><tr><td>当前上下文</td><td>可以</td><td>只保留当前注意力需要的信息</td></tr><tr><td>MMD 节点</td><td>可以轻微有损</td><td>只保存阶段性结论和状态</td></tr><tr><td>JSONL 摘要</td><td>可以轻微有损</td><td>只保存工具调用的核心结论</td></tr><tr><td>refs 原文</td><td>不应该有损</td><td>负责追溯、审计、纠错</td></tr></tbody></table>
+<p>这就是为什么“压缩”不等于“删掉”。真正稳定的 Agent 记忆系统，是把有损压缩和无损证据链组合起来。</p>
+<h3 id="模式-3图结构比线性摘要更适合跨任务恢复">模式 3：图结构比线性摘要更适合跨任务恢复</h3>
+<p>线性摘要回答的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>过去发生了什么？</span></span></code></pre>
+<p>任务图回答的是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>这些事情之间是什么关系？</span></span>
+<span class="line"><span>当前在哪里？</span></span>
+<span class="line"><span>下一步从哪里继续？</span></span>
+<span class="line"><span>哪些路径已经失败？</span></span>
+<span class="line"><span>哪个结论依赖哪些证据？</span></span></code></pre>
+<p>长任务 Agent 最需要的是后者。</p>
+<h3 id="模式-4记忆系统必须同时服务人和-agent">模式 4：记忆系统必须同时服务人和 Agent</h3>
+<p>Mermaid 的另一个好处是可视化。它不是只给模型看的压缩格式，也能给人看。</p>
+<p>这意味着它天然适合做：</p>
+<ul>
+<li>长任务复盘</li>
+<li>Agent 调试</li>
+<li>团队协作审计</li>
+<li>失败原因定位</li>
+<li>任务交接</li>
+</ul>
+<p>如果一个记忆系统只有 Agent 能读，人类无法检查，它很快会变成黑盒。如果只有人类能看，Agent 无法解析，它又不能成为执行层的一部分。Mermaid 的优势在于同时兼容两者。</p>
+<h2 id="关键概念">关键概念</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>概念</th><th>解释</th></tr></thead><tbody><tr><td>Context Offloading</td><td>把暂时不用的长内容移出上下文，只保留摘要、索引和路径</td></tr><tr><td>Mermaid Canvas / MMD</td><td>用 Mermaid Flowchart 表示任务节点、依赖、状态和摘要</td></tr><tr><td>Raw Evidence</td><td>工具输出、网页正文、日志、文件内容等完整原始证据</td></tr><tr><td>JSONL Summary</td><td>工具调用级摘要，一行一条，可 grep / filter / recover</td></tr><tr><td>Task Metadata</td><td>任务级恢复入口，记录目标、状态、更新时间和 MMD 路径</td></tr><tr><td>Progressive Disclosure</td><td>渐进式披露，需要时再展开细节</td></tr><tr><td>Context Rot</td><td>上下文过长后，模型注意力稀释、目标漂移、旧信息干扰新推理</td></tr><tr><td>Short-Term Memory</td><td>当前任务内的临时任务状态和证据链</td></tr><tr><td>Long-Term Memory</td><td>跨任务复用的用户偏好、长期目标、稳定约定和历史经验</td></tr><tr><td>Addressability</td><td>记忆项是否有稳定 ID 和路径，能否被重新找回</td></tr></tbody></table>
+<h2 id="推论深度展开">推论深度展开</h2>
+<h3 id="问题-1为什么长上下文没有直接解决-agent-记忆问题">问题 1：为什么“长上下文”没有直接解决 Agent 记忆问题？</h3>
+<p>因为长上下文解决的是容量，不解决组织。</p>
+<p>容量变大后，模型可以看到更多东西，但它仍然要在一堆线性文本里自己找结构。长任务真正需要的是：</p>
+<ul>
+<li>哪些信息属于同一个子任务？</li>
+<li>哪些证据支持哪个结论？</li>
+<li>当前步骤依赖什么？</li>
+<li>哪些路径已经失败？</li>
+<li>下一步应该从哪里继续？</li>
+</ul>
+<p>如果没有结构，长上下文只是更大的杂物堆。</p>
+<h3 id="问题-2为什么-mermaid-flowchart-比-statediagram-更适合-agent-执行历史">问题 2：为什么 Mermaid Flowchart 比 StateDiagram 更适合 Agent 执行历史？</h3>
+<p>StateDiagram 适合生命周期明确的对象，比如订单、审批、TCP 连接。它强调状态迁移。</p>
+<p>Agent 执行历史更像探索图，而不是单对象状态机。它有并行搜索、分支验证、合流汇总、失败回退、交叉引用。Flowchart 的自由度更高，能表达：</p>
+<ul>
+<li>并行分支</li>
+<li>多证据汇聚</li>
+<li>弱依赖和强依赖</li>
+<li>失败路径</li>
+<li>当前 doing 节点</li>
+<li>被归档节点</li>
+</ul>
+<p>所以文章里 Flowchart 实验效果更好并不意外。Agent 的真实工作不是红绿灯状态切换，而是在一张开放白板上探索。</p>
+<h3 id="问题-3为什么只做工具摘要还不够">问题 3：为什么只做工具摘要还不够？</h3>
+<p>工具摘要降低了 token，但没有保留任务拓扑。</p>
+<p>比如：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>搜索了 A</span></span>
+<span class="line"><span>搜索了 B</span></span>
+<span class="line"><span>读取了 C</span></span>
+<span class="line"><span>生成了 D</span></span></code></pre>
+<p>这告诉 Agent 做过什么，但没有告诉它 A/B/C 共同支持 D，或者 D 失败后应该回到 B 重新验证。</p>
+<p>Mermaid 的价值是把摘要之间的关系显性化：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>A + B + C -> D</span></span>
+<span class="line"><span>D failed -> B repair</span></span></code></pre>
+<p>任务越长，这个结构收益越大。</p>
+<h3 id="问题-4为什么压缩摘要必须带证据路径">问题 4：为什么压缩摘要必须带证据路径？</h3>
+<p>因为摘要本身可能错。</p>
+<p>Offload 模型可能漏掉边界条件、误读网页、忽略日志最后一行、把失败结果概括成成功结果。如果没有 <code>result_ref</code>，后续 Agent 就只能相信摘要。</p>
+<p>带证据路径后，摘要只是索引，不是最终真相。Agent 可以在关键判断前回看原文。</p>
+<p>这和软件工程中的日志、trace、provenance 是同一个原则：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>summary 提供速度</span></span>
+<span class="line"><span>evidence 提供可信度</span></span></code></pre>
+<h3 id="问题-5短期记忆如何和长期记忆连接">问题 5：短期记忆如何和长期记忆连接？</h3>
+<p>短期记忆可以产生长期记忆，但不能直接等于长期记忆。</p>
+<p>一个合理路径是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>短期任务节点</span></span>
+<span class="line"><span>  -> 完成后复盘</span></span>
+<span class="line"><span>    -> 提取稳定经验</span></span>
+<span class="line"><span>      -> 写入长期记忆</span></span></code></pre>
+<p>比如一次 Codex 修 bug 产生的短期信息很多：</p>
+<ul>
+<li>读过哪些文件</li>
+<li>哪个测试失败</li>
+<li>哪个补丁有效</li>
+<li>哪些尝试失败</li>
+</ul>
+<p>其中大部分只对当前任务有用，不应该进入长期记忆。真正值得长期保存的是：</p>
+<ul>
+<li>这个 repo 的测试命令</li>
+<li>这个模块的架构约定</li>
+<li>这个错误类型的排查路径</li>
+<li>用户对最终报告的偏好</li>
+</ul>
+<p>这就是“短期任务记忆”和“长期经验记忆”的分界。</p>
+<h3 id="问题-6这套方案可能有什么失败模式">问题 6：这套方案可能有什么失败模式？</h3>
+<p>至少有六类：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>失败模式</th><th>表现</th><th>缓解方式</th></tr></thead><tbody><tr><td>摘要丢关键信息</td><td>后续按错误结论推进</td><td>关键节点强制保留 result_ref，并在 final 前回读证据</td></tr><tr><td>图过度复杂</td><td>MMD 本身变成噪音</td><td>合并低价值节点，只保留任务级结构</td></tr><tr><td>图过度抽象</td><td>只有标题，没有可执行信息</td><td>节点必须包含 status + summary + timestamp</td></tr><tr><td>ID 管理混乱</td><td>node_id 对不上 JSONL</td><td>统一生成 ID，不手写随机命名</td></tr><tr><td>旧任务误召回</td><td>无关历史干扰当前任务</td><td>metadata 要有 taskGoal、status、updatedTime 和 scope</td></tr><tr><td>长期记忆污染</td><td>临时事实进入用户画像</td><td>短期完成后再蒸馏，不直接写长期记忆</td></tr></tbody></table>
+<h2 id="反直觉洞见">反直觉洞见</h2>
+<ol>
+<li>更长上下文不一定更强，可能只是让 Agent 背更多包袱。</li>
+<li>记忆系统的核心不是“记住”，而是“可达”。</li>
+<li>Mermaid 在这里不是可视化工具，而是模型可读写的任务索引语言。</li>
+<li>最好的压缩不是单层 summary，而是多层可恢复结构。</li>
+<li>文件系统不是上下文的替代品，而是上下文的外骨骼。</li>
+<li>短期记忆和长期记忆混在一起，反而会降低召回质量。</li>
+<li>压缩模型越强不代表越安全，关键是摘要必须能回到证据。</li>
+<li>Agent 的注意力管理，很多时候比 Agent 的推理能力更决定长任务成败。</li>
+</ol>
+<h2 id="行动清单">行动清单</h2>
+<ol>
+<li><strong>为长任务建立四层记忆模板</strong>：<code>refs/</code>、<code>offload.jsonl</code>、<code>task.mmd</code>、<code>task-metadata.json</code>。</li>
+<li><strong>给每个重要结论加证据路径</strong>：笔记、代码审计、调研报告都尽量绑定 source/ref。</li>
+<li><strong>在 Codex 长任务中使用任务画布</strong>：超过 3 个子任务时，用 Mermaid 维护当前任务结构。</li>
+<li><strong>把 shell 长输出外部化</strong>：测试日志和构建日志保存到文件，只把错误摘要留在上下文。</li>
+<li><strong>把失败路径写进 MMD</strong>：不要只记录成功路径，失败尝试能显著减少重复劳动。</li>
+<li><strong>每次任务切换前生成 metadata</strong>：记录当前目标、状态、下一步和相关文件路径。</li>
+<li><strong>final 前做证据回读</strong>：关键数据、引用和结论从 refs 或官方源再确认一次。</li>
+<li><strong>短期完成后再抽长期经验</strong>：不要把所有 session 信息直接写入长期记忆。</li>
+<li><strong>为团队协作输出可视化画布</strong>：复杂任务复盘时优先展示 Mermaid 图，而不是长流水账。</li>
+<li><strong>做一次小型消融实验</strong>：同一个长研究任务分别用普通聊天、线性摘要、MMD 画布三种方式跑，比较重复工具调用和最终质量。</li>
+</ol>
+<p>最值得马上做的 Top 3：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>优先级</th><th>行动</th><th>验收标准</th></tr></thead><tbody><tr><td>P0</td><td>给下一次长 Codex 任务建 <code>task.mmd</code></td><td>能从图里看出当前状态、完成节点、阻塞节点和下一步</td></tr><tr><td>P1</td><td>长工具输出进入 <code>refs/</code>，摘要进入 JSONL</td><td>final 前能从 summary 追溯到完整证据</td></tr><tr><td>P2</td><td>每周从短期任务记忆蒸馏长期经验</td><td>形成 repo runbook / personal memory / workflow rule</td></tr></tbody></table>
+<h2 id="知识网络关联">知识网络关联</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>相关笔记</th><th>关系</th><th>连接点</th></tr></thead><tbody><tr><td><a href="/blog/gbrain-compiled-truth-timeline-second-brain">GBrain：把个人长期知识编译成 Agent 可检索的第二大脑</a></td><td>深化</td><td>GBrain 讲长期知识编译；本文讲短期任务记忆压缩，两者可以组合成完整记忆栈</td></tr><tr><td><a href="/blog/mirage-unified-vfs-agent-data-plane">Mirage：把 Agent 工具集收敛成统一虚拟文件系统</a></td><td>互补</td><td>Mirage 把外部世界变成文件树；本文把 Agent 执行历史也变成文件系统可达空间</td></tr><tr><td><a href="/blog/anthropic-effective-context-engineering">Anthropic：有效的上下文工程实践</a></td><td>应用</td><td>Anthropic 强调上下文减法；本文给出 offload + canvas 的具体结构</td></tr><tr><td><a href="/blog/manus-context-engineering-for-ai-agents">Manus 上下文工程：AI Agent 的六大实战原则</a></td><td>应用</td><td>Manus 的“文件系统即上下文”在这里被进一步细化成多层记忆协议</td></tr><tr><td><a href="/blog/gsd-get-shit-done-context-rot-workflow">GSD / Get Shit Done：把 context rot 外包给阶段化 AI 开发流水线</a></td><td>对比</td><td>GSD 用阶段文件管理长任务；本文用 MMD + refs 管理工具结果和任务状态</td></tr><tr><td><a href="/blog/mempalace-harness-engineering-ai-team-memory">MemPalace × Harness Engineering：让 AI 团队拥有持续记忆</a></td><td>互补</td><td>MemPalace 偏团队长期记忆；TencentDB Agent Memory 细化了短期任务记忆的压缩层级</td></tr><tr><td><a href="/blog/hatch-pet-skill-engineering">Hatch Pet：把 Skill 从 Prompt 包升级为可验证的 Agent 资产流水线</a></td><td>类比</td><td>Hatch Pet 用 manifest/provenance/QA 约束生成；本文用 node_id/result_ref/MMD 约束记忆</td></tr><tr><td><a href="/blog/autoresearch-autonomous-agent-development-loop">AutoResearch for Development：把 AI Coding 变成自主闭环研发系统</a></td><td>应用</td><td>AutoResearch 需要长循环记忆；本文提供循环过程的压缩与恢复协议</td></tr></tbody></table>
+<h2 id="金句摘录">金句摘录</h2>
+<p>以下多为原文思想的短句化重构，便于复用：</p>
+<ol>
+<li>压缩不是让 Agent 少知道，而是让 Agent 少背负。</li>
+<li>上下文窗口是一张桌子，不是整座仓库。</li>
+<li>好的摘要不是终点，而是通往证据的索引。</li>
+<li>Mermaid 的核心价值不是画图，而是给 Agent 一张任务地图。</li>
+<li>无限画布不是无限上下文，而是无限可达空间。</li>
+<li>线性日志记录发生过什么，任务图告诉 Agent 现在在哪里。</li>
+<li>活动层可以有损，证据层必须可恢复。</li>
+<li>记忆系统的质量，取决于召回路径，而不只是存储容量。</li>
+<li>长期记忆应该来自短期任务复盘，而不是原始对话倾倒。</li>
+<li>Agent 的真正瓶颈，经常不是不会推理，而是不知道该把注意力放在哪里。</li>
+</ol>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/Tencent/TencentDB-Agent-Memory">TencentDB-Agent-Memory GitHub</a></li>
+<li><a href="https://cloud.tencent.com/developer/article/2668579">TencentDB Agent Memory 正式开源：让 Agent 沉淀经验，让人专注创造</a></li>
+<li><a href="https://cloud.tencent.com/product/agm">TencentDB Agent Memory 产品页</a></li>
+<li><a href="https://clawhub.ai/plugins/@tencentdb-agent-memory/memory-tencentdb">ClawHub: TencentDB Agent Memory Plugin</a></li>
+<li><a href="https://docs.openclaw.ai/agent">OpenClaw Agent Runtime</a></li>
+<li><a href="https://mermaid.js.org/syntax/flowchart.html">Mermaid Flowchart Docs</a></li>
+</ul>
+<h2 id="reflexion-校验">Reflexion 校验</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody><tr><td>根节点命题</td><td>已覆盖</td><td>提炼为“原始证据外部化 + 任务状态结构化 + 分级召回”</td></tr><tr><td>精彩类比</td><td>已覆盖</td><td>办公桌 / 档案柜 / 地图 / 外骨骼</td></tr><tr><td>关键数据</td><td>已覆盖</td><td>WideSearch、SWE-bench、AA-LCR、PersonaMem 等相对收益</td></tr><tr><td>金句原话</td><td>已覆盖</td><td>保留并重构“一语胜千言”“无限可达”“少背负”等核心表达</td></tr><tr><td>架构/流程图</td><td>已覆盖</td><td>用公式、目录协议、Mermaid 示例表达四层记忆结构</td></tr></tbody></table>
+<h2 id="最小复述">最小复述</h2>
+<p>TencentDB Agent Memory 的短期记忆压缩，不是把长历史粗暴总结成一段话，而是把 Agent 过程信息分层保存：原始工具结果进 <code>refs</code>，工具调用摘要进 JSONL，任务状态进 Mermaid 画布，历史任务入口进 metadata。当前上下文只保留 active 画布和必要索引；需要细节时，再按 metadata -> MMD -> JSONL -> refs 逐层展开。</p>
+<p>对 Codex 这类长任务 Agent 来说，最可迁移的不是 TencentDB 的具体产品，而是这个协议：<strong>上下文只做工作台，文件系统承接记忆空间；摘要负责速度，证据负责可信度，画布负责导航。</strong></p></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 05-14 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/feishu-cli-agent-work-operating-system" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Agent × 飞书 CLI：把企业协同数据变成个人工作操作系统</div> </a> <a href="/blog/skillfactory-eval-driven-skill-production" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>SkillFactory：用评测驱动把 Skill 生产从手工作坊升级成工程流水线</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>快速概览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#根节点命题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>根节点命题</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#表示空间" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>表示空间</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-1上下文窗口不是记忆系统而是当前工作台" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 1：上下文窗口不是记忆系统，而是当前工作台</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-2有效压缩不靠黑话标签而靠可推理结构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 2：有效压缩不靠黑话标签，而靠可推理结构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-3上下文卸载和-mermaid-画布解决的是两个不同问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 3：上下文卸载和 Mermaid 画布解决的是两个不同问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-4真正的记忆压缩必须有稳定地址" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 4：真正的记忆压缩必须有稳定地址</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-5mermaid-的价值是给-agent-一个层次化注意力机制" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 5：Mermaid 的价值是给 Agent 一个层次化注意力机制</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#推论-6短期记忆和长期记忆不能混成一个池子" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论 6：短期记忆和长期记忆不能混成一个池子</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#对-codex-的落地启发做一个轻量任务记忆协议" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>对 Codex 的落地启发：做一个轻量任务记忆协议</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#1-refs保存完整证据" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. refs：保存完整证据</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#2-offloadjsonl保存工具调用级摘要" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. offload.jsonl：保存工具调用级摘要</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#3-taskmmd保存任务状态图" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. task.mmd：保存任务状态图</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#4-task-metadatajson保存恢复入口" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. task-metadata.json：保存恢复入口</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#5-codex-长任务中的触发点" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Codex 长任务中的触发点</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#泛化模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>泛化模式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-1长任务不是上下文问题而是任务状态管理问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 1：长任务不是上下文问题，而是任务状态管理问题</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-2好的压缩是活动层有损证据层无损" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 2：好的压缩是“活动层有损，证据层无损”</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-3图结构比线性摘要更适合跨任务恢复" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 3：图结构比线性摘要更适合跨任务恢复</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#模式-4记忆系统必须同时服务人和-agent" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>模式 4：记忆系统必须同时服务人和 Agent</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#关键概念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>关键概念</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#推论深度展开" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>推论深度展开</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-1为什么长上下文没有直接解决-agent-记忆问题" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 1：为什么“长上下文”没有直接解决 Agent 记忆问题？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-2为什么-mermaid-flowchart-比-statediagram-更适合-agent-执行历史" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 2：为什么 Mermaid Flowchart 比 StateDiagram 更适合 Agent 执行历史？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-3为什么只做工具摘要还不够" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 3：为什么只做工具摘要还不够？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-4为什么压缩摘要必须带证据路径" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 4：为什么压缩摘要必须带证据路径？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-5短期记忆如何和长期记忆连接" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 5：短期记忆如何和长期记忆连接？</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#问题-6这套方案可能有什么失败模式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>问题 6：这套方案可能有什么失败模式？</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#反直觉洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>反直觉洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#知识网络关联" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>知识网络关联</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>延伸阅读</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#reflexion-校验" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>Reflexion 校验</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#最小复述" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>最小复述</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>

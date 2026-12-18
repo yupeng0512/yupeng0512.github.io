@@ -1,0 +1,671 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5"><meta name="description" content="GitHub 开源项目精读（5 个 AI/开发工具）"><meta name="author" content="Peng Yu（于鹏）"><meta name="robots" content="index, follow"><link rel="canonical" href="https://yupeng0512.github.io/blog/github-projects-batch/"><!-- Open Graph --><meta property="og:title" content="GitHub 开源项目精读（5 个 AI/开发工具） - Peng Yu（于鹏）"><meta property="og:description" content="GitHub 开源项目精读（5 个 AI/开发工具）"><meta property="og:type" content="website"><meta property="og:url" content="https://yupeng0512.github.io/blog/github-projects-batch/"><meta property="og:image" content="https://yupeng0512.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="Peng Yu（于鹏）"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GitHub 开源项目精读（5 个 AI/开发工具） - Peng Yu（于鹏）"><meta name="twitter:description" content="GitHub 开源项目精读（5 个 AI/开发工具）"><meta name="twitter:image" content="https://yupeng0512.github.io/og-image.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>GitHub 开源项目精读（5 个 AI/开发工具） - Peng Yu（于鹏）</title><script>
+      const theme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (!theme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.Bs56dpdI.css">
+<style>.blog-toc[data-astro-cid-6otm4htv]{border-left:1px solid rgb(233 236 239);padding-left:1rem}.dark .blog-toc[data-astro-cid-6otm4htv]{border-left-color:#343a40}.toc-title[data-astro-cid-6otm4htv]{color:#343a40;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:.75rem}.toc-title-hidden[data-astro-cid-6otm4htv]{clip:rect(0,0,0,0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;white-space:nowrap;width:1px}.dark .toc-title[data-astro-cid-6otm4htv]{color:#dee2e6}.toc-list[data-astro-cid-6otm4htv]{display:grid;gap:.15rem;list-style:none;margin:0;padding:0}.toc-item-nested[data-astro-cid-6otm4htv]{padding-left:.75rem}.toc-link[data-astro-cid-6otm4htv]{border-left:2px solid transparent;color:#868e96;display:block;font-size:.82rem;line-height:1.45;margin-left:-1rem;max-width:100%;overflow-wrap:anywhere;padding:.28rem 0 .28rem .85rem;text-decoration:none;transition:border-color .15s ease,color .15s ease}@media(max-width:1023px){.toc-link[data-astro-cid-6otm4htv]{align-items:center;display:flex;min-height:2.75rem;padding-bottom:.5rem;padding-top:.5rem}}.toc-link[data-astro-cid-6otm4htv]:hover,.toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#4c6ef5;color:#4c6ef5}.toc-link[data-astro-cid-6otm4htv][data-active=true]{font-weight:600}.dark .toc-link[data-astro-cid-6otm4htv]{color:#adb5bd}.dark .toc-link[data-astro-cid-6otm4htv]:hover,.dark .toc-link[data-astro-cid-6otm4htv][data-active=true]{border-left-color:#91a7ff;color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#4c6ef5}.dark .markdown-content[data-astro-cid-4sn4zg3r] :is(h2,h3,h4):target{color:#91a7ff}.markdown-content[data-astro-cid-4sn4zg3r] pre{overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] pre code{background:transparent;padding:0}.markdown-content[data-astro-cid-4sn4zg3r] :not(pre)>code,.markdown-content[data-astro-cid-4sn4zg3r] a{overflow-wrap:anywhere;word-break:break-word}.markdown-content[data-astro-cid-4sn4zg3r] table{display:block;width:100%;overflow-x:auto}.markdown-content[data-astro-cid-4sn4zg3r] img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:.5rem}.markdown-content[data-astro-cid-4sn4zg3r] p>img:only-child{margin-block:1.5rem}
+</style></head> <body class="min-h-screen flex flex-col"> <nav class="fixed top-0 left-0 right-0 z-50 glass"> <div class="max-w-6xl mx-auto px-4 sm:px-6"> <div class="flex items-center justify-between h-16"> <a href="/" class="inline-flex h-11 items-center text-lg font-bold gradient-text">
+Peng Yu（于鹏）
+</a> <div class="hidden md:flex items-center gap-6"> <a href="/" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 首页 </a><a href="/research" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 研究 </a><a href="/projects" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 项目 </a><a href="/skills" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> Skills </a><a href="/blog" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 笔记 </a><a href="/about" class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"> 关于 </a> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="1u6gqA" prefix="r2" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> </div> <div class="md:hidden flex items-center gap-2"> <astro-island uid="1u6gqA" prefix="r3" component-url="/_astro/ThemeToggle.B8oloRbU.js" component-export="default" renderer-url="/_astro/client.DyczpTbx.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;ThemeToggle&quot;,&quot;value&quot;:true}" await-children><button class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors" aria-label="Toggle theme"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--astro:end--></astro-island> <button id="mobile-menu-btn" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-800" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </button> </div> </div> </div> <div id="mobile-menu" class="hidden md:hidden border-t border-surface-200 dark:border-surface-700"> <div class="px-4 py-3 space-y-2"> <a href="/" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 首页 </a><a href="/research" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 研究 </a><a href="/projects" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 项目 </a><a href="/skills" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> Skills </a><a href="/blog" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 笔记 </a><a href="/about" class="block py-3 text-sm font-medium text-surface-700 dark:text-surface-300 hover:text-primary-600"> 关于 </a> </div> </div> </nav> <script type="module">const e=document.getElementById("mobile-menu-btn"),n=document.getElementById("mobile-menu");e?.addEventListener("click",()=>{n?.classList.toggle("hidden")});</script> <main class="flex-1 pt-16">  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,48rem)_16rem] xl:grid-cols-[minmax(0,48rem)_18rem]" data-astro-cid-4sn4zg3r> <article class="min-w-0 max-w-3xl" data-astro-cid-4sn4zg3r> <a href="/blog" class="mb-8 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-surface-500 transition-colors hover:bg-surface-50 hover:text-primary-600 dark:text-surface-400 dark:hover:bg-surface-900 dark:hover:text-primary-400" data-astro-cid-4sn4zg3r> <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-4sn4zg3r> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" data-astro-cid-4sn4zg3r></path> </svg>
+返回笔记列表
+</a> <header class="mb-8" data-astro-cid-4sn4zg3r> <div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-surface-500 dark:text-surface-400" data-astro-cid-4sn4zg3r> <time data-astro-cid-4sn4zg3r>2026-01-04</time> <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>AI 工具</span>  <span class="text-surface-300 dark:text-surface-600" data-astro-cid-4sn4zg3r>/</span> <span data-astro-cid-4sn4zg3r>案例</span>  </div> <h1 class="text-3xl font-bold leading-tight text-surface-900 dark:text-white sm:text-4xl" data-astro-cid-4sn4zg3r> GitHub 开源项目精读（5 个 AI/开发工具） </h1>  <div class="mt-5 flex flex-wrap gap-2" data-astro-cid-4sn4zg3r> <span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 开源项目 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> AI工具 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> 语音识别 </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> GUI </span><span class="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-500 dark:bg-surface-800 dark:text-surface-400" data-astro-cid-4sn4zg3r> Agent训练 </span> </div> </header> <details class="mb-8 rounded-lg border border-surface-200 bg-surface-50/70 p-4 dark:border-surface-700 dark:bg-surface-900/70 lg:hidden" data-astro-cid-4sn4zg3r> <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>
+目录
+</summary> <div class="mt-4" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-mobile-title" data-astro-cid-6otm4htv><div id="blog-toc-mobile-title" class="toc-title toc-title-hidden" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目总览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目总览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#1-handy---离线语音转文字" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Handy - 离线语音转文字</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键特性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-使用场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 使用场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-注意事项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 注意事项</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#2-open-notebook---notebooklm-开源替代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Open Notebook - NotebookLM 开源替代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-与-google-notebooklm-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 与 Google NotebookLM 对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-核心功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 核心功能</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速部署" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚡ 快速部署</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#3-gpui-component---rust-gui-组件库" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. gpui-component - Rust GUI 组件库</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-2" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键特性-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-设计理念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 设计理念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-使用示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 使用示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-2" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-适用场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 适用场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#4-agent-lightning---ai-agent-训练框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Agent Lightning - AI Agent 训练框架</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键特性-2" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心架构-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-快速开始" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 快速开始</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-适用场景-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 适用场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#5-claude-cookbooks---官方最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Claude Cookbooks - 官方最佳实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-4" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-内容分类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 内容分类</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-重点-cookbook" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 重点 Cookbook</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-使用方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 使用方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-4" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目关联图谱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目关联图谱</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav><script type="module">function u(e){try{return decodeURIComponent(e)}catch{return e}}function f(e){return u(e.hash.slice(1))}function r(){return window.location.hash?u(window.location.hash.slice(1)):""}function a(e,i){for(const o of e)o.dataset.active=f(o)===i?"true":"false"}function l(){const e=Array.from(document.querySelectorAll("[data-blog-toc-link]"));if(e.length===0)return;const i=new Map;for(const n of e){const d=f(n),t=document.getElementById(d);t&&i.set(d,t)}const o=r();o&&a(e,o),window.addEventListener("hashchange",()=>{const n=r();n&&a(e,n)});const c=Array.from(i.entries());if(c.length>0){let n=0;const d=()=>{n=0;const h=112;let s=c[0][0];for(const[g,v]of c)if(v.getBoundingClientRect().top<=h)s=g;else break;a(e,s)},t=()=>{n||(n=window.requestAnimationFrame(d))};window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t),t()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l();</script> </div> </details> <div class="markdown-content prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-a:font-medium prose-a:text-primary-600 prose-a:underline prose-a:underline-offset-2 dark:prose-a:text-primary-400" data-astro-cid-4sn4zg3r><blockquote>
+<p>📅 学习日期：2026-01-04
+🏷️ 分类：AI 工具与效率</p>
+</blockquote>
+<hr>
+<h2 id="项目总览">项目总览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>项目</th><th>定位</th><th>Stars</th><th>核心价值</th></tr></thead><tbody><tr><td>1</td><td><strong>Handy</strong></td><td>离线语音转文字</td><td>10k+</td><td>隐私优先的本地 STT</td></tr><tr><td>2</td><td><strong>Open Notebook</strong></td><td>NotebookLM 替代品</td><td>17.2k</td><td>多模型、可自托管</td></tr><tr><td>3</td><td><strong>gpui-component</strong></td><td>Rust GUI 组件库</td><td>9.6k</td><td>高性能桌面 UI</td></tr><tr><td>4</td><td><strong>Agent Lightning</strong></td><td>AI Agent 训练框架</td><td>-</td><td>微软出品，零代码优化</td></tr><tr><td>5</td><td><strong>Claude Cookbooks</strong></td><td>Claude 使用示例</td><td>30.5k</td><td>官方最佳实践</td></tr></tbody></table>
+<hr>
+<h2 id="1-handy---离线语音转文字">1. Handy - 离线语音转文字</h2>
+<blockquote>
+<p>🔗 <a href="https://github.com/cjpais/Handy">https://github.com/cjpais/Handy</a></p>
+</blockquote>
+<h3 id="-快速概览">📖 快速概览</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>定位</strong></td><td>免费、开源、可扩展的离线语音转文字应用</td></tr><tr><td><strong>技术栈</strong></td><td>Rust + Tauri + React + TypeScript</td></tr><tr><td><strong>核心卖点</strong></td><td>完全离线，隐私优先</td></tr><tr><td><strong>平台支持</strong></td><td>Windows / macOS / Linux</td></tr></tbody></table>
+<h3 id="-关键特性">🔑 关键特性</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│              Handy 架构                  │</span></span>
+<span class="line"><span>├─────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  前端: React + TypeScript + Tailwind    │</span></span>
+<span class="line"><span>│           ↓                             │</span></span>
+<span class="line"><span>│  Tauri 桥接层                           │</span></span>
+<span class="line"><span>│           ↓                             │</span></span>
+<span class="line"><span>│  后端: Rust                             │</span></span>
+<span class="line"><span>│  ├── whisper-rs (Whisper 模型)          │</span></span>
+<span class="line"><span>│  ├── transcription-rs (Parakeet 模型)   │</span></span>
+<span class="line"><span>│  ├── vad-rs (语音活动检测)              │</span></span>
+<span class="line"><span>│  └── cpal (音频 I/O)                    │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>说明</th></tr></thead><tbody><tr><td><strong>多模型支持</strong></td><td>Whisper (Small/Medium/Turbo/Large) + Parakeet V3</td></tr><tr><td><strong>GPU 加速</strong></td><td>Whisper 支持 GPU，Parakeet 针对 CPU 优化</td></tr><tr><td><strong>快捷键触发</strong></td><td>可配置的全局快捷键</td></tr><tr><td><strong>自动粘贴</strong></td><td>转录结果直接粘贴到当前应用</td></tr><tr><td><strong>VAD 过滤</strong></td><td>Silero VAD 自动过滤静音</td></tr></tbody></table>
+<h3 id="-核心洞见">💡 核心洞见</h3>
+<ol>
+<li><strong>Tauri 架构优势</strong>：Rust 后端 + Web 前端，兼顾性能和开发效率</li>
+<li><strong>隐私设计</strong>：所有处理本地完成，无需联网</li>
+<li><strong>“最容易被 fork”</strong>：项目定位强调可扩展性</li>
+</ol>
+<h3 id="️-使用场景">🛠️ 使用场景</h3>
+<ul>
+<li>会议记录（离线环境）</li>
+<li>语音笔记</li>
+<li>无障碍输入</li>
+<li>敏感内容转录（法律、医疗）</li>
+</ul>
+<h3 id="️-注意事项">⚠️ 注意事项</h3>
+<ul>
+<li>Linux 需额外安装 <code>xdotool</code>（X11）或 <code>wtype</code>（Wayland）</li>
+<li>大模型首次加载较慢</li>
+</ul>
+<hr>
+<h2 id="2-open-notebook---notebooklm-开源替代">2. Open Notebook - NotebookLM 开源替代</h2>
+<blockquote>
+<p>🔗 <a href="https://github.com/lfnovo/open-notebook">https://github.com/lfnovo/open-notebook</a></p>
+</blockquote>
+<h3 id="-快速概览-1">📖 快速概览</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>定位</strong></td><td>Google NotebookLM 的开源替代品</td></tr><tr><td><strong>技术栈</strong></td><td>Python + FastAPI + Next.js + SurrealDB</td></tr><tr><td><strong>核心卖点</strong></td><td>多模型支持、完全自托管、播客生成</td></tr><tr><td><strong>部署方式</strong></td><td>Docker 一键部署</td></tr></tbody></table>
+<h3 id="-与-google-notebooklm-对比">🔑 与 Google NotebookLM 对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>Open Notebook</th><th>Google NotebookLM</th></tr></thead><tbody><tr><td><strong>隐私</strong></td><td>自托管，数据自主</td><td>Google 云端</td></tr><tr><td><strong>AI 提供商</strong></td><td>16+ 家（OpenAI, Anthropic, Ollama…）</td><td>仅 Google 模型</td></tr><tr><td><strong>播客发言人</strong></td><td>1-4 人，可自定义</td><td>仅 2 人</td></tr><tr><td><strong>上下文控制</strong></td><td>3 级精细控制</td><td>全有或全无</td></tr><tr><td><strong>API 访问</strong></td><td>完整 REST API</td><td>无</td></tr><tr><td><strong>成本</strong></td><td>按 AI 使用量付费</td><td>订阅制</td></tr></tbody></table>
+<h3 id="-核心架构">💡 核心架构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│  浏览器 → http://your-ip:8502           │</span></span>
+<span class="line"><span>└────────────────┬────────────────────────┘</span></span>
+<span class="line"><span>                 ↓</span></span>
+<span class="line"><span>         ┌───────────────┐</span></span>
+<span class="line"><span>         │   Port 8502   │  ← Next.js 前端</span></span>
+<span class="line"><span>         │   Frontend    │</span></span>
+<span class="line"><span>         └───────┬───────┘</span></span>
+<span class="line"><span>                 ↓ 代理 /api/*</span></span>
+<span class="line"><span>         ┌───────────────┐</span></span>
+<span class="line"><span>         │   Port 5055   │  ← FastAPI 后端</span></span>
+<span class="line"><span>         │     API       │</span></span>
+<span class="line"><span>         └───────┬───────┘</span></span>
+<span class="line"><span>                 ↓</span></span>
+<span class="line"><span>         ┌───────────────┐</span></span>
+<span class="line"><span>         │   SurrealDB   │  ← 数据库</span></span>
+<span class="line"><span>         └───────────────┘</span></span></code></pre>
+<h3 id="️-核心功能">🛠️ 核心功能</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>功能</th><th>说明</th></tr></thead><tbody><tr><td><strong>多源内容</strong></td><td>PDF、视频、音频、网页、Office 文档</td></tr><tr><td><strong>智能搜索</strong></td><td>全文搜索 + 向量搜索</td></tr><tr><td><strong>播客生成</strong></td><td>多发言人、可自定义脚本</td></tr><tr><td><strong>内容转换</strong></td><td>自定义 Transformations 处理内容</td></tr><tr><td><strong>引用追溯</strong></td><td>答案带来源引用</td></tr></tbody></table>
+<h3 id="-快速部署">⚡ 快速部署</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> -d</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --name</span><span style="color:#9ECBFF"> open-notebook</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -p</span><span style="color:#9ECBFF"> 8502:8502</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 5055:5055</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -v</span><span style="color:#9ECBFF"> ./notebook_data:/app/data</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -e</span><span style="color:#9ECBFF"> OPENAI_API_KEY=your_key_here</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  lfnovo/open_notebook:v1-latest-single</span></span></code></pre>
+<h3 id="-核心洞见-1">💡 核心洞见</h3>
+<ol>
+<li><strong>多模型策略</strong>：通过 Esperanto 库抽象多提供商，避免厂商锁定</li>
+<li><strong>播客是杀手功能</strong>：比 NotebookLM 更灵活的播客生成</li>
+<li><strong>API 优先</strong>：完整 REST API 支持自动化集成</li>
+</ol>
+<hr>
+<h2 id="3-gpui-component---rust-gui-组件库">3. gpui-component - Rust GUI 组件库</h2>
+<blockquote>
+<p>🔗 <a href="https://github.com/longbridge/gpui-component">https://github.com/longbridge/gpui-component</a></p>
+</blockquote>
+<h3 id="-快速概览-2">📖 快速概览</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>定位</strong></td><td>基于 GPUI 的 Rust 跨平台 GUI 组件库</td></tr><tr><td><strong>技术栈</strong></td><td>Rust + GPUI + wgpu</td></tr><tr><td><strong>核心卖点</strong></td><td>60+ 组件、高性能、类 shadcn/ui 设计</td></tr><tr><td><strong>实际应用</strong></td><td>Longbridge Pro（证券交易软件）</td></tr></tbody></table>
+<h3 id="-关键特性-1">🔑 关键特性</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>说明</th></tr></thead><tbody><tr><td><strong>60+ 组件</strong></td><td>按钮、表格、表单、图表等完整组件库</td></tr><tr><td><strong>高性能</strong></td><td>虚拟化 Table/List，支持大数据量</td></tr><tr><td><strong>代码编辑器</strong></td><td>支持 20 万行，集成 LSP</td></tr><tr><td><strong>Markdown</strong></td><td>原生支持 Markdown 和简单 HTML</td></tr><tr><td><strong>语法高亮</strong></td><td>Tree Sitter 实现</td></tr><tr><td><strong>主题系统</strong></td><td>内置 Theme + ThemeColor</td></tr></tbody></table>
+<h3 id="-设计理念">💡 设计理念</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="color:#6A737D">// 无状态的 RenderOnce 组件，简单友好</span></span>
+<span class="line"><span style="color:#B392F0">Button</span><span style="color:#F97583">::</span><span style="color:#B392F0">new</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"ok"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    .</span><span style="color:#B392F0">primary</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#F97583">    .</span><span style="color:#B392F0">label</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Let's Go!"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    .</span><span style="color:#B392F0">on_click</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">|</span><span style="color:#E1E4E8">_, _, _</span><span style="color:#F97583">|</span><span style="color:#B392F0"> println!</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Clicked!"</span><span style="color:#E1E4E8">))</span></span></code></pre>
+<h3 id="️-使用示例">🛠️ 使用示例</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="toml"><code><span class="line"><span style="color:#6A737D"># Cargo.toml</span></span>
+<span class="line"><span style="color:#E1E4E8">gpui = </span><span style="color:#9ECBFF">"0.2.2"</span></span>
+<span class="line"><span style="color:#E1E4E8">gpui-component = </span><span style="color:#9ECBFF">"0.4.0"</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="color:#F97583">use</span><span style="color:#B392F0"> gpui</span><span style="color:#F97583">::*</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">use</span><span style="color:#B392F0"> gpui_component</span><span style="color:#F97583">::</span><span style="color:#E1E4E8">{</span><span style="color:#B392F0">button</span><span style="color:#F97583">::*</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">*</span><span style="color:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">fn</span><span style="color:#B392F0"> main</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#F97583">    let</span><span style="color:#E1E4E8"> app </span><span style="color:#F97583">=</span><span style="color:#B392F0"> Application</span><span style="color:#F97583">::</span><span style="color:#B392F0">new</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">    app</span><span style="color:#F97583">.</span><span style="color:#B392F0">run</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">move</span><span style="color:#F97583"> |</span><span style="color:#E1E4E8">cx</span><span style="color:#F97583">|</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">        gpui_component</span><span style="color:#F97583">::</span><span style="color:#B392F0">init</span><span style="color:#E1E4E8">(cx);  </span><span style="color:#6A737D">// 必须先初始化</span></span>
+<span class="line"><span style="color:#6A737D">        // ... 创建窗口和组件</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="-核心洞见-2">💡 核心洞见</h3>
+<ol>
+<li><strong>GPUI 生态</strong>：Zed 编辑器同款渲染引擎，性能有保障</li>
+<li><strong>生产验证</strong>：Longbridge Pro 实际使用，不是玩具项目</li>
+<li><strong>Rust GUI 新选择</strong>：相比 egui/iced，更接近原生体验</li>
+</ol>
+<h3 id="️-适用场景">⚠️ 适用场景</h3>
+<ul>
+<li>需要高性能的桌面应用（金融、IDE）</li>
+<li>熟悉 Rust 的开发者</li>
+<li>追求小体积和原生体验</li>
+</ul>
+<hr>
+<h2 id="4-agent-lightning---ai-agent-训练框架">4. Agent Lightning - AI Agent 训练框架</h2>
+<blockquote>
+<p>🔗 <a href="https://github.com/microsoft/agent-lightning">https://github.com/microsoft/agent-lightning</a></p>
+</blockquote>
+<h3 id="-快速概览-3">📖 快速概览</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>定位</strong></td><td>AI Agent 训练框架</td></tr><tr><td><strong>出品方</strong></td><td>Microsoft</td></tr><tr><td><strong>技术栈</strong></td><td>Python (82.7%) + TypeScript</td></tr><tr><td><strong>核心卖点</strong></td><td>零代码改动优化 Agent</td></tr></tbody></table>
+<h3 id="-关键特性-2">🔑 关键特性</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特性</th><th>说明</th></tr></thead><tbody><tr><td><strong>零代码优化</strong></td><td>几乎无需修改现有代码</td></tr><tr><td><strong>多框架兼容</strong></td><td>LangChain、AutoGen、CrewAI、OpenAI SDK…</td></tr><tr><td><strong>多 Agent 支持</strong></td><td>可选择性优化多 Agent 系统中的部分 Agent</td></tr><tr><td><strong>丰富算法</strong></td><td>强化学习、自动提示优化、监督微调</td></tr></tbody></table>
+<h3 id="-核心架构-1">💡 核心架构</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│           Agent Lightning               │</span></span>
+<span class="line"><span>├─────────────────────────────────────────┤</span></span>
+<span class="line"><span>│  1. 事件收集                            │</span></span>
+<span class="line"><span>│     agl.emit_xxx() 收集提示/工具/奖励    │</span></span>
+<span class="line"><span>│                 ↓                       │</span></span>
+<span class="line"><span>│  2. LightningStore                      │</span></span>
+<span class="line"><span>│     中央枢纽，同步任务和追踪数据         │</span></span>
+<span class="line"><span>│                 ↓                       │</span></span>
+<span class="line"><span>│  3. 算法模块                            │</span></span>
+<span class="line"><span>│     读取数据，生成优化的提示/权重        │</span></span>
+<span class="line"><span>│                 ↓                       │</span></span>
+<span class="line"><span>│  4. 训练器                              │</span></span>
+<span class="line"><span>│     协调训练流程，更新推理引擎           │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre>
+<h3 id="️-快速开始">🛠️ 快速开始</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> agentlightning</span></span></code></pre>
+<h3 id="-核心洞见-3">💡 核心洞见</h3>
+<ol>
+<li><strong>事件驱动</strong>：通过 emit 收集数据，非侵入式</li>
+<li><strong>框架无关</strong>：支持主流 Agent 框架，降低迁移成本</li>
+<li><strong>微软背书</strong>：通过负责任 AI 认证，企业级可用</li>
+</ol>
+<h3 id="️-适用场景-1">⚠️ 适用场景</h3>
+<ul>
+<li>已有 Agent 需要优化性能</li>
+<li>多 Agent 系统的协同训练</li>
+<li>需要自动提示优化（APO）</li>
+</ul>
+<hr>
+<h2 id="5-claude-cookbooks---官方最佳实践">5. Claude Cookbooks - 官方最佳实践</h2>
+<blockquote>
+<p>🔗 <a href="https://github.com/anthropics/claude-cookbooks">https://github.com/anthropics/claude-cookbooks</a></p>
+</blockquote>
+<h3 id="-快速概览-4">📖 快速概览</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td><strong>定位</strong></td><td>Claude API 官方示例和最佳实践</td></tr><tr><td><strong>出品方</strong></td><td>Anthropic</td></tr><tr><td><strong>内容形式</strong></td><td>Jupyter Notebook (96.6%)</td></tr><tr><td><strong>核心价值</strong></td><td>可复制的代码片段</td></tr></tbody></table>
+<h3 id="-内容分类">🔑 内容分类</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>claude-cookbooks/</span></span>
+<span class="line"><span>├── capabilities/           # 基础能力</span></span>
+<span class="line"><span>│   ├── classification/     # 文本分类</span></span>
+<span class="line"><span>│   ├── rag/               # RAG 检索增强</span></span>
+<span class="line"><span>│   └── summarization/     # 文本摘要</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── tool_use/              # 工具使用 ⭐</span></span>
+<span class="line"><span>│   ├── customer_service/  # 客服 Agent</span></span>
+<span class="line"><span>│   ├── calculator/        # 计算器集成</span></span>
+<span class="line"><span>│   └── sql_queries/       # SQL 查询</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── multimodal/            # 多模态</span></span>
+<span class="line"><span>│   ├── vision/            # 图像理解</span></span>
+<span class="line"><span>│   └── image_generation/  # 图像生成</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├── extended_thinking/     # 扩展思考</span></span>
+<span class="line"><span>├── finetuning/           # 微调</span></span>
+<span class="line"><span>├── patterns/agents/      # Agent 模式</span></span>
+<span class="line"><span>├── claude_agent_sdk/     # Agent SDK</span></span>
+<span class="line"><span>└── third_party/          # 第三方集成</span></span>
+<span class="line"><span>    ├── pinecone/         # 向量数据库</span></span>
+<span class="line"><span>    ├── voyage/           # Embedding</span></span>
+<span class="line"><span>    └── ...</span></span></code></pre>
+<h3 id="-重点-cookbook">💡 重点 Cookbook</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Cookbook</th><th>核心内容</th><th>学习价值</th></tr></thead><tbody><tr><td><strong>Tool Use</strong></td><td>工具调用完整示例</td><td>⭐⭐⭐⭐⭐</td></tr><tr><td><strong>RAG</strong></td><td>检索增强生成</td><td>⭐⭐⭐⭐</td></tr><tr><td><strong>Vision</strong></td><td>图像理解最佳实践</td><td>⭐⭐⭐⭐</td></tr><tr><td><strong>Sub-agents</strong></td><td>Haiku + Opus 组合</td><td>⭐⭐⭐⭐</td></tr><tr><td><strong>JSON Mode</strong></td><td>确保 JSON 输出</td><td>⭐⭐⭐</td></tr><tr><td><strong>Prompt Caching</strong></td><td>提示缓存技巧</td><td>⭐⭐⭐</td></tr></tbody></table>
+<h3 id="️-使用方式">🛠️ 使用方式</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/anthropics/claude-cookbooks</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> claude-cookbooks</span></span>
+<span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -r</span><span style="color:#9ECBFF"> requirements-dev.txt</span></span>
+<span class="line"><span style="color:#6A737D"># 打开 Jupyter Notebook 学习</span></span></code></pre>
+<h3 id="-核心洞见-4">💡 核心洞见</h3>
+<ol>
+<li><strong>官方出品</strong>：最权威的 Claude 使用指南</li>
+<li><strong>可复制代码</strong>：每个示例都可直接运行</li>
+<li><strong>持续更新</strong>：472 commits，60 贡献者，活跃维护</li>
+</ol>
+<hr>
+<h2 id="项目关联图谱">项目关联图谱</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────────────────────┐</span></span>
+<span class="line"><span>│                    AI 开发工具生态                       │</span></span>
+<span class="line"><span>├─────────────────────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                                         │</span></span>
+<span class="line"><span>│  输入层                                                 │</span></span>
+<span class="line"><span>│  ┌─────────┐                                           │</span></span>
+<span class="line"><span>│  │  Handy  │ ─── 语音 → 文字 ───┐                      │</span></span>
+<span class="line"><span>│  └─────────┘                    │                      │</span></span>
+<span class="line"><span>│                                 ↓                      │</span></span>
+<span class="line"><span>│  处理层                    ┌──────────────┐            │</span></span>
+<span class="line"><span>│                           │ Open Notebook │            │</span></span>
+<span class="line"><span>│  ┌─────────────────┐      │  (知识管理)   │            │</span></span>
+<span class="line"><span>│  │ Claude Cookbooks│ ←────│              │            │</span></span>
+<span class="line"><span>│  │  (API 最佳实践) │      └──────────────┘            │</span></span>
+<span class="line"><span>│  └─────────────────┘            ↑                      │</span></span>
+<span class="line"><span>│           ↓                     │                      │</span></span>
+<span class="line"><span>│  ┌─────────────────┐      ┌─────────────┐             │</span></span>
+<span class="line"><span>│  │ Agent Lightning │      │    gpui-    │             │</span></span>
+<span class="line"><span>│  │  (Agent 训练)   │      │  component  │             │</span></span>
+<span class="line"><span>│  └─────────────────┘      │  (桌面 UI)  │             │</span></span>
+<span class="line"><span>│                           └─────────────┘             │</span></span>
+<span class="line"><span>│                                                         │</span></span>
+<span class="line"><span>└─────────────────────────────────────────────────────────┘</span></span></code></pre>
+<hr>
+<h2 id="行动清单">行动清单</h2>
+<h3 id="立即可做今天">立即可做（今天）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Star 这 5 个项目，方便后续追踪</li>
+<li class="task-list-item"><input type="checkbox" disabled> 尝试 Handy 的语音转文字功能（⏱️ 10 分钟）</li>
+<li class="task-list-item"><input type="checkbox" disabled> 浏览 Claude Cookbooks 的 Tool Use 示例（⏱️ 15 分钟）</li>
+</ul>
+<h3 id="短期实践本周">短期实践（本周）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Docker 部署 Open Notebook，体验多模型知识管理</li>
+<li class="task-list-item"><input type="checkbox" disabled> 阅读 Agent Lightning 文档，了解 Agent 训练流程</li>
+</ul>
+<h3 id="长期提升持续">长期提升（持续）</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 如果做 Rust GUI 项目，评估 gpui-component</li>
+<li class="task-list-item"><input type="checkbox" disabled> 将 Claude Cookbooks 作为 Claude 开发参考手册</li>
+</ul>
+<hr>
+<h2 id="-金句摘录">📝 金句摘录</h2>
+<blockquote>
+<p>“隐私优先不是口号，是架构选择——所有处理本地完成，无需联网。”</p>
+</blockquote>
+<blockquote>
+<p>“多模型策略的本质是避免厂商锁定，通过抽象层支持 16+ 家 AI 提供商。”</p>
+</blockquote>
+<blockquote>
+<p>“官方 Cookbook 是最权威的使用指南——可复制的代码片段，持续更新的最佳实践。“</p>
+</blockquote>
+<hr>
+<h2 id="个人思考">个人思考</h2>
+<p>{留空，供后续补充}</p>
+<hr>
+<h2 id="-延伸阅读">📚 延伸阅读</h2>
+<ul>
+<li><a href="https://github.com/cjpais/Handy">Handy GitHub</a> - 离线语音转文字项目</li>
+<li><a href="https://github.com/lfnovo/open-notebook">Open Notebook GitHub</a> - NotebookLM 开源替代</li>
+<li><a href="https://github.com/longbridge/gpui-component">gpui-component GitHub</a> - Rust GUI 组件库</li>
+<li><a href="https://github.com/microsoft/agent-lightning">Agent Lightning GitHub</a> - 微软 Agent 训练框架</li>
+<li><a href="https://github.com/anthropics/claude-cookbooks">Claude Cookbooks GitHub</a> - Claude 官方示例</li>
+<li><a href="https://gpui.rs/">GPUI 官方文档</a> - GPUI 渲染引擎文档</li>
+<li><a href="https://microsoft.github.io/agent-lightning/">Agent Lightning 文档</a> - 框架使用指南</li>
+</ul></div> <footer class="mt-12 border-t border-surface-200 pt-6 dark:border-surface-800" data-astro-cid-4sn4zg3r> <div class="text-sm text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r> 01-04 </div> <nav class="mt-8 grid gap-3 sm:grid-cols-2" data-astro-cid-4sn4zg3r> <a href="/blog/slidev-guide" class="rounded-lg border border-surface-200 p-4 transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>上一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>Slidev 精读笔记</div> </a> <a href="/blog/askuserquestion-socratic-method" class="rounded-lg border border-surface-200 p-4 text-left transition-colors hover:border-primary-300 hover:bg-surface-50 dark:border-surface-700 dark:hover:border-primary-700 dark:hover:bg-surface-900 sm:text-right" data-astro-cid-4sn4zg3r> <div class="mb-1 text-xs text-surface-400 dark:text-surface-500" data-astro-cid-4sn4zg3r>下一篇</div> <div class="line-clamp-2 text-sm font-medium text-surface-700 dark:text-surface-200" data-astro-cid-4sn4zg3r>AskUserQuestion 工具与苏格拉底式提问法</div> </a> </nav> </footer> </article> <aside class="hidden min-w-0 lg:block" data-astro-cid-4sn4zg3r> <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" data-astro-cid-4sn4zg3r> <nav class="blog-toc" aria-labelledby="blog-toc-title" data-astro-cid-6otm4htv><div id="blog-toc-title" class="toc-title" data-astro-cid-6otm4htv>目录</div><ol class="toc-list" data-astro-cid-6otm4htv><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目总览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目总览</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#1-handy---离线语音转文字" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>1. Handy - 离线语音转文字</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键特性" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-使用场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 使用场景</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-注意事项" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 注意事项</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#2-open-notebook---notebooklm-开源替代" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>2. Open Notebook - NotebookLM 开源替代</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-与-google-notebooklm-对比" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 与 Google NotebookLM 对比</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心架构" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-核心功能" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 核心功能</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速部署" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚡ 快速部署</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#3-gpui-component---rust-gui-组件库" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>3. gpui-component - Rust GUI 组件库</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-2" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键特性-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-设计理念" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 设计理念</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-使用示例" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 使用示例</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-2" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-适用场景" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 适用场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#4-agent-lightning---ai-agent-训练框架" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>4. Agent Lightning - AI Agent 训练框架</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-关键特性-2" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 关键特性</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心架构-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心架构</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-快速开始" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 快速开始</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-3" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-适用场景-1" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>⚠️ 适用场景</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#5-claude-cookbooks---官方最佳实践" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>5. Claude Cookbooks - 官方最佳实践</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-快速概览-4" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📖 快速概览</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-内容分类" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🔑 内容分类</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-重点-cookbook" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 重点 Cookbook</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#️-使用方式" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>🛠️ 使用方式</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#-核心洞见-4" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>💡 核心洞见</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#项目关联图谱" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>项目关联图谱</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#行动清单" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>行动清单</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#立即可做今天" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>立即可做（今天）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#短期实践本周" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>短期实践（本周）</a></li><li class="toc-item toc-item-nested" data-astro-cid-6otm4htv><a href="#长期提升持续" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>长期提升（持续）</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-金句摘录" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📝 金句摘录</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#个人思考" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>个人思考</a></li><li class="toc-item" data-astro-cid-6otm4htv><a href="#-延伸阅读" class="toc-link" data-blog-toc-link data-astro-cid-6otm4htv>📚 延伸阅读</a></li></ol></nav> </div> </aside> </div>  </main> <footer class="border-t border-surface-200 dark:border-surface-800 mt-24"> <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8"> <div class="flex flex-col sm:flex-row items-center justify-between gap-4"> <div class="flex flex-col items-center gap-2 sm:items-start"> <p class="text-sm text-surface-500 dark:text-surface-400">
+&copy; 2026 Peng Yu（于鹏）. Built with Astro + React Islands.
+</p> <a href="/legacy-blog.html" class="inline-flex h-11 items-center text-xs text-surface-400 transition-colors hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300">
+历史归档 / 旧博客
+</a> </div> <div class="flex items-center gap-4"> <a href="https://x.com/ypng286142" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="X">
+X
+</a> <a href="https://huggingface.co/go0java0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 items-center rounded-lg px-2 text-sm font-medium text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="Hugging Face">
+Hugging Face
+</a> <a href="https://github.com/yupeng0512" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-surface-500 transition-colors hover:bg-surface-100 hover:text-surface-800 dark:hover:bg-surface-800 dark:hover:text-surface-200" aria-label="GitHub"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg> </a> </div> </div> </div> </footer> </body></html>
